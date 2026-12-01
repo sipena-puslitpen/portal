@@ -1,6 +1,6 @@
 /* =========================================================
    PENGATURAN SIPENA DI GITHUB
-   API_URL  : tempel URL Web app dari deploy "Anyone" proyek SIPENA (diakhiri /exec)
+   API_URL  : https://script.google.com/macros/s/AKfycbyqQHkXSCx8stEL_7MdrP6DbGfjdM1KI9sFWCBsBE_K9gfjp11N8kxIWAxWnuXsUUMe/exec
    CLIENT_ID: Client ID Google Cloud proyek sipena (sudah terisi)
    ========================================================= */
 window.SIPENA_CFG = {
