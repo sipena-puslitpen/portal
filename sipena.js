@@ -1,4 +1,4 @@
-/* SIPENA v1.9 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.9.1 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -1080,10 +1080,9 @@ function muatArtikel() {
           (a.Cocok_Dosen === 'YA' ? '<span class="st ok">Penulis cocok: ' + h(a.Dosen_Cocok || 'pengaju') + '</span>' : '<span class="st err">Penulis belum dikenali</span>') + st(a.Status === 'Antre' ? 'Menunggu' : a.Status === 'Tampil' ? 'Disetujui' : a.Status) + '</div>' +
           '<b>' + h(a.Judul) + '</b><br><span class="muted" style="font-size:13px">' + h(a.Penulis) + (a.Jurnal ? ' · ' + h(a.Jurnal) : '') + '</span><br>' +
           (a.DOI ? '<a target="_blank" rel="noopener" href="https://doi.org/' + h(a.DOI) + '">DOI ' + h(a.DOI) + ' ↗</a>' : '<span class="muted">tanpa DOI</span>') +
-          '<div class="form-grid" style="margin-top:10px"><label class="f">Status jurnal<select class="i" onchange="ubahInfoArtikel(\'' + a.ID + '\', this, \'Status_Jurnal\')">' + opsiStatusJurnal(a.Status_Jurnal) + '</select>' +
-          (a.Status_Jurnal && STATUS_JURNAL.indexOf(a.Status_Jurnal) < 0 ? '<span class="muted" style="font-size:12px">Sekarang: ' + h(a.Status_Jurnal) + '</span>' : '') + '</label>' +
-          '<label class="f">Link jurnal<input class="i" value="' + h(a.Link_Jurnal || '') + '" placeholder="https://…" onchange="ubahInfoArtikel(\'' + a.ID + '\', this, \'Link_Jurnal\')"></label></div>' +
-          '<div style="display:flex;gap:8px;margin-top:10px">' + (a.Status !== 'Tampil' ? '<button class="btn primer kecil" onclick="putuskanArt(\'' + a.ID + '\',\'Tampil\')">Setujui</button>' : '') +
+          kotakInfoArtikel(a) +
+          '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn kecil" id="arsv-' + a.ID + '" onclick="simpanInfoArtikel(\'' + a.ID + '\')">Simpan</button>' +
+          (a.Status !== 'Tampil' ? '<button class="btn primer kecil" onclick="putuskanArt(\'' + a.ID + '\',\'Tampil\')">Simpan & Setujui</button>' : '') +
           (a.Status !== 'Ditolak' ? '<button class="btn bahaya kecil" onclick="putuskanArt(\'' + a.ID + '\',\'Ditolak\')">Tolak</button>' : '') + '</div></div>';
       }).join('') : '<div class="kosong">Tidak ada artikel pada pilihan ini.</div>') +
       (d.total > d.per ? '<div style="display:flex;gap:8px;justify-content:center;margin-top:10px">' + (d.hal > 0 ? '<button class="btn" onclick="S.f.ar.hal--;muatArtikel()">← Sebelumnya</button>' : '') +
@@ -1091,7 +1090,7 @@ function muatArtikel() {
   }).catch(gagal);
 }
 function cariArtikel() { Object.assign(S.f.ar, { q: $('arq').value, tahun: $('art').value, sumber: $('ars').value, cocok: $('arc').value, hal: 0 }); muatArtikel(); }
-function putuskanArt(id, status) { run('setArtikel', [id], status, '').then(function () { toast(status === 'Tampil' ? 'Disetujui, tampil di Portal Publik.' : 'Ditolak.'); muatArtikel(); }).catch(gagal); }
+function putuskanArt(id, status) { (status === 'Tampil' ? simpanInfoArtikel(id, true) : Promise.resolve()).then(function () { return run('setArtikel', [id], status, ''); }).then(function () { toast(status === 'Tampil' ? 'Disetujui, tampil di Portal Publik.' : 'Ditolak.'); muatArtikel(); }).catch(gagal); }
 function setujuiCocok() { run('setujuiArtikelCocok', S.f.ar.tahun || '').then(function (n) { toast(n + ' artikel disetujui.'); muatArtikel(); }).catch(gagal); }
 function ambilArtikel(fn, btn) {
   btn.disabled = true; var lbl = btn.textContent; btn.textContent = 'Mengambil… (bisa beberapa menit)';
@@ -1198,7 +1197,7 @@ function chipsLuaran(sl, grp) {
 function blokStatusLuaran(sl, p) {
   var ada = (sl.pengajuan || []).length;
   return '<div class="card" style="padding:14px"><b>Status Output & Outcome</b>' +
-    '<p class="muted" style="margin:4px 0 10px;font-size:13px">Diserahkan peneliti lewat Google Form, divalidasi Admin. Tahap otomatis <b>Selesai</b> bila kelima Output wajib tervalidasi.</p>' +
+    '<p class="muted" style="margin:4px 0 10px;font-size:13px">' + 'Diserahkan peneliti lewat Google Form, divalidasi Admin. Tahap otomatis <b>Selesai</b> bila kelima Output wajib tervalidasi.' + '</p>' +
     '<div style="margin-bottom:6px"><span class="muted" style="font-size:13px">Output:</span><br>' + chipsLuaran(sl, 'output') + '</div>' +
     '<div><span class="muted" style="font-size:13px">Outcome:</span><br>' + chipsLuaran(sl, 'outcome') + '</div>' +
     (ada ? '<div class="note" style="margin-top:10px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><span>' + ada + ' pengajuan luaran menunggu validasi.</span>' +
@@ -1218,15 +1217,20 @@ function opsiStatusJurnal(v, label) {
   return '<option value="">' + (label || 'Belum diisi') + '</option>' + STATUS_JURNAL.map(function (s) { return '<option' + (s === v ? ' selected' : '') + '>' + s + '</option>'; }).join('') +
     '<option value="Lainnya"' + (lain ? ' selected' : '') + '>Lainnya…</option>';
 }
-function ubahInfoArtikel(id, el, kunci) {
-  if (kunci === 'Status_Jurnal' && el.value === 'Lainnya') {
-    bukaModal('Status jurnal lainnya', '<label class="f">Tulis status jurnal<input class="i" id="sjl" placeholder="misalnya DOAJ, Copernicus"></label>' +
-      '<button class="btn primer" onclick="simpanInfoArtikel(\'' + id + '\',\'Status_Jurnal\',$(\'sjl\').value.trim(),true)">Simpan</button>');
-    return;
-  }
-  simpanInfoArtikel(id, kunci, el.value, false);
+/* v1.9.1: status & link jurnal disimpan dengan tombol Simpan */
+function kotakInfoArtikel(a) {
+  var lain = a.Status_Jurnal && STATUS_JURNAL.indexOf(a.Status_Jurnal) < 0;
+  return '<div class="form-grid" style="margin-top:10px"><label class="f">Status jurnal<select class="i" id="arsj-' + a.ID + '" onchange="$(\'arsl-' + a.ID + '\').style.display=this.value===\'Lainnya\'?\'block\':\'none\'">' + opsiStatusJurnal(a.Status_Jurnal) + '</select></label>' +
+    '<label class="f">Link jurnal<input class="i" id="arlk-' + a.ID + '" value="' + h(a.Link_Jurnal || '') + '" placeholder="https://…"></label>' +
+    '<label class="f" id="arsl-' + a.ID + '" style="display:' + (lain ? 'block' : 'none') + '">Tulis status lainnya<input class="i" id="arsli-' + a.ID + '" value="' + h(lain ? a.Status_Jurnal : '') + '" placeholder="misalnya DOAJ, Copernicus"></label></div>';
 }
-function simpanInfoArtikel(id, kunci, v, muatUlang) {
-  var o = {}; o[kunci] = v;
-  run('setArtikelInfo', id, o).then(function () { toast((kunci === 'Status_Jurnal' ? 'Status jurnal' : 'Link jurnal') + ' disimpan.'); if (muatUlang) { tutupModal(); muatArtikel(); } }).catch(gagal);
+function simpanInfoArtikel(id, diam) {
+  var sj = $('arsj-' + id).value;
+  if (sj === 'Lainnya') sj = ($('arsli-' + id).value || '').trim();
+  var btn = ada('arsv-' + id);
+  if (btn) { btn.disabled = true; btn.textContent = 'Menyimpan…'; }
+  return run('setArtikelInfo', id, { Status_Jurnal: sj, Link_Jurnal: $('arlk-' + id).value.trim() }).then(function () {
+    if (btn) { btn.disabled = false; btn.textContent = '✓ Tersimpan'; setTimeout(function () { if (ada('arsv-' + id)) $('arsv-' + id).textContent = 'Simpan'; }, 2000); }
+    if (!diam) toast('Status dan link jurnal disimpan.');
+  }).catch(function (e) { if (btn) { btn.disabled = false; btn.textContent = 'Simpan'; } if (diam) throw e; gagal(e); });
 }
