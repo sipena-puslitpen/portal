@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Masuk · SIPENA PUSLITPEN LP2M UIN Ar-Raniry</title>
+  <link rel="icon" href="logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="sipena.css?v=1.7">
+  <style>.g-btn{min-height:44px;display:flex;justify-content:center;margin:18px 0 6px}</style>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+  <div id="app">
+    <div class="loading-full"><div class="spinner"></div><p>Memuat SIPENA…</p></div>
+  </div>
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head"><h2 id="modal-title"></h2><button class="icon-btn" onclick="tutupModal()" aria-label="Tutup">✕</button></div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+  <div id="toast" class="toast hidden"></div>
+  <script src="config.js?v=1.7"></script>
+  <script src="sipena.js?v=1.7"></script>
+  <script src="github.js?v=1.7"></script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portal Publik SIPENA · PUSLITPEN LP2M UIN Ar-Raniry</title>
+<meta name="description" content="Repositori penelitian, HKI, dan artikel jurnal dosen UIN Ar-Raniry Banda Aceh yang sudah diverifikasi Pusat Penelitian dan Penerbitan LP2M.">
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}body{margin:0;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#1A2E22;background:#F4F6F2;font-size:14px}
+  a{color:#14532D}button,input{font-family:inherit;font-size:14px}
+  header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid #E1E6DF;padding:12px 32px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+  .brand{display:flex;align-items:center;gap:12px}.brand img{width:44px;height:44px;object-fit:contain}.brand strong{display:block;font-size:15px}.brand span{font-size:12px;color:#52615A}
+  nav{display:flex;flex-wrap:wrap;gap:4px}nav button,nav a{min-height:44px;padding:0 14px;border:0;border-radius:10px;background:transparent;color:#52615A;font-weight:600;cursor:pointer;display:flex;align-items:center;text-decoration:none}
+  nav .aktif{background:#E7F0EA;color:#14532D}nav .masuk{background:#14532D;color:#fff;margin-left:8px}
+  .hero{background:#14532D;color:#F4F6F2;padding:44px 24px 72px}.wrap{max-width:1100px;margin:0 auto}
+  .hero span{font-size:12px;font-weight:600;color:#F4C27A;letter-spacing:.1em}.hero h1{margin:10px 0;font-size:36px;line-height:1.15;font-weight:800;max-width:760px}.hero p{margin:0;color:#DCE8DF;max-width:700px;line-height:1.6;font-size:15px}
+  main{max-width:1100px;margin:-44px auto 0;padding:0 24px 56px;display:flex;flex-direction:column;gap:18px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+  .stat{background:#fff;border:1px solid #E1E6DF;border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:4px;text-align:left;cursor:pointer;transition:transform .2s ease,box-shadow .2s ease;color:#1A2E22}
+  .stat:hover{transform:translateY(-4px);box-shadow:0 14px 28px rgba(20,83,45,.14)}.stat.aktif{border:2px solid #14532D}
+  @media (prefers-reduced-motion:reduce){.stat{transition:none}.stat:hover{transform:none}}
+  .stat b{font-size:30px;font-weight:800}.stat span{font-size:13px;color:#52615A;font-weight:600}.stat i{font-style:normal;font-size:12px;color:#B45309;font-weight:600}
+  .card{background:#fff;border:1px solid #E1E6DF;border-radius:14px;padding:20px 22px;display:flex;flex-direction:column;gap:12px}
+  .cari{display:flex;align-items:center;gap:12px;font-weight:600}.cari input{flex:1;min-width:0;min-height:46px;border:1px solid #CBD5CE;border-radius:10px;padding:0 14px}
+  .pills{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.pill{min-height:36px;padding:0 14px;border-radius:999px;font-weight:600;font-size:13px;cursor:pointer;border:1px solid #CBD5CE;background:#fff}.pill.aktif{background:#14532D;border-color:#14532D;color:#fff}
+  .tags{display:flex;flex-wrap:wrap;gap:8px;font-size:12px;font-weight:700}.tag{background:#E7F0EA;color:#14532D;border-radius:999px;padding:4px 10px}.tag.o{background:#FDE7D3;color:#9A3412}.tag.b{background:#DBEAFE;color:#1E40AF}.tag.g{background:#DCFCE7;color:#166534}
+  h2{margin:0;font-size:18px;line-height:1.35}.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 20px}.mut{color:#52615A}
+  .kw{font-size:12px;border:1px solid #CBD5CE;border-radius:999px;padding:4px 10px}.btn{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border-radius:10px;font-weight:600;text-decoration:none;border:1px solid #14532D}
+  .btn.p{background:#14532D;color:#fff}.lnk{border:0;background:none;color:#B45309;font-weight:600;cursor:pointer;padding:0;align-self:flex-start}
+  .kosong{background:#fff;border:1px dashed #CBD5CE;border-radius:14px;padding:32px;text-align:center;color:#6A776F}
+  @media (max-width:700px){header{padding:12px 16px}.hero h1{font-size:28px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><img id="logo" src="logo.png" alt="Logo UIN Ar-Raniry"><div><strong>SIPENA - PUSLITPEN</strong><span>LP2M UIN AR-RANIRY · Repositori Penelitian</span></div></div>
+  <nav id="nav"><a class="masuk" href="masuk.html">Masuk</a></nav>
+</header>
+<section class="hero"><div class="wrap"><span>PORTAL PUBLIK</span><h1>Penelitian, HKI, dan artikel jurnal dosen UIN Ar-Raniry</h1>
+  <p>Semua data di halaman ini berasal dari unggahan peneliti melalui SIPENA dan baru tampil setelah diverifikasi oleh Pusat Penelitian dan Penerbitan.</p></div></section>
+<main id="main"><div class="kosong">Memuat data…</div></main>
+<script src="config.js?v=1.7"></script>
+<script>
+var D = null, K = 'penelitian', Y = '', Q = '', OPEN = {};
+var LBL = { penelitian: 'Penelitian', hki: 'HKI', artikel: 'Artikel Jurnal' };
+function h(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function muat() {
+  var C = window.SIPENA_CFG || {};
+  if (!C.API_URL || C.API_URL.indexOf('https://script.google.com/') !== 0) { document.getElementById('main').innerHTML = '<div class="kosong">Alamat server (API_URL) di config.js belum diisi.</div>'; return; }
+  fetch(C.API_URL, { method: 'POST', body: JSON.stringify({ fn: '_publik', args: [] }), credentials: 'omit', redirect: 'follow' })
+    .then(function (r) { return r.json(); })
+    .then(function (j) { if (!j.ok) throw new Error(j.error); D = j.data; render(); })
+    .catch(function (e) { document.getElementById('main').innerHTML = '<div class="kosong">Data belum dapat dimuat. Coba muat ulang halaman.<br><small>' + h(e.message || e) + '</small></div>'; });
+}
+muat();
+function pilih(k) { K = k; Y = ''; Q = ''; render(); }
+function teks(r) { return [r.j, r.n, r.pn, r.pc, r.kw, r.f, r.ps].join(' ').toLowerCase(); }
+function render() {
+  document.getElementById('nav').innerHTML = Object.keys(LBL).map(function (k) { return '<button class="' + (K === k ? 'aktif' : '') + '" onclick="pilih(\'' + k + '\')">' + LBL[k] + '</button>'; }).join('') +
+    '<a href="#tentang">Tentang</a><a class="masuk" href="masuk.html">Masuk</a>';
+  var list = D[K];
+  var th = {}; list.forEach(function (r) { th[r.t] = (th[r.t] || 0) + 1; });
+  var q = Q.toLowerCase();
+  var rows = list.filter(function (r) { return q ? teks(r).indexOf(q) >= 0 : (!Y || String(r.t) === Y); });
+  rows.sort(function (a, b) { return String(b.t).localeCompare(String(a.t)); });
+  var html = '<div class="grid">' + Object.keys(LBL).map(function (k) { return '<button class="stat' + (K === k ? ' aktif' : '') + '" onclick="pilih(\'' + k + '\')"><span>' + LBL[k] + '</span><b>' + D[k].length + '</b><i>terverifikasi</i></button>'; }).join('') + '</div>' +
+    '<div class="card"><label class="cari"><span style="white-space:nowrap">Cari ' + LBL[K] + '</span><input id="q" value="' + h(Q) + '" placeholder="judul, nama, atau keyword" oninput="Q=this.value;if(Q)Y=\'\';draw()"></label>' +
+    '<div class="pills"><span class="mut" style="font-weight:600;font-size:13px">Tahun:</span><button class="pill' + (!Y ? ' aktif' : '') + '" onclick="Y=\'\';Q=\'\';render()">Semua (' + list.length + ')</button>' +
+    Object.keys(th).sort().reverse().map(function (t) { return '<button class="pill' + (Y === String(t) ? ' aktif' : '') + '" onclick="Y=\'' + t + '\';Q=\'\';render()">' + t + ' (' + th[t] + ')</button>'; }).join('') + '</div></div><div id="hasil"></div>' +
+    '<div class="card" id="tentang"><h2>Tentang repositori</h2><p class="mut" style="margin:0;line-height:1.6">Dikelola oleh Pusat Penelitian dan Penerbitan LP2M UIN Ar-Raniry Banda Aceh. Kontak: puslit@ar-raniry.ac.id · Diperbarui ' + h(D.diperbarui) + '</p><p style="margin:0"><a class="btn p" href="masuk.html">Masuk ke SIPENA (Peneliti / Admin)</a></p></div>';
+  document.getElementById('main').innerHTML = html;
+  draw();
+}
+function draw() {
+  var q = Q.toLowerCase();
+  var rows = D[K].filter(function (r) { return q ? teks(r).indexOf(q) >= 0 : (!Y || String(r.t) === Y); }).sort(function (a, b) { return String(b.t).localeCompare(String(a.t)); });
+  var el = document.getElementById('hasil');
+  if (!rows.length) { el.innerHTML = '<div class="kosong">Belum ada data untuk pilihan ini.</div>'; return; }
+  el.innerHTML = '<p class="mut">' + rows.length + ' ' + LBL[K] + ' ditampilkan</p>' + rows.slice(0, 300).map(function (r, i) {
+    var kw = String(r.kw || '').split(/[,;]\s*/).filter(String).map(function (k) { return '<span class="kw">' + h(k) + '</span>'; }).join('');
+    var ab = r.a || r.d || '', id = K + i, open = OPEN[id];
+    var abs = ab ? '<div><b class="mut" style="font-size:13px">Abstrak</b><p style="margin:4px 0;line-height:1.65">' + h(open || ab.length < 260 ? ab : ab.substring(0, 260) + '…') + '</p>' + (ab.length >= 260 ? '<button class="lnk" onclick="OPEN[\'' + id + '\']=!OPEN[\'' + id + '\'];draw()">' + (open ? 'Tutup abstrak' : 'Baca selengkapnya') + '</button>' : '') + '</div>' : '';
+    if (K === 'penelitian') return '<div class="card" style="margin-bottom:14px"><div class="tags"><span class="tag">' + h(r.t) + '</span><span class="tag b">' + h(r.k) + '</span><span class="tag g">Terverifikasi</span></div><h2>' + h(r.j) + '</h2>' +
+      '<div class="meta"><span><span class="mut">Peneliti:</span> ' + h(r.n) + '</span><span><span class="mut">Fakultas:</span> ' + h(r.f) + '</span><span><span class="mut">Program Studi:</span> ' + h(r.ps) + '</span></div>' + abs + (kw ? '<div class="tags"><b class="mut">Keywords:</b> ' + kw + '</div>' : '') + '</div>';
+    if (K === 'hki') return '<div class="card" style="margin-bottom:14px"><div class="tags"><span class="tag o">' + h(r.jh) + '</span><span class="tag">' + h(r.t) + '</span></div><h2>' + h(r.j) + '</h2>' +
+      '<div class="meta"><span><span class="mut">Pencipta / Inventor:</span> ' + h(r.pc) + '</span><span><span class="mut">Pemegang hak:</span> UIN Ar-Raniry Banda Aceh</span>' + (r.no ? '<span><span class="mut">Nomor:</span> ' + h(r.no) + '</span>' : '') + (r.tg ? '<span><span class="mut">Tanggal:</span> ' + h(r.tg) + '</span>' : '') + '</div>' + abs +
+      (r.fl.length ? '<div>' + r.fl.map(function (u, j) { return '<a class="btn" target="_blank" href="' + u + '">Lihat Sertifikat' + (r.fl.length > 1 ? ' ' + (j + 1) : '') + '</a> '; }).join('') + '</div>' : '') + '</div>';
+    return '<div class="card" style="margin-bottom:14px"><div class="tags"><span class="tag">' + h(r.t) + '</span>' + (r.sj ? '<span class="tag b">Status jurnal: ' + h(r.sj) + '</span>' : '') + '</div><h2>' + h(r.j) + '</h2><span><span class="mut">Penulis:</span> ' + h(r.pn) + '</span>' + abs +
+      (kw ? '<div class="tags"><b class="mut">Keywords:</b> ' + kw + '</div>' : '') + '<div class="meta">' + (r.doi ? '<span><span class="mut">DOI:</span> <a target="_blank" href="https://doi.org/' + h(String(r.doi).replace(/^https?:\/\/(dx\.)?doi\.org\//, '')) + '">' + h(r.doi) + '</a></span>' : '') + (r.nj ? '<span><span class="mut">Jurnal:</span> ' + h(r.nj) + '</span>' : '') + '</div>' +
+      '<div style="display:flex;gap:10px;flex-wrap:wrap">' + (r.fl.length ? '<a class="btn p" target="_blank" href="' + r.fl[0] + '">Lihat Full PDF</a>' : '') + (r.lj ? '<a class="btn" target="_blank" href="' + h(r.lj) + '">Link Jurnal ↗</a>' : '') + '</div></div>';
+  }).join('');
+}
+</script>
+</body>
+</html>

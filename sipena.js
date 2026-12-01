@@ -1,0 +1,859 @@
+/* SIPENA v1.7 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* =========================================================
+   SIPENA - tampilan (berjalan di browser)
+   ========================================================= */
+var S = { init: null, view: '', f: {}, cache: {} };
+
+function run(fn) {
+  var args = Array.prototype.slice.call(arguments, 1);
+  return new Promise(function (resolve, reject) {
+    google.script.run.withSuccessHandler(resolve).withFailureHandler(function (e) { reject(e); })[fn].apply(null, args);
+  });
+}
+function h(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+function ada(id) { return document.getElementById(id); }
+// Elemen yang sudah tidak ada (pindah halaman sebelum data selesai dimuat) diganti elemen kosong, agar tidak muncul galat
+function $(id) { return document.getElementById(id) || document.createElement('div'); }
+function toast(msg, err) {
+  var t = $('toast'); t.textContent = msg; t.className = 'toast' + (err ? ' err' : '');
+  clearTimeout(S.tt); S.tt = setTimeout(function () { t.className = 'toast hidden'; }, err ? 6000 : 3200);
+}
+function gagal(e) { toast((e && e.message) ? e.message : String(e), true); }
+function bukaModal(judul, html) { $('modal-title').textContent = judul; $('modal-body').innerHTML = html; $('modal').classList.remove('hidden'); }
+function tutupModal() { $('modal').classList.add('hidden'); }
+function collect(root) {
+  var o = {};
+  (root || document).querySelectorAll('[data-k]').forEach(function (el) {
+    o[el.getAttribute('data-k')] = el.type === 'checkbox' ? (el.checked ? 'YA' : 'TIDAK') : el.value;
+  });
+  return o;
+}
+function opsi(list, val, kosong) {
+  return (kosong !== undefined ? '<option value="">' + h(kosong) + '</option>' : '') +
+    (list || []).map(function (x) { return '<option value="' + h(x) + '"' + (String(x) === String(val) ? ' selected' : '') + '>' + h(x) + '</option>'; }).join('');
+}
+function st(status) {
+  var m = { 'Menunggu': 'warn', 'Disetujui': 'ok', 'Ditolak': 'err', 'Selesai': 'ok', 'Kontrak': 'info', 'Pelaksanaan': 'warn', 'Output': 'pub', 'Outcome': 'pub', 'Lulus seleksi': 'abu', 'Proposal': 'abu' };
+  return '<span class="st ' + (m[status] || 'abu') + '">' + h(status || '-') + '</span>';
+}
+function setMain(html) { $('view').innerHTML = html; }
+function loading() { setMain('<div class="loading"><div class="spinner" style="margin:0 auto 10px"></div>Memuat…</div>'); }
+function unduh(jenis, format, filter) {
+  toast('Menyiapkan file ' + format.toUpperCase() + '…');
+  run('ekspor', jenis, filter || {}, format).then(function (r) { window.open(r.url, '_blank'); toast('File siap: ' + r.nama); }).catch(gagal);
+}
+function tombolUnduh(jenis, filterExpr) {
+  return '<button class="btn xls" onclick="unduh(\'' + jenis + '\',\'xlsx\',' + filterExpr + ')">Unduh Excel</button>' +
+    '<button class="btn pdf" onclick="unduh(\'' + jenis + '\',\'pdf\',' + filterExpr + ')">Unduh PDF</button>';
+}
+
+/* ---------------- MULAI ---------------- */
+function mulai(lanjut) {
+  run('initApp', { lanjut: !!lanjut }).then(function (d) {
+    S.init = d;
+    var p = d.user.peran;
+    if (p === 'Super Admin' || p === 'Admin') { tataLetak(MENU_ADMIN, 'MENU ADMIN'); buka('beranda'); }
+    else if (p === 'Peneliti') { tataLetak(MENU_PENELITI, 'MENU PENELITI'); buka('pberanda'); }
+    else if (p === 'Lengkapi') halamanLengkapi(d);
+    else halamanTamu(d);
+  }).catch(function (e) { $('app').innerHTML = '<div class="center-page"><div class="card"><h2>SIPENA</h2><div class="note err">' + h(e.message || e) + '</div></div></div>'; });
+}
+window.addEventListener('load', function () { mulai(false); });
+
+var MENU_ADMIN = [['beranda', 'Beranda'], ['penelitian', 'Data Penelitian'], ['peneliti', 'Data Peneliti'], ['riwayat', 'Riwayat Peneliti'], ['pengajuan', 'Pengajuan Masuk'],
+  ['surat', 'Surat, SK & Kontrak'], ['luaran', 'Output & Outcome'], ['impor', 'Impor Data Lama'], ['pengguna', 'Pengguna & Log'], ['pengaturan', 'Pengaturan']];
+var MENU_PENELITI = [['pberanda', 'Beranda'], ['ppenelitian', 'Penelitian Saya'], ['pajukan', 'Ajukan Surat'], ['pluaran', 'Serahkan Luaran'],
+  ['priwayat', 'Riwayat & Dokumen'], ['pprofil', 'Profil Saya']];
+
+function tataLetak(menu, label) {
+  var d = S.init;
+  S.menu = menu;
+  $('app').innerHTML = '<div class="layout"><nav class="side" id="side">' +
+    '<div class="brand">' + (d.logo ? '<img src="' + d.logo + '" alt="Logo UIN Ar-Raniry">' : '') +
+    '<div><strong>' + h(d.appName) + '</strong><span>' + h(d.appSub) + '</span></div></div>' +
+    '<span class="label">' + label + '</span><div id="menu"></div>' +
+    '<div class="side-foot"><div><strong style="color:#fff">' + h(d.user.nama || '') + '</strong><br><span style="color:#C9DCCF">' + h(d.user.email) + '</span><br><span style="color:#C9DCCF">' + h(d.user.peran) + '</span></div>' +
+    (d.portalUrl ? '<a href="' + h(d.portalUrl) + '" target="_blank">Buka Portal Publik →</a>' : '') +
+    '<button class="keluar-btn" onclick="keluarSipena()">⎋ Keluar dari SIPENA</button></div></nav>' +
+    '<main class="main"><div class="top"><div style="display:flex;gap:12px;align-items:center"><button class="burger" onclick="$(\'side\').classList.toggle(\'open\')" aria-label="Buka menu">☰</button>' +
+    '<div><div class="kecil">SIPENA · PUSLITPEN LP2M UIN AR-RANIRY</div><h1 id="judul"></h1></div></div><div id="top-kanan"></div></div><div id="view"></div></main></div>';
+  gambarMenu();
+  var mn = document.querySelector('.main');
+  mn.addEventListener('scroll', function () { document.querySelector('.top').classList.toggle('geser', mn.scrollTop > 4); });
+}
+function gambarMenu() {
+  $('menu').innerHTML = S.menu.map(function (m) {
+    var badge = m[0] === 'pengajuan' && S.init.pending ? '<span class="badge">' + S.init.pending + '</span>' : '';
+    return '<button class="menu-btn' + (S.view === m[0] ? ' aktif' : '') + '" onclick="buka(\'' + m[0] + '\')"><span>' + h(m[1]) + '</span>' + badge + '</button>';
+  }).join('');
+}
+function buka(v) {
+  S.view = v; gambarMenu();
+  var m = S.menu.filter(function (x) { return x[0] === v; })[0];
+  $('judul').textContent = m ? m[1] : '';
+  $('top-kanan').innerHTML = '';
+  setTimeout(aturTinggiJudul, 0);
+  var s = $('side'); if (s) s.classList.remove('open');
+  $('view').parentNode.scrollTop = 0;
+  (VIEWS[v] || function () { setMain('<div class="kosong">Halaman tidak ditemukan.</div>'); })();
+}
+function aturTinggiJudul() {
+  var top = document.querySelector('.top');
+  if (top) document.documentElement.style.setProperty('--toph', top.offsetHeight + 'px');
+}
+window.addEventListener('resize', aturTinggiJudul);
+var VIEWS = {};
+
+/* ---------------- TAMU: MASUK PERTAMA & MASUK BERIKUTNYA ---------------- */
+function kartuMasuk(d, isi) {
+  $('app').innerHTML = '<div class="lg"><aside class="lg-kiri"><div class="lg-titik"></div><div class="lg-cincin"></div><div class="lg-cincin b"></div>' +
+    '<div class="lg-atas"><b>SIPENA</b><small>Sistem Informasi Penelitian</small></div>' +
+    '<div class="lg-logo">' + (d.logo ? '<img src="' + d.logo + '" alt="Logo UIN Ar-Raniry">' : '<span>UIN</span>') + '</div>' +
+    '<div class="lg-bawah"><i></i><span>PUSAT PENELITIAN DAN PENERBITAN</span><span>LP2M UIN AR-RANIRY BANDA ACEH</span></div></aside>' +
+    '<section class="lg-kanan"><div class="lg-kartu" id="lg-kartu">' + isi + '</div>' +
+    (d.portalUrl ? '<a class="lg-portal" href="' + h(d.portalUrl) + '" target="_blank">Kunjungi Portal Publik →</a>' : '') + '</section></div>';
+}
+function lgPesan() { var p = S.pesanMasuk; S.pesanMasuk = ''; return p ? '<div class="lg-ok">✓ ' + h(p) + '</div>' : ''; }
+function lgAkun(email) {
+  return '<div class="lg-akun"><div class="lg-av">' + h((email || '?').charAt(0).toUpperCase()) + '</div><div style="min-width:0"><div class="lg-email">' + h(email || '(tidak terbaca)') +
+    '</div><div class="lg-det"><span class="lg-dot"></span>Akun Google terdeteksi</div></div></div>';
+}
+function urlGantiAkun(d) {
+  var app = d.appUrl || '';
+  return app ? 'https://accounts.google.com/AccountChooser?continue=' + encodeURIComponent(app) : 'https://accounts.google.com/AccountChooser';
+}
+function halamanTamu(d) {
+  var u = d.user;
+  if (!u.email) return kartuMasuk(d, '<p class="lg-eye">MASUK KE SIPENA</p><h2>Akun tidak terbaca</h2><p class="lg-sub">Pastikan Anda masuk ke Google dengan akun @ar-raniry.ac.id.</p>' +
+    '<a class="lg-btn2" href="' + urlGantiAkun(d) + '" target="_top">Gunakan akun Google lain</a>');
+  if (u.peran === 'Nonaktif') return kartuMasuk(d, '<p class="lg-eye">MASUK KE SIPENA</p><h2>Akun dinonaktifkan</h2>' + lgAkun(u.email) +
+    '<p class="lg-sub" style="margin-top:14px">Hubungi Admin Puslitpen untuk mengaktifkan kembali.</p><a class="lg-btn2" href="' + urlGantiAkun(d) + '" target="_top">Gunakan akun Google lain</a>');
+  kartuMasuk(d, lgPesan() + '<p class="lg-eye">MASUK KE SIPENA</p><h2>Selamat datang</h2><p class="lg-sub">Hubungkan akun kampus Anda untuk melanjutkan.</p>' + lgAkun(u.email) +
+    '<div id="t-err" class="lg-err"></div>' +
+    '<button class="lg-btn" id="t-btn" onclick="lgHubung()">Hubungkan dan masuk <span>→</span></button>' +
+    '<a class="lg-btn2" href="' + urlGantiAkun(d) + '" target="_top">Gunakan akun Google lain</a>' +
+    '<p class="lg-catatan">🔒 Hanya akun @ar-raniry.ac.id. Keluar dari SIPENA tidak mengeluarkan akun Google Anda.</p>');
+}
+function lgHubung() {
+  var d = S.init, u = d.user;
+  if (u.peran === 'Masuk' && u.jenis === 'admin') {
+    $('t-btn').disabled = true; $('t-btn').innerHTML = 'Memproses…';
+    run('masukAdmin').then(function () { mulai(true); }).catch(function (e) { lgGagal(e, 'Hubungkan dan masuk <span>→</span>'); });
+    return;
+  }
+  var baru = u.peran === 'Tamu';
+  kartuMasuk(d, (baru ? '<div class="lg-langkah"><i class="on"></i><i></i></div>' : '') +
+    '<p class="lg-eye">' + (baru ? 'LANGKAH 1 DARI 2' : 'VERIFIKASI') + '</p><h2>' + (baru ? 'Hubungkan data peneliti' : 'Konfirmasi identitas') + '</h2>' +
+    '<p class="lg-sub">' + h(u.email) + '</p>' +
+    '<label class="lg-f">NIDN / NUPTK<input id="t-nidn" inputmode="numeric" maxlength="16" placeholder="10 atau 16 digit"></label>' +
+    '<label class="lg-f">4 digit terakhir NIP<input id="t-nip" inputmode="numeric" maxlength="4" placeholder="contoh 2001" onkeydown="if(event.key===\'Enter\')$(\'t-btn\').click()"></label>' +
+    '<label class="lg-f hidden" id="t-nipl-w">NIP lengkap<input id="t-nipl" inputmode="numeric" maxlength="20"></label>' +
+    (baru ? '<p class="lg-catatan" style="margin-top:8px">Peneliti tanpa NIP cukup mengisi NIDN.</p>' : '') +
+    '<div id="t-err" class="lg-err"></div>' +
+    '<button class="lg-btn" id="t-btn" onclick="masukPeneliti(\'' + (baru ? 'hubungkanAkun' : 'verifikasiMasuk') + '\')">' + (baru ? 'Hubungkan akun' : 'Masuk') + ' <span>→</span></button>' +
+    '<button class="lg-btn2" onclick="halamanTamu(S.init)">Batal</button>');
+  $('t-nidn').focus();
+}
+function lgGagal(e, label) {
+  var err = $('t-err'), msg = (e && e.message) ? e.message : String(e);
+  if (msg.indexOf('PERLU_NIP_LENGKAP') >= 0) {
+    msg = msg.replace(/^.*PERLU_NIP_LENGKAP:\s*/, '');
+    $('t-nipl-w').classList.remove('hidden'); $('t-nipl').focus(); err.className = 'lg-err info';
+  } else err.className = 'lg-err';
+  err.textContent = msg; err.style.display = 'block';
+  $('t-btn').disabled = false; $('t-btn').innerHTML = label;
+}
+function masukPeneliti(fn) {
+  var err = $('t-err'); err.style.display = 'none';
+  if (!$('t-nidn').value.trim()) { err.className = 'lg-err'; err.textContent = 'Isi NIDN Anda.'; err.style.display = 'block'; return; }
+  var label = $('t-btn').innerHTML;
+  $('t-btn').disabled = true; $('t-btn').innerHTML = 'Memproses…';
+  var nipl = ada('t-nipl') ? $('t-nipl').value : '';
+  run(fn, $('t-nidn').value, $('t-nip').value, nipl).then(function () { mulai(true); }).catch(function (e) { lgGagal(e, label); });
+}
+function keluarSipena() {
+  run('keluarSipena').then(function () { S.pesanMasuk = 'Anda sudah keluar dari SIPENA. Akun Google Anda tetap login.'; mulai(false); }).catch(gagal);
+}
+
+/* ---------------- PROFIL PENELITI (dipakai di Lengkapi Profil dan menu Profil Saya) ---------------- */
+var FIELD_PROFIL = [
+  ['Identitas', [['Nama', 'Nama (tanpa gelar)'], ['Nama_Gelar', 'Nama dengan gelar'], ['Jenis_Kelamin', 'Jenis kelamin', 'jk'], ['NIP', 'NIP'], ['NIPN', 'NIPN / ID Peneliti'],
+    ['No_HP', 'No. HP / WhatsApp'], ['Jabatan_Fungsional', 'Jabatan fungsional'], ['Golongan', 'Golongan'], ['Fakultas', 'Fakultas'], ['Program_Studi', 'Program studi']]],
+  ['Profil akademik', [['ID_SINTA', 'ID SINTA'], ['ID_Scopus', 'ID Scopus'], ['Google_Scholar', 'Tautan Google Scholar']]],
+  ['Rekening dan pajak · hanya terlihat oleh Anda dan Admin', [['Nama_Bank', 'Nama bank'], ['No_Rekening', 'No. rekening'], ['Rek_Atas_Nama', 'Rekening atas nama'], ['NPWP', 'NPWP']]]
+];
+function formProfilHtml(m) {
+  var wajib = {}; (m.wajib || []).forEach(function (k) { wajib[k] = 1; });
+  var kurang = (m.kurang || []).length ? '<div class="note">' + m.kurang.length + ' kolom wajib masih kosong: ' + h(m.kurang.join(', ')) + '</div>' : '';
+  return kurang + '<div class="form-grid"><label class="f">NIDN / NUPTK<input class="i" value="' + h(m.NIDN) + '" readonly style="background:var(--latar)"></label>' +
+    '<label class="f">Email kampus<input class="i" value="' + h(m.Email) + '" readonly style="background:var(--latar)"></label></div>' +
+    '<div id="fprof">' + FIELD_PROFIL.map(function (sec) {
+      return '<div style="font-weight:700;margin:18px 0 8px;padding-top:12px;border-top:1px solid var(--garis)">' + h(sec[0]) + '</div><div class="form-grid">' +
+        sec[1].map(function (f) {
+          var lbl = f[1] + (wajib[f[0]] ? ' <span style="color:var(--err)">*</span>' : '');
+          if (f[2] === 'jk') return '<label class="f">' + lbl + '<select class="i" data-k="' + f[0] + '">' + opsi(['Laki-Laki', 'Perempuan'], m[f[0]], 'Pilih') + '</select></label>';
+          return '<label class="f">' + lbl + '<input class="i" data-k="' + f[0] + '" value="' + h(m[f[0]]) + '"></label>';
+        }).join('') + '</div>';
+    }).join('') + '</div>' +
+    '<p class="muted" style="font-size:13px;margin:12px 0 0">Tanda <span style="color:var(--err)">*</span> wajib diisi. Email terkunci ke akun yang sedang login; NIDN hanya bisa diubah oleh Admin. Perubahan dipakai untuk surat dan kontrak berikutnya; kontrak yang sudah terbit tidak berubah.</p>' +
+    '<div id="prof-err" class="note err" style="display:none;margin-top:12px"></div>';
+}
+function simpanProfil(lalu) {
+  var err = $('prof-err'); err.style.display = 'none';
+  var o = collect($('fprof'));
+  var kosong = (S.profil.wajib || []).filter(function (k) { return !String(o[k] || '').trim(); });
+  if (kosong.length) {
+    var lbl = {}; FIELD_PROFIL.forEach(function (s) { s[1].forEach(function (f) { lbl[f[0]] = f[1]; }); });
+    err.textContent = 'Kolom wajib belum diisi: ' + kosong.map(function (k) { return lbl[k]; }).join(', ') + '.'; err.style.display = 'block'; return;
+  }
+  $('prof-btn').disabled = true;
+  run('simpanProfilSaya', o).then(function () { toast('Profil tersimpan.'); lalu(); })
+    .catch(function (e) { $('prof-btn').disabled = false; err.textContent = (e && e.message) ? e.message : String(e); err.style.display = 'block'; });
+}
+function halamanLengkapi(d) {
+  $('app').innerHTML = '<div class="center-page" style="align-items:flex-start"><div class="card" style="max-width:860px"><div class="loading">Memuat…</div></div></div>';
+  run('profilSaya').then(function (m) {
+    S.profil = m;
+    $('app').innerHTML = '<div class="center-page" style="align-items:flex-start"><div class="card" style="max-width:860px;display:block">' +
+      '<div class="kecil" style="color:var(--aksen);font-weight:700;font-size:12px">SIPENA · SISTEM INFORMASI PENELITIAN</div>' +
+      '<h2 style="margin:4px 0 6px">Periksa dan lengkapi data Anda</h2>' +
+      '<p class="muted" style="margin:0 0 12px;line-height:1.6">Data di bawah berasal dari arsip Puslitpen. Betulkan yang keliru, lalu simpan untuk membuka dasbor.</p>' +
+      formProfilHtml(m) + '<div style="margin-top:14px"><button class="btn primer" id="prof-btn" onclick="simpanProfil(function(){mulai(true);})">Simpan dan buka dasbor</button> <button class="btn" onclick="keluarSipena()">Keluar</button></div></div></div>';
+  }).catch(gagal);
+}
+
+/* =================== ADMIN: BERANDA =================== */
+VIEWS.beranda = function () {
+  loading();
+  run('berandaAdmin', S.f.tahunBeranda || '').then(function (d) {
+    S.f.tahunBeranda = d.tahun;
+    var max = Math.max.apply(null, d.perTahun.map(function (x) { return x.n; }).concat([1]));
+    var fmax = Math.max.apply(null, d.perFakultas.map(function (x) { return x.n; }).concat([1]));
+    var sa = S.init.user.peran === 'Super Admin';
+    setMain('<div class="stack">' +
+      '<div class="grid">' +
+      statCard('Total penelitian', d.total, 'semua tahun', "buka('penelitian')") +
+      statCard('Penelitian ' + d.tahun, d.totalTahun, 'Rp ' + rp(d.danaTahun), "S.f.pen={tahun:'" + d.tahun + "'};buka('penelitian')") +
+      statCard('Pengajuan menunggu', d.pending, 'dari Google Form', "buka('pengajuan')") +
+      statCard('Luaran terverifikasi', d.luaranVerif, d.luaranPublik + ' tampil di portal publik', "buka('luaran')") + '</div>' +
+      '<div class="row"><div class="card"><h2 class="sec">Jumlah penelitian per tahun</h2><div class="chart">' +
+      d.perTahun.map(function (x) { return '<div class="c">' + x.n + '<div class="b" style="height:' + Math.round(x.n / max * 140) + 'px;' + (x.t === d.tahun ? 'background:var(--aksen)' : '') + '"></div></div>'; }).join('') +
+      '</div><div class="chart-x">' + d.perTahun.map(function (x) { return '<span>' + x.t + '</span>'; }).join('') + '</div></div>' +
+      '<div class="card"><h2 class="sec">Pengajuan terbaru</h2>' + (d.pengajuanTerbaru.length ? d.pengajuanTerbaru.map(function (g) {
+        return '<div style="display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #EEF1EC"><div><b>' + h(g.jenis) + '</b><br><span class="muted">' + h(g.pemohon) + ' · ' + h(g.waktu) + '</span></div>' + st(g.Status) + '</div>';
+      }).join('') : '<p class="muted">Belum ada pengajuan.</p>') + '</div></div>' +
+      '<div class="card"><div class="bar" style="justify-content:space-between"><h2 class="sec" style="margin:0">Sebaran per fakultas</h2><select class="i" onchange="S.f.tahunBeranda=this.value;VIEWS.beranda()">' + opsi(S.init.tahunList, d.tahun) + '</select></div>' +
+      d.perFakultas.map(function (x) { return '<div class="hbar"><span class="n">' + h(x.nama) + '</span><span class="t"><i style="width:' + Math.round(x.n / fmax * 100) + '%"></i></span><b>' + x.n + '</b></div>'; }).join('') + '</div>' +
+      '<div class="card"><div class="bar" style="justify-content:space-between"><div><h2 class="sec" style="margin:0">Rekap & unduhan</h2><span class="muted">PDF memakai kop Puslitpen dan siap cetak</span></div>' +
+      (sa ? '<button class="btn primer" onclick="unduhSemua()">Unduh seluruh database (Excel)</button>' : '') + '</div><div class="grid">' +
+      [['rekap_tahun', 'Rekap penelitian per tahun'], ['rekap_fakultas', 'Rekap per fakultas'], ['rekap_klaster', 'Rekap per klaster & dana'], ['rekap_luaran', 'Rekap capaian output & outcome']].map(function (r) {
+        return '<div class="card lift" style="padding:14px"><b>' + r[1] + '</b><div style="display:flex;gap:8px;margin-top:10px">' + tombolUnduh(r[0], '{}') + '</div></div>';
+      }).join('') + '</div></div></div>');
+  }).catch(gagal);
+};
+function statCard(l, v, n, onclick) { return '<button class="card stat" onclick="' + onclick + '"><span class="l">' + h(l) + '</span><span class="v">' + h(v) + '</span><span class="n">' + h(n) + '</span></button>'; }
+function rp(n) { return String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+function unduhSemua() { toast('Menyiapkan seluruh database…'); run('eksporSeluruhDatabase').then(function (r) { window.open(r.url, '_blank'); }).catch(gagal); }
+
+/* =================== ADMIN: DATA PENELITIAN =================== */
+VIEWS.penelitian = function () {
+  var f = S.f.pen = S.f.pen || {};
+  setMain('<div class="card"><div class="bar">' +
+    '<label class="f grow">Cari judul, nama ketua, No. Registrasi, NIDN<input class="i" id="pq" value="' + h(f.q || '') + '" onkeydown="if(event.key===\'Enter\')cariPen()"></label>' +
+    '<label class="f">Tahun<select class="i" id="pt">' + opsi(S.init.tahunList, f.tahun, 'Semua tahun') + '</select></label>' +
+    '<label class="f">Fakultas<select class="i" id="pf">' + opsi(S.init.ref['Fakultas'], f.fakultas, 'Semua fakultas') + '</select></label>' +
+    '<label class="f">Klaster<select class="i" id="pk"><option value="">Semua klaster</option></select></label>' +
+    '<label class="f">Tahap<select class="i" id="ph">' + opsi(['Proposal', 'Lulus seleksi', 'Kontrak', 'Pelaksanaan', 'Output', 'Outcome', 'Selesai'], f.tahap, 'Semua tahap') + '</select></label>' +
+    '<button class="btn primer" onclick="cariPen()">Cari</button></div>' +
+    '<div class="bar" style="justify-content:space-between"><span class="muted" id="pinfo"></span><div style="display:flex;gap:8px;flex-wrap:wrap">' +
+    '<label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" id="plengkap"> sertakan data rekening/NPWP</label>' +
+    '<button class="btn xls" onclick="unduhPen(\'xlsx\')">Unduh Excel</button><button class="btn pdf" onclick="unduhPen(\'pdf\')">Unduh PDF</button>' +
+    '<button class="btn" onclick="buka(\'impor\')">Impor Excel</button><button class="btn primer" onclick="formPenelitian()">+ Tambah Penelitian</button></div></div>' +
+    '<div id="ptabel" class="tbl-wrap"></div></div>');
+  muatPen();
+};
+function cariPen() { S.f.pen = { q: $('pq').value, tahun: $('pt').value, fakultas: $('pf').value, klaster: $('pk').value, tahap: $('ph').value }; muatPen(); }
+function unduhPen(fmt) { var f = Object.assign({}, S.f.pen, { lengkap: $('plengkap').checked }); unduh('penelitian', fmt, f); }
+function muatPen() {
+  $('ptabel').innerHTML = '<div class="loading">Memuat…</div>';
+  run('daftarPenelitian', S.f.pen).then(function (d) {
+    S.rows = d.rows;
+    $('pk').innerHTML = opsi(d.klasterList, S.f.pen.klaster, 'Semua klaster');
+    $('pinfo').textContent = d.total + ' data ditemukan' + (d.total > 500 ? ' (ditampilkan 500 teratas; unduhan memuat semuanya)' : '') + ' · unduhan mengikuti filter';
+    $('ptabel').innerHTML = d.rows.length ? '<table class="t" style="min-width:900px"><thead><tr><th>Tahun</th><th>Judul</th><th>Ketua</th><th>Fakultas</th><th>Klaster</th><th>Dana (Rp)</th><th>Tahap</th></tr></thead><tbody>' +
+      d.rows.map(function (p, i) { return '<tr class="klik" onclick="detailPen(\'' + p.ID + '\')"><td>' + h(p.Tahun) + '</td><td style="max-width:380px"><b class="jd" title="' + h(p.Judul) + '">' + h(p.Judul) + '</b><br><span class="muted">' + h(p.No_Registrasi) + '</span></td><td>' + h(p.Nama_Ketua) + '</td><td>' + h(p.Fakultas) + '</td><td>' + h(p.Klaster) + '</td><td style="white-space:nowrap">' + h(p.Jumlah_Biaya) + '</td><td>' + st(p.Tahap) + '</td></tr>'; }).join('') +
+      '</tbody></table>' : '<div class="kosong">Tidak ada data untuk filter ini.</div>';
+  }).catch(gagal);
+}
+var FIELD_PEN = [['Tahun', 'Tahun'], ['No_Registrasi', 'No. Registrasi'], ['Judul', 'Judul', 'ta'], ['Revisi_Judul', 'Revisi judul', 'ta'], ['Klaster', 'Klaster'],
+  ['Jumlah_Biaya', 'Jumlah biaya (Rp)'], ['Tahap', 'Tahap', 'tahap'], ['NIDN_Ketua', 'NIDN ketua'], ['Nama_Ketua', 'Nama ketua (dengan gelar)'], ['NIP_Ketua', 'NIP'],
+  ['NIPN_Ketua', 'NIPN / ID Peneliti'], ['Jabatan_Fungsional', 'Jabatan fungsional'], ['Golongan', 'Golongan'], ['Fakultas', 'Fakultas'], ['Program_Studi', 'Program studi'],
+  ['Nama_Bank', 'Nama bank'], ['No_Rekening', 'No. rekening'], ['Rek_Atas_Nama', 'Rekening atas nama'], ['NPWP', 'NPWP'], ['Tim_Teks', 'Tim (teks)', 'ta'],
+  ['Abstrak', 'Abstrak', 'ta'], ['Keywords', 'Keywords'], ['Publik', 'Tampil di Portal Publik', 'yn'], ['Catatan', 'Catatan', 'ta']];
+function inputField(f, v) {
+  if (f[2] === 'ta') return '<label class="f" style="grid-column:1/-1">' + f[1] + '<textarea class="i" data-k="' + f[0] + '">' + h(v) + '</textarea></label>';
+  if (f[2] === 'tahap') return '<label class="f">' + f[1] + '<select class="i" data-k="' + f[0] + '">' + opsi(['Proposal', 'Lulus seleksi', 'Kontrak', 'Pelaksanaan', 'Output', 'Outcome', 'Selesai'], v) + '</select></label>';
+  if (f[2] === 'yn') return '<label class="f">' + f[1] + '<select class="i" data-k="' + f[0] + '">' + opsi(['YA', 'TIDAK'], v || 'YA') + '</select></label>';
+  if (f[2] === 'date') return '<label class="f">' + f[1] + '<input class="i" data-k="' + f[0] + '" value="' + h(v) + '" placeholder="contoh: 20 Mei"></label>';
+  return '<label class="f">' + f[1] + '<input class="i" data-k="' + f[0] + '" value="' + h(v) + '"></label>';
+}
+function formPenelitian(p) {
+  p = p || {};
+  bukaModal(p.ID ? 'Ubah Penelitian' : 'Tambah Penelitian', '<div class="form-grid" id="fpen">' + FIELD_PEN.map(function (f) { return inputField(f, f[0] === 'Jumlah_Biaya' && p.Jumlah_Biaya ? rp(p.Jumlah_Biaya) : p[f[0]]); }).join('') + '</div>' +
+    '<div style="display:flex;gap:10px"><button class="btn primer" onclick="simpanPen(\'' + (p.ID || '') + '\')">Simpan</button><button class="btn" onclick="tutupModal()">Batal</button></div>');
+}
+function simpanPen(id) {
+  var o = collect($('fpen')); if (id) o.ID = id;
+  run('simpanPenelitian', o).then(function () { toast('Tersimpan.'); tutupModal(); if (S.view === 'penelitian') muatPen(); }).catch(gagal);
+}
+function detailPen(id) {
+  bukaModal('Detail Penelitian', '<div class="loading">Memuat…</div>');
+  run('detailPenelitian', id).then(function (d) {
+    S.detail = d;
+    var p = d.p, dk = d.dk || {};
+    var admin = S.init.user.peran !== 'Peneliti';
+    $('modal-body').innerHTML =
+      '<div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">' + st(p.Tahap) + '<span class="st abu">' + h(p.Tahun) + '</span><span class="st info">' + h(p.Klaster) + '</span></div>' +
+      '<h3 style="margin:0 0 4px;font-size:17px">' + h(p.Revisi_Judul || p.Judul) + '</h3><span class="muted">No. Registrasi ' + h(p.No_Registrasi) + '</span></div>' +
+      '<div class="kv"><div><span>Ketua</span>' + h(p.Nama_Ketua) + '</div><div><span>NIDN</span>' + h(p.NIDN_Ketua) + '</div><div><span>Fakultas / Prodi</span>' + h(p.Fakultas) + ' / ' + h(p.Program_Studi) + '</div>' +
+      '<div><span>Dana</span>Rp ' + h(p.Jumlah_Biaya_Teks) + '</div><div><span>Jabatan / Gol.</span>' + h(p.Jabatan_Fungsional) + ' (' + h(p.Golongan) + ')</div>' +
+      (admin ? '<div><span>Rekening</span>' + h(p.Nama_Bank) + ' ' + h(p.No_Rekening) + ' a.n. ' + h(p.Rek_Atas_Nama) + '</div><div><span>NPWP</span>' + h(p.NPWP) + '</div>' : '') + '</div>' +
+      (p.Tim_Teks ? '<div><b>Tim:</b> ' + h(p.Tim_Teks) + '</div>' : '') +
+      (d.anggota.length ? '<div><b>Anggota tim</b><table class="t"><tbody>' + d.anggota.map(function (a) { return '<tr><td>' + h(a.Urutan) + '</td><td>' + h(a.Nama) + '</td><td>' + h(a.Fakultas || a.Universitas) + '</td><td>' + h(a.Email) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '') +
+      '<div class="card" style="padding:14px"><b>Dokumen kontrak</b><div class="kv" style="margin-top:8px"><div><span>No. Kontrak</span>' + h(dk.No_Kontrak || '-') + ' ' + h(dk.Tgl_Kontrak || '') + '</div><div><span>No. BAPP</span>' + h(dk.No_BAPP || '-') + '</div><div><span>No. BAP</span>' + h(dk.No_BAP || '-') + (dk.No_BAP_Tahap2 ? ' / ' + h(dk.No_BAP_Tahap2) : '') + '</div><div><span>No. BAST</span>' + h(dk.No_BAST || '-') + '</div></div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' + (d.pdf.kontrak ? '<a class="btn kecil" target="_blank" href="' + d.pdf.kontrak + '">Lihat PDF Kontrak</a>' : '') + (d.pdf.bast ? '<a class="btn kecil" target="_blank" href="' + d.pdf.bast + '">Lihat PDF BAST</a>' : '') +
+      (admin ? '<button class="btn kecil" onclick="formDokumen(\'' + p.ID + '\')">Ubah nomor & tanggal</button><button class="btn kecil aksen" onclick="pdfDok(\'' + p.ID + '\',\'kontrak\')">Buat PDF Kontrak</button><button class="btn kecil aksen" onclick="pdfDok(\'' + p.ID + '\',\'bast\')">Buat PDF BAST</button>' : '') + '</div></div>' +
+      (d.luaran.length ? '<div><b>Luaran</b><table class="t"><tbody>' + d.luaran.map(function (l) { return '<tr><td>' + h(l.Kategori) + '</td><td>' + h(l.Jenis) + '</td><td>' + h(l.Judul) + '</td><td>' + (String(l.Publik) === 'YA' ? '<span class="st pub">Publik</span>' : '<span class="st abu">Internal</span>') + '</td></tr>'; }).join('') + '</tbody></table></div>' : '') +
+      (p.Abstrak ? '<div><b>Abstrak</b><p style="margin:4px 0;line-height:1.6">' + h(p.Abstrak) + '</p></div>' : '') +
+      (admin ? '<div style="display:flex;gap:10px"><button class="btn primer" onclick="formPenelitian(S.detail.p)">Ubah data penelitian</button></div>' : '');
+  }).catch(gagal);
+}
+function pdfDok(id, jenis) {
+  toast('Membuat PDF ' + jenis + '… (sekitar 10 detik)');
+  run('buatPdfDokumen', id, jenis).then(function (r) { toast('PDF selesai.'); window.open(r.url, '_blank'); if (S.view === 'surat') muatKontrak(); }).catch(gagal);
+}
+var FIELD_DOK = [['No_Kontrak', 'No. Kontrak'], ['Tgl_Kontrak', 'Tgl. Kontrak', 'date'], ['No_BAPP', 'No. BAPP'], ['Tgl_BAPP', 'Tgl. BAPP', 'date'], ['No_BAP', 'No. BAP'], ['Tgl_BAP', 'Tgl. BAP', 'date'],
+  ['No_BAP_Tahap2', 'No. BAP Tahap 2'], ['No_SPTJM', 'No. SPTJM'], ['Tgl_Pernyataan', 'Tgl. Pernyataan', 'date'], ['Tgl_SPTJB', 'Tgl. SPTJB', 'date'], ['Tgl_SPTJM', 'Tgl. SPTJM', 'date'],
+  ['No_BAST', 'No. BAST'], ['Tgl_BAST', 'Tgl. BAST', 'date']];
+function formDokumen(id) {
+  var dk = (S.detail && S.detail.p.ID === id ? S.detail.dk : (S.kontrak || []).filter(function (x) { return x.ID === id; })[0]) || {};
+  bukaModal('Nomor & Tanggal Dokumen', '<p class="muted" style="margin:0">Tanggal ditulis seperti di kontrak lama, contoh <b>20 Mei</b> (tahun mengikuti tahun anggaran). Kosongkan untuk memakai tanggal baku di Pengaturan Tahun.</p><div class="form-grid" id="fdok">' +
+    FIELD_DOK.map(function (f) { return inputField(f, dk[f[0]]); }).join('') + '</div><div style="display:flex;gap:10px"><button class="btn primer" onclick="simpanDok(\'' + id + '\')">Simpan</button><button class="btn" onclick="tutupModal()">Batal</button></div>');
+}
+function simpanDok(id) { run('simpanDokumenKontrak', id, collect($('fdok'))).then(function () { toast('Tersimpan.'); tutupModal(); if (S.view === 'surat') muatKontrak(); }).catch(gagal); }
+
+/* =================== ADMIN: DATA PENELITI =================== */
+VIEWS.peneliti = function () {
+  var f = S.f.pnl = S.f.pnl || {};
+  setMain('<div class="card"><div class="bar"><label class="f grow">Cari nama, NIDN, email<input class="i" id="nq" value="' + h(f.q || '') + '" onkeydown="if(event.key===\'Enter\')cariPnl()"></label>' +
+    '<label class="f">Fakultas<select class="i" id="nf">' + opsi(S.init.ref['Fakultas'], f.fakultas, 'Semua fakultas') + '</select></label><button class="btn primer" onclick="cariPnl()">Cari</button>' +
+    tombolUnduh('peneliti', 'S.f.pnl') + '<button class="btn" onclick="formPeneliti({})">+ Tambah Peneliti</button></div><div id="ntabel" class="tbl-wrap"></div></div>');
+  muatPnl();
+};
+function cariPnl() { S.f.pnl = { q: $('nq').value, fakultas: $('nf').value }; muatPnl(); }
+function muatPnl() {
+  $('ntabel').innerHTML = '<div class="loading">Memuat…</div>';
+  run('daftarPeneliti', S.f.pnl).then(function (rows) {
+    $('ntabel').innerHTML = '<p class="muted">' + rows.length + ' peneliti</p>' + (rows.length ? '<table class="t" style="min-width:820px"><thead><tr><th>Nama</th><th>NIDN</th><th>Email</th><th>Fakultas</th><th>Prodi</th><th>Jabatan</th><th>Penelitian</th></tr></thead><tbody>' +
+      rows.slice(0, 600).map(function (m) { return '<tr class="klik" onclick="detailPnl(\'' + h(m.NIDN) + '\')"><td><b>' + h(m.Nama_Gelar || m.Nama) + '</b></td><td>' + nidnTampil(m.NIDN) + '</td><td>' + h(m.Email || '-') + '</td><td>' + h(m.Fakultas) + '</td><td>' + h(m.Program_Studi) + '</td><td>' + h(m.Jabatan_Fungsional) + '</td><td>' + m.jumlah + '</td></tr>'; }).join('') + '</tbody></table>' : '<div class="kosong">Belum ada data.</div>');
+  }).catch(gagal);
+}
+var FIELD_PNL = [['NIDN', 'NIDN'], ['NIP', 'NIP'], ['NIPN', 'NIPN'], ['Nama', 'Nama (tanpa gelar)'], ['Nama_Gelar', 'Nama dengan gelar'], ['Jenis_Kelamin', 'Jenis kelamin'], ['Email', 'Email kampus'],
+  ['No_HP', 'No. HP'], ['Jabatan_Fungsional', 'Jabatan fungsional'], ['Golongan', 'Golongan'], ['Fakultas', 'Fakultas'], ['Program_Studi', 'Program studi'], ['ID_SINTA', 'ID SINTA'],
+  ['ID_Scopus', 'ID Scopus'], ['Google_Scholar', 'Google Scholar'], ['Nama_Bank', 'Nama bank'], ['No_Rekening', 'No. rekening'], ['Rek_Atas_Nama', 'Atas nama'], ['NPWP', 'NPWP']];
+function nidnTampil(k) { return /^P\d+$/.test(String(k || '')) ? '<span class="st warn">belum ada</span>' : h(k); }
+function formPeneliti(m) {
+  S.nidnLama = m.NIDN || '';
+  bukaModal(m.NIDN ? 'Ubah Peneliti' : 'Tambah Peneliti', '<div class="form-grid" id="fpnl">' + FIELD_PNL.map(function (f) { return inputField(f, m[f[0]]); }).join('') + '</div>' +
+    (m.Scan_Rekening || m.Scan_NPWP ? '<div>' + (m.Scan_Rekening ? '<a target="_blank" href="' + h(String(m.Scan_Rekening).split(' ')[0]) + '">Scan rekening</a> ' : '') + (m.Scan_NPWP ? '<a target="_blank" href="' + h(String(m.Scan_NPWP).split(' ')[0]) + '">Scan NPWP</a>' : '') + '</div>' : '') +
+    (m.NIDN ? '<div class="card" style="background:var(--latar);padding:14px;margin:0"><label class="f">Terapkan perubahan nama, NIP, NIPN, jabatan, golongan, fakultas, prodi, bank, rekening, dan NPWP ke Data Penelitian' +
+      '<select class="i" id="pnl-terapkan"><option value="semua">Semua penelitian peneliti ini (semua tahun) — untuk membetulkan data yang salah</option>' +
+      '<option value="terbaru">Penelitian tahun terbaru saja — misalnya rekening atau jabatan baru</option>' +
+      '<option value="tidak">Data Peneliti saja (penelitian berikutnya)</option></select></label>' +
+      '<p class="muted" style="margin:6px 0 0;font-size:13px">Perubahan NIDN selalu diterapkan ke semua tahun. PDF kontrak/BAST yang sudah pernah dibuat perlu dibuat ulang agar ikut berubah.</p></div>' : '') +
+    '<div style="display:flex;gap:10px"><button class="btn primer" id="pnl-btn" onclick="simpanPnl()">Simpan</button><button class="btn" onclick="tutupModal()">Batal</button>' +
+    (m.NIDN ? '<button class="btn" onclick="riwayatDetail(\'' + h(m.NIDN) + '\')">Lihat riwayat lengkap</button>' : '') + '</div>');
+  if (/^P\d+$/.test(String(m.NIDN || ''))) {
+    var el = document.querySelector('#fpnl [data-k="NIDN"]');
+    if (el) { el.value = ''; el.placeholder = 'Belum ada (tercatat sebagai anggota). Isi bila sudah diketahui'; }
+  }
+}
+function simpanPnl() {
+  var o = collect($('fpnl')); o.NIDN_Lama = S.nidnLama || ''; o.Terapkan = ada('pnl-terapkan') ? $('pnl-terapkan').value : 'tidak';
+  $('pnl-btn').disabled = true;
+  run('simpanPeneliti', o).then(function (r) {
+    var pesan = 'Tersimpan.';
+    if (r && r.nidn) pesan += ' NIDN diganti di ' + r.nidn.penelitian + ' penelitian.';
+    if (r && r.penelitian) pesan += ' ' + r.penelitian + ' data penelitian ikut diperbarui.';
+    toast(pesan); tutupModal(); muatPnl();
+  }).catch(function (e) { $('pnl-btn').disabled = false; gagal(e); });
+}
+function detailPnl(nidn) {
+  run('detailPeneliti', nidn).then(function (d) {
+    formPeneliti(d.m);
+    $('modal-body').insertAdjacentHTML('beforeend', '<div><b>Riwayat penelitian (' + d.penelitian.length + ')</b><table class="t"><tbody>' + d.penelitian.map(function (p) { return '<tr class="klik" onclick="detailPen(\'' + p.ID + '\')"><td>' + h(p.Tahun) + '</td><td>' + h(p.Judul) + '</td><td>' + st(p.Tahap) + '</td></tr>'; }).join('') + '</tbody></table></div>');
+  }).catch(gagal);
+}
+
+/* =================== ADMIN: PENGAJUAN =================== */
+var JENIS = [['', 'Semua'], ['izin', 'Surat Izin'], ['tugas', 'Surat Tugas'], ['kelulusan', 'Konfirmasi Kelulusan'], ['output', 'Penyerahan Output'], ['outcome', 'Penyerahan Outcome']];
+VIEWS.pengajuan = function () {
+  S.f.pg = S.f.pg || { jenis: '', tahun: '', status: '' };
+  loading();
+  run('daftarPengajuan', {}).then(function (all) { S.pgAll = all; gambarPengajuan(); }).catch(gagal);
+};
+function gambarPengajuan() {
+  var f = S.f.pg, all = S.pgAll;
+  var tahunSet = {}; all.forEach(function (g) { tahunSet[String(g.Waktu).substring(0, 4)] = 1; });
+  var list = all.filter(function (g) { return (!f.jenis || g.Jenis === f.jenis) && (!f.tahun || String(g.Waktu).substring(0, 4) === f.tahun) && (!f.status || g.Status === f.status); });
+  S.pgList = list;
+  setMain('<div class="tabs">' + JENIS.map(function (j) {
+    var n = all.filter(function (g) { return g.Status === 'Menunggu' && (!j[0] || g.Jenis === j[0]); }).length;
+    return '<button class="tab' + (f.jenis === j[0] ? ' aktif' : '') + '" onclick="S.f.pg.jenis=\'' + j[0] + '\';gambarPengajuan()">' + j[1] + (n ? ' <span class="badge">' + n + '</span>' : '') + '</button>';
+  }).join('') + '</div>' +
+    '<div class="bar" style="justify-content:space-between"><div class="pills" style="margin:0">' + [''].concat(Object.keys(tahunSet).sort().reverse()).map(function (t) {
+      return '<button class="pill' + (f.tahun === t ? ' aktif' : '') + '" onclick="S.f.pg.tahun=\'' + t + '\';gambarPengajuan()">' + (t || 'Semua tahun') + '</button>';
+    }).join('') + '<select class="i" style="min-height:34px" onchange="S.f.pg.status=this.value;gambarPengajuan()">' + opsi(['Menunggu', 'Disetujui', 'Ditolak'], f.status, 'Semua status') + '</select></div>' +
+    '<div style="display:flex;gap:8px">' + tombolUnduh('pengajuan', 'S.f.pg') + '</div></div>' +
+    (list.length ? list.map(function (g, i) {
+      return '<div class="card" style="margin-bottom:12px"><div class="bar" style="justify-content:space-between;margin:0"><div><b>' + h(g.jenisLabel) + '</b> <span class="st abu">via Google Form</span><br>' + h(g.pemohon) + '<br><span class="muted">' + h(g.judul) + ' · ' + h(g.No_Registrasi) + ' · masuk ' + h(g.Waktu) + '</span>' +
+        (g.peringatan ? '<br><span class="st err">' + h(g.peringatan) + '</span>' : '') + '</div><div style="display:flex;gap:8px;align-items:center">' + st(g.Status) + '<button class="btn" onclick="detailPg(' + i + ')">Lihat Detail</button></div></div>' +
+        (g.Alasan ? '<div class="note err" style="margin-top:10px"><b>Alasan penolakan:</b> ' + h(g.Alasan) + '</div>' : '') + '<div id="pgd' + i + '"></div></div>';
+    }).join('') : '<div class="kosong">Tidak ada pengajuan pada tab dan tahun ini.</div>'));
+}
+function detailPg(i) {
+  var box = $('pgd' + i);
+  if (box.innerHTML) { box.innerHTML = ''; return; }
+  var g = S.pgList[i];
+  var data = Object.keys(g.data).filter(function (k) { return !Array.isArray(g.data[k]) && g.data[k] !== ''; });
+  box.innerHTML = '<div style="background:#F8FAF7;border:1px solid var(--garis);border-radius:12px;padding:16px;margin-top:12px;display:flex;flex-direction:column;gap:14px">' +
+    '<b style="color:var(--hijau)">Isian Google Form</b><div class="kv">' + '<div><span>Email pengirim</span>' + h(g.Email) + '</div>' + data.map(function (k) { return '<div><span>' + h(k) + '</span>' + h(g.data[k]) + '</div>'; }).join('') + '</div>' +
+    (g.lampiran.length ? '<div style="display:flex;gap:8px;flex-wrap:wrap"><b style="font-size:12px;color:var(--teks2)">Lampiran:</b>' + g.lampiran.map(function (l) { return '<a class="btn kecil" target="_blank" href="https://drive.google.com/file/d/' + h(l.id) + '/view">' + h(l.judul) + '</a>'; }).join('') + '</div>' : '<span class="muted">Tidak ada lampiran.</span>') +
+    (g.Status === 'Menunggu' ? '<div id="pga' + i + '" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn bahaya" onclick="formTolak(' + i + ')">Tolak</button><button class="btn primer" onclick="setujui(' + i + ')">Verifikasi</button></div>' : '') + '</div>';
+}
+function formTolak(i) {
+  $('pga' + i).innerHTML = '<label class="f grow" style="width:100%">Alasan penolakan (wajib, tampil di dasbor peneliti)<textarea class="i" id="alasan' + i + '"></textarea></label>' +
+    '<button class="btn" onclick="gambarPengajuan()">Batal</button><button class="btn bahaya" onclick="tolak(' + i + ')">Simpan Penolakan</button>';
+}
+function tolak(i) {
+  var a = $('alasan' + i).value.trim();
+  if (!a) { toast('Alasan penolakan wajib diisi.', true); return; }
+  run('tolakPengajuan', S.pgList[i].ID, a).then(function () { toast('Pengajuan ditolak.'); S.init.pending = Math.max(0, S.init.pending - 1); gambarMenu(); VIEWS.pengajuan(); }).catch(gagal);
+}
+function setujui(i) {
+  run('verifikasiPengajuan', S.pgList[i].ID).then(function () {
+    var j = S.pgList[i].Jenis;
+    toast(j === 'izin' || j === 'tugas' ? 'Disetujui. Lengkapi nomor surat di menu Surat, SK & Kontrak.' : 'Pengajuan disetujui dan data sudah masuk database.');
+    S.init.pending = Math.max(0, S.init.pending - 1); gambarMenu(); VIEWS.pengajuan();
+  }).catch(gagal);
+}
+
+/* =================== ADMIN: SURAT, SK & KONTRAK =================== */
+VIEWS.surat = function () {
+  S.f.srt = S.f.srt || { tab: 'surat', tahun: S.init.tahunList[0] || '' };
+  var f = S.f.srt;
+  setMain('<div class="tabs"><button class="tab' + (f.tab === 'surat' ? ' aktif' : '') + '" onclick="S.f.srt.tab=\'surat\';VIEWS.surat()">Surat Izin & Surat Tugas</button>' +
+    '<button class="tab' + (f.tab === 'kontrak' ? ' aktif' : '') + '" onclick="S.f.srt.tab=\'kontrak\';VIEWS.surat()">Kontrak & BAST</button></div><div id="sisi"></div>');
+  if (f.tab === 'surat') muatSurat(); else muatKontrakView();
+};
+function muatSurat() {
+  $('sisi').innerHTML = '<div class="loading">Memuat…</div>';
+  Promise.all([run('daftarSurat', {}), run('dataPengaturan')]).then(function (r) {
+    S.surat = r[0]; S.ttd = r[1].ttd.filter(function (t) { return t.Aktif === 'YA'; });
+    var ttdOpt = function (v) { return '<option value="">Pilih penandatangan</option>' + S.ttd.map(function (t) { return '<option value="' + t.ID + '"' + (t.ID === v ? ' selected' : '') + '>' + h(t.Nama + ' - ' + (t.Jabatan || t.Peran)) + '</option>'; }).join(''); };
+    $('sisi').innerHTML = '<div class="card"><p class="muted" style="margin-top:0">Surat muncul di sini setelah pengajuan Surat Izin/Surat Tugas diverifikasi. Nomor diketik manual sesuai agenda lembaga; nomor ganda ditolak otomatis.</p>' +
+      (S.surat.length ? '<div class="tbl-wrap"><table class="t" style="min-width:1000px"><thead><tr><th>Jenis</th><th>Pemohon / Penelitian</th><th>Tujuan</th><th>Nomor surat</th><th>Tanggal</th><th>Penandatangan</th><th>Aksi</th></tr></thead><tbody>' +
+        S.surat.map(function (s, i) {
+          return '<tr><td>' + h(s.jenisLabel) + '</td><td><b>' + h(s.pemohon) + '</b><br><span class="muted">' + h(s.No_Registrasi) + '</span></td><td>' + h(s.Tujuan) + '</td>' +
+            '<td><input class="i" id="sn' + i + '" value="' + h(s.Nomor) + '" style="min-width:160px"></td><td><input class="i" type="date" id="st' + i + '" value="' + h(String(s.Tanggal).substring(0, 10)) + '"></td>' +
+            '<td><select class="i" id="ss' + i + '">' + ttdOpt(s.Penandatangan_ID) + '</select></td><td style="white-space:nowrap"><button class="btn kecil" onclick="simpanSrt(' + i + ')">Simpan</button> <button class="btn kecil aksen" onclick="pdfSrt(' + i + ')">Buat PDF</button>' +
+            (s.pdf ? ' <a class="btn kecil" target="_blank" href="' + s.pdf + '">Lihat</a>' : '') + '</td></tr>';
+        }).join('') + '</tbody></table></div>' : '<div class="kosong">Belum ada surat. Verifikasi pengajuan surat izin/tugas di menu Pengajuan Masuk.</div>') + '</div>';
+  }).catch(gagal);
+}
+function simpanSrt(i, lanjut) {
+  return run('simpanSurat', S.surat[i].ID, { Nomor: $('sn' + i).value.trim(), Tanggal: $('st' + i).value, Penandatangan_ID: $('ss' + i).value }).then(function () { if (!lanjut) toast('Tersimpan.'); }).catch(function (e) { gagal(e); throw e; });
+}
+function pdfSrt(i) {
+  simpanSrt(i, true).then(function () { toast('Membuat PDF surat…'); return run('buatPdfSurat', S.surat[i].ID); }).then(function (r) { toast('PDF selesai.'); window.open(r.url, '_blank'); muatSurat(); }).catch(function () { });
+}
+function muatKontrakView() {
+  var f = S.f.srt;
+  $('sisi').innerHTML = '<div class="card stack"><div class="bar"><label class="f">Tahun anggaran<select class="i" id="kt" onchange="S.f.srt.tahun=this.value;muatKontrak()">' + opsi(S.init.tahunList, f.tahun) + '</select></label>' +
+    '<label class="f">No. awal kontrak<input class="i" id="na1" style="width:120px"></label><label class="f">No. awal BAPP<input class="i" id="na2" style="width:120px"></label>' +
+    '<label class="f">No. awal BAP<input class="i" id="na3" style="width:120px"></label><label class="f">No. awal BAST<input class="i" id="na4" style="width:120px"></label>' +
+    '<button class="btn primer" onclick="nomorOtomatis()">Isi Nomor Otomatis</button></div>' +
+    '<p class="muted" style="margin:0">Ketik nomor awal secara manual, misalnya 102; penerima berikutnya otomatis 103, 104, dst. Hanya nomor yang masih kosong yang diisi, jadi nomor data lama tidak berubah. Tanggal dokumen diambil dari Pengaturan Tahun.</p>' +
+    '<div class="bar" style="margin:0"><button class="btn aksen" onclick="pdfMassal(\'kontrak\',0)">Buat semua PDF Kontrak</button><button class="btn aksen" onclick="pdfMassal(\'bast\',0)">Buat semua PDF BAST</button><span class="muted" id="kprog"></span></div>' +
+    '<div id="ktabel" class="tbl-wrap"></div></div>';
+  muatKontrak();
+}
+function muatKontrak() {
+  var t = ada('kt') ? $('kt').value : S.f.srt.tahun;
+  $('ktabel').innerHTML = '<div class="loading">Memuat…</div>';
+  run('daftarKontrak', t).then(function (rows) {
+    S.kontrak = rows;
+    $('ktabel').innerHTML = rows.length ? '<table class="t" style="min-width:1050px"><thead><tr><th>Penerima</th><th>Klaster</th><th>Dana</th><th>No. Kontrak</th><th>BAPP</th><th>BAP</th><th>BAST</th><th>Status</th><th>PDF</th></tr></thead><tbody>' +
+      rows.map(function (r) {
+        return '<tr><td><b>' + h(r.Nama_Ketua) + '</b><br><span class="muted">' + h(r.No_Registrasi) + '</span></td><td>' + h(r.Klaster) + '</td><td>' + h(r.Jumlah_Biaya) + '</td><td>' + h(r.No_Kontrak || '-') + '</td><td>' + h(r.No_BAPP || '-') + '</td><td>' + h(r.No_BAP || '-') + '</td><td>' + h(r.No_BAST || '-') + '</td>' +
+          '<td><span class="st abu">' + h(r.Status) + '</span></td><td style="white-space:nowrap"><button class="btn kecil" onclick="formDokumen(\'' + r.ID + '\')">Ubah</button> <button class="btn kecil aksen" onclick="pdfDok(\'' + r.ID + '\',\'kontrak\')">Kontrak</button> <button class="btn kecil aksen" onclick="pdfDok(\'' + r.ID + '\',\'bast\')">BAST</button>' +
+          (r.pdfKontrak ? ' <a class="btn kecil" target="_blank" href="' + r.pdfKontrak + '">Lihat K</a>' : '') + (r.pdfBast ? ' <a class="btn kecil" target="_blank" href="' + r.pdfBast + '">Lihat B</a>' : '') + '</td></tr>';
+      }).join('') + '</tbody></table>' : '<div class="kosong">Belum ada penerima pada tahun ini.</div>';
+  }).catch(gagal);
+}
+function nomorOtomatis() {
+  var a = { kontrak: $('na1').value, bapp: $('na2').value, bap: $('na3').value, bast: $('na4').value };
+  if (!a.kontrak && !a.bapp && !a.bap && !a.bast) { toast('Isi minimal satu nomor awal.', true); return; }
+  run('isiNomorOtomatis', $('kt').value, a).then(function (n) { toast(n + ' penerima diberi nomor.'); muatKontrak(); }).catch(gagal);
+}
+function pdfMassal(jenis, mulai) {
+  $('kprog').textContent = 'Membuat PDF ' + jenis + '… mulai dari data ke-' + (mulai + 1);
+  run('buatPdfMassal', $('kt').value, jenis, mulai).then(function (r) {
+    if (r.gagal.length) toast('Sebagian gagal: ' + r.gagal.slice(0, 3).join(' | '), true);
+    if (!r.selesai) { $('kprog').textContent = r.berikutnya + ' dari ' + r.total + ' selesai, melanjutkan…'; pdfMassal(jenis, r.berikutnya); }
+    else { $('kprog').textContent = 'Selesai: ' + r.total + ' data.'; muatKontrak(); }
+  }).catch(gagal);
+}
+
+/* =================== ADMIN: OUTPUT & OUTCOME =================== */
+VIEWS.luaran = function () {
+  S.f.lr = S.f.lr || { kategori: 'Output', tahun: '' };
+  loading();
+  run('daftarLuaran', {}).then(function (all) { S.lrAll = all; gambarLuaran(); }).catch(gagal);
+};
+function gambarLuaran() {
+  var f = S.f.lr, src = S.lrAll.filter(function (l) { return l.Kategori === f.kategori; });
+  var th = {}; src.forEach(function (l) { th[l.Tahun] = (th[l.Tahun] || 0) + 1; });
+  var list = src.filter(function (l) { return !f.tahun || String(l.Tahun) === f.tahun; });
+  S.lrList = list;
+  var out = f.kategori === 'Output';
+  setMain('<div class="tabs">' + ['Output', 'Outcome'].map(function (k) { return '<button class="tab' + (f.kategori === k ? ' aktif' : '') + '" onclick="S.f.lr={kategori:\'' + k + '\',tahun:\'\'};gambarLuaran()">' + k + ' (' + S.lrAll.filter(function (l) { return l.Kategori === k; }).length + ')</button>'; }).join('') +
+    '</div><div class="bar" style="justify-content:space-between"><div class="pills" style="margin:0"><button class="pill' + (!f.tahun ? ' aktif' : '') + '" onclick="S.f.lr.tahun=\'\';gambarLuaran()">Semua (' + src.length + ')</button>' +
+    Object.keys(th).sort().reverse().map(function (t) { return '<button class="pill' + (f.tahun === String(t) ? ' aktif' : '') + '" onclick="S.f.lr.tahun=\'' + t + '\';gambarLuaran()">' + t + ' (' + th[t] + ')</button>'; }).join('') +
+    '</div><div style="display:flex;gap:8px">' + tombolUnduh('luaran', 'S.f.lr') + '</div></div>' +
+    '<div class="card"><p class="muted" style="margin-top:0">File tampil di Portal Publik hanya bila sudah diverifikasi <b>dan</b> diizinkan. Laporan keuangan sebaiknya tetap internal.</p>' +
+    (list.length ? '<div class="tbl-wrap"><table class="t" style="min-width:1000px"><thead><tr><th>' + f.kategori + '</th><th>Jenis</th>' + (out ? '' : '<th>Status jurnal / HKI</th><th>DOI / Nomor</th>') + '<th>Peneliti</th><th>Tahun</th><th>File</th><th>Verifikasi</th><th>Akses pengunjung</th></tr></thead><tbody>' +
+      list.map(function (l, i) {
+        var ver = l.Terverifikasi === 'YA', pub = l.Publik === 'YA';
+        return '<tr><td style="max-width:380px"><b class="jd" title="' + h(l.Judul) + '">' + h(l.Judul) + '</b></td><td>' + h(l.Jenis) + '</td>' + (out ? '' : '<td>' + h(l.Status_Jurnal || l.Jenis_HKI) + '</td><td>' + h(l.DOI || l.Nomor_HKI) + '</td>') +
+          '<td>' + h(l.peneliti) + '</td><td>' + h(l.Tahun) + '</td><td>' + l.files.map(function (u, j) { return '<a target="_blank" href="' + u + '">File ' + (j + 1) + '</a>'; }).join(' ') + '</td>' +
+          '<td>' + (ver ? '<span class="st ok">Terverifikasi</span>' : '<button class="btn kecil primer" onclick="setLr(' + i + ',{Terverifikasi:\'YA\'})">Verifikasi</button>') + '</td>' +
+          '<td><button class="btn kecil' + (pub ? ' aksen' : '') + '" ' + (ver ? '' : 'disabled') + ' onclick="setLr(' + i + ',{Publik:\'' + (pub ? 'TIDAK' : 'YA') + '\'})">' + (!ver ? 'Menunggu verifikasi' : (pub ? 'Publik — tampil' : 'Internal — tersembunyi')) + '</button></td></tr>';
+      }).join('') + '</tbody></table></div>' : '<div class="kosong">Belum ada data untuk tahun ini.</div>') + '</div>');
+}
+function setLr(i, patch) {
+  run('setLuaran', S.lrList[i].ID, patch).then(function () { Object.assign(S.lrList[i], patch); toast('Tersimpan.'); gambarLuaran(); }).catch(gagal);
+}
+
+/* =================== ADMIN: IMPOR =================== */
+VIEWS.impor = function () {
+  setMain('<div class="stack"><div class="card"><h2 class="sec">Impor data lama</h2><p class="muted" style="margin-top:0;line-height:1.6">Letakkan file Excel tahunan di folder <b>01 IMPOR DATA LAMA</b> (di dalam folder DATABASE PUSLITPEN UINAR APP). Sistem membaca sheet DATA UNTUK KONTRAK (atau DATA BASE PENELITIAN / DATA PENERIMA), melewati baris merah dan No. Registrasi ganda, lalu mencatat yang perlu dicek. Data yang sudah ada tidak diimpor dua kali. File yang namanya memuat kata <b>Konfirmasi</b> (hasil Google Form konfirmasi tahun lama) dipakai untuk menambahkan anggota tim dan melengkapi email kampus.</p><div id="ifile"><div class="loading">Memuat daftar file…</div></div></div>' +
+    '<div class="card"><h2 class="sec">Penyalinan berkas luaran dari Litapdimas</h2><div id="isalin"><div class="loading">Memuat…</div></div></div>' +
+    '<div class="card"><h2 class="sec">Catatan impor yang perlu dicek</h2><div id="icek" class="tbl-wrap"></div></div></div>');
+  muatSalin();
+  run('daftarFileImpor').then(function (files) {
+    S.ifiles = files;
+    $('ifile').innerHTML = files.length ? '<table class="t"><thead><tr><th>File</th><th>Tahun (bila kolom Tahun kosong)</th><th>Status</th><th></th></tr></thead><tbody>' + files.map(function (f, i) {
+      return '<tr><td><b>' + h(f.nama) + '</b></td><td><input class="i" id="it' + i + '" value="' + h(f.tahunTebakan) + '" style="width:100px"></td><td>' + (f.litapdimas ? '<span class="st info">Data Litapdimas</span>' : f.konfirmasi ? '<span class="st info">File konfirmasi</span>' : (f.sudah ? '<span class="st ok">Sudah: ' + h(f.sudah) + '</span>' : '<span class="st abu">Belum</span>')) + '</td><td>' + (f.litapdimas ?
+        '<button class="btn aksen kecil" id="ib' + i + '" onclick="imporLit(' + i + ')">Impor data Litapdimas</button>' + (f.sudahKonf ? '<div class="muted" style="font-size:12px;margin-top:4px">Terakhir: ' + h(f.sudahKonf) + '</div>' : '') :
+        f.konfirmasi ?
+        '<button class="btn aksen kecil" id="ib' + i + '" onclick="imporKonf(' + i + ')">Impor anggota & email</button>' + (f.sudahKonf ? '<div class="muted" style="font-size:12px;margin-top:4px">Terakhir: ' + h(f.sudahKonf) + '</div>' : '') :
+        '<button class="btn primer kecil" id="ib' + i + '" onclick="imporSatu(' + i + ')">Impor</button>') + '</td></tr>';
+    }).join('') + '</tbody></table>' : '<div class="kosong">Belum ada file Excel di folder 01 IMPOR DATA LAMA.</div>';
+  }).catch(gagal);
+  muatCek();
+};
+function imporLit(i) {
+  var b = $('ib' + i); b.disabled = true; b.textContent = 'Mengimpor…';
+  run('imporLitapdimas', S.ifiles[i].id).then(function (r) {
+    var kv = function (l, v) { return '<div><span>' + l + '</span>' + v + '</div>'; };
+    var isi = r.jenis === 'perbaikan' ? kv('NIDN diisi', r.nidn) + kv('Data ganda digabung', r.gabung) + kv('NIP diisi', r.nip) + kv('NIPN diisi', r.nipn) + kv('Dilewati (Terapkan = TIDAK)', r.dilewati) + kv('Tidak ditemukan', r.tidakAda) :
+      r.jenis === 'tim' ? kv('Penelitian', r.penelitian) + kv('Anggota cocok', r.cocok) + kv('Anggota baru ditambahkan', r.baru) + kv('Hanya di SIPENA (diberi tanda)', r.hanyaSipena) + kv('Anggota kosong dihapus', r.kosongDihapus) + kv('Dosen anggota ber-NIDN', r.dosenNidn) :
+      kv('Berkas dicatat', r.dicatat) + kv('Sudah pernah dicatat', r.sudahAda) + kv('No. Registrasi tidak dikenal', r.tidakAda);
+    bukaModal('Hasil impor ' + h(r.file), '<div class="kv">' + isi + '</div>' +
+      (r.lanjut ? '<div class="note">Waktu proses habis sebelum semua baris selesai. Klik Impor sekali lagi untuk melanjutkan; baris yang sudah diproses tidak diulang.</div>' : '') +
+      (r.jenis === 'luaran' ? '<p class="muted" style="margin:0;font-size:13px">Berkas disalin ke Google Drive secara otomatis setiap 10 menit (sekitar 2 GB, bisa memakan waktu beberapa jam). Laporan keuangan selalu internal.</p>' : '') +
+      '<div><button class="btn primer" onclick="tutupModal()">Selesai</button></div>');
+    VIEWS.impor();
+  }).catch(function (e) { gagal(e); b.disabled = false; b.textContent = 'Impor data Litapdimas'; });
+}
+function muatSalin() {
+  run('statusSalinLuaran').then(function (s) {
+    if (!ada('isalin')) return;
+    if (!s.total) { $('isalin').innerHTML = '<p class="muted" style="margin:0">Belum ada berkas Litapdimas. Impor file LITAPDIMAS_LUARAN terlebih dahulu.</p>'; return; }
+    var pr = Math.round(s.tersalin / s.total * 100);
+    $('isalin').innerHTML = '<div class="kv"><div><span>Total berkas</span>' + s.total + '</div><div><span>Tersalin</span>' + s.tersalin + ' (' + pr + '%)</div><div><span>Menunggu</span>' + s.menunggu + '</div><div><span>Gagal 3x</span>' + s.gagal + '</div></div>' +
+      '<div style="height:10px;background:#EEF1EC;border-radius:6px;margin:12px 0"><div style="height:10px;width:' + pr + '%;background:var(--hijau);border-radius:6px"></div></div>' +
+      '<p class="muted" style="margin:0 0 10px;font-size:13px">' + (s.sedangBerjalan ? '<b>Penyalinan sedang berjalan.</b> ' : '') + (s.menunggu ? (s.terjadwal ? 'Penyalinan otomatis berjalan setiap 10 menit, halaman ini boleh ditutup.' : 'Penyalinan otomatis belum terjadwal.') : 'Semua berkas sudah diproses.') + '</p>' +
+      (s.galat ? '<div class="note err" style="margin-bottom:10px">' + (s.dicobaUlang ? s.dicobaUlang + ' berkas gagal dan akan dicoba ulang. ' : '') + 'Pesan terakhir: ' + h(s.galat) + '</div>' : '') +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (s.menunggu ? '<button class="btn primer kecil" id="bsalin" onclick="salinSekarang()">Salin sekarang</button>' : '') +
+      (s.gagal ? '<button class="btn kecil" onclick="run(\'ulangiLuaranGagal\').then(function(n){toast(n+\' berkas dijadwalkan ulang.\');muatSalin();}).catch(gagal)">Ulangi yang gagal</button>' : '') +
+      '<button class="btn kecil" onclick="muatSalin()">Muat ulang status</button></div>';
+  }).catch(function () { });
+}
+function salinSekarang() {
+  var b = $('bsalin'); if (b) { b.disabled = true; b.textContent = 'Menyalin… (±4 menit)'; }
+  run('salinLuaranSekarang').then(function (s) { toast(s.sedangBerjalan ? 'Penyalinan otomatis sedang berjalan; status diperbarui setelah selesai.' : s.baruDisalin + ' berkas tersalin.'); muatSalin(); }).catch(function (e) { gagal(e); muatSalin(); });
+}
+function imporKonf(i) {
+  var b = $('ib' + i); b.disabled = true; b.textContent = 'Mengimpor…';
+  run('imporKonfirmasi', S.ifiles[i].id).then(function (r) {
+    bukaModal('Hasil impor konfirmasi', '<div class="kv">' +
+      '<div><span>Penelitian cocok</span>' + r.cocok + '</div><div><span>Anggota ditambahkan</span>' + r.anggota + '</div>' +
+      '<div><span>Email kampus dilengkapi</span>' + r.email + '</div><div><span>Data peneliti dilengkapi</span>' + r.pesertaDiperbarui + '</div>' +
+      '<div><span>Dosen anggota baru di Data Peneliti</span>' + r.dosenBaru + '</div><div><span>No. Registrasi tidak dikenal</span>' + r.tidakAda + '</div></div>' +
+      '<p class="muted" style="margin:0;font-size:13px">Data yang sudah ada tidak ditimpa. Anggota hanya ditambahkan ke penelitian yang belum punya data anggota, jadi file ini aman diimpor ulang. Kecocokan nama yang meragukan bisa dikonfirmasi di menu Riwayat Peneliti.</p>' +
+      '<div><button class="btn primer" onclick="tutupModal()">Selesai</button></div>');
+    VIEWS.impor();
+  }).catch(function (e) { gagal(e); b.disabled = false; b.textContent = 'Impor anggota & email'; });
+}
+function imporSatu(i) {
+  var b = $('ib' + i); b.disabled = true; b.textContent = 'Mengimpor…';
+  run('imporFile', S.ifiles[i].id, $('it' + i).value).then(function (r) {
+    toast('Tahun ' + r.tahun + ': ' + r.diimpor + ' data diimpor, ' + r.catatan + ' catatan.');
+    S.init.tahunList = Array.from(new Set(S.init.tahunList.concat([r.tahun]))).sort().reverse();
+    VIEWS.impor();
+  }).catch(function (e) { gagal(e); b.disabled = false; b.textContent = 'Impor'; });
+}
+function formNidn(row) {
+  var c = (S.cek || []).filter(function (x) { return x._row === row; })[0] || {};
+  bukaModal('Perbaiki NIDN', '<p class="muted" style="margin:0">No. Registrasi <b>' + h(c.No_Registrasi) + '</b> · ' + h(c.Masalah) + '</p>' +
+    '<label class="f">NIDN yang benar (10 digit, atau 16 digit bila NUPTK)<input class="i" id="nidn-baru" inputmode="numeric" maxlength="16"></label>' +
+    '<p class="muted" style="margin:0;font-size:13px">NIDN akan diganti di Data Penelitian (semua tahun), Data Peneliti, dan Pengguna. Jika NIDN ini sudah terdaftar, datanya otomatis digabung.</p>' +
+    '<div style="display:flex;gap:10px"><button class="btn primer" id="nidn-btn" onclick="kirimNidn(' + row + ')">Simpan Perbaikan</button><button class="btn" onclick="tutupModal()">Batal</button></div>');
+  $('nidn-baru').focus();
+}
+function kirimNidn(row) {
+  $('nidn-btn').disabled = true;
+  run('perbaikiNidnImpor', row, $('nidn-baru').value).then(function (r) {
+    tutupModal(); toast('NIDN diperbaiki: ' + r.penelitian + ' penelitian; ' + r.peneliti + '.'); muatCek();
+  }).catch(function (e) { $('nidn-btn').disabled = false; gagal(e); });
+}
+function muatCek() {
+  run('daftarCekImpor').then(function (rows) {
+    S.cek = rows;
+    $('icek').innerHTML = rows.length ? '<table class="t" style="min-width:820px"><thead><tr><th>File</th><th>Tahun</th><th>Baris</th><th>No. Registrasi</th><th>Masalah</th><th>Status</th></tr></thead><tbody>' + rows.map(function (c, i) {
+      return '<tr><td>' + h(c.File) + '</td><td>' + h(c.Tahun) + '</td><td>' + h(c.Baris) + '</td><td>' + h(c.No_Registrasi) + '</td><td>' + h(c.Masalah) + '</td><td>' + (c.Status === 'Perlu dicek' ? '<button class="btn kecil" onclick="run(\'tandaiCekImpor\',' + c._row + ',\'Sudah dicek\').then(muatCek)">Tandai sudah dicek</button>' : '<span class="st abu">' + h(c.Status) + '</span>') +
+        (/^NIDN/.test(String(c.Masalah)) ? '<button class="btn kecil primer" style="margin-top:6px" onclick="formNidn(' + c._row + ')">Perbaiki NIDN</button>' : '') + '</td></tr>';
+    }).join('') + '</tbody></table>' : '<div class="kosong">Belum ada catatan.</div>';
+  }).catch(gagal);
+}
+
+/* =================== ADMIN: RIWAYAT PENELITI =================== */
+VIEWS.riwayat = function () {
+  var f = S.f.rw = S.f.rw || {};
+  setMain('<div class="card"><div class="bar"><label class="f grow">Cari nama, NIDN, NIP, email<input class="i" id="rq" value="' + h(f.q || '') + '" onkeydown="if(event.key===\'Enter\')cariRw()"></label>' +
+    '<label class="f">Fakultas<select class="i" id="rf">' + opsi(S.init.ref['Fakultas'], f.fakultas, 'Semua fakultas') + '</select></label>' +
+    '<label class="f">Tampilkan<select class="i" id="rh">' + '<option value="">Semua peneliti</option><option value="konfirmasi"' + (f.hanya === 'konfirmasi' ? ' selected' : '') + '>Perlu konfirmasi anggota</option></select></label>' +
+    '<button class="btn primer" onclick="cariRw()">Cari</button>' + tombolUnduh('riwayat_rekap', 'S.f.rw') + '</div>' +
+    '<p class="muted" style="margin:0 0 10px;font-size:13px">Peran anggota dikenali dari NIP/NIDN, email kampus, atau tautan Admin. Kecocokan nama saja ditandai <b>perlu konfirmasi</b>.</p>' +
+    '<div id="rinfo" class="muted" style="margin-bottom:8px"></div><div id="rtabel" class="tbl-wrap"></div></div>');
+  muatRw();
+};
+function cariRw() { S.f.rw = { q: $('rq').value, fakultas: $('rf').value, hanya: $('rh').value }; muatRw(); }
+function muatRw() {
+  $('rtabel').innerHTML = '<div class="loading">Memuat…</div>';
+  run('daftarRiwayatPeneliti', S.f.rw).then(function (rows) {
+    $('rinfo').textContent = rows.length + ' peneliti';
+    $('rtabel').innerHTML = rows.length ? '<table class="t" style="min-width:900px"><thead><tr><th>Nama</th><th>NIDN</th><th>Fakultas</th><th>Program studi</th><th>Sebagai ketua</th><th>Sebagai anggota</th><th>Tahun</th><th>Perlu konfirmasi</th></tr></thead><tbody>' +
+      rows.slice(0, 700).map(function (r) {
+        return '<tr class="klik" onclick="riwayatDetail(\'' + h(r.kunci) + '\')"><td><b>' + h(r.Nama) + '</b></td><td>' + (r.NIDN ? h(r.NIDN) : '<span class="st warn">belum ada</span>') + '</td><td>' + h(r.Fakultas) + '</td><td>' + h(r.Program_Studi) +
+          '</td><td>' + r.ketua + '</td><td>' + r.anggota + '</td><td style="white-space:nowrap">' + h(r.rentang) + '</td><td>' + (r.kemungkinan ? '<span class="st warn">' + r.kemungkinan + '</span>' : '-') + '</td></tr>';
+      }).join('') + '</tbody></table>' : '<div class="kosong">Tidak ada peneliti untuk pencarian ini.</div>';
+  }).catch(gagal);
+}
+function riwayatDetail(kunci) {
+  run('riwayatSatuPeneliti', kunci).then(function (d) {
+    var m = d.m;
+    var baris = function (r) {
+      return '<tr class="klik" onclick="detailPen(\'' + r.ID + '\')"><td>' + h(r.Tahun) + '</td><td>' + (r.Peran === 'Ketua' ? '<span class="st ok">Ketua</span>' : '<span class="st info">Anggota</span>') +
+        '</td><td style="max-width:340px"><b class="jd" title="' + h(r.Judul) + '">' + h(r.Judul) + '</b><span class="muted" style="font-size:12px">' + h(r.No_Registrasi) + '</span></td><td>' + h(r.Klaster) +
+        '</td><td>' + h(r.Ketua) + '</td><td style="white-space:nowrap">' + h(r.Dana) + '</td><td>' + st(r.Tahap) + '</td></tr>';
+    };
+    var kem = d.kemungkinan.length ? '<div class="note"><b>' + d.kemungkinan.length + ' kemungkinan sebagai anggota (cocok nama saja).</b> Periksa, lalu pilih Tautkan bila benar orang yang sama.</div>' +
+      '<div class="tbl-wrap"><table class="t" style="min-width:820px"><thead><tr><th>Tahun</th><th>Judul</th><th>Tercatat sebagai</th><th>Ketua</th><th></th></tr></thead><tbody>' +
+      d.kemungkinan.map(function (r) {
+        return '<tr><td>' + h(r.Tahun) + '</td><td style="max-width:320px"><b class="jd" title="' + h(r.Judul) + '">' + h(r.Judul) + '</b></td><td>' + h(r.tercatat) + '</td><td>' + h(r.Ketua) +
+          '</td><td style="white-space:nowrap"><button class="btn primer kecil" onclick="putuskanRw(\'tautkanAnggota\',\'' + h(m.kunci) + '\',\'' + r.jenis + '\',\'' + h(r.kunci) + '\')">Tautkan</button> ' +
+          '<button class="btn kecil" onclick="putuskanRw(\'tolakKemungkinan\',\'' + h(m.kunci) + '\',\'' + r.jenis + '\',\'' + h(r.kunci) + '\')">Bukan</button></td></tr>';
+      }).join('') + '</tbody></table></div>' : '';
+    var nK = d.rows.filter(function (r) { return r.Peran === 'Ketua'; }).length;
+    bukaModal('Riwayat Penelitian', '<div><b style="font-size:16px">' + h(m.Nama) + '</b><div class="muted">' + (m.NIDN ? 'NIDN ' + h(m.NIDN) : 'NIDN belum ada') + (m.NIP ? ' · NIP ' + h(m.NIP) : '') + ' · ' + h(m.Fakultas || '-') + ' / ' + h(m.Program_Studi || '-') + '</div></div>' +
+      '<div class="kv"><div><span>Sebagai ketua</span>' + nK + '</div><div><span>Sebagai anggota</span>' + (d.rows.length - nK) + '</div><div><span>Total</span>' + d.rows.length + '</div></div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">' + tombolUnduh('riwayat', "{kunci:'" + h(m.kunci) + "'}") + '</div>' +
+      (d.rows.length ? '<div class="tbl-wrap"><table class="t" style="min-width:900px"><thead><tr><th>Tahun</th><th>Peran</th><th>Judul</th><th>Klaster</th><th>Ketua</th><th>Dana (Rp)</th><th>Tahap</th></tr></thead><tbody>' + d.rows.map(baris).join('') + '</tbody></table></div>' :
+        '<div class="kosong">Belum ada penelitian tercatat.</div>') + kem +
+      '<p class="muted" style="margin:0;font-size:13px">Data anggota tersedia untuk tahun yang punya data konfirmasi. Tahun tanpa data anggota hanya mencatat peran sebagai ketua.</p>');
+  }).catch(gagal);
+}
+function putuskanRw(fn, kunci, jenis, id) {
+  run(fn, kunci, jenis, id).then(function () { toast(fn === 'tautkanAnggota' ? 'Ditautkan sebagai anggota.' : 'Ditandai bukan orang yang sama.'); riwayatDetail(kunci); if (S.view === 'riwayat') muatRw(); }).catch(gagal);
+}
+
+/* =================== ADMIN: PENGGUNA & LOG =================== */
+VIEWS.pengguna = function () {
+  S.f.pgn = S.f.pgn || 'pengguna';
+  setMain('<div class="tabs"><button class="tab' + (S.f.pgn === 'pengguna' ? ' aktif' : '') + '" onclick="S.f.pgn=\'pengguna\';VIEWS.pengguna()">Pengguna</button><button class="tab' + (S.f.pgn === 'log' ? ' aktif' : '') + '" onclick="S.f.pgn=\'log\';VIEWS.pengguna()">Log aktivitas</button></div><div id="usr" class="card"><div class="loading">Memuat…</div></div>');
+  if (S.f.pgn === 'log') {
+    run('daftarLog', 300).then(function (rows) {
+      $('usr').innerHTML = '<div class="tbl-wrap"><table class="t" style="min-width:800px"><thead><tr><th>Waktu</th><th>Email</th><th>Aksi</th><th>Tabel</th><th>Kunci</th><th>Ringkasan</th></tr></thead><tbody>' + rows.map(function (l) { return '<tr><td style="white-space:nowrap">' + h(l.Waktu) + '</td><td>' + h(l.Email) + '</td><td>' + h(l.Aksi) + '</td><td>' + h(l.Tabel) + '</td><td>' + h(l.Kunci) + '</td><td>' + h(l.Ringkasan) + '</td></tr>'; }).join('') + '</tbody></table></div>';
+    }).catch(gagal);
+    return;
+  }
+  run('daftarPengguna').then(function (rows) {
+    $('usr').innerHTML = '<div class="bar"><label class="f grow">Email @ar-raniry.ac.id<input class="i" id="ue"></label><label class="f">Nama<input class="i" id="un"></label>' +
+      '<label class="f">Peran<select class="i" id="ur">' + opsi(['Admin', 'Peneliti', 'Super Admin']) + '</select></label><label class="f">NIDN (peneliti)<input class="i" id="ui"></label><button class="btn primer" onclick="tambahUser()">Simpan Pengguna</button></div>' +
+      '<div class="tbl-wrap"><table class="t"><thead><tr><th>Email</th><th>Nama</th><th>Peran</th><th>NIDN</th><th>Aktif</th><th>Login terakhir</th><th></th></tr></thead><tbody>' + rows.map(function (u, i) {
+        return '<tr><td>' + h(u.Email) + '</td><td>' + h(u.Nama) + '</td><td>' + h(u.Peran) + '</td><td>' + h(u.NIDN) + '</td><td>' + h(u.Aktif) + '</td><td>' + h(u.Login_Terakhir) + '</td><td>' +
+          (u.Email !== 'puslit@ar-raniry.ac.id' ? '<button class="btn kecil" onclick="aktifUser(' + i + ')">' + (u.Aktif === 'YA' ? 'Nonaktifkan' : 'Aktifkan') + '</button>' : '') + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+    S.users = rows;
+  }).catch(gagal);
+};
+function tambahUser() { run('simpanPengguna', { Email: $('ue').value, Nama: $('un').value, Peran: $('ur').value, NIDN: $('ui').value, Aktif: 'YA' }).then(function () { toast('Tersimpan.'); VIEWS.pengguna(); }).catch(gagal); }
+function aktifUser(i) { var u = S.users[i]; run('simpanPengguna', Object.assign({}, u, { Aktif: u.Aktif === 'YA' ? 'TIDAK' : 'YA' })).then(VIEWS.pengguna).catch(gagal); }
+
+/* =================== ADMIN: PENGATURAN =================== */
+var FIELD_TAHUN = [['Tahun', 'Tahun anggaran'], ['Aktif', 'Tahun aktif (untuk pengajuan baru)', 'yn'], ['Nomor_DIPA', 'Nomor DIPA'], ['Tanggal_DIPA', 'Tanggal DIPA (lengkap, contoh 1 Desember 2025)'],
+  ['No_SK_Rektor', 'No. SK Rektor'], ['Tanggal_SK', 'Tanggal SK', 'date'], ['Format_No_Kontrak', 'Format No. Kontrak (contoh /PPK-UIN/PUSLIT/V/)'], ['Persen_Tahap1', '% Tahap 1'], ['Persen_Tahap2', '% Tahap 2'],
+  ['Jumlah_Tahap_BAP', 'Jumlah tahap BAP (1/2)'], ['Tgl_Kontrak', 'Tgl. Kontrak', 'date'], ['Tgl_BAPP', 'Tgl. BAPP', 'date'], ['Tgl_BAP', 'Tgl. BAP', 'date'], ['Tgl_Pernyataan', 'Tgl. Pernyataan', 'date'],
+  ['Tgl_SPTJB', 'Tgl. SPTJB', 'date'], ['Tgl_SPTJM', 'Tgl. SPTJM', 'date'], ['Tgl_BAST', 'Tgl. BAST', 'date'], ['Tanggal_Pelaksanaan', 'Masa pelaksanaan (contoh 20 Mei s.d 30 November)'],
+  ['Lama_Waktu_Pelaksanaan', 'Lama pelaksanaan (contoh 6 (Enam))'], ['Unggah_Lap_Antara', 'Batas Laporan Antara', 'date'], ['Unggah_Lap_Hasil', 'Batas Laporan Hasil', 'date'],
+  ['Unggah_Revisi_Lap_Hasil', 'Batas Revisi Laporan Hasil', 'date'], ['Penyerahan_Lap_Hasil_Cetak', 'Batas Penyerahan Laporan Cetak', 'date']];
+VIEWS.pengaturan = function () {
+  S.f.set = S.f.set || 'tahun';
+  var tabs = [['tahun', 'Tahun Anggaran'], ['klaster', 'Klaster & Dana'], ['ttd', 'Master Penandatangan'], ['app', 'Aplikasi & Google Form']];
+  setMain('<div class="tabs">' + tabs.map(function (t) { return '<button class="tab' + (S.f.set === t[0] ? ' aktif' : '') + '" onclick="S.f.set=\'' + t[0] + '\';VIEWS.pengaturan()">' + t[1] + '</button>'; }).join('') + '</div><div id="setv" class="card"><div class="loading">Memuat…</div></div>');
+  run('dataPengaturan').then(function (d) {
+    S.set = d;
+    if (S.f.set === 'tahun') {
+      $('setv').innerHTML = '<div class="bar"><label class="f">Pilih tahun<select class="i" id="sy" onchange="formTahun(this.value)">' + opsi(d.tahun.map(function (t) { return t.Tahun; }), '', 'Tahun baru…') + '</select></label></div><div id="fth"></div>';
+      formTahun(d.tahun.length ? d.tahun[0].Tahun : '');
+      if (d.tahun.length) $('sy').value = d.tahun[0].Tahun;
+    } else if (S.f.set === 'klaster') {
+      $('setv').innerHTML = '<div class="bar"><button class="btn primer" onclick="formKlaster({})">+ Tambah Klaster</button></div><div class="tbl-wrap"><table class="t" style="min-width:800px"><thead><tr><th>Tahun</th><th>Klaster</th><th>Kelompok (rekap)</th><th>Jenis</th><th>Dana (Rp)</th><th>Aktif</th><th></th></tr></thead><tbody>' +
+        d.klaster.sort(function (a, b) { return String(b.Tahun).localeCompare(String(a.Tahun)); }).map(function (k, i) { return '<tr><td>' + h(k.Tahun) + '</td><td>' + h(k.Nama_Klaster) + '</td><td>' + h(k.Kelompok) + '</td><td>' + h(k.Jenis) + '</td><td>' + rp(k.Dana) + '</td><td>' + h(k.Aktif) + '</td><td><button class="btn kecil" onclick="formKlaster(S.set.klaster[' + i + '])">Ubah</button></td></tr>'; }).join('') + '</tbody></table></div>';
+    } else if (S.f.set === 'ttd') {
+      $('setv').innerHTML = '<p class="muted" style="margin-top:0">Hanya penandatangan aktif yang bisa dipilih saat membuat surat. PPK dipilih per tahun di Pengaturan Tahun.</p><div class="bar"><button class="btn primer" onclick="formTtd({})">+ Tambah Penandatangan</button></div><div class="tbl-wrap"><table class="t"><thead><tr><th>Nama</th><th>NIP</th><th>Pangkat/Gol.</th><th>Jabatan</th><th>Peran</th><th>Aktif</th><th></th></tr></thead><tbody>' +
+        d.ttd.map(function (t, i) { return '<tr><td><b>' + h(t.Nama) + '</b></td><td>' + h(t.NIP) + '</td><td>' + h(t.Pangkat_Golongan) + '</td><td>' + h(t.Jabatan) + '</td><td>' + h(t.Peran) + '</td><td>' + (t.Aktif === 'YA' ? '<span class="st ok">Aktif</span>' : '<span class="st abu">Nonaktif</span>') + '</td><td><button class="btn kecil" onclick="formTtd(S.set.ttd[' + i + '])">Ubah</button></td></tr>'; }).join('') + '</tbody></table></div>';
+    } else {
+      $('setv').innerHTML = '<div class="tbl-wrap"><table class="t"><thead><tr><th>Pengaturan</th><th>Nilai</th><th></th></tr></thead><tbody>' + d.app.map(function (a, i) {
+        var link = /_URL$|_EDIT$/.test(a.Kunci) && a.Nilai ? ' <a target="_blank" href="' + h(a.Nilai) + '">buka</a>' : '';
+        return '<tr><td><b>' + h(a.Kunci) + '</b><br><span class="muted">' + h(a.Keterangan) + '</span></td><td><input class="i" id="ap' + i + '" value="' + h(a.Nilai) + '" style="min-width:320px">' + link + '</td><td><button class="btn kecil" onclick="run(\'simpanPengaturanApp\',S.set.app[' + i + '].Kunci,$(\'ap' + i + '\').value).then(function(){toast(\'Tersimpan.\')}).catch(gagal)">Simpan</button></td></tr>';
+      }).join('') + '<tr><td><b>KOP_ALAMAT</b><br><span class="muted">Alamat di kop surat (opsional)</span></td><td><input class="i" id="apk" style="min-width:320px"></td><td><button class="btn kecil" onclick="run(\'simpanPengaturanApp\',\'KOP_ALAMAT\',$(\'apk\').value).then(function(){toast(\'Tersimpan.\')}).catch(gagal)">Simpan</button></td></tr></tbody></table></div>' +
+        '<div class="note" style="margin-top:14px"><b>Pertanyaan upload yang perlu ditambahkan manual di setiap Google Form</b> (buka link FORM_..._EDIT, tambah pertanyaan tipe "Upload file" dengan judul persis):<br>' +
+        Object.keys(d.upload).filter(function (k) { return d.upload[k].length; }).map(function (k) { return '<b>' + h(d.formJenis[k]) + ':</b> ' + d.upload[k].map(h).join(' · '); }).join('<br>') + '</div>';
+      var ka = d.app.filter(function (a) { return a.Kunci === 'KOP_ALAMAT'; })[0];
+      if (ka) { $('apk').closest('tr').remove(); }
+    }
+  }).catch(gagal);
+};
+function formTahun(t) {
+  var o = S.set.tahun.filter(function (x) { return String(x.Tahun) === String(t); })[0] || { Persen_Tahap1: 70, Persen_Tahap2: 30, Jumlah_Tahap_BAP: 1, Aktif: 'TIDAK', Format_No_Kontrak: '/PPK-UIN/PUSLIT/V/' };
+  var ppk = S.set.ttd.filter(function (x) { return x.Peran === 'PPK'; });
+  $('fth').innerHTML = '<div class="form-grid" id="ftahun">' + FIELD_TAHUN.map(function (f) { return inputField(f, o[f[0]]); }).join('') +
+    '<label class="f">PPK tahun ini<select class="i" data-k="PPK_ID"><option value="">Pilih PPK</option>' + ppk.map(function (p) { return '<option value="' + p.ID + '"' + (p.ID === o.PPK_ID ? ' selected' : '') + '>' + h(p.Nama) + '</option>'; }).join('') + '</select></label></div>' +
+    '<div style="margin-top:14px"><button class="btn primer" onclick="run(\'simpanPengaturanTahun\',collect($(\'ftahun\'))).then(function(){toast(\'Tersimpan.\');VIEWS.pengaturan()}).catch(gagal)">Simpan Pengaturan Tahun</button></div>';
+}
+function formKlaster(k) {
+  bukaModal(k.ID ? 'Ubah Klaster' : 'Tambah Klaster', '<div class="form-grid" id="fkl">' + [['Tahun', 'Tahun'], ['Nama_Klaster', 'Nama klaster (persis seperti di SK)'], ['Kelompok', 'Kelompok baku untuk rekap'], ['Jenis', 'Jenis (Penelitian/Pengabdian/Publikasi)'], ['Dana', 'Dana (Rp)'], ['Aktif', 'Aktif', 'yn']].map(function (f) { return inputField(f, k[f[0]]); }).join('') +
+    '</div><button class="btn primer" onclick="var o=collect($(\'fkl\'));o.ID=\'' + (k.ID || '') + '\';run(\'simpanKlaster\',o).then(function(){toast(\'Tersimpan.\');tutupModal();VIEWS.pengaturan()}).catch(gagal)">Simpan</button>');
+}
+function formTtd(t) {
+  bukaModal(t.ID ? 'Ubah Penandatangan' : 'Tambah Penandatangan', '<div class="form-grid" id="fttd">' + [['Nama', 'Nama & gelar'], ['NIP', 'NIP'], ['Pangkat_Golongan', 'Pangkat/Golongan, contoh Pembina (IV/a)'], ['Jabatan', 'Jabatan (tercetak di surat)']].map(function (f) { return inputField(f, t[f[0]]); }).join('') +
+    '<label class="f">Peran<select class="i" data-k="Peran">' + opsi(S.init.ref['Peran Penandatangan'] || ['PPK', 'Kepala Puslitpen', 'Ketua LP2M'], t.Peran) + '</select></label>' + inputField(['Aktif', 'Aktif', 'yn'], t.Aktif) +
+    '</div><button class="btn primer" onclick="var o=collect($(\'fttd\'));o.ID=\'' + (t.ID || '') + '\';run(\'simpanPenandatangan\',o).then(function(){toast(\'Tersimpan.\');tutupModal();VIEWS.pengaturan()}).catch(gagal)">Simpan</button>');
+}
+
+/* =================== PENELITI =================== */
+function dataPeneliti(paksa) {
+  if (S.pd && !paksa) return Promise.resolve(S.pd);
+  return run('berandaPeneliti').then(function (d) { S.pd = d; return d; });
+}
+var LABEL_TAHAP = ['Proposal', 'Lulus seleksi', 'Kontrak', 'Pelaksanaan', 'Output', 'Outcome', 'Selesai'];
+function track(tahap) {
+  var i = LABEL_TAHAP.indexOf(tahap);
+  return '<div class="track">' + LABEL_TAHAP.map(function (l, j) { return '<div class="' + (j < i ? 'done' : j === i ? 'now' : '') + '"><i></i>' + l + '</div>'; }).join('') + '</div>';
+}
+VIEWS.pberanda = function () {
+  loading();
+  dataPeneliti(true).then(function (d) {
+    var p = d.penelitian[0];
+    var tolak = d.pengajuan.filter(function (g) { return g.Status === 'Ditolak'; });
+    setMain('<div class="stack"><p class="muted" style="margin:0">Assalamu\'alaikum, ' + h(d.user.nama) + '.</p><div class="grid">' +
+      statCard('Penelitian saya', d.penelitian.length + (d.anggotaDari || []).length, d.penelitian.length + ' ketua · ' + (d.anggotaDari || []).length + ' anggota', "buka('ppenelitian')") +
+      statCard('Pengajuan diproses', d.pengajuan.filter(function (g) { return g.Status === 'Menunggu'; }).length, 'menunggu verifikasi', "buka('priwayat')") +
+      statCard('Dokumen terbit', d.dokumen.length, 'siap diunduh PDF', "buka('priwayat')") +
+      statCard('Luaran terverifikasi', d.luaran.filter(function (l) { return l.Terverifikasi === 'YA'; }).length, d.luaran.filter(function (l) { return l.Publik === 'YA'; }).length + ' tampil di portal publik', "buka('pluaran')") + '</div>' +
+      (p ? '<div class="card"><h2 class="sec">Penelitian terbaru</h2><b>' + h(p.Revisi_Judul || p.Judul) + '</b><p class="muted">' + h(p.Tahun) + ' · ' + h(p.Klaster) + ' · Rp ' + h(p.Jumlah_Biaya) + '</p>' + track(p.Tahap) + '</div>' :
+        '<div class="kosong">Belum ada penelitian yang tercatat atas NIDN Anda.</div>') +
+      (tolak.length ? '<div class="card"><h2 class="sec">Perlu diperbaiki</h2>' + tolak.map(function (g) { return '<div class="note err" style="margin-bottom:8px"><b>' + h(g.Jenis) + ' ditolak.</b> Alasan: ' + h(g.Alasan) + '</div>'; }).join('') + '</div>' : '') + '</div>');
+  }).catch(gagal);
+};
+VIEWS.ppenelitian = function () {
+  loading();
+  dataPeneliti().then(function (d) {
+    var ang = d.anggotaDari || [];
+    var tab = S.f.ppTab || 'ketua';
+    var kartuKetua = function (p) {
+      return '<div class="card" style="margin-bottom:12px"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px"><span class="st abu">' + h(p.Tahun) + '</span><span class="st ok">Ketua</span><span class="st info">' + h(p.Klaster) + '</span></div><b>' + h(p.Revisi_Judul || p.Judul) + '</b><p class="muted">No. Registrasi ' + h(p.No_Registrasi) + ' · Rp ' + h(p.Jumlah_Biaya) + (p.No_Kontrak ? ' · Kontrak No. ' + h(p.No_Kontrak) : '') + '</p>' + track(p.Tahap) +
+        '<div style="margin-top:10px"><button class="btn kecil" onclick="detailPen(\'' + p.ID + '\')">Lihat detail</button></div></div>';
+    };
+    var kartuAnggota = function (r) {
+      return '<div class="card" style="margin-bottom:12px"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px"><span class="st abu">' + h(r.Tahun) + '</span><span class="st info">Anggota</span><span class="st abu">' + h(r.Klaster) + '</span></div><b>' + h(r.Judul) + '</b><p class="muted">Ketua: ' + h(r.Ketua) + ' · No. Registrasi ' + h(r.No_Registrasi) + '</p>' + track(r.Tahap) + '</div>';
+    };
+    setMain('<div class="tabs"><button class="tab' + (tab === 'ketua' ? ' aktif' : '') + '" onclick="S.f.ppTab=\'ketua\';VIEWS.ppenelitian()">Sebagai Ketua (' + d.penelitian.length + ')</button>' +
+      '<button class="tab' + (tab === 'anggota' ? ' aktif' : '') + '" onclick="S.f.ppTab=\'anggota\';VIEWS.ppenelitian()">Sebagai Anggota (' + ang.length + ')</button></div>' +
+      '<div class="card"><div class="bar" style="justify-content:space-between"><span class="muted">' + (tab === 'ketua' ? d.penelitian.length + ' penelitian sebagai ketua' : ang.length + ' penelitian sebagai anggota') + '</span><div style="display:flex;gap:8px">' + tombolUnduh('riwayat_saya', '{}') + '</div></div>' +
+      (tab === 'ketua' ? (d.penelitian.length ? d.penelitian.map(kartuKetua).join('') : '<div class="kosong">Belum ada penelitian sebagai ketua.</div>') :
+        (ang.length ? ang.map(kartuAnggota).join('') : '<div class="kosong">Belum ada penelitian yang mencatat Anda sebagai anggota. Bila ada yang terlewat, hubungi Admin Puslitpen.</div>')) + '</div>');
+  }).catch(gagal);
+};
+function pilihReg(d) {
+  return '<label class="f" style="max-width:520px">Untuk penelitian<select class="i" id="preg">' + d.penelitian.map(function (p) { return '<option value="' + h(p.No_Registrasi) + '">' + h(p.Tahun + ' · ' + (p.Revisi_Judul || p.Judul).substring(0, 70)) + '</option>'; }).join('') + '<option value="">(belum ada di daftar / isi manual)</option></select></label>';
+}
+function bukaForm(jenis) {
+  var reg = ada('preg') ? $('preg').value : '';
+  toast('Membuka Google Form…');
+  run('linkForm', jenis, reg).then(function (u) { if (u) window.open(u, '_blank'); else toast('Form belum tersedia. Hubungi Admin.', true); }).catch(gagal);
+}
+function kartuForm(jenis, judul, ket) {
+  return '<button class="card lift link-card" style="text-align:left;cursor:pointer" onclick="bukaForm(\'' + jenis + '\')"><strong>' + judul + '</strong><span class="muted">' + ket + '</span><span style="color:var(--aksen);font-weight:600;font-size:13px">Isi form →</span></button>';
+}
+VIEWS.pajukan = function () {
+  loading();
+  dataPeneliti().then(function (d) {
+    setMain('<div class="stack"><p class="muted" style="margin:0">Pilih penelitian, lalu pilih layanan. Isian Google Form langsung masuk ke database Puslitpen untuk diverifikasi.</p>' + pilihReg(d) + '<div class="grid">' +
+      kartuForm('izin', 'Surat Izin Penelitian', 'Untuk izin ke instansi atau lokasi penelitian') + kartuForm('tugas', 'Surat Tugas Penelitian', 'Untuk ketua dan anggota tim') +
+      kartuForm('kelulusan', 'Konfirmasi Kelulusan', 'Konfirmasi sebagai penerima bantuan beserta data rekening dan tim') + '</div></div>');
+  }).catch(gagal);
+};
+VIEWS.pluaran = function () {
+  loading();
+  dataPeneliti().then(function (d) {
+    setMain('<div class="stack">' + pilihReg(d) + '<div class="grid">' + kartuForm('output', 'Serahkan Output', 'Logbook, laporan lengkap, ringkasan eksekutif, policy brief, draf artikel') +
+      kartuForm('outcome', 'Serahkan Outcome', 'Artikel terbit, HKI, buku ber-ISBN, bukti pemanfaatan hasil') + '</div>' +
+      '<div class="card"><h2 class="sec">Luaran yang sudah diserahkan</h2>' + (d.luaran.length ? '<table class="t"><tbody>' + d.luaran.map(function (l) {
+        return '<tr><td><b>' + h(l.Judul) + '</b><br><span class="muted">' + h(l.Kategori + ' · ' + l.Jenis + ' · ' + l.Tahun) + '</span></td><td>' + (l.Publik === 'YA' ? '<span class="st pub">Publik</span>' : l.Terverifikasi === 'YA' ? '<span class="st ok">Terverifikasi</span>' : '<span class="st warn">Menunggu</span>') + '</td></tr>';
+      }).join('') + '</tbody></table>' : '<p class="muted">Belum ada luaran.</p>') + '</div></div>');
+  }).catch(gagal);
+};
+VIEWS.priwayat = function () {
+  loading();
+  dataPeneliti(true).then(function (d) {
+    setMain('<div class="stack"><div class="card"><h2 class="sec">Dokumen saya</h2>' + (d.dokumen.length ? d.dokumen.map(function (x) { return '<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #EEF1EC"><span>' + h(x.nama) + '</span><a class="btn kecil" target="_blank" href="' + x.url + '">Unduh PDF</a></div>'; }).join('') : '<p class="muted">Belum ada dokumen terbit.</p>') + '</div>' +
+      '<div class="card"><h2 class="sec">Riwayat pengajuan</h2>' + (d.pengajuan.length ? '<div class="tbl-wrap"><table class="t" style="min-width:600px"><thead><tr><th>Jenis</th><th>Tanggal</th><th>Status</th><th>Dokumen</th></tr></thead><tbody>' + d.pengajuan.map(function (g) {
+        return '<tr><td><b>' + h(g.Jenis) + '</b>' + (g.Alasan ? '<div style="color:var(--err);font-size:13px;margin-top:4px">Alasan: ' + h(g.Alasan) + '</div>' : '') + '</td><td style="white-space:nowrap">' + h(g.Waktu) + '</td><td>' + st(g.Status) + '</td><td>' +
+          (g.pdf ? '<a class="btn kecil" target="_blank" href="' + g.pdf + '">Unduh PDF</a>' : g.Status === 'Ditolak' ? '<button class="btn kecil" onclick="bukaFormUlang(\'' + g.jenisKey + '\',\'' + h(g.No_Registrasi) + '\')">Ajukan ulang →</button>' : '<span class="muted">Belum terbit</span>') + '</td></tr>';
+      }).join('') + '</tbody></table></div>' : '<p class="muted">Belum ada pengajuan.</p>') + '</div></div>');
+  }).catch(gagal);
+};
+function bukaFormUlang(jenis, reg) { run('linkForm', jenis, reg).then(function (u) { window.open(u, '_blank'); }).catch(gagal); }
+VIEWS.pprofil = function () {
+  loading();
+  run('profilSaya').then(function (m) {
+    S.profil = m;
+    setMain('<div class="card" style="max-width:900px;display:block">' + formProfilHtml(m) +
+      '<div style="margin-top:14px"><button class="btn primer" id="prof-btn" onclick="simpanProfil(VIEWS.pprofil)">Simpan Profil</button></div></div>');
+  }).catch(gagal);
+};

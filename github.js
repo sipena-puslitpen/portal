@@ -1,0 +1,136 @@
+/* =========================================================
+   SIPENA di GitHub Pages · penghubung ke server Apps Script
+   File ini dimuat SETELAH sipena.js dan mengganti cara memanggil server
+   (google.script.run diganti fetch) serta cara masuk (Masuk dengan Google).
+   ========================================================= */
+(function () {
+  var CFG = window.SIPENA_CFG || {};
+  S.token = '';
+  S.emailGoogle = '';
+  var gisSiap = false;
+
+  /* ---------- panggil server ---------- */
+  function api(fn, args) {
+    if (!CFG.API_URL || CFG.API_URL.indexOf('https://script.google.com/') !== 0) {
+      return Promise.reject(new Error('Alamat server (API_URL) di config.js belum diisi.'));
+    }
+    return fetch(CFG.API_URL, {
+      method: 'POST',
+      body: JSON.stringify({ fn: fn, args: args || [], t: S.token || '' }),
+      credentials: 'omit',
+      redirect: 'follow'
+    }).catch(function () {
+      throw new Error('Tidak dapat terhubung ke server SIPENA. Periksa internet Anda, lalu coba lagi.');
+    }).then(function (r) { return r.text(); }).then(function (tx) {
+      var j;
+      try { j = JSON.parse(tx); } catch (e) { throw new Error('Jawaban server tidak terbaca. Periksa API_URL di config.js dan akses deploy ("Anyone").'); }
+      if (j.ok) {
+        if (fn === 'initApp' && j.data) { j.data.portalUrl = './'; if (!j.data.logo) j.data.logo = 'logo.png'; }
+        return j.data;
+      }
+      if (j.kode === 'KUNCI') { S.token = ''; S.init = null; halamanGoogle(j.error); }
+      var err = new Error(j.error || 'Terjadi kesalahan.');
+      err.kode = j.kode || '';
+      throw err;
+    });
+  }
+  window.api = api;
+  window.run = function (fn) { return api(fn, Array.prototype.slice.call(arguments, 1)); };
+
+  /* ---------- buka berkas Google Drive dengan akun yang sedang masuk SIPENA ---------- */
+  var RE_GOOGLE = /^https:\/\/(drive|docs)\.google\.com\//;
+  function denganAkun(u) {
+    u = String(u || '');
+    if (S.emailGoogle && RE_GOOGLE.test(u) && !/[?&]authuser=/.test(u)) {
+      u += (u.indexOf('?') >= 0 ? '&' : '?') + 'authuser=' + encodeURIComponent(S.emailGoogle);
+    }
+    return u;
+  }
+  var bukaAsli = window.open;
+  window.open = function (u, target, fitur) {
+    var url = denganAkun(u);
+    var w = bukaAsli.call(window, url, target, fitur);
+    if (!w && url) {
+      bukaModal('File siap', '<p style="margin:0">Browser menahan jendela baru. Klik tombol di bawah untuk membuka file.</p>' +
+        '<a class="btn primer" target="_blank" rel="noopener" href="' + h(url) + '" onclick="tutupModal()">Buka file</a>');
+    }
+    return w;
+  };
+  document.addEventListener('click', function (ev) {
+    var a = ev.target && ev.target.closest ? ev.target.closest('a[href]') : null;
+    if (a && RE_GOOGLE.test(a.href)) a.href = denganAkun(a.href);
+  }, true);
+
+  /* ---------- halaman masuk dengan Google ---------- */
+  function tungguGis(cb) {
+    var n = 0;
+    (function cek() {
+      if (window.google && google.accounts && google.accounts.id) return cb();
+      if (++n > 150) return cb(new Error('gis'));
+      setTimeout(cek, 100);
+    })();
+  }
+
+  window.halamanGoogle = function (pesanGagal, pesanOk) {
+    kartuMasuk({ logo: 'logo.png', portalUrl: './' },
+      (pesanOk ? '<div class="lg-ok">✓ ' + h(pesanOk) + '</div>' : '') +
+      '<p class="lg-eye">MASUK KE SIPENA</p><h2>Selamat datang</h2>' +
+      '<p class="lg-sub">Masuk dengan akun Google kampus <span style="white-space:nowrap">(@ar-raniry.ac.id)</span> untuk melanjutkan.</p>' +
+      '<div id="g-btn" class="g-btn"><span class="lg-sub">Memuat tombol Google…</span></div>' +
+      '<div id="t-err" class="lg-err"' + (pesanGagal ? ' style="display:block"' : '') + '>' + h(pesanGagal || '') + '</div>' +
+      '<p class="lg-catatan">🔒 Hanya akun @ar-raniry.ac.id. Akun Google lain di browser ini tidak terganggu, dan keluar dari SIPENA tidak mengeluarkan akun Google Anda.</p>');
+    tungguGis(function (e) {
+      if (!ada('g-btn')) return;
+      if (e) { $('g-btn').innerHTML = '<div class="lg-err" style="display:block">Tombol Google tidak termuat. Periksa internet, lalu muat ulang halaman.</div>'; return; }
+      if (!gisSiap) {
+        google.accounts.id.initialize({
+          client_id: CFG.CLIENT_ID, callback: terimaGoogle, auto_select: false,
+          cancel_on_tap_outside: true, hd: 'ar-raniry.ac.id', ux_mode: 'popup', context: 'signin'
+        });
+        gisSiap = true;
+      }
+      $('g-btn').innerHTML = '';
+      google.accounts.id.renderButton($('g-btn'), {
+        type: 'standard', theme: 'filled_blue', size: 'large', text: 'signin_with',
+        shape: 'pill', logo_alignment: 'left', width: 300, locale: 'id'
+      });
+    });
+  };
+
+  function terimaGoogle(resp) {
+    if (ada('g-btn')) $('g-btn').innerHTML = '<span class="lg-sub">Memeriksa akun…</span>';
+    api('_masukGoogle', [resp && resp.credential]).then(function (r) {
+      S.token = r.t; S.emailGoogle = r.email;
+      mulaiAsli(false);
+    }).catch(function (e) { halamanGoogle((e && e.message) || String(e)); });
+  }
+  window.terimaGoogle = terimaGoogle;
+
+  /* ---------- ganti alur bawaan ---------- */
+  var mulaiAsli = window.mulai;
+  window.mulai = function (lanjut) {
+    if (!S.token) return halamanGoogle();
+    return mulaiAsli(lanjut);
+  };
+
+  // "Gunakan akun Google lain" → kembali ke tombol Masuk dengan Google
+  window.urlGantiAkun = function () { return 'javascript:gantiAkun()'; };
+  window.gantiAkun = function () {
+    var selesai = function () {
+      S.token = ''; S.emailGoogle = ''; S.init = null;
+      try { google.accounts.id.disableAutoSelect(); } catch (e) { }
+      halamanGoogle();
+    };
+    if (S.token) api('keluarSipena', []).then(selesai, selesai); else selesai();
+  };
+
+  // Keluar dari SIPENA saja (akun Google tetap login)
+  window.keluarSipena = function () {
+    var selesai = function () {
+      S.token = ''; S.emailGoogle = ''; S.init = null; S.view = '';
+      try { google.accounts.id.disableAutoSelect(); } catch (e) { }
+      halamanGoogle('', 'Anda sudah keluar dari SIPENA. Akun Google Anda tetap login.');
+    };
+    api('keluarSipena', []).then(selesai, selesai);
+  };
+})();
