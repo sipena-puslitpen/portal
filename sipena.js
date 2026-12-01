@@ -1,4 +1,4 @@
-/* SIPENA v1.7 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.7.2 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -52,6 +52,7 @@ function mulai(lanjut) {
   run('initApp', { lanjut: !!lanjut }).then(function (d) {
     S.init = d;
     var p = d.user.peran;
+    S.mode = '';
     if (p === 'Super Admin' || p === 'Admin') { tataLetak(MENU_ADMIN, 'MENU ADMIN'); buka('beranda'); }
     else if (p === 'Peneliti') { tataLetak(MENU_PENELITI, 'MENU PENELITI'); buka('pberanda'); }
     else if (p === 'Lengkapi') halamanLengkapi(d);
@@ -72,14 +73,22 @@ function tataLetak(menu, label) {
     '<div class="brand">' + (d.logo ? '<img src="' + d.logo + '" alt="Logo UIN Ar-Raniry">' : '') +
     '<div><strong>' + h(d.appName) + '</strong><span>' + h(d.appSub) + '</span></div></div>' +
     '<span class="label">' + label + '</span><div id="menu"></div>' +
-    '<div class="side-foot"><div><strong style="color:#fff">' + h(d.user.nama || '') + '</strong><br><span style="color:#C9DCCF">' + h(d.user.email) + '</span><br><span style="color:#C9DCCF">' + h(d.user.peran) + '</span></div>' +
+    '<div class="side-foot"><div><strong style="color:#fff">' + h(d.user.nama || '') + '</strong><br><span style="color:#C9DCCF">' + h(d.user.email) + '</span><br><span style="color:#C9DCCF">' + h(S.mode === 'peneliti' ? 'Peneliti · mode admin' : d.user.peran) + '</span></div>' +
+    (d.bisaPeneliti ? '<button class="mode-btn" onclick="gantiMode()">⇄ ' + (S.mode === 'peneliti' ? 'Kembali ke Dasbor Admin' : 'Beralih ke Dasbor Peneliti') + '</button>' : '') +
     (d.portalUrl ? '<a href="' + h(d.portalUrl) + '" target="_blank">Buka Portal Publik →</a>' : '') +
     '<button class="keluar-btn" onclick="keluarSipena()">⎋ Keluar dari SIPENA</button></div></nav>' +
-    '<main class="main"><div class="top"><div style="display:flex;gap:12px;align-items:center"><button class="burger" onclick="$(\'side\').classList.toggle(\'open\')" aria-label="Buka menu">☰</button>' +
-    '<div><div class="kecil">SIPENA · PUSLITPEN LP2M UIN AR-RANIRY</div><h1 id="judul"></h1></div></div><div id="top-kanan"></div></div><div id="view"></div></main></div>';
+    '<main class="main"><div class="top"><div class="top-kiri" style="display:flex;gap:12px;align-items:center"><button class="burger" onclick="$(\'side\').classList.toggle(\'open\')" aria-label="Buka menu">☰</button>' +
+    '<div style="min-width:0"><div class="kecil">SIPENA · PUSLITPEN LP2M UIN AR-RANIRY</div><h1 id="judul"></h1></div>' +
+    '<button class="keluar-top" onclick="keluarSipena()" aria-label="Keluar dari SIPENA">⎋ Keluar</button></div><div id="top-kanan"></div></div><div id="view"></div></main></div>';
   gambarMenu();
   var mn = document.querySelector('.main');
   mn.addEventListener('scroll', function () { document.querySelector('.top').classList.toggle('geser', mn.scrollTop > 4); });
+}
+/* Admin yang juga peneliti: beralih Dasbor Admin ⇄ Dasbor Peneliti tanpa masuk ulang */
+function gantiMode() {
+  if (S.mode === 'peneliti') { S.mode = ''; tataLetak(MENU_ADMIN, 'MENU ADMIN'); buka('beranda'); }
+  else { S.mode = 'peneliti'; tataLetak(MENU_PENELITI, 'MENU PENELITI'); buka('pberanda'); }
+  toast(S.mode === 'peneliti' ? 'Anda sekarang di Dasbor Peneliti.' : 'Anda kembali di Dasbor Admin.');
 }
 function gambarMenu() {
   $('menu').innerHTML = S.menu.map(function (m) {
@@ -311,7 +320,7 @@ function detailPen(id) {
   run('detailPenelitian', id).then(function (d) {
     S.detail = d;
     var p = d.p, dk = d.dk || {};
-    var admin = S.init.user.peran !== 'Peneliti';
+    var admin = S.init.user.peran !== 'Peneliti' && S.mode !== 'peneliti';
     $('modal-body').innerHTML =
       '<div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">' + st(p.Tahap) + '<span class="st abu">' + h(p.Tahun) + '</span><span class="st info">' + h(p.Klaster) + '</span></div>' +
       '<h3 style="margin:0 0 4px;font-size:17px">' + h(p.Revisi_Judul || p.Judul) + '</h3><span class="muted">No. Registrasi ' + h(p.No_Registrasi) + '</span></div>' +
