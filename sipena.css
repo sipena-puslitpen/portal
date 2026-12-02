@@ -1,4 +1,4 @@
-/* SIPENA v1.12 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.13 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
 :root{--hijau:#14532D;--hijau2:#0B3B1F;--emas:#F4C27A;--aksen:#B45309;--latar:#F4F6F2;--kartu:#FFFFFF;--garis:#E1E6DF;--garis2:#CBD5CE;
     --teks:#1A2E22;--teks2:#52615A;--teks3:#6A776F;--ok-bg:#DCFCE7;--ok:#166534;--warn-bg:#FEF3C7;--warn:#92400E;--err-bg:#FEE2E2;--err:#991B1B;--info-bg:#DBEAFE;--info:#1E40AF}
   *{box-sizing:border-box}
@@ -170,3 +170,17 @@
 .th-link{color:#15803D;font-weight:600;text-decoration:underline}
 .butir-v{border:1px solid var(--garis);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:#fff}
 .butir-v.ok{border-color:#15803D;background:#F0FAF3}.butir-v.tolak{border-color:#DC2626;background:#FFF6F6}
+.btn-serah{display:inline-flex;align-items:center;gap:12px;padding:14px 22px;border-radius:14px;background:#15803D;color:#fff;border:0;font:inherit;font-size:16px;font-weight:700;cursor:pointer;text-decoration:none;transition:transform .18s ease,box-shadow .18s ease,background .18s ease;line-height:1.25;text-align:left}
+.btn-serah:hover,.btn-serah:focus-visible{transform:translateY(-3px);background:#166534;box-shadow:0 10px 22px rgba(21,128,61,.35);color:#fff}
+.btn-serah.oc{background:#0F5132}.btn-serah.oc:hover{background:#0B3F27}
+.btn-serah small{display:block;font-size:12px;font-weight:500;opacity:.85}
+.btn-serah .ti-ikon{font-style:normal;font-size:20px}.btn-serah .ti-panah{font-style:normal;font-size:18px;transition:transform .18s ease}
+.btn-serah:hover .ti-panah{transform:translateX(5px)}
+.batas-out{border-left:4px solid #D97706;border-radius:0 12px 12px 0;background:#FFFBEB}.batas-out b{color:#92400E}
+.serah-grid .stat.serah{display:flex;flex-direction:column;gap:6px}.serah-grid .val{font-size:26px;font-weight:800;text-decoration:none}
+.pso-baris{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--garis)}
+.saklar{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:14px}.saklar input{display:none}
+.saklar i{width:42px;height:24px;border-radius:12px;background:#CBD5CB;position:relative;transition:background .2s}
+.saklar i::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .2s}
+.saklar input:checked+i{background:#15803D}.saklar input:checked+i::after{left:21px}
+.lagi-baris{text-align:center;padding:10px;color:var(--teks2);font-size:13px}

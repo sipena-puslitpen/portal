@@ -35,7 +35,13 @@
     });
   }
   window.api = api;
-  window.run = function (fn) { return api(fn, Array.prototype.slice.call(arguments, 1)); };
+  // v1.13: data yang sudah dibuka disimpan sementara di browser; setiap perubahan data mengosongkannya
+  var BACA = /^(init|beranda|daftar|detail|riwayat|rekap|info|artikelSaya|statusAmbil|cekKolom|butirPengajuan|link|dataPengaturan|_publik)/;
+  window.run = function (fn) {
+    var p = api(fn, Array.prototype.slice.call(arguments, 1));
+    if (!BACA.test(fn)) p.then(function () { if (window.S) { S.cacheK = {}; S.pd = null; } }, function () { });
+    return p;
+  };
 
   /* ---------- buka berkas Google Drive dengan akun yang sedang masuk SIPENA ---------- */
   var RE_GOOGLE = /^https:\/\/(drive|docs)\.google\.com\//;
@@ -51,11 +57,14 @@
     var url = denganAkun(u);
     var w = bukaAsli.call(window, url, target, fitur);
     if (!w && url) {
-      bukaModal('File siap', '<p style="margin:0">Browser menahan jendela baru. Klik tombol di bawah untuk membuka file.</p>' +
-        '<a class="btn primer" target="_blank" rel="noopener" href="' + h(url) + '" onclick="tutupModal()">Buka file</a>');
+      var lbl = window.__labelBuka || 'Buka file';
+      window.__labelBuka = '';
+      bukaModal(lbl, '<p style="margin:0">Browser menahan tab baru. Klik tombol di bawah untuk melanjutkan.</p>' +
+        '<a class="btn primer" target="_blank" rel="noopener" href="' + h(url) + '" onclick="tutupModal()">' + h(lbl) + '</a>');
     }
     return w;
   };
+  window.denganAkun = denganAkun;
   document.addEventListener('click', function (ev) {
     var a = ev.target && ev.target.closest ? ev.target.closest('a[href]') : null;
     if (a && RE_GOOGLE.test(a.href)) a.href = denganAkun(a.href);
