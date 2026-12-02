@@ -45,6 +45,11 @@
   @media (max-width:860px){.fwrap{grid-template-columns:1fr 1fr}.fbrand{grid-column:1/-1}}
   @media (max-width:700px){.hero h1{font-size:22px}.hero .br{display:none}.hero p{font-size:14px}}
   @media (max-width:420px){.fwrap{grid-template-columns:1fr}}
+.pg-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+.pg-bar select{font:inherit;padding:4px 6px;border-radius:8px;border:1px solid #CFDACF}
+.pg-nav{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:18px 0 6px}
+.pg-no{min-width:38px;height:36px;border-radius:9px;border:1px solid #CFDACF;background:#fff;font:inherit;font-weight:600;cursor:pointer;color:#14532D}
+.pg-no.aktif{background:#15803D;border-color:#15803D;color:#fff}.pg-no:disabled{opacity:.4;cursor:default}.pg-sela{align-self:center;color:#6B7A6B}
 </style>
 </head>
 <body>
@@ -67,9 +72,9 @@
   </div>
   <div class="fbawah"><span>© <span id="thn">2026</span> Pusat Penelitian dan Penerbitan LP2M UIN Ar-Raniry</span><span id="upd"></span></div>
 </footer>
-<script src="config.js?v=1.10"></script>
+<script src="config.js?v=1.11"></script>
 <script>
-var D = null, K = 'penelitian', Y = '', Q = '', SD = '', OPEN = {}, N = 30;
+var D = null, K = 'penelitian', Y = '', Q = '', SD = '', OPEN = {}, HAL = 1, PER = 15;
 var LBL = { penelitian: 'Penelitian', hki: 'HKI', artikel: 'Artikel Jurnal' };
 var SDL = ['DIPA UIN Ar-Raniry', 'DIPA Kemenag Pusat', 'Mandiri', 'Lainnya'];
 document.getElementById('thn').textContent = new Date().getFullYear();
@@ -84,7 +89,7 @@ function muat() {
     .catch(function (e) { document.getElementById('main').innerHTML = '<div class="kosong">Data belum dapat dimuat. Coba muat ulang halaman.<br><small>' + h(e.message || e) + '</small></div>'; });
 }
 muat();
-function pilih(k) { K = k; Y = ''; Q = ''; SD = ''; N = 30; render(); }
+function pilih(k) { K = k; Y = ''; Q = ''; SD = ''; HAL = 1; render(); }
 function kelSD(r) { return SDL.slice(0, 3).indexOf(r.sd) >= 0 ? r.sd : 'Lainnya'; }
 function teks(r) { return [r.j, r.n, (r.ag || []).join(' '), r.pn, r.pc, r.kw, r.f, r.ps, r.nj, r.doi, r.sd].join(' ').toLowerCase(); }
 function saring() {
@@ -98,11 +103,11 @@ function render() {
   var list = D[K];
   var th = {}; list.forEach(function (r) { th[r.t] = (th[r.t] || 0) + 1; });
   var html = '<div class="grid">' + Object.keys(LBL).map(function (k) { return '<button class="stat' + (K === k ? ' aktif' : '') + '" onclick="pilih(\'' + k + '\')"><span>' + LBL[k] + '</span><b>' + D[k].length.toLocaleString('id-ID') + '</b><i>terverifikasi</i></button>'; }).join('') + '</div>' +
-    '<div class="card"><label class="cari"><span style="white-space:nowrap">Cari ' + LBL[K] + '</span><input id="q" value="' + h(Q) + '" placeholder="judul, nama, atau keyword" oninput="Q=this.value;if(Q)Y=\'\';N=30;draw()"></label>' +
-    '<div class="pills"><span class="mut" style="font-weight:600;font-size:13px">Tahun:</span><button class="pill' + (!Y ? ' aktif' : '') + '" onclick="Y=\'\';Q=\'\';N=30;render()">Semua (' + list.length + ')</button>' +
-    Object.keys(th).filter(String).sort().reverse().map(function (t) { return '<button class="pill' + (Y === String(t) ? ' aktif' : '') + '" onclick="Y=\'' + t + '\';Q=\'\';N=30;render()">' + t + ' (' + th[t] + ')</button>'; }).join('') + '</div>' +
+    '<div class="card"><label class="cari"><span style="white-space:nowrap">Cari ' + LBL[K] + '</span><input id="q" value="' + h(Q) + '" placeholder="judul, nama, atau keyword" oninput="Q=this.value;if(Q)Y=\'\';HAL=1;draw()"></label>' +
+    '<div class="pills"><span class="mut" style="font-weight:600;font-size:13px">Tahun:</span><button class="pill' + (!Y ? ' aktif' : '') + '" onclick="Y=\'\';Q=\'\';HAL=1;render()">Semua (' + list.length + ')</button>' +
+    Object.keys(th).filter(String).sort().reverse().map(function (t) { return '<button class="pill' + (Y === String(t) ? ' aktif' : '') + '" onclick="Y=\'' + t + '\';Q=\'\';HAL=1;render()">' + t + ' (' + th[t] + ')</button>'; }).join('') + '</div>' +
     (K === 'penelitian' ? '<div class="pills"><span class="mut" style="font-weight:600;font-size:13px">Sumber dana:</span>' + [''].concat(SDL).map(function (s) {
-      return '<button class="pill' + (SD === s ? ' aktif' : '') + '" onclick="SD=\'' + s + '\';N=30;render()">' + (s || 'Semua') + '</button>'; }).join('') + '</div>' : '') +
+      return '<button class="pill' + (SD === s ? ' aktif' : '') + '" onclick="SD=\'' + s + '\';HAL=1;render()">' + (s || 'Semua') + '</button>'; }).join('') + '</div>' : '') +
     '</div><div id="hasil"></div>';
   document.getElementById('main').innerHTML = html;
   draw();
@@ -117,7 +122,11 @@ function tombolAbs(id, ab, kw) {
 function draw() {
   var rows = saring(), el = document.getElementById('hasil');
   if (!rows.length) { el.innerHTML = '<div class="kosong">Belum ada data untuk pilihan ini.</div>'; return; }
-  el.innerHTML = '<p class="mut">' + rows.length.toLocaleString('id-ID') + ' ' + LBL[K] + ' ditampilkan</p>' + rows.slice(0, N).map(function (r, i) {
+  var hal = Math.max(1, Math.ceil(rows.length / PER)); if (HAL > hal) HAL = hal;
+  var a = (HAL - 1) * PER, b = Math.min(rows.length, a + PER);
+  el.innerHTML = '<div class="pg-bar"><span class="mut">Menampilkan ' + (a + 1).toLocaleString('id-ID') + '–' + b.toLocaleString('id-ID') + ' dari ' + rows.length.toLocaleString('id-ID') + ' ' + LBL[K] + '</span>' +
+    '<label class="mut">Tampilkan <select onchange="PER=+this.value;HAL=1;draw()">' + [15, 20, 50, 100, 200].map(function (x) { return '<option' + (x === PER ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select> per halaman</label></div>' +
+    rows.slice(a, b).map(function (r, i) { i += a;
     var id = (K + '_' + (r.id || r.doi || i)).replace(/[^\w.\/-]/g, '_');
     if (K === 'penelitian') return '<div class="card" style="margin-bottom:14px"><div class="tags"><span class="tag">' + h(r.t) + '</span>' + (r.k ? '<span class="tag b">' + h(r.k) + '</span>' : '') +
       '<span class="tag y">Sumber Dana: ' + d(r.sd) + '</span><span class="tag g">Terverifikasi</span></div><h2>' + h(r.j) + '</h2>' +
@@ -134,8 +143,20 @@ function draw() {
       '<div class="aksi">' + (link ? '<a class="btnk p" target="_blank" rel="noopener" href="' + h(link) + '">Buka artikel ↗</a>' : '') +
       (r.ljr && r.ljr !== link ? '<a class="btnk" target="_blank" rel="noopener" href="' + h(r.ljr) + '">Link jurnal ↗</a>' : '') + (r.fl && r.fl.length ? '<a class="btnk" target="_blank" rel="noopener" href="' + h(r.fl[0]) + '">Full PDF</a>' : '') +
       '</div>' + (r.a || r.kw ? tombolAbs(id, r.a, r.kw) : '') + '</div>';
-  }).join('') + (rows.length > N ? '<div class="lagi"><button class="btnk p" onclick="N+=30;draw()">Tampilkan lebih banyak (' + (rows.length - N).toLocaleString('id-ID') + ' lagi)</button></div>' : '');
+  }).join('') + navHal(hal);
 }
+/* v1.11: nomor halaman ‹ 1 2 3 … 36 › */
+function navHal(hal) {
+  if (hal <= 1) return '';
+  var s = [1], out = '';
+  for (var j = Math.max(2, HAL - 1); j <= Math.min(hal - 1, HAL + 1); j++) s.push(j);
+  s.push(hal);
+  var akhir = 0;
+  s.forEach(function (x) { if (x - akhir > 1) out += '<span class="pg-sela">…</span>'; out += '<button class="pg-no' + (x === HAL ? ' aktif' : '') + '" onclick="keHal(' + x + ')">' + x + '</button>'; akhir = x; });
+  return '<div class="pg-nav"><button class="pg-no" onclick="keHal(' + (HAL - 1) + ')"' + (HAL === 1 ? ' disabled' : '') + ' aria-label="Sebelumnya">‹</button>' + out +
+    '<button class="pg-no" onclick="keHal(' + (HAL + 1) + ')"' + (HAL === hal ? ' disabled' : '') + ' aria-label="Berikutnya">›</button></div>';
+}
+function keHal(x) { HAL = x; draw(); var e = document.getElementById('hasil'); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 </script>
 </body>
 </html>
