@@ -1,4 +1,4 @@
-/* SIPENA v1.11 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.12 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
 :root{--hijau:#14532D;--hijau2:#0B3B1F;--emas:#F4C27A;--aksen:#B45309;--latar:#F4F6F2;--kartu:#FFFFFF;--garis:#E1E6DF;--garis2:#CBD5CE;
     --teks:#1A2E22;--teks2:#52615A;--teks3:#6A776F;--ok-bg:#DCFCE7;--ok:#166534;--warn-bg:#FEF3C7;--warn:#92400E;--err-bg:#FEE2E2;--err:#991B1B;--info-bg:#DBEAFE;--info:#1E40AF}
   *{box-sizing:border-box}
@@ -168,3 +168,5 @@
 .rw-tabel th.tengah,.rw-tabel td.tengah{text-align:center}
 .rw-tabel td.rw-tahun{white-space:normal;line-height:1.7}
 .th-link{color:#15803D;font-weight:600;text-decoration:underline}
+.butir-v{border:1px solid var(--garis);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:#fff}
+.butir-v.ok{border-color:#15803D;background:#F0FAF3}.butir-v.tolak{border-color:#DC2626;background:#FFF6F6}
