@@ -1,4 +1,4 @@
-/* SIPENA v1.13 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.14 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
 :root{--hijau:#14532D;--hijau2:#0B3B1F;--emas:#F4C27A;--aksen:#B45309;--latar:#F4F6F2;--kartu:#FFFFFF;--garis:#E1E6DF;--garis2:#CBD5CE;
     --teks:#1A2E22;--teks2:#52615A;--teks3:#6A776F;--ok-bg:#DCFCE7;--ok:#166534;--warn-bg:#FEF3C7;--warn:#92400E;--err-bg:#FEE2E2;--err:#991B1B;--info-bg:#DBEAFE;--info:#1E40AF}
   *{box-sizing:border-box}
@@ -79,6 +79,18 @@
   .chart{display:flex;align-items:flex-end;gap:10px;height:190px;border-bottom:1px solid var(--garis);padding-top:20px}
   .chart .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;font-size:12px;font-weight:700}
   .chart .b{width:100%;max-width:46px;border-radius:6px 6px 0 0;background:var(--hijau)}
+  /* v1.14: batang grafik beranimasi saat muncul dan saat disorot */
+  .chart .c{position:relative;cursor:pointer}
+  .chart .c>div,.chart .b{transform-origin:bottom;animation:tumbuh .7s cubic-bezier(.2,.8,.2,1) both;transition:transform .25s ease,filter .25s ease}
+  .chart .c:hover>div,.chart .c:hover .b,.chart .c.on>div,.chart .c.on .b{transform:scaleY(1.06) scaleX(1.18);filter:brightness(1.15) saturate(1.1)}
+  .chart .c>span,.chart .c{transition:color .2s}.chart .c:hover{color:var(--hijau)}
+  .chart .c:hover>span{transform:translateY(-5px);display:inline-block;transition:transform .25s}
+  .chart .c[data-tip]:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);background:#14532D;color:#fff;font-size:12px;font-weight:600;padding:6px 10px;border-radius:8px;white-space:nowrap;z-index:5;pointer-events:none}
+  .chart .c:first-child[data-tip]:hover::after{left:0;transform:none}.chart .c:last-child[data-tip]:hover::after{left:auto;right:0;transform:none}
+  @keyframes tumbuh{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+  .hbar .t i{transform-origin:left;animation:tumbuhX .8s cubic-bezier(.2,.8,.2,1) both;transition:filter .2s}.hbar:hover .t i{filter:brightness(1.2)}.hbar:hover b{color:var(--hijau)}
+  @keyframes tumbuhX{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  @media (prefers-reduced-motion:reduce){.chart .c>div,.chart .b,.hbar .t i{animation:none}}
   .chart-x{display:flex;gap:10px;margin-top:6px}.chart-x span{flex:1;text-align:center;font-size:12px;color:var(--teks2)}
   .hbar{display:flex;align-items:center;gap:10px;font-size:13px;margin:8px 0}
   .hbar .n{flex:0 0 190px}.hbar .t{flex:1;height:10px;background:#EEF1EC;border-radius:6px}.hbar .t i{display:block;height:10px;border-radius:6px;background:var(--hijau)}
@@ -111,20 +123,20 @@
   .lg-kiri{background:var(--hijau);color:#E7F2EA;padding:48px 28px;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center}
   .lg-titik{position:absolute;inset:-40px;background-image:radial-gradient(rgba(231,242,234,.16) 1.4px,transparent 1.4px);background-size:22px 22px;animation:lgGeser 18s linear infinite}
   @keyframes lgGeser{to{transform:translate(22px,22px)}}
-  .lg-cincin{position:absolute;left:50%;top:50%;width:320px;height:320px;margin:-160px 0 0 -160px;border-radius:50%;border:1px solid rgba(231,242,234,.16);animation:lgNapas 6s ease-in-out infinite}
-  .lg-cincin.b{width:230px;height:230px;margin:-115px 0 0 -115px;animation-delay:1.5s}
+  .lg-cincin{position:absolute;left:50%;top:50%;width:460px;height:460px;margin:-230px 0 0 -230px;border-radius:50%;border:1px solid rgba(231,242,234,.16);animation:lgNapas 6s ease-in-out infinite}
+  .lg-cincin.b{width:340px;height:340px;margin:-170px 0 0 -170px;animation-delay:1.5s}
   @keyframes lgNapas{50%{transform:scale(1.07);opacity:.5}}
   .lg-atas,.lg-logo,.lg-bawah{position:relative}
-  .lg-atas b{display:block;font-size:32px;font-weight:700;letter-spacing:3px;color:#fff;animation:lgTurun .7s cubic-bezier(.2,.8,.2,1)}
-  .lg-atas small{display:block;font-size:14px;opacity:.85;margin-top:4px;letter-spacing:.4px;animation:lgTurun .9s cubic-bezier(.2,.8,.2,1)}
+  .lg-atas b{display:block;font-size:56px;font-weight:800;letter-spacing:5px;line-height:1.1;color:#fff;animation:lgTurun .7s cubic-bezier(.2,.8,.2,1)}
+  .lg-atas small{display:block;font-size:22px;font-weight:700;opacity:.95;margin-top:8px;letter-spacing:.4px;animation:lgTurun .9s cubic-bezier(.2,.8,.2,1)}
   @keyframes lgTurun{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
-  .lg-logo{width:132px;height:132px;border-radius:32px;background:#F4F8F5;display:flex;align-items:center;justify-content:center;animation:lgApung 5s ease-in-out infinite}
-  .lg-logo img{width:96px;height:96px;object-fit:contain}
+  .lg-logo{width:240px;height:240px;border-radius:48px;background:#F4F8F5;display:flex;align-items:center;justify-content:center;animation:lgApung 5s ease-in-out infinite}
+  .lg-logo img{width:184px;height:184px;object-fit:contain}
   .lg-logo span{color:var(--hijau);font-weight:700}
   @keyframes lgApung{50%{transform:translateY(-7px)}}
-  .lg-bawah{font-size:12px;letter-spacing:1.2px;line-height:1.8;opacity:.9}
+  .lg-bawah{font-size:19px;font-weight:700;letter-spacing:1.4px;line-height:1.7;opacity:.97}
   .lg-bawah span{display:block}
-  .lg-bawah i{display:block;width:38px;height:2px;background:var(--emas);border-radius:2px;margin:0 auto 12px}
+  .lg-bawah i{display:block;width:64px;height:3px;background:var(--emas);border-radius:2px;margin:0 auto 12px}
   .lg-kanan{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;gap:18px}
   .lg-kartu{width:100%;max-width:380px;background:#fff;border-radius:18px;padding:30px 28px;border:1px solid var(--garis);box-shadow:0 18px 40px -24px rgba(15,46,28,.35);animation:lgMuncul .45s cubic-bezier(.2,.8,.2,1)}
   @keyframes lgMuncul{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
@@ -160,7 +172,7 @@
   .mode-btn:hover{filter:brightness(.95)}
   .keluar-top{display:none;margin-left:auto;align-items:center;gap:4px;height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--garis2);background:#fff;color:var(--hijau);font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap;flex:0 0 auto}
   @media (max-width:760px){.top-kiri{width:100%}.keluar-top{display:inline-flex}}
-  @media (max-width:820px){.lg{grid-template-columns:1fr}.lg-kiri{min-height:320px;padding:32px 20px}.lg-logo{width:104px;height:104px}.lg-logo img{width:76px;height:76px}.lg-atas b{font-size:26px}}
+  @media (max-width:820px){.lg{grid-template-columns:1fr}.lg-kiri{min-height:420px;padding:32px 18px;gap:18px}.lg-logo{width:168px;height:168px;border-radius:38px}.lg-logo img{width:128px;height:128px}.lg-atas b{font-size:42px}.lg-atas small{font-size:18px}.lg-bawah{font-size:15px}.lg-cincin{width:320px;height:320px;margin:-160px 0 0 -160px}.lg-cincin.b{width:240px;height:240px;margin:-120px 0 0 -120px}}
 .btn.simpan-info{background:#E7F0EA;border-color:#15803D;color:#14532D;font-weight:600}
 .peringatan{border-left:4px solid #DC2626;border-radius:0 12px 12px 0;background:#FFF7F7}
 .pw-judul{color:#B91C1C;font-weight:700;font-size:15.5px}.pw-seru{color:#B91C1C;font-weight:600;margin-top:2px}
@@ -184,3 +196,8 @@
 .saklar i::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .2s}
 .saklar input:checked+i{background:#15803D}.saklar input:checked+i::after{left:21px}
 .lagi-baris{text-align:center;padding:10px;color:var(--teks2);font-size:13px}
+.serah-baris{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:stretch}
+.serah-ok{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:14px;background:#E7F2EA;color:#14532D;font-weight:700;font-size:14px}
+.abs-kartu{border-left-color:#D97706;background:#FFFBEB}.abs-kartu .pw-judul{color:#92400E}
+.abs-baris{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:6px 0;border-top:1px dashed #F3D9A4;font-size:13.5px}
+.rw-saya{padding:14px 0;border-top:1px solid var(--garis)}.rw-saya:first-of-type{border-top:0}

@@ -1,4 +1,4 @@
-/* SIPENA v1.13 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.14 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -75,7 +75,7 @@ window.addEventListener('load', function () { mulai(false); });
 var MENU_ADMIN = [['beranda', 'Beranda'], ['penelitian', 'Data Penelitian'], ['peneliti', 'Data Peneliti'], ['riwayat', 'Riwayat Peneliti'], ['pengajuan', 'Pengajuan Masuk'],
   ['surat', 'Surat, SK & Kontrak'], ['luaran', 'Output & Outcome'], ['artikel', 'Artikel Jurnal'], ['impor', 'Impor Data Lama'], ['pengguna', 'Pengguna & Log'], ['pengaturan', 'Pengaturan']];
 var MENU_PENELITI = [['pberanda', 'Beranda'], ['ppenelitian', 'Penelitian Litapdimas'], ['pmandiri', 'Penelitian Mandiri'], ['plain', 'Penelitian Lainnya'],
-  ['partikel', 'Artikel Saya'], ['pajukan', 'Ajukan Surat'], ['priwayat', 'Riwayat & Dokumen'], ['pprofil', 'Profil Saya']];
+  ['partikel', 'Artikel Saya'], ['pajukan', 'Ajukan Surat'], ['priwayatpen', 'Riwayat Penelitian Saya'], ['priwayat', 'Dokumen Saya'], ['pprofil', 'Profil Saya']];
 
 function tataLetak(menu, label) {
   var d = S.init;
@@ -257,23 +257,45 @@ VIEWS.beranda = function () {
       statCard('Pengajuan menunggu', d.pending, 'dari Google Form', "buka('pengajuan')") +
       statCard('Luaran terverifikasi', d.luaranVerif, d.luaranPublik + ' tampil di portal publik', "buka('luaran')") + '</div>' +
       '<div class="row"><div class="card"><h2 class="sec">Jumlah penelitian per tahun</h2><div class="chart">' +
-      d.perTahun.map(function (x) { return '<div class="c">' + x.n + '<div class="b" style="height:' + Math.round(x.n / max * 140) + 'px;' + (x.t === d.tahun ? 'background:var(--aksen)' : '') + '"></div></div>'; }).join('') +
+      d.perTahun.map(function (x) { return '<div class="c" data-tip="' + h(x.t + ': ' + x.n + ' penelitian · Rp ' + rp(x.dana)) + '" onclick="this.parentNode.querySelectorAll(\'.c\').forEach(function(e){e.classList.remove(\'on\')});this.classList.add(\'on\')"><span>' + x.n + '</span><div class="b" style="height:' + Math.round(x.n / max * 140) + 'px;' + (x.t === d.tahun ? 'background:var(--aksen)' : '') + '"></div></div>'; }).join('') +
       '</div><div class="chart-x">' + d.perTahun.map(function (x) { return '<span>' + x.t + '</span>'; }).join('') + '</div></div>' +
       '<div class="card"><h2 class="sec">Pengajuan terbaru</h2>' + (d.pengajuanTerbaru.length ? d.pengajuanTerbaru.map(function (g) {
         return '<div style="display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #EEF1EC"><div><b>' + h(g.jenis) + '</b><br><span class="muted">' + h(g.pemohon) + ' · ' + h(g.waktu) + '</span></div>' + st(g.Status) + '</div>';
       }).join('') : '<p class="muted">Belum ada pengajuan.</p>') + '</div></div>' +
       '<div class="card"><div class="bar" style="justify-content:space-between"><h2 class="sec" style="margin:0">Sebaran per fakultas</h2><select class="i" onchange="S.f.tahunBeranda=this.value;VIEWS.beranda()">' + opsi(S.init.tahunList, d.tahun) + '</select></div>' +
       d.perFakultas.map(function (x) { return '<div class="hbar"><span class="n">' + h(x.nama) + '</span><span class="t"><i style="width:' + Math.round(x.n / fmax * 100) + '%"></i></span><b>' + x.n + '</b></div>'; }).join('') + '</div>' +
-      '<div id="rk-serah"></div>' + grafikLuaran(d.luaranPerTahun || []) + grafikGender(d.gender) +
+      '<div id="rk-serah"></div>' + grafikLuaran(d.luaranPerTahun || []) + '<div id="rk-jenis"></div>' + grafikGender(d.gender) +
       '<div class="card"><div class="bar" style="justify-content:space-between"><div><h2 class="sec" style="margin:0">Rekap & unduhan</h2><span class="muted">File langsung tersimpan di perangkat · PDF memakai kop Puslitpen</span></div>' +
       '<label class="f" style="max-width:200px">Tahun rekap<select class="i" id="rk-thn" onchange="S.f.rekapTahun=this.value">' + opsi(S.init.tahunList, S.f.rekapTahun || '', 'Semua tahun') + '</select></label>' +
       (sa ? '<button class="btn primer" onclick="unduhSemua()">Unduh seluruh database (Excel)</button>' : '') + '</div><div class="grid">' +
       [['rekap_tahun', 'Rekap penelitian per tahun'], ['rekap_fakultas', 'Rekap per fakultas'], ['rekap_klaster', 'Rekap per klaster & dana'], ['rekap_luaran', 'Rekap Output dan Outcome'], ['rekap_gender', 'Rekap gender peneliti']].map(function (r) {
         return '<div class="card lift" style="padding:14px"><b>' + r[1] + '</b><div style="display:flex;gap:8px;margin-top:10px">' + tombolUnduh(r[0], '{tahun:S.f.rekapTahun||\'\'}') + '</div></div>';
       }).join('') + '</div></div></div>');
-    muatRekapSerah();
+    muatRekapSerah(); muatRekapJenis();
   }).catch(gagal);
 };
+/* v1.14: grafik Output & Outcome per jenis (batang tegak bertumpuk; LoA dan HKI dalam pengurusan = belum) */
+function muatRekapJenis() {
+  var t = S.f.thJenis || String(new Date().getFullYear());
+  if (!ada('rk-jenis')) return;
+  runSegar('rekapLuaranJenis', [t], function (r) {
+    if (!ada('rk-jenis')) return;
+    var pilih = '<select class="i" style="max-width:110px" onchange="S.f.thJenis=this.value;muatRekapJenis()">' + opsi(S.init.tahunList, r.tahun) + '</select>';
+    var grafik = function (rows, judul, lebar) {
+      var bt = rows.map(function (x) {
+        var tot = x.total || 1, ttl = h(x.nama + ': ' + x.ok + ' diterima, ' + x.wt + ' menunggu, ' + x.no + ' belum (dari ' + x.total + ')');
+        return '<div class="c" data-tip="' + ttl + '" onclick="this.parentNode.querySelectorAll(\'.c\').forEach(function(e){e.classList.remove(\'on\')});this.classList.add(\'on\')"><span style="font-size:11px">' + x.ok + '/' + x.total + '</span>' +
+          '<div style="height:' + Math.max(6, Math.round(x.total / (r.n || 1) * 140)) + 'px;width:100%;max-width:' + lebar + 'px;display:flex;flex-direction:column-reverse;border-radius:4px 4px 0 0;overflow:hidden">' +
+          [['ok', WARNA_TINGKAT.lengkap], ['wt', WARNA_TINGKAT.sebagian], ['no', WARNA_TINGKAT.belum]].map(function (k) { return x[k[0]] ? '<i style="display:block;height:' + (x[k[0]] / tot * 100) + '%;background:' + k[1] + '"></i>' : ''; }).join('') + '</div></div>';
+      }).join('');
+      return '<div class="card"><div class="bar" style="justify-content:space-between;margin:0 0 4px"><h2 class="sec" style="margin:0">' + judul + ' per jenis</h2><span class="muted" style="font-size:12.5px">' + r.n + ' penelitian · ' + h(r.tahun) + '</span></div>' +
+        '<div class="chart">' + bt + '</div><div class="chart-x">' + rows.map(function (x) { return '<span style="font-size:11px;line-height:1.25">' + h(x.singkat) + '</span>'; }).join('') + '</div>' +
+        legenda([['Diterima', WARNA_TINGKAT.lengkap], ['Menunggu verifikasi', WARNA_TINGKAT.sebagian], ['Belum', WARNA_TINGKAT.belum]]) +
+        (judul === 'Outcome' ? '<div class="muted" style="font-size:12px;margin-top:6px">Artikel Jurnal dihitung bila sudah terbit (LoA tidak dihitung). HKI dihitung bila sertifikat sudah ada.</div>' : '') + '</div>';
+    };
+    $('rk-jenis').innerHTML = '<div class="bar" style="justify-content:flex-end;margin:0 0 -6px">' + pilih + '</div><div class="row">' + grafik(r.output, 'Output', 30) + grafik(r.outcome, 'Outcome', 90) + '</div>';
+  }, function () { });
+}
 /* v1.13: rekap penyerahan per tahun + pengingat manual */
 function muatRekapSerah() {
   var t = S.f.thSerah || String(new Date().getFullYear());
@@ -343,7 +365,7 @@ function tabelBertahap(wadahId, kepala, rows, baris, per) {
 var WARNA_TINGKAT = { lengkap: '#15803D', sebagian: '#F59E0B', belum: '#DC2626' };
 function batangTumpuk(r, key, max) {
   var x = r[key], tot = x.lengkap + x.sebagian + x.belum || 1, tinggi = Math.max(4, Math.round(r.n / max * 140));
-  return '<div class="c" title="' + h(r.t + ' · ' + (key === 'out' ? 'Output' : 'Outcome') + ': ' + x.lengkap + ' lengkap, ' + x.sebagian + ' sebagian, ' + x.belum + ' belum') + '">' +
+  return '<div class="c" data-tip="' + h(r.t + ' · ' + (key === 'out' ? 'Output' : 'Outcome') + ': ' + x.lengkap + ' lengkap, ' + x.sebagian + ' sebagian, ' + x.belum + ' belum') + '">' +
     '<span style="font-size:11px">' + x.lengkap + '/' + r.n + '</span><div style="height:' + tinggi + 'px;width:100%;max-width:26px;display:flex;flex-direction:column-reverse;border-radius:4px 4px 0 0;overflow:hidden">' +
     ['lengkap', 'sebagian', 'belum'].map(function (k) { return x[k] ? '<i style="display:block;height:' + (x[k] / tot * 100) + '%;background:' + WARNA_TINGKAT[k] + '"></i>' : ''; }).join('') + '</div></div>';
 }
@@ -371,7 +393,7 @@ function grafikGender(g) {
   var per = g.perTahun || [], max = Math.max.apply(null, per.map(function (r) { return r['Laki-laki'] + r['Perempuan'] + r['Belum diisi']; }).concat([1]));
   var batang = '<div class="chart">' + per.map(function (r) {
     var n = r['Laki-laki'] + r['Perempuan'] + r['Belum diisi'] || 1;
-    return '<div class="c" title="' + h(r.t + ': ' + r['Laki-laki'] + ' laki-laki, ' + r['Perempuan'] + ' perempuan, ' + r['Belum diisi'] + ' belum diisi') + '"><span style="font-size:11px">' + n + '</span><div style="height:' + Math.max(4, Math.round(n / max * 140)) + 'px;width:100%;max-width:26px;display:flex;flex-direction:column-reverse;border-radius:4px 4px 0 0;overflow:hidden">' +
+    return '<div class="c" data-tip="' + h(r.t + ': ' + r['Laki-laki'] + ' laki-laki, ' + r['Perempuan'] + ' perempuan, ' + r['Belum diisi'] + ' belum diisi') + '"><span style="font-size:11px">' + n + '</span><div style="height:' + Math.max(4, Math.round(n / max * 140)) + 'px;width:100%;max-width:26px;display:flex;flex-direction:column-reverse;border-radius:4px 4px 0 0;overflow:hidden">' +
       ['Laki-laki', 'Perempuan', 'Belum diisi'].map(function (k) { return r[k] ? '<i style="display:block;height:' + (r[k] / n * 100) + '%;background:' + WARNA_JK[k] + '"></i>' : ''; }).join('') + '</div></div>';
   }).join('') + '</div><div class="chart-x">' + per.map(function (r) { return '<span>' + r.t + '</span>'; }).join('') + '</div>';
   return '<div class="row"><div class="card"><h2 class="sec">Gender seluruh dosen di Data Peneliti</h2>' + donat + '</div>' +
@@ -989,7 +1011,11 @@ VIEWS.pengaturan = function () {
         d.ttd.map(function (t, i) { return '<tr><td><b>' + h(t.Nama) + '</b></td><td>' + h(t.NIP) + '</td><td>' + h(t.Pangkat_Golongan) + '</td><td>' + h(t.Jabatan) + '</td><td>' + h(t.Peran) + '</td><td>' + (t.Aktif === 'YA' ? '<span class="st ok">Aktif</span>' : '<span class="st abu">Nonaktif</span>') + '</td><td><button class="btn kecil" onclick="formTtd(S.set.ttd[' + i + '])">Ubah</button></td></tr>'; }).join('') + '</tbody></table></div>';
     } else {
       $('setv').innerHTML = '<div class="card" style="margin-bottom:14px;background:#F6FAF6" id="flu"><b>Google Form Output, Outcome & Perbaikan</b><div class="muted" id="flu-info" style="margin:4px 0 10px;font-size:13px">Memuat…</div>' +
-        '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primer" onclick="buatFormLuaran(this)">Buat form Output & Outcome baru</button><button class="btn" onclick="buatFormPb(this)">Buat Form Perbaikan</button><button class="btn" onclick="cekUnggah(this)">Periksa kolom unggah</button></div><div id="flu-hasil" style="margin-top:10px"></div></div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primer" onclick="buatFormLuaran(this)">Buat form Output & Outcome baru</button><button class="btn" onclick="buatFormPb(this)">Buat Form Perbaikan</button><button class="btn" onclick="cekUnggah(this)">Periksa kolom unggah</button><button class="btn" onclick="rapikanFile(this)">Rapikan file lama</button></div><div id="flu-hasil" style="margin-top:10px"></div>' +
+        '<div class="muted" style="font-size:12.5px;margin-top:8px">File unggahan otomatis diberi nama <b>Tahun_Nama Ketua_Jenis File</b> dan dipindah ke folder <b>07 LUARAN PENELITIAN / Tahun / Nama Ketua_No. Registrasi</b>. Tombol Rapikan file lama merapikan file yang dikirim sebelum v1.14.</div></div>' +
+        '<div class="card" style="margin-bottom:14px"><b>Abstrak & Keyword data lama</b><div class="muted" style="font-size:13px;margin:4px 0 10px">Unduh templat berisi penelitian yang abstraknya masih kosong, isi kolom Abstrak dan Keyword, lalu unggah kembali. Hanya penelitian yang abstraknya kosong yang diisi; abstrak yang sudah ada tidak ditimpa. Abstrak satu per satu dapat diubah di Data Penelitian → Ubah.</div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select class="i" id="tpa-th" style="max-width:150px">' + opsi(S.init.tahunList, '', 'Semua tahun') + '</select><button class="btn xls" onclick="unduhTemplatAbs(this)">Unduh templat</button>' +
+        '<input type="file" id="tpa-f" accept=".xlsx,.xls,.csv" class="i" style="max-width:260px"><button class="btn primer" onclick="imporAbs(this)">Unggah isian</button></div><div id="tpa-hasil" style="margin-top:10px"></div></div>' +
         '<div class="card" style="margin-bottom:14px" id="pso"><b>Penyerahan Output</b><div class="muted">Memuat…</div></div>' +
         '<div class="card" style="margin-bottom:14px" id="cdg"><b>Cadangan database & kecepatan</b><div class="muted">Memuat…</div></div>' +
         '<div class="tbl-wrap"><table class="t"><thead><tr><th>Pengaturan</th><th>Nilai</th><th></th></tr></thead><tbody>' + d.app.map(function (a, i) {
@@ -1064,6 +1090,28 @@ function buatFormPb(btn) {
     $('flu-hasil').innerHTML = '<div class="note ok">Form Perbaikan dibuat. <a target="_blank" href="' + h(r.edit) + '">Buka form</a>, lalu ubah 12 pertanyaan bertanda ⚠ ADMIN menjadi "Upload file" (maks. 10 MB) dan pasang header berlogo.</div>';
   }).catch(function (e) { btn.disabled = false; gagal(e); });
 }
+function rapikanFile(btn) {
+  btn.disabled = true; btn.textContent = 'Merapikan… (maks. ±5 menit)';
+  run('rapikanFileLuaran').then(function (r) {
+    btn.disabled = false; btn.textContent = 'Rapikan file lama';
+    $('flu-hasil').innerHTML = '<div class="note ok">' + r.berkas + ' file dari ' + r.kiriman + ' kiriman sudah dirapikan.' + (r.tanpaPenelitian ? ' ' + r.tanpaPenelitian + ' kiriman tanpa No. Registrasi yang cocok dilewati.' : '') + (r.sisa ? ' <b>Masih ada ' + r.sisa + ' kiriman, klik tombol sekali lagi.</b>' : '') + '</div>';
+  }).catch(function (e) { btn.disabled = false; btn.textContent = 'Rapikan file lama'; gagal(e); });
+}
+function unduhTemplatAbs(btn) {
+  btn.disabled = true; toast('Menyiapkan templat…');
+  run('templatAbstrak', { tahun: $('tpa-th').value }).then(function (r) { btn.disabled = false; simpanKePerangkat(r); }).catch(function (e) { btn.disabled = false; gagal(e); });
+}
+function imporAbs(btn) {
+  bacaBerkas('tpa-f').then(function (b) {
+    if (!b) { $('tpa-hasil').innerHTML = '<div class="note err">Pilih file templat yang sudah diisi.</div>'; return; }
+    btn.disabled = true; btn.textContent = 'Mengimpor…';
+    return run('imporAbstrak', b).then(function (r) {
+      btn.disabled = false; btn.textContent = 'Unggah isian';
+      $('tpa-hasil').innerHTML = '<div class="note ' + (r.galat.length ? 'warn' : 'ok') + '"><b>' + r.terisi + '</b> abstrak terisi · ' + r.sudahAda + ' dilewati karena sudah ada abstraknya · ' + r.dilewati + ' baris kosong' +
+        (r.galat.length ? '<br><b>Perlu diperbaiki:</b><br>' + r.galat.map(h).join('<br>') : '') + '</div>';
+    });
+  }).catch(function (e) { btn.disabled = false; btn.textContent = 'Unggah isian'; gagal(e); });
+}
 function cekUnggah(btn) {
   btn.disabled = true;
   run('cekKolomUnggah').then(function (r) {
@@ -1071,8 +1119,12 @@ function cekUnggah(btn) {
     var nm = { output: 'Form Output', outcome: 'Form Outcome', perbaikan: 'Form Perbaikan' };
     $('flu-hasil').innerHTML = ['output', 'outcome', 'perbaikan'].map(function (j) {
       var x = r[j]; if (x.error) return '<div class="note err">' + nm[j] + ': ' + h(x.error) + '</div>';
-      return '<div class="note ' + (x.belum.length ? 'err' : 'ok') + '" style="margin-bottom:8px"><b>' + nm[j] + ':</b> ' + x.sudah.length + ' kolom unggah siap' +
-        (x.belum.length ? ', <b>' + x.belum.length + ' belum diubah</b>: ' + x.belum.map(h).join(' · ') + ' · <a target="_blank" href="' + h(x.edit) + '">buka form</a>' : ' ✓') + '</div>';
+      var hl = x.hilang || [], dp = x.diperbaiki || [], salah = x.belum.length || hl.length;
+      return '<div class="note ' + (salah ? 'err' : 'ok') + '" style="margin-bottom:8px"><b>' + nm[j] + ':</b> ' + x.sudah.length + ' kolom unggah siap' + (salah ? '' : ' ✓') +
+        (x.belum.length ? '<br>• <b>' + x.belum.length + ' belum diubah menjadi Upload file</b>: ' + x.belum.map(h).join(' · ') : '') +
+        (hl.length ? '<br>• <b>' + hl.length + ' kolom tidak ditemukan</b> (judulnya mungkin terhapus atau berubah): ' + hl.map(h).join(' · ') : '') +
+        (dp.length ? '<br>• Judul dikembalikan otomatis: ' + dp.map(h).join(' · ') : '') +
+        (salah ? '<br><a target="_blank" href="' + h(x.edit) + '">Buka form untuk memperbaiki</a>' : '') + '</div>';
     }).join('');
   }).catch(function (e) { btn.disabled = false; gagal(e); });
 }
@@ -1140,18 +1192,106 @@ function tombolSerahkan(p) {
 function bannerBatas(d) {
   return d.batasOutput && d.outputDibuka !== false ? '<div class="card batas-out"><b>📅 Batas penyerahan Output: ' + h(d.batasOutput) + '</b><div class="muted" style="font-size:12.5px">Tentatif, dapat berubah sesuai pengumuman Puslitpen.</div></div>' : '';
 }
+/* ===== v1.14: penelitian berjalan, pengingat abstrak, Riwayat Penelitian Saya ===== */
+function berjalan_(r) { return r.sumber === 'lit' && (!r.outLengkap || !r.ocLengkap); }
+function pilStatus(ok, label) { return '<span class="st ' + (ok ? 'ok' : 'err') + '">' + h(label) + ' ' + (ok ? 'lengkap ✓' : 'belum lengkap') + '</span>'; }
+function tombolBerjalan(r) {
+  if (r.Sumber_Dana !== 'DIPA UIN Ar-Raniry') return '<span class="muted" style="font-size:12.5px">Penyerahan Output/Outcome lewat SIPENA hanya untuk sumber dana DIPA UIN Ar-Raniry.</span>';
+  var o = r.outLengkap ? '<span class="serah-ok">✓ Output lengkap</span>' : r.bisaOutput ? tombolBesar('output', r.linkOutput, r.No_Registrasi) : '<span class="muted" style="font-size:12.5px;align-self:center">Penyerahan Output ' + h(r.Tahun) + ' sudah ditutup</span>';
+  var c = r.ocLengkap ? '<span class="serah-ok">✓ Outcome lengkap</span>' : tombolBesar('outcome', r.linkOutcome, r.No_Registrasi);
+  return o + c;
+}
+function kartuBerjalan(d, p0) {
+  var rows = (d.riwayatSemua || []).filter(berjalan_);
+  if (!rows.length) return p0 ? '<div class="card"><h2 class="sec">Penelitian terbaru</h2><b>' + h(p0.Revisi_Judul || p0.Judul) + '</b><p class="muted">' + h(p0.Tahun) + ' · ' + h(p0.Klaster) + ' · Rp ' + h(p0.Jumlah_Biaya) + '</p>' + track(p0.Tahap) + '<div class="note ok" style="margin-top:10px">Output dan Outcome seluruh penelitian Anda sudah lengkap.</div></div>'
+    : '<div class="kosong">Belum ada penelitian yang tercatat atas NIDN Anda.</div>';
+  return '<div class="card"><h2 class="sec">Penelitian berjalan (' + rows.length + ')</h2>' + rows.map(function (r, i) {
+    return '<div class="berjalan"' + (i ? ' style="border-top:1px solid var(--garis);padding-top:14px;margin-top:14px"' : '') + '><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px"><span class="st abu">' + h(r.Tahun) + '</span><span class="st ' + (r.Peran === 'Ketua' ? 'ok' : 'info') + '">' + h(r.Peran) + '</span>' + pilStatus(r.outLengkap, 'Output') + pilStatus(r.ocLengkap, 'Outcome') + '</div>' +
+      '<b>' + h(r.Judul) + '</b><p class="muted">' + h(r.Klaster) + (r.Dana ? ' · Rp ' + h(r.Dana) : '') + (r.Peran !== 'Ketua' ? ' · Ketua: ' + h(r.Ketua) : '') + '</p>' + track(r.Tahap) +
+      '<div class="serah-baris">' + tombolBerjalan(r) + '</div></div>';
+  }).join('') + '</div>';
+}
+function kartuAbstrak(d) {
+  var rows = (d.riwayatSemua || []).filter(function (r) { return !String(r.Abstrak || '').trim(); });
+  if (!rows.length) return '';
+  var th = []; rows.forEach(function (r) { if (th.indexOf(r.Tahun) < 0) th.push(r.Tahun); });
+  var teksTh = th.length > 1 ? th.slice(0, -1).join(', ') + ' dan ' + th[th.length - 1] : th[0];
+  S.absRows = rows;
+  return '<div class="card peringatan abs-kartu"><div class="pw-judul">📝 Abstrak belum diisi</div><div style="margin:2px 0 8px">Penelitian Anda tahun <b>' + h(teksTh) + '</b> belum punya abstrak dan keyword. Abstrak tampil di Portal Publik.</div>' +
+    rows.slice(0, 8).map(function (r, i) {
+      return '<div class="abs-baris"><span><b>' + h(r.Tahun) + '</b> · ' + h(r.Judul) + '</span><button class="btn kecil primer" onclick="formAbstrak(S.absRows[' + i + '])">Lengkapi</button></div>';
+    }).join('') + (rows.length > 8 ? '<div class="muted" style="font-size:12.5px;margin-top:6px">dan ' + (rows.length - 8) + ' penelitian lain · <a href="#" onclick="event.preventDefault();buka(\'priwayatpen\')">lihat semua</a></div>' : '') + '</div>';
+}
+function formAbstrak(r) {
+  S.absEdit = r;
+  bukaModal('Abstrak & Keyword · ' + r.Tahun, '<p style="margin:0 0 10px"><b>' + h(r.Judul) + '</b></p>' +
+    '<label class="f">Abstrak' + wajib() + '<textarea class="i" id="ab-a" style="min-height:200px" oninput="$(\'ab-err\').textContent=\'\';hitungKw()">' + h(r.Abstrak || '') + '</textarea><span class="muted" style="font-size:12px">Tulis abstrak saja, tanpa keyword atau kata kunci.</span></label>' +
+    '<label class="f" style="margin-top:10px">Keyword' + wajib() + '<input class="i" id="ab-k" value="' + h(r.Keywords || '') + '" placeholder="pendidikan Islam, moderasi beragama, madrasah" oninput="$(\'ab-err\').textContent=\'\';hitungKw()"><span class="muted" style="font-size:12px" id="ab-n">3 sampai 5 keyword, dipisahkan koma.</span></label>' +
+    '<div id="ab-err" style="color:var(--err);font-size:13px;margin-top:8px"></div>' +
+    '<div style="margin-top:12px;display:flex;gap:8px"><button class="btn primer" id="ab-btn" onclick="simpanAbstrakKlik()">Simpan</button><button class="btn" onclick="tutupModal()">Batal</button></div>' +
+    '<p class="muted" style="font-size:12px;margin:10px 0 0">Setelah disimpan, abstrak langsung tampil di Portal Publik dan dapat diperbaiki kapan saja.</p>');
+  hitungKw();
+}
+function kwList_(v) { return String(v || '').split(/\s*[,;]\s*/).map(function (x) { return x.trim(); }).filter(String); }
+function hitungKw() { var n = kwList_($('ab-k').value).length; $('ab-n').textContent = n ? n + ' keyword' + (n < 3 || n > 5 ? ' · harus 3 sampai 5' : ' ✓') : '3 sampai 5 keyword, dipisahkan koma.'; }
+function cekAbstrakKlien(a, k) {
+  a = String(a || '').trim(); var n = kwList_(k).length;
+  if (!a) return 'Abstrak wajib diisi.';
+  if (/key ?word|kata ?kunci/i.test(a)) return 'Abstrak tidak boleh memuat keyword atau kata kunci. Tulis keyword di kolom Keyword.';
+  if (a.length < 50) return 'Abstrak terlalu pendek.';
+  if (n < 3 || n > 5) return 'Keyword harus 3 sampai 5, dipisahkan dengan koma (sekarang ' + n + ').';
+  return '';
+}
+function simpanAbstrakKlik() {
+  var r = S.absEdit, a = $('ab-a').value, k = $('ab-k').value, g = cekAbstrakKlien(a, k);
+  if (g) { $('ab-err').textContent = g; return; }
+  $('ab-btn').disabled = true; $('ab-btn').textContent = 'Menyimpan…';
+  run('simpanAbstrak', r.sumber, r.ID, a, k).then(function () {
+    tutupModal(); toast('Abstrak tersimpan dan tampil di Portal Publik.'); S.pd = null; S.rwSaya = null; buka(S.view);
+  }).catch(function (e) { $('ab-btn').disabled = false; $('ab-btn').textContent = 'Simpan'; $('ab-err').textContent = (e && e.message) || String(e); });
+}
+VIEWS.priwayatpen = function () {
+  loading();
+  dataPeneliti(true).then(function (d) {
+    var all = d.riwayatSemua || [], f = S.f.rws = S.f.rws || { peran: '', sd: '', tahun: '' };
+    var sdList = [], thList = [];
+    all.forEach(function (r) { if (sdList.indexOf(r.Sumber_Dana) < 0) sdList.push(r.Sumber_Dana); if (thList.indexOf(r.Tahun) < 0) thList.push(r.Tahun); });
+    var rows = all.filter(function (r) { return (!f.peran || r.Peran === f.peran) && (!f.sd || r.Sumber_Dana === f.sd) && (!f.tahun || r.Tahun === f.tahun); });
+    S.rwSaya = rows;
+    var ket = all.filter(function (r) { return r.Peran === 'Ketua'; }).length;
+    var pilih = function (k, label, list, val) { return '<select class="i" style="max-width:220px" onchange="S.f.rws.' + k + '=this.value;VIEWS.priwayatpen()">' + opsi(list, val, label) + '</select>'; };
+    setMain('<div class="stack"><div class="grid">' +
+      statCard('Semua penelitian', all.length, ket + ' ketua · ' + (all.length - ket) + ' anggota', "S.f.rws={};VIEWS.priwayatpen()") +
+      statCard('Litapdimas', all.filter(function (r) { return r.sumber === 'lit'; }).length, 'DIPA', "S.f.rws={sd:'DIPA UIN Ar-Raniry'};VIEWS.priwayatpen()") +
+      statCard('Mandiri & Lainnya', all.filter(function (r) { return r.sumber === 'lain'; }).length, 'dilaporkan sendiri', "buka('pmandiri')") +
+      statCard('Belum ada abstrak', all.filter(function (r) { return !String(r.Abstrak || '').trim(); }).length, 'klik Abstrak untuk mengisi', "") + '</div>' +
+      '<div class="card"><div class="bar" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><div style="display:flex;gap:8px;flex-wrap:wrap">' +
+      pilih('peran', 'Semua peran', ['Ketua', 'Anggota'], f.peran) + pilih('sd', 'Semua sumber dana', sdList, f.sd) + pilih('tahun', 'Semua tahun', thList, f.tahun) + '</div>' +
+      '<div style="display:flex;gap:8px">' + tombolUnduh('riwayat_saya', '{}') + '</div></div>' +
+      (rows.length ? rows.map(function (r, i) {
+        var lit = r.sumber === 'lit';
+        return '<div class="rw-saya"><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"><span class="st abu">' + h(r.Tahun) + '</span><span class="st ' + (r.Peran === 'Ketua' ? 'ok' : 'info') + '">' + h(r.Peran) + '</span><span class="st abu">' + h(r.Klaster) + '</span><span class="st info">' + h(r.Sumber_Dana) + '</span></div>' +
+          '<b>' + h(r.Judul) + '</b><p class="muted" style="margin:4px 0 8px">' + (r.No_Registrasi ? 'No. Registrasi ' + h(r.No_Registrasi) + ' · ' : '') + (r.Peran !== 'Ketua' ? 'Ketua: ' + h(r.Ketua) + ' · ' : '') + (r.Dana ? 'Rp ' + h(r.Dana) : '') + '</p>' +
+          '<div style="display:flex;gap:6px;flex-wrap:wrap">' + (lit ? st(r.Tahap || '-') + pilStatus(r.outLengkap, 'Output') + pilStatus(r.ocLengkap, 'Outcome') : (r.Status === 'Disetujui' ? '<span class="st ok">Disetujui · tampil di portal</span>' : r.Status === 'Ditolak' ? '<span class="st err">Ditolak</span>' : '<span class="st warn">Menunggu verifikasi</span>')) +
+          (String(r.Abstrak || '').trim() ? '<span class="st ok">Abstrak ✓</span>' : '<span class="st err">Abstrak belum diisi</span>') + '</div>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' + (lit && r.Peran === 'Ketua' ? '<button class="btn kecil" onclick="detailPen(\'' + r.ID + '\')">Detail</button>' : '') +
+          '<button class="btn kecil' + (String(r.Abstrak || '').trim() ? '' : ' primer') + '" onclick="formAbstrak(S.rwSaya[' + i + '])">' + (String(r.Abstrak || '').trim() ? 'Ubah abstrak' : 'Isi abstrak') + '</button>' +
+          (lit && r.Sumber_Dana === 'DIPA UIN Ar-Raniry' && !r.outLengkap && r.bisaOutput ? '<a class="btn kecil" target="_blank" rel="noopener" href="' + h(r.linkOutput || '#') + '"' + (r.linkOutput ? '' : ' onclick="event.preventDefault();bukaFormReg(\'output\',\'' + h(r.No_Registrasi) + '\')"') + '>Serahkan Output</a>' : '') +
+          (lit && r.Sumber_Dana === 'DIPA UIN Ar-Raniry' && !r.ocLengkap ? '<a class="btn kecil" target="_blank" rel="noopener" href="' + h(r.linkOutcome || '#') + '"' + (r.linkOutcome ? '' : ' onclick="event.preventDefault();bukaFormReg(\'outcome\',\'' + h(r.No_Registrasi) + '\')"') + '>Serahkan Outcome</a>' : '') + '</div></div>';
+      }).join('') : '<div class="kosong">Tidak ada penelitian untuk saringan ini.</div>') + '</div></div>');
+  }).catch(gagal);
+};
 VIEWS.pberanda = function () {
   loading();
   dataPeneliti(true).then(function (d) {
     var p = d.penelitian[0];
     var tolak = d.pengajuan.filter(function (g) { return g.Status === 'Ditolak'; });
-    setMain('<div class="stack"><p class="muted" style="margin:0">Assalamu\'alaikum, ' + h(d.user.nama) + '.</p>' + bannerBatas(d) + kartuPerbaikan(d) + kartuPeringatan(d) + '<div class="grid">' +
-      statCard('Penelitian saya', d.penelitian.length + (d.anggotaDari || []).length, d.penelitian.length + ' ketua · ' + (d.anggotaDari || []).length + ' anggota', "buka('ppenelitian')") +
+    setMain('<div class="stack"><p class="muted" style="margin:0">Assalamu\'alaikum, ' + h(d.user.nama) + '.</p>' + bannerBatas(d) + kartuPerbaikan(d) + kartuPeringatan(d) + kartuAbstrak(d) + '<div class="grid">' +
+      statCard('Penelitian saya', (d.riwayatSemua || []).length, (d.riwayatSemua || []).filter(function (r) { return r.Peran === 'Ketua'; }).length + ' ketua · ' + (d.riwayatSemua || []).filter(function (r) { return r.Peran !== 'Ketua'; }).length + ' anggota', "buka('priwayatpen')") +
       statCard('Pengajuan diproses', d.pengajuan.filter(function (g) { return g.Status === 'Menunggu'; }).length, 'menunggu verifikasi', "buka('priwayat')") +
       statCard('Dokumen terbit', d.dokumen.length, 'siap diunduh PDF', "buka('priwayat')") +
       statCard('Luaran terverifikasi', d.luaran.filter(function (l) { return l.Terverifikasi === 'YA'; }).length, d.luaran.filter(function (l) { return l.Publik === 'YA'; }).length + ' tampil di portal publik', "buka('ppenelitian')") + '</div>' +
-      (p ? '<div class="card"><h2 class="sec">Penelitian terbaru</h2><b>' + h(p.Revisi_Judul || p.Judul) + '</b><p class="muted">' + h(p.Tahun) + ' · ' + h(p.Klaster) + ' · Rp ' + h(p.Jumlah_Biaya) + '</p>' + track(p.Tahap) + '</div>' :
-        '<div class="kosong">Belum ada penelitian yang tercatat atas NIDN Anda.</div>') +
+      kartuBerjalan(d, p) +
       (tolak.length ? '<div class="card"><h2 class="sec">Perlu diperbaiki</h2>' + tolak.map(function (g) { return '<div class="note err" style="margin-bottom:8px"><b>' + h(g.Jenis) + ' ditolak.</b> Alasan: ' + h(g.Alasan) + '</div>'; }).join('') + '</div>' : '') + '</div>');
   }).catch(gagal);
 };

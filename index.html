@@ -72,7 +72,7 @@
   </div>
   <div class="fbawah"><span>© <span id="thn">2026</span> Pusat Penelitian dan Penerbitan LP2M UIN Ar-Raniry</span><span id="upd"></span></div>
 </footer>
-<script src="config.js?v=1.13"></script>
+<script src="config.js?v=1.14"></script>
 <script>
 var D = null, K = 'penelitian', Y = '', Q = '', SD = '', OPEN = {}, HAL = 1, PER = 15;
 var LBL = { penelitian: 'Penelitian', hki: 'HKI', artikel: 'Artikel Jurnal' };
@@ -113,7 +113,7 @@ function render() {
   draw();
 }
 function tombolAbs(id, ab, kw) {
-  if (!ab && !kw) return '<div class="aksi"><button class="btnk" disabled style="opacity:.55;cursor:default">Abstrak: -</button></div>';
+  if (!ab && !kw) return '<div class="aksi"><button class="btnk" disabled style="opacity:.6;cursor:default">Abstrak belum tersedia</button></div>';
   var o = OPEN[id];
   var kws = String(kw || '').split(/[,;]\s*/).filter(String).map(function (k) { return '<span class="kw">' + h(k) + '</span>'; }).join('');
   return '<div class="aksi"><button class="btnk" onclick="OPEN[\'' + id + '\']=!OPEN[\'' + id + '\'];draw()">' + (o ? 'Tutup abstrak ▴' : 'Abstrak ▾') + '</button></div>' +
