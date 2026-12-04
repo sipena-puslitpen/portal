@@ -1,4 +1,4 @@
-/* SIPENA v1.14 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.15 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
 :root{--hijau:#14532D;--hijau2:#0B3B1F;--emas:#F4C27A;--aksen:#B45309;--latar:#F4F6F2;--kartu:#FFFFFF;--garis:#E1E6DF;--garis2:#CBD5CE;
     --teks:#1A2E22;--teks2:#52615A;--teks3:#6A776F;--ok-bg:#DCFCE7;--ok:#166534;--warn-bg:#FEF3C7;--warn:#92400E;--err-bg:#FEE2E2;--err:#991B1B;--info-bg:#DBEAFE;--info:#1E40AF}
   *{box-sizing:border-box}
@@ -201,3 +201,7 @@
 .abs-kartu{border-left-color:#D97706;background:#FFFBEB}.abs-kartu .pw-judul{color:#92400E}
 .abs-baris{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:6px 0;border-top:1px dashed #F3D9A4;font-size:13.5px}
 .rw-saya{padding:14px 0;border-top:1px solid var(--garis)}.rw-saya:first-of-type{border-top:0}
+.seg{display:flex;border:1px solid var(--garis);border-radius:10px;overflow:hidden}.seg button{border:0;background:#fff;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}.seg button.on{background:#14532D;color:#fff;font-weight:700}
+.kl-daftar{margin-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:2px 18px;font-size:13px}
+.kl-daftar div{display:flex;gap:8px;align-items:flex-start;padding:4px 0}.kl-daftar i{width:12px;height:12px;border-radius:3px;margin-top:4px;flex:none}.kl-daftar b{min-width:26px}.kl-daftar span{flex:1}.kl-daftar em{font-style:normal;color:#6B7280;white-space:nowrap;font-size:12px}
+.pel-baris{display:flex;gap:10px;align-items:flex-start;padding:9px 4px;border-top:1px solid var(--garis);cursor:pointer;font-size:13.5px}.pel-baris:hover{background:#F6FAF6}

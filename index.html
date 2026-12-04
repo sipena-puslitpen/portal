@@ -26,7 +26,7 @@
   .card{background:#fff;border:1px solid #E1E6DF;border-radius:14px;padding:20px 22px;display:flex;flex-direction:column;gap:12px}
   .cari{display:flex;align-items:center;gap:12px;font-weight:600}.cari input{flex:1;min-width:0;min-height:46px;border:1px solid #CBD5CE;border-radius:10px;padding:0 14px}
   .pills{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.pill{min-height:36px;padding:0 14px;border-radius:999px;font-weight:600;font-size:13px;cursor:pointer;border:1px solid #CBD5CE;background:#fff}.pill.aktif{background:#14532D;border-color:#14532D;color:#fff}
-  .tags{display:flex;flex-wrap:wrap;gap:8px;font-size:12px;font-weight:700}.tag{background:#E7F0EA;color:#14532D;border-radius:999px;padding:4px 10px}.tag.o{background:#FDE7D3;color:#9A3412}.tag.b{background:#DBEAFE;color:#1E40AF}.tag.g{background:#DCFCE7;color:#166534}
+  .tags{display:flex;flex-wrap:wrap;gap:8px;font-size:12px;font-weight:700}.tag{background:#E7F0EA;color:#14532D;border-radius:999px;padding:4px 10px}.tag.o{background:#FDE7D3;color:#9A3412}.tag.b{background:#DBEAFE;color:#1E40AF}.tag.g{background:#DCFCE7;color:#166534}.tag.g.selesai{background:#166534;color:#fff}
   h2{margin:0;font-size:18px;line-height:1.35}.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 20px}.mut{color:#52615A}
   .kw{font-size:12px;border:1px solid #CBD5CE;border-radius:999px;padding:4px 10px}.btn{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border-radius:10px;font-weight:600;text-decoration:none;border:1px solid #14532D}
   .btn.p{background:#14532D;color:#fff}.lnk{border:0;background:none;color:#B45309;font-weight:600;cursor:pointer;padding:0;align-self:flex-start}
@@ -72,7 +72,7 @@
   </div>
   <div class="fbawah"><span>© <span id="thn">2026</span> Pusat Penelitian dan Penerbitan LP2M UIN Ar-Raniry</span><span id="upd"></span></div>
 </footer>
-<script src="config.js?v=1.14"></script>
+<script src="config.js?v=1.15"></script>
 <script>
 var D = null, K = 'penelitian', Y = '', Q = '', SD = '', OPEN = {}, HAL = 1, PER = 15;
 var LBL = { penelitian: 'Penelitian', hki: 'HKI', artikel: 'Artikel Jurnal' };
@@ -129,7 +129,7 @@ function draw() {
     rows.slice(a, b).map(function (r, i) { i += a;
     var id = (K + '_' + (r.id || r.doi || i)).replace(/[^\w.\/-]/g, '_');
     if (K === 'penelitian') return '<div class="card" style="margin-bottom:14px"><div class="tags"><span class="tag">' + h(r.t) + '</span>' + (r.k ? '<span class="tag b">' + h(r.k) + '</span>' : '') +
-      '<span class="tag y">Sumber Dana: ' + d(r.sd) + '</span><span class="tag g">Terverifikasi</span></div><h2>' + h(r.j) + '</h2>' +
+      '<span class="tag y">Sumber Dana: ' + d(r.sd) + '</span><span class="tag g">Terverifikasi</span>' + (r.th ? '<span class="tag ' + (r.th === 'Selesai' ? 'g selesai' : 'y') + '">' + h(r.th) + '</span>' : '') + '</div><h2>' + h(r.j) + '</h2>' +
       '<div class="meta2"><span><b>Ketua:</b> ' + d(r.n) + '</span><span><b>Anggota:</b> ' + ((r.ag || []).length ? h(r.ag.join(', ')) : '-') + '</span>' +
       '<span><b>Fakultas:</b> ' + d(r.f) + ' · <b>Program Studi:</b> ' + d(r.ps) + '</span></div>' + tombolAbs(id, r.a, r.kw) + '</div>';
     if (K === 'hki') return '<div class="card" style="margin-bottom:14px"><div class="tags"><span class="tag o">' + h(r.jh) + '</span><span class="tag">' + h(r.t) + '</span></div><h2>' + h(r.j) + '</h2>' +
