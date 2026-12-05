@@ -1,4 +1,4 @@
-/* SIPENA v1.16 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.17 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
 :root{--hijau:#14532D;--hijau2:#0B3B1F;--emas:#F4C27A;--aksen:#B45309;--latar:#F4F6F2;--kartu:#FFFFFF;--garis:#E1E6DF;--garis2:#CBD5CE;
     --teks:#1A2E22;--teks2:#52615A;--teks3:#6A776F;--ok-bg:#DCFCE7;--ok:#166534;--warn-bg:#FEF3C7;--warn:#92400E;--err-bg:#FEE2E2;--err:#991B1B;--info-bg:#DBEAFE;--info:#1E40AF}
   *{box-sizing:border-box}
@@ -193,6 +193,30 @@
 .btn-serah.pb{background:#B91C1C}.btn-serah.pb:hover,.btn-serah.pb:focus-visible{background:#991B1B;box-shadow:0 10px 22px rgba(185,28,28,.32)}
 .btn-serah.ok{background:#E7F2EA;color:#14532D;box-shadow:inset 0 0 0 1.5px #86C49A;cursor:default}.btn-serah.ok:hover{transform:none;background:#E7F2EA;color:#14532D;box-shadow:inset 0 0 0 1.5px #86C49A}
 .btn.kecil.bahaya{background:#FEE2E2}
+/* v1.17: verifikasi per file — tanda terkunci */
+.bv-aksi{display:flex;gap:6px;align-items:center}
+.tanda-bv{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:7px 16px;font-size:13px;font-weight:700;color:#fff;white-space:nowrap;cursor:default;user-select:none}
+.tanda-bv.ok{background:#2F6B1A}.tanda-bv.tolak{background:#A32D2D}
+.btn-ubah{background:#FAC775;color:#633806;border:1px solid #EF9F27;border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn-ubah:hover{background:#EF9F27}
+.butir-v.ok{background:#EAF3DE !important;border-color:#639922 !important}.butir-v.tolak{background:#FCEBEB !important;border-color:#E24B4A !important}
+.btn.redup{opacity:.55}
+/* v1.17: sambutan */
+.sambut-layar{position:fixed;inset:0;z-index:9999;background:#14532D;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;transition:opacity .5s ease}
+.sambut-layar.pergi{opacity:0;pointer-events:none}
+.sambut-layar img{width:86px;height:86px;object-fit:contain;margin-bottom:18px;animation:sbNaik .6s ease both}
+.sambut-layar .sb-salam{font-size:18px;color:#C0DD97;animation:sbNaik .6s .15s ease both}
+.sambut-layar .sb-nama{font-size:clamp(22px,3.4vw,32px);font-weight:800;margin-top:4px;animation:sbNaik .6s .3s ease both}
+.sambut-layar .sb-teks{font-size:clamp(14px,1.8vw,17px);color:#C0DD97;margin-top:10px;animation:sbNaik .6s .45s ease both}
+.sambut-layar .sb-garis{width:160px;height:4px;background:#27500A;border-radius:4px;margin-top:26px;overflow:hidden}
+.sambut-layar .sb-garis i{display:block;height:100%;background:#97C459;animation:sbIsi 1.8s linear both}
+@keyframes sbNaik{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes sbIsi{from{width:0}to{width:100%}}
+.sambut-kotak{background:#EAF3DE;border:1px solid #97C459;border-radius:16px;padding:16px 18px;display:flex;gap:14px;align-items:center;animation:sbNaik .6s ease both}
+.sambut-kotak .sk-ikon{width:46px;height:46px;border-radius:50%;background:#3B6D11;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.sambut-kotak .sk-judul{font-size:17px;font-weight:800;color:#173404}
+.sambut-kotak .sk-teks{font-size:13.5px;color:#3B6D11;margin-top:2px;line-height:1.55}
+.sambut-kotak .sk-teks b{font-weight:700}
 .ref-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
 .ref-kartu{display:flex;flex-direction:column;gap:8px}.ref-kartu textarea{font-family:inherit;line-height:1.6;resize:vertical;min-height:140px}
 .batas-out{border-left:4px solid #D97706;border-radius:0 12px 12px 0;background:#FFFBEB}.batas-out b{color:#92400E}

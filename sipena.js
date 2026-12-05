@@ -1,4 +1,4 @@
-/* SIPENA v1.16 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.17 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -65,13 +65,55 @@ function mulai(lanjut) {
     S.init = d;
     var p = d.user.peran;
     S.mode = '';
-    if (p === 'Super Admin' || p === 'Admin') { tataLetak(MENU_ADMIN, 'MENU ADMIN'); buka('beranda'); }
-    else if (p === 'Peneliti') { tataLetak(MENU_PENELITI, 'MENU PENELITI'); buka('pberanda'); }
+    if (p === 'Super Admin' || p === 'Admin') { tataLetak(MENU_ADMIN, 'MENU ADMIN'); buka('beranda'); layarSambutan(); }
+    else if (p === 'Peneliti') { tataLetak(MENU_PENELITI, 'MENU PENELITI'); buka('pberanda'); layarSambutan(); }
     else if (p === 'Lengkapi') halamanLengkapi(d);
     else halamanTamu(d);
   }).catch(function (e) { $('app').innerHTML = '<div class="center-page"><div class="card"><h2>SIPENA</h2><div class="note err">' + h(e.message || e) + '</div></div></div>'; });
 }
 window.addEventListener('load', function () { mulai(false); });
+
+/* ===== v1.17: sambutan selamat datang ===== */
+function salamWaktu() { var j = new Date().getHours(); return j < 11 ? 'Selamat pagi' : j < 15 ? 'Selamat siang' : j < 18 ? 'Selamat sore' : 'Selamat malam'; }
+function ikonWaktu() { var j = new Date().getHours(); return (j >= 5 && j < 18) ? '☀' : '☾'; }
+function tglHariIni() { try { return new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return ''; } }
+function namaSambut() { return (S.init && (S.init.namaGelar || S.init.user.nama)) || ''; }
+/** Layar sambutan singkat, sekali setiap kali masuk */
+function layarSambutan() {
+  if (S.sudahSambut) return;
+  S.sudahSambut = 1;
+  var d = document.createElement('div');
+  d.className = 'sambut-layar';
+  d.innerHTML = (S.init.logo ? '<img src="' + S.init.logo + '" alt="Logo UIN Ar-Raniry">' : '') +
+    '<div class="sb-salam">' + salamWaktu() + ',</div><div class="sb-nama">' + h(namaSambut()) + '</div>' +
+    '<div class="sb-teks">Selamat datang di SIPENA - PUSLITPEN LP2M UIN Ar-Raniry</div><div class="sb-garis"><i></i></div>';
+  document.body.appendChild(d);
+  setTimeout(function () { d.classList.add('pergi'); }, 1900);
+  setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 2500);
+  d.onclick = function () { d.classList.add('pergi'); setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 500); };
+}
+/** Kotak sambutan di atas Beranda */
+function kotakSambutan(ringkas) {
+  return '<div class="sambut-kotak"><div class="sk-ikon" aria-hidden="true">' + ikonWaktu() + '</div><div><div class="sk-judul">' + salamWaktu() + ', ' + h(namaSambut()) + '</div>' +
+    '<div class="sk-teks">' + h(tglHariIni()) + (ringkas ? ' · ' + ringkas : '') + '</div></div></div>';   // ringkas sudah berupa HTML aman
+}
+function gabungKalimat(list) {
+  list = list.filter(String);
+  if (!list.length) return '';
+  return list.length === 1 ? list[0] : list.length === 2 ? list[0] + ' dan ' + list[1] : list.slice(0, -1).join(', ') + ', dan ' + list[list.length - 1];
+}
+function ringkasPeneliti(d) {
+  var rw = d.riwayatSemua || [];
+  var jalan = rw.filter(berjalan_).length;
+  var tunggu = rw.filter(function (r) { return r.so === 'tunggu' || r.sc === 'tunggu'; }).length;
+  var pb = (d.perbaikan || []).length;
+  var b = function (n, t) { return n ? '<b>' + n + ' ' + t + '</b>' : ''; };
+  var isi = gabungKalimat([b(jalan, 'penelitian berjalan'), b(tunggu, 'penyerahan menunggu verifikasi'), b(pb, 'berkas perlu diperbaiki')]);
+  return isi ? 'Anda punya ' + isi + '.' : 'Semua penyerahan Anda sudah beres. Terima kasih.';
+}
+function ringkasAdmin(d) {
+  return (d.pending ? 'Ada <b>' + d.pending + ' pengajuan menunggu verifikasi</b> dan ' : 'Tidak ada pengajuan yang menunggu verifikasi. Ada ') + '<b>' + d.totalTahun + ' penelitian</b> tahun ' + h(d.tahun) + '.';
+}
 
 var MENU_ADMIN = [['beranda', 'Beranda'], ['penelitian', 'Data Penelitian'], ['peneliti', 'Data Peneliti'], ['riwayat', 'Riwayat Peneliti'], ['pengajuan', 'Pengajuan Masuk'],
   ['surat', 'Surat, SK & Kontrak'], ['luaran', 'Output & Outcome'], ['artikel', 'Artikel Jurnal'], ['impor', 'Impor Data Lama'], ['pengguna', 'Pengguna & Log'], ['pengaturan', 'Pengaturan']];
@@ -251,7 +293,7 @@ VIEWS.beranda = function () {
     var max = Math.max.apply(null, d.perTahun.map(function (x) { return x.n; }).concat([1]));
     var fmax = Math.max.apply(null, d.perFakultas.map(function (x) { return x.n; }).concat([1]));
     var sa = S.init.user.peran === 'Super Admin';
-    setMain('<div class="stack">' +
+    setMain('<div class="stack">' + kotakSambutan(ringkasAdmin(d)) +
       '<div class="grid">' +
       statCard('Total penelitian', d.total, 'semua tahun', "buka('penelitian')") +
       statCard('Penelitian ' + d.tahun, d.totalTahun, 'Rp ' + rp(d.danaTahun), "S.f.pen={tahun:'" + d.tahun + "'};buka('penelitian')") +
@@ -675,28 +717,47 @@ function muatButir(i) {
         return '<div class="butir-v" id="bv' + i + '_' + k + '"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><b>' + h(b.jenis) + '</b> ' +
           b.file.map(function (f, n) { return '<a class="btn kecil" target="_blank" href="' + h(f.url) + '">lihat file' + (b.file.length > 1 ? ' ' + (n + 1) : '') + ' ↗</a>'; }).join(' ') +
           (b.info.length ? '<div class="muted" style="font-size:12.5px;margin-top:4px">' + b.info.map(function (x) { return h(x[0]) + ': ' + h(x[1].length > 220 ? x[1].substring(0, 220) + '…' : x[1]); }).join('<br>') + '</div>' : '') + '</div>' +
-          (tunggu ? '<div style="display:flex;gap:6px"><button class="btn kecil bv-t" onclick="pilihButir(' + i + ',' + k + ',true)">✓ Terima</button><button class="btn kecil bv-x" onclick="pilihButir(' + i + ',' + k + ',false)">✗ Tolak</button></div>'
-            : (kp ? (kp.ok ? '<span class="st ok">Diterima</span>' : '<span class="st err">Ditolak: ' + h(kp.alasan) + '</span>') : '')) + '</div>' +
+          (tunggu ? '<div class="bv-aksi" id="bvk' + i + '_' + k + '">' + tombolButir(i, k) + '</div>'
+            : (kp ? (kp.ok ? '<span class="tanda-bv ok">✓ Diterima</span>' : '<span class="tanda-bv tolak">✗ Ditolak</span><div class="muted" style="font-size:12.5px;margin-top:4px">Alasan: ' + h(kp.alasan) + '</div>') : '')) + '</div>' +
           '<div id="bva' + i + '_' + k + '"></div></div>';
       }).join('') + '</div>' +
-      (tunggu ? '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><button class="btn" onclick="terimaSemuaButir(' + i + ')">Terima semua</button><button class="btn primer" id="bvs' + i + '" onclick="simpanButir(' + i + ')">Simpan verifikasi dan kirim email</button></div><div class="muted" id="bvr' + i + '" style="font-size:12.5px;margin-top:6px"></div>' : '');
+      (tunggu ? '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><button class="btn" id="bvt' + i + '" onclick="terimaSemuaButir(' + i + ')">Terima semua yang belum diperiksa</button><button class="btn primer" id="bvs' + i + '" onclick="simpanButir(' + i + ')">Simpan verifikasi dan kirim email</button></div><div class="muted" id="bvr' + i + '" style="font-size:12.5px;margin-top:6px"></div>' : '');
     S.pgKep = S.pgKep || {}; S.pgKep[i] = {};
     ringkasButir(i);
   }).catch(function (e) { $('pgb' + i).innerHTML = '<div class="note err">' + h(e.message || e) + '</div>'; });
 }
+/* v1.17: setelah Terima/Tolak, tombol berganti tanda terkunci; "ubah" hanya sebelum disimpan */
+function tombolButir(i, k) {
+  return '<button class="btn kecil bv-t" onclick="pilihButir(' + i + ',' + k + ',true)">✓ Terima</button><button class="btn kecil bv-x" onclick="pilihButir(' + i + ',' + k + ',false)">✗ Tolak</button>';
+}
 function pilihButir(i, k, ok) {
   var b = S.pgButir[i][k].jenis, el = $('bv' + i + '_' + k);
+  if (S.pgKep[i][b]) return;   // sudah diputuskan: tidak bisa diklik dua kali
   S.pgKep[i][b] = { ok: ok, alasan: '' };
   el.classList.toggle('ok', ok); el.classList.toggle('tolak', !ok);
+  $('bvk' + i + '_' + k).innerHTML = '<span class="tanda-bv ' + (ok ? 'ok' : 'tolak') + '">' + (ok ? '✓ Diterima' : '✗ Ditolak') + '</span>' +
+    '<button class="btn-ubah" onclick="ubahButir(' + i + ',' + k + ')" title="Batalkan pilihan sebelum disimpan">✎ ubah</button>';
   $('bva' + i + '_' + k).innerHTML = ok ? '' : '<input class="i" style="margin-top:6px" placeholder="Alasan penolakan (wajib, dikirim ke peneliti)" oninput="S.pgKep[' + i + '][S.pgButir[' + i + '][' + k + '].jenis].alasan=this.value">';
+  if (!ok) { var inp = $('bva' + i + '_' + k).querySelector('input'); if (inp) inp.focus(); }
   ringkasButir(i);
 }
-function terimaSemuaButir(i) { S.pgButir[i].forEach(function (b, k) { pilihButir(i, k, true); }); }
+function ubahButir(i, k) {
+  var b = S.pgButir[i][k].jenis, el = $('bv' + i + '_' + k);
+  delete S.pgKep[i][b];
+  el.classList.remove('ok'); el.classList.remove('tolak');
+  $('bvk' + i + '_' + k).innerHTML = tombolButir(i, k);
+  $('bva' + i + '_' + k).innerHTML = '';
+  ringkasButir(i);
+}
+function terimaSemuaButir(i) { S.pgButir[i].forEach(function (b, k) { if (!S.pgKep[i][b.jenis]) pilihButir(i, k, true); }); }
 function ringkasButir(i) {
   if (!ada('bvr' + i)) return;
   var n = S.pgButir[i].length, kp = S.pgKep[i], t = 0, x = 0;
   Object.keys(kp).forEach(function (b) { if (kp[b].ok) t++; else x++; });
-  $('bvr' + i).textContent = t + ' diterima · ' + x + ' ditolak · ' + (n - t - x) + ' belum diperiksa';
+  var belum = n - t - x;
+  $('bvr' + i).textContent = t + ' diterima · ' + x + ' ditolak · ' + belum + ' belum diperiksa';
+  if (ada('bvs' + i)) { $('bvs' + i).textContent = belum ? 'Simpan verifikasi (' + belum + ' belum diperiksa)' : 'Simpan verifikasi dan kirim email'; $('bvs' + i).classList.toggle('redup', !!belum); }
+  if (ada('bvt' + i)) $('bvt' + i).style.display = belum ? '' : 'none';
 }
 function simpanButir(i) {
   var bl = S.pgButir[i], kp = S.pgKep[i];
@@ -705,6 +766,7 @@ function simpanButir(i) {
   var kosong = bl.filter(function (b) { return !kp[b.jenis].ok && !String(kp[b.jenis].alasan || '').trim(); });
   if (kosong.length) { toast('Alasan penolakan wajib diisi: ' + kosong.map(function (b) { return b.jenis; }).join(', '), true); return; }
   $('bvs' + i).disabled = true; $('bvs' + i).textContent = 'Menyimpan…';
+  document.querySelectorAll('#pgb' + i + ' .btn-ubah').forEach(function (b) { b.remove(); });
   run('verifikasiPerButir', S.pgList[i].ID, kp).then(function (r) {
     toast(r.diterima + ' diterima, ' + r.ditolak + ' ditolak. ' + (r.email || ''));
     S.init.pending = Math.max(0, S.init.pending - 1); gambarMenu(); VIEWS.pengajuan();
@@ -1511,7 +1573,7 @@ VIEWS.pberanda = function () {
   dataPeneliti(true).then(function (d) {
     var p = d.penelitian[0];
     var tolak = d.pengajuan.filter(function (g) { return g.Status === 'Ditolak'; });
-    setMain('<div class="stack"><p class="muted" style="margin:0">Assalamu\'alaikum, ' + h(d.user.nama) + '.</p>' + bannerBatas(d) + kartuKelulusan(d) + kartuPerbaikan(d) + kartuPeringatan(d) + kartuAbstrak(d) + '<div class="grid">' +
+    setMain('<div class="stack">' + kotakSambutan(ringkasPeneliti(d)) + bannerBatas(d) + kartuKelulusan(d) + kartuPerbaikan(d) + kartuPeringatan(d) + kartuAbstrak(d) + '<div class="grid">' +
       statCard('Penelitian saya', (d.riwayatSemua || []).length, (d.riwayatSemua || []).filter(function (r) { return r.Peran === 'Ketua'; }).length + ' ketua · ' + (d.riwayatSemua || []).filter(function (r) { return r.Peran !== 'Ketua'; }).length + ' anggota', "buka('priwayatpen')") +
       statCard('Pengajuan diproses', d.pengajuan.filter(function (g) { return g.Status === 'Menunggu'; }).length, 'menunggu verifikasi', "buka('priwayat')") +
       statCard('Dokumen terbit', d.dokumen.length, 'siap diunduh PDF', "buka('priwayat')") +
