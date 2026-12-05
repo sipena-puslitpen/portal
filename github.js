@@ -87,6 +87,7 @@
       '<p class="lg-sub">Masuk dengan akun Google kampus <span style="white-space:nowrap">(@ar-raniry.ac.id)</span> untuk melanjutkan.</p>' +
       '<div id="g-btn" class="g-btn"><span class="lg-sub">Memuat tombol Google…</span></div>' +
       '<div id="t-err" class="lg-err"' + (pesanGagal ? ' style="display:block"' : '') + '>' + h(pesanGagal || '') + '</div>' +
+      '<p class="lg-litap">SIPENA merupakan sistem pendukung administrasi dan arsip penelitian Puslitpen LP2M UIN Ar-Raniry. Pengajuan, penilaian, dan pelaporan utama tetap melalui <a href="https://litapdimas.kemenag.go.id/" target="_blank" rel="noopener">Litapdimas Kemenag RI</a>.</p>' +
       '<p class="lg-catatan">🔒 Hanya akun @ar-raniry.ac.id. Akun Google lain di browser ini tidak terganggu, dan keluar dari SIPENA tidak mengeluarkan akun Google Anda.</p>');
     tungguGis(function (e) {
       if (!ada('g-btn')) return;
