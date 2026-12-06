@@ -75,10 +75,10 @@
   <p class="fket">SIPENA merupakan sistem pendukung administrasi dan arsip penelitian Puslitpen LP2M UIN Ar-Raniry. Pengajuan, penilaian, dan pelaporan utama tetap melalui <a href="https://litapdimas.kemenag.go.id/" target="_blank" rel="noopener">Litapdimas Kemenag RI</a>.</p>
   <div class="fbawah"><span>© <span id="thn">2026</span> Pusat Penelitian dan Penerbitan LP2M UIN Ar-Raniry</span><span id="upd"></span></div>
 </footer>
-<script src="config.js?v=1.18"></script>
+<script src="config.js?v=1.19"></script>
 <script>
-var D = null, K = 'penelitian', Y = '', Q = '', SD = '', OPEN = {}, HAL = 1, PER = 15;
-var LBL = { penelitian: 'Penelitian', hki: 'HKI', artikel: 'Artikel Jurnal' };
+var D = null, K = 'penelitian', Y = '', Q = '', SD = '', JP = '', OPEN = {}, HAL = 1, PER = 15;
+var LBL = { penelitian: 'Penelitian', hki: 'HKI', artikel: 'Artikel Jurnal', pb: 'Policy Brief & Artikel Populer' };
 var SDL = ['DIPA UIN Ar-Raniry', 'DIPA Kemenag Pusat', 'Mandiri', 'Lainnya'];
 document.getElementById('thn').textContent = new Date().getFullYear();
 function h(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -88,16 +88,16 @@ function muat() {
   if (!C.API_URL || C.API_URL.indexOf('https://script.google.com/') !== 0) { document.getElementById('main').innerHTML = '<div class="kosong">Alamat server (API_URL) di config.js belum diisi.</div>'; return; }
   fetch(C.API_URL, { method: 'POST', body: JSON.stringify({ fn: '_publik', args: [] }), credentials: 'omit', redirect: 'follow' })
     .then(function (r) { return r.json(); })
-    .then(function (j) { if (!j.ok) throw new Error(j.error); D = j.data; document.getElementById('upd').textContent = 'Diperbarui ' + (D.diperbarui || ''); render(); })
+    .then(function (j) { if (!j.ok) throw new Error(j.error); D = j.data; Object.keys(LBL).forEach(function (k) { D[k] = D[k] || []; }); document.getElementById('upd').textContent = 'Diperbarui ' + (D.diperbarui || ''); render(); })
     .catch(function (e) { document.getElementById('main').innerHTML = '<div class="kosong">Data belum dapat dimuat. Coba muat ulang halaman.<br><small>' + h(e.message || e) + '</small></div>'; });
 }
 muat();
-function pilih(k) { K = k; Y = ''; Q = ''; SD = ''; HAL = 1; render(); }
+function pilih(k) { K = k; Y = ''; Q = ''; SD = ''; JP = ''; HAL = 1; render(); }
 function kelSD(r) { return SDL.slice(0, 3).indexOf(r.sd) >= 0 ? r.sd : 'Lainnya'; }
-function teks(r) { return [r.j, r.n, (r.ag || []).join(' '), r.pn, r.pc, r.kw, r.f, r.ps, r.nj, r.doi, r.sd].join(' ').toLowerCase(); }
+function teks(r) { return [r.j, r.n, (r.ag || []).join(' '), r.pn, r.pc, r.kw, r.f, r.ps, r.nj, r.doi, r.sd, r.pj, r.ins, r.jp].join(' ').toLowerCase(); }
 function saring() {
   var q = Q.toLowerCase();
-  return D[K].filter(function (r) { return (q ? teks(r).indexOf(q) >= 0 : (!Y || String(r.t) === Y)) && (K !== 'penelitian' || !SD || kelSD(r) === SD); })
+  return D[K].filter(function (r) { return (q ? teks(r).indexOf(q) >= 0 : (!Y || String(r.t) === Y)) && (K !== 'penelitian' || !SD || kelSD(r) === SD) && (K !== 'pb' || !JP || r.jp === JP); })
     .sort(function (a, b) { return String(b.t).localeCompare(String(a.t)); });
 }
 function render() {
@@ -111,6 +111,8 @@ function render() {
     Object.keys(th).filter(String).sort().reverse().map(function (t) { return '<button class="pill' + (Y === String(t) ? ' aktif' : '') + '" onclick="Y=\'' + t + '\';Q=\'\';HAL=1;render()">' + t + ' (' + th[t] + ')</button>'; }).join('') + '</div>' +
     (K === 'penelitian' ? '<div class="pills"><span class="mut" style="font-weight:600;font-size:13px">Sumber dana:</span>' + [''].concat(SDL).map(function (s) {
       return '<button class="pill' + (SD === s ? ' aktif' : '') + '" onclick="SD=\'' + s + '\';HAL=1;render()">' + (s || 'Semua') + '</button>'; }).join('') + '</div>' : '') +
+    (K === 'pb' ? '<div class="pills"><span class="mut" style="font-weight:600;font-size:13px">Jenis:</span>' + ['', 'Policy Brief', 'Artikel Populer'].map(function (s) {
+      return '<button class="pill' + (JP === s ? ' aktif' : '') + '" onclick="JP=\'' + s + '\';HAL=1;render()">' + (s || 'Semua') + '</button>'; }).join('') + '</div>' : '') +
     '</div><div id="hasil"></div>';
   document.getElementById('main').innerHTML = html;
   draw();
@@ -139,6 +141,10 @@ function draw() {
       '<div class="meta2"><span><b>Pencipta / Inventor:</b> ' + d(r.pc) + '</span><span><b>Pemegang hak:</b> UIN Ar-Raniry Banda Aceh</span><span><b>Nomor:</b> ' + d(r.no) + (r.tg ? ' · <b>Tanggal:</b> ' + h(r.tg) : '') + '</span></div>' +
       (r.fl.length ? '<div class="aksi">' + r.fl.map(function (u, j) { return '<a class="btnk" target="_blank" rel="noopener" href="' + h(u) + '">Lihat Sertifikat' + (r.fl.length > 1 ? ' ' + (j + 1) : '') + '</a>'; }).join('') + '</div>' : '') +
       (r.d ? tombolAbs(id, r.d, '') : '') + '</div>';
+    if (K === 'pb') return '<div class="card" style="margin-bottom:14px"><div class="tags"><span class="tag">' + h(r.t) + '</span><span class="tag ' + (r.jp === 'Policy Brief' ? 'b' : 'o') + '">' + h(r.jp) + '</span>' + (r.lk ? '<span class="tag g">Sudah diterbitkan</span>' : '') + '</div><h2>' + h(r.j) + '</h2>' +
+      '<div class="meta2"><span><b>Penulis:</b> ' + d(r.n) + '</span>' + (r.ins ? '<span><b>Instansi sasaran:</b> ' + h(r.ins) + '</span>' : '') + '<span><b>Dari penelitian:</b> ' + d(r.pj) + '</span></div>' +
+      (r.lk ? '<div class="mut" style="font-size:13px;margin-top:6px">Sudah diterbitkan di tempat lain.</div>' : '') +
+      (r.lk || (r.fl || []).length ? '<div class="aksi">' + (r.lk ? '<a class="btnk p" target="_blank" rel="noopener" href="' + h(r.lk) + '">Lihat terbitan ↗</a>' : '') + ((r.fl || []).length ? '<a class="btnk" target="_blank" rel="noopener" href="' + h(r.fl[0]) + '">Lihat PDF</a>' : '') + '</div>' : '') + '</div>';
     var doi = String(r.doi || '').replace(/^https?:\/\/(dx\.)?doi\.org\//, '');
     var link = doi ? 'https://doi.org/' + doi : (r.lj || '');
     return '<div class="card" style="margin-bottom:14px"><div class="tags"><span class="tag">' + h(r.t) + '</span>' + (doi ? '<span class="tag v">DOI</span>' : '') + (r.sj ? '<span class="tag b">' + h(r.sj) + '</span>' : '') + '</div><h2>' + h(r.j) + '</h2>' +
