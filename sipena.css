@@ -1,4 +1,4 @@
-/* SIPENA v1.21 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.22 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
 :root{--hijau:#14532D;--hijau2:#0B3B1F;--emas:#F4C27A;--aksen:#B45309;--latar:#F4F6F2;--kartu:#FFFFFF;--garis:#E1E6DF;--garis2:#CBD5CE;
     --teks:#1A2E22;--teks2:#52615A;--teks3:#6A776F;--ok-bg:#DCFCE7;--ok:#166534;--warn-bg:#FEF3C7;--warn:#92400E;--err-bg:#FEE2E2;--err:#991B1B;--info-bg:#DBEAFE;--info:#1E40AF}
   *{box-sizing:border-box}
@@ -289,3 +289,36 @@ tr.kc-kl td{background:#F3F7F4;color:#14532D;font-weight:700;font-size:13px;padd
 mark{background:#FEF08A;padding:0 1px;border-radius:2px}
 .btn.unggah-ttd{border:1px dashed #15803D;background:#F3F7F4;color:#0f5132;font-weight:700}.btn.unggah-ttd:hover{background:#E8F2EC}
 .up-tg{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;cursor:pointer;border:0;background:none;padding:0}.up-tg i{width:34px;height:20px;border-radius:999px;background:#CBD5CE;position:relative}.up-tg i:after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}.up-tg.on i{background:#15803D}.up-tg.on i:after{left:16px}
+
+/* ===== v1.22: daftar capaian luaran & kode surat ===== */
+.siap{margin:12px 0;border:1px solid #CFE3D5;border-radius:14px;background:#F6FAF7;overflow:hidden}
+.siap-kepala{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border:0;background:none;font:inherit;font-weight:700;color:#14532D;cursor:pointer;text-align:left}
+.siap-ch{display:inline-block;transition:transform .2s;margin-right:8px}.siap.buka .siap-ch{transform:rotate(90deg)}
+.siap-isi{display:none;padding:0 16px 14px}.siap.buka .siap-isi{display:block}
+.siap-jml{background:#14532D;color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;flex:none}
+ol.siap-dl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+ol.siap-dl li{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid var(--garis,#E1E6DF);border-radius:12px;padding:10px 12px;transition:transform .15s,box-shadow .15s,background .15s}
+ol.siap-dl li:hover{transform:translateY(-2px);box-shadow:0 6px 14px #14532d1f}
+ol.siap-dl li.cek{background:#F0FDF4;border-color:#86EFAC}
+.siap-no{flex:none;width:26px;height:26px;border-radius:8px;background:#E7F0EA;color:#14532D;font-weight:800;display:grid;place-items:center;font-size:12.5px}
+.siap-kc{flex:none;width:22px;height:22px;margin-top:2px;accent-color:#15803D;cursor:pointer}
+.siap-tx{flex:1;min-width:0}.siap-tx b{display:block}.siap-tx span{font-size:12.5px;color:var(--teks2,#52615A);line-height:1.5}
+.siap-wj{flex:none;font-size:11px;font-weight:800;border-radius:999px;padding:3px 9px;background:#FDECEA;color:#B3261E}.siap-wj.bl{background:#FEF3C7;color:#92400E}
+.siap-fmt{text-align:left;font-size:12px;font-weight:700;color:#14532D;text-decoration:underline;cursor:pointer;background:none;border:0;padding:0;font-family:inherit}
+.siap-ket{font-size:12.5px;line-height:1.6;color:var(--teks2,#52615A);margin:10px 0 0}
+.siap-kaki{position:sticky;bottom:-1px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding:12px 0 2px;background:#fff;border-top:1px solid var(--garis,#E1E6DF)}
+.siap-prog{font-weight:700;font-size:13px}.siap-bar{height:8px;background:#EEF1EC;border-radius:9px;overflow:hidden;margin-top:4px;width:200px;max-width:100%}.siap-bar i{display:block;height:100%;width:0;background:#15803D;transition:width .3s}
+#siap-lanjut:disabled{background:#9CA3AF;border-color:#9CA3AF;cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){ol.siap-dl li{transition:none}ol.siap-dl li:hover{transform:none}}
+.kode-box{display:inline-block;margin-top:8px;background:#FFF8EE;border:1px dashed #E8B36B;border-radius:10px;padding:8px 10px;font-size:13px}
+code.kode-spo{font-family:"Courier New",monospace;font-weight:800;font-size:13.5px;letter-spacing:.02em}
+
+/* v1.22: tombol Paket Kontrak & BAST bergerak saat disorot */
+.dk-aksi .btn{transition:transform .18s ease,box-shadow .18s ease,background .18s ease,filter .18s ease}
+.dk-aksi .btn:hover:not(:disabled){transform:translateY(-3px);box-shadow:0 8px 16px rgba(20,83,45,.22)}
+.dk-aksi .btn.aksen:hover:not(:disabled){box-shadow:0 8px 18px rgba(182,80,8,.35);filter:brightness(1.05)}
+.dk-aksi .btn.primer:hover:not(:disabled){box-shadow:0 8px 18px rgba(20,83,45,.35)}
+.dk-aksi .btn.unggah-ttd:hover:not(:disabled){border-style:solid;box-shadow:0 8px 18px rgba(21,128,61,.28)}
+.dk-aksi .btn:active:not(:disabled){transform:translateY(0) scale(.97)}
+.dk-nomor .tautan-kecil{transition:transform .18s ease}.dk-nomor .tautan-kecil:hover{transform:translateX(3px)}
+@media (prefers-reduced-motion:reduce){.dk-aksi .btn,.dk-nomor .tautan-kecil{transition:none}.dk-aksi .btn:hover,.dk-nomor .tautan-kecil:hover{transform:none}}

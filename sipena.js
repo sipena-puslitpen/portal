@@ -1,4 +1,4 @@
-/* SIPENA v1.21 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.22 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -551,7 +551,7 @@ function gambarRekapBelum() {
     (rows.length ? '<div class="tbl-wrap"><table class="t rekap" style="min-width:' + (out ? 1500 : 1250) + 'px"><thead><tr><th>Tahun</th><th>Penelitian</th><th>Ketua dan Anggota</th>' +
       butir.map(function (b) { return '<th class="tb">' + h(b) + '</th>'; }).join('') + (out ? '' : '<th>Batas</th><th>Keadaan</th>') + '<th>Yang belum</th></tr></thead><tbody>' +
       rows.map(function (x) {
-        return '<tr class="klik" onclick="detailPen(\'' + x.ID + '\')"><td>' + h(x.Tahun) + '</td><td style="max-width:320px"><b class="jd" title="' + h(x.Judul) + '">' + h(x.Judul) + '</b><br><span class="muted">' + h(x.No_Registrasi) + ' · ' + h(x.Klaster) + '</span></td><td style="min-width:230px">' + orang(x.orang) + '</td>' +
+        return '<tr class="klik" onclick="detailPen(\'' + x.ID + '\')"><td>' + h(x.Tahun) + '</td><td style="max-width:320px"><b class="jd" title="' + h(x.Judul) + '">' + h(x.Judul) + '</b><br><span class="muted">' + h(x.No_Registrasi) + ' · ' + h(x.Klaster) + '</span>' + (x.kodeSpo ? '<br><span class="muted" style="font-size:12px">Kode surat: <code class="kode-spo">' + h(x.kodeSpo) + '</code></span>' : '') + '</td><td style="min-width:230px">' + orang(x.orang) + '</td>' +
           butir.map(function (b) { var t = x.tanda[b] || '–'; return '<td class="tb ' + kls[t] + '">' + t + '</td>'; }).join('') +
           (out ? '' : '<td style="white-space:nowrap">' + h(x.batas) + '</td><td>' + kd(x) + '</td>') + '<td style="min-width:220px;font-size:12.5px">' + h(x.belum) + '</td></tr>';
       }).join('') + '</tbody></table></div>' : '<div class="kosong">' + (out ? 'Semua Output sudah lengkap' : 'Semua Outcome sudah selesai') + ' untuk saringan ini.</div>');
@@ -789,7 +789,7 @@ function muatButir(i) {
         var kp = b.keputusan;
         return '<div class="butir-v" id="bv' + i + '_' + k + '"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><b>' + h(b.jenis) + '</b> ' +
           b.file.map(function (f, n) { return '<a class="btn kecil" target="_blank" href="' + h(f.url) + '">lihat file' + (b.file.length > 1 ? ' ' + (n + 1) : '') + ' ↗</a>'; }).join(' ') +
-          (b.info.length ? '<div class="muted" style="font-size:12.5px;margin-top:4px">' + b.info.map(function (x) { return h(x[0]) + ': ' + h(x[1].length > 220 ? x[1].substring(0, 220) + '…' : x[1]); }).join('<br>') + '</div>' : '') + '</div>' +
+          (b.info.length ? '<div class="muted" style="font-size:12.5px;margin-top:4px">' + b.info.map(function (x) { return h(x[0]) + ': ' + h(x[1].length > 220 ? x[1].substring(0, 220) + '…' : x[1]); }).join('<br>') + '</div>' : '') + kotakKodeSpo(b.kode) + '</div>' +
           (tunggu ? '<div class="bv-aksi" id="bvk' + i + '_' + k + '">' + tombolButir(i, k) + '</div>'
             : (kp ? (kp.ok ? '<span class="tanda-bv ok">✓ Diterima</span>' : '<span class="tanda-bv tolak">✗ Ditolak</span><div class="muted" style="font-size:12.5px;margin-top:4px">Alasan: ' + h(kp.alasan) + '</div>') : '')) + '</div>' +
           '<div id="bva' + i + '_' + k + '"></div></div>';
@@ -1347,7 +1347,7 @@ function aktifUser(i) { var u = S.users[i]; run('simpanPengguna', Object.assign(
 
 /* =================== ADMIN: PENGATURAN =================== */
 var FIELD_TAHUN = [['Tahun', 'Tahun anggaran'], ['Aktif', 'Tahun aktif (untuk pengajuan baru)', 'yn'], ['Nomor_DIPA', 'Nomor DIPA'], ['Tanggal_DIPA', 'Tanggal DIPA (lengkap, contoh 1 Desember 2025)'],
-  ['No_SK_Rektor', 'No. SK Rektor'], ['Tanggal_SK', 'Tanggal SK', 'date'], ['Format_No_Kontrak', 'Format No. Kontrak (contoh /PPK-UIN/PUSLIT/V/)'], ['Persen_Tahap1', '% Tahap 1'], ['Persen_Tahap2', '% Tahap 2'],
+  ['No_SK_Rektor', 'No. SK Rektor'], ['Tanggal_SK', 'Tanggal SK', 'date'], ['Format_No_Kontrak', 'Format No. Kontrak (contoh /PPK-UIN/PUSLIT/V/)'], ['Format_No_BAPP', 'Format No. BAPP (contoh /PPK-UIN/PUSLIT/BAPP/V/)'], ['Format_No_BAP', 'Format No. BAP (contoh /PPK-UIN/PUSLIT/BAP/V/)'], ['Format_No_BAST', 'Format No. BAST (contoh /PPK-UIN/PUSLIT/BAST/XI/)'], ['Persen_Tahap1', '% Tahap 1'], ['Persen_Tahap2', '% Tahap 2'],
   ['Jumlah_Tahap_BAP', 'Jumlah tahap BAP (1/2)'], ['Tgl_Kontrak', 'Tgl. Kontrak', 'date'], ['Tgl_BAPP', 'Tgl. BAPP', 'date'], ['Tgl_BAP', 'Tgl. BAP', 'date'], ['Tgl_Pernyataan', 'Tgl. Pernyataan', 'date'],
   ['Tgl_SPTJB', 'Tgl. SPTJB', 'date'], ['Tgl_SPTJM', 'Tgl. SPTJM', 'date'], ['Tgl_BAST', 'Tgl. BAST', 'date'], ['Tanggal_Pelaksanaan', 'Masa pelaksanaan (contoh 20 Mei s.d 30 November)'],
   ['Lama_Waktu_Pelaksanaan', 'Lama pelaksanaan (contoh 6 (Enam))'], ['Unggah_Lap_Antara', 'Batas Laporan Antara', 'date'], ['Unggah_Lap_Hasil', 'Batas Laporan Hasil', 'date'],
@@ -1608,7 +1608,7 @@ function bersihkanUji(btn, reg) {
   }).catch(function (e) { btn.disabled = false; btn.textContent = 'Bersihkan data uji coba'; gagal(e); });
 }
 function formTahun(t) {
-  var o = S.set.tahun.filter(function (x) { return String(x.Tahun) === String(t); })[0] || { Persen_Tahap1: 70, Persen_Tahap2: 30, Jumlah_Tahap_BAP: 1, Aktif: 'TIDAK', Format_No_Kontrak: '/PPK-UIN/PUSLIT/V/' };
+  var o = S.set.tahun.filter(function (x) { return String(x.Tahun) === String(t); })[0] || { Persen_Tahap1: 70, Persen_Tahap2: 30, Jumlah_Tahap_BAP: 1, Aktif: 'TIDAK', Format_No_Kontrak: '/PPK-UIN/PUSLIT/V/', Format_No_BAPP: '/PPK-UIN/PUSLIT/BAPP/V/', Format_No_BAP: '/PPK-UIN/PUSLIT/BAP/V/', Format_No_BAST: '/PPK-UIN/PUSLIT/BAST/XI/' };
   var ppk = S.set.ttd.filter(function (x) { return x.Peran === 'PPK'; }), jb = S.set.juknisBawaan || {};
   o = Object.assign({}, o);
   if (!o.Dasar_Juknis_Penelitian) o.Dasar_Juknis_Penelitian = jb.Penelitian || '';   // v1.18: kalimat juknis bawaan, bisa diganti bila aturan baru terbit
@@ -1778,6 +1778,7 @@ function tombolKeadaan(r, jenis) {
   if (k === 'tunggu') return '<button class="btn-serah tunggu" onclick="lihatSerahan(\'' + h(r.ID) + '\',' + (o ? 1 : 0) + ')"><i class="ti-ikon">⏳</i><span>' + L + ' sudah diserahkan<small>Menunggu verifikasi Tim Verifikator</small></span><i class="ti-panah">👁</i></button>';
   if (k === 'perbaikan') return '<button class="btn-serah pb" onclick="bukaPbSerah(\'' + h(r.ID) + '\',\'' + jenis + '\')"><i class="ti-ikon">✎</i><span>Perbaikan ' + L + '<small>' + (n || 1) + ' berkas perlu diperbaiki</small></span><i class="ti-panah">→</i></button>';
   if (o && !r.bisaOutput) return '<span class="muted" style="font-size:12.5px;align-self:center">Penyerahan Output ' + h(r.Tahun) + ' sudah ditutup</span>';
+  if (o && r.siapOutput && r.siapOutput.length) return '<button class="btn-serah" onclick="cekSiapOutput(\'' + h(r.ID) + '\')"><i class="ti-ikon">⬆</i><span>Serahkan Output<small>Laporan, artikel, HKI, dll.</small></span><i class="ti-panah">→</i></button>';   // v1.22
   return tombolBesar(jenis, o ? r.linkOutput : r.linkOutcome, r.No_Registrasi);
 }
 function tombolBerjalan(r) {
@@ -1810,6 +1811,7 @@ function tombolKecilKeadaan(r, jenis) {
   if (k === 'tunggu') return '<button class="btn kecil" onclick="lihatSerahan(\'' + h(r.ID) + '\',' + (o ? 1 : 0) + ')">Lihat ' + L + ' yang diserahkan</button>';
   if (k === 'perbaikan') return '<button class="btn kecil bahaya" onclick="bukaPbSerah(\'' + h(r.ID) + '\',\'' + jenis + '\')">Perbaikan ' + L + '</button>';
   if (o && !r.bisaOutput) return '';
+  if (o && r.siapOutput && r.siapOutput.length) return '<button class="btn kecil" onclick="cekSiapOutput(\'' + h(r.ID) + '\')">Serahkan Output</button>';   // v1.22
   return '<a class="btn kecil" target="_blank" rel="noopener" href="' + h(link || '#') + '"' + (link ? '' : ' onclick="event.preventDefault();bukaFormReg(\'' + jenis + '\',\'' + h(r.No_Registrasi) + '\')"') + '>Serahkan ' + L + '</a>';
 }
 /* v1.19: Surat Pernyataan Penyelesaian Outcome (di atas tombol Serahkan Output) */
@@ -1823,7 +1825,7 @@ function serahDari(d, id, cadangan) {
   var r = (d.riwayatSemua || []).filter(function (x) { return x.ID === id && x.sumber === 'lit'; })[0];
   if (!r) return '<div class="serah-baris">' + tombolSerahkan(cadangan) + '</div>';
   if (r.Sumber_Dana !== 'DIPA UIN Ar-Raniry') return '';
-  return kotakSuratOc(r) + '<div class="serah-baris">' + tombolBerjalan(r) + '</div>';
+  return kotakSuratOc(r) + kotakSiapOutput(r) + '<div class="serah-baris">' + tombolBerjalan(r) + '</div>';
 }
 /* v1.19: Outcome lewat batas menahan Konfirmasi Kelulusan */
 function kartuLewat(d) {
@@ -1840,7 +1842,7 @@ function kartuBerjalan(d, p0) {
   return '<div class="card"><h2 class="sec">Penelitian berjalan (' + rows.length + ')</h2>' + rows.map(function (r, i) {
     return '<div class="berjalan"' + (i ? ' style="border-top:1px solid var(--garis);padding-top:14px;margin-top:14px"' : '') + '><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px"><span class="st abu">' + h(r.Tahun) + '</span><span class="st ' + (r.Peran === 'Ketua' ? 'ok' : 'info') + '">' + h(r.Peran) + '</span>' + pilKeadaan(keadaan_(r, true), 'Output') + pilKeadaan(keadaan_(r, false), 'Outcome') + '</div>' +
       '<b>' + h(r.Judul) + '</b><p class="muted">' + h(r.Klaster) + (r.Dana ? ' · Rp ' + h(r.Dana) : '') + (r.Peran !== 'Ketua' ? ' · Ketua: ' + h(r.Ketua) : '') + (r.batasOutcome && !r.ocLengkap ? ' · Batas Outcome: <b>' + h(r.batasOutcome) + '</b>' : '') + '</p>' + track(r.Tahap) +
-      kotakSuratOc(r) + '<div class="serah-baris">' + tombolBerjalan(r) + '</div></div>';
+      kotakSuratOc(r) + kotakSiapOutput(r) + '<div class="serah-baris">' + tombolBerjalan(r) + '</div></div>';
   }).join('') + '</div>';
 }
 function kartuKelulusan(d) {
@@ -1919,7 +1921,7 @@ VIEWS.priwayatpen = function () {
           (String(r.Abstrak || '').trim() ? '<span class="st ok">Abstrak ✓</span>' : r.bisaAbstrak ? '<span class="st err">Abstrak belum diisi</span>' : '') + '</div>' +
           '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' + (lit && r.Peran === 'Ketua' ? '<button class="btn kecil" onclick="detailPen(\'' + r.ID + '\')">Detail</button>' : '') +
           (r.bisaAbstrak ? '<button class="btn kecil' + (String(r.Abstrak || '').trim() ? '' : ' primer') + '" onclick="formAbstrak(S.rwSaya[' + i + '])">' + (String(r.Abstrak || '').trim() ? 'Ubah abstrak' : 'Isi abstrak') + '</button>' : '<span class="muted" style="font-size:12.5px;align-self:center">Abstrak diisi saat Serahkan Output</span>') +
-          '</div>' + (lit && r.Sumber_Dana === 'DIPA UIN Ar-Raniry' && (!r.outLengkap || !r.ocLengkap) ? kotakSuratOc(r) + '<div class="serah-baris">' + tombolBerjalan(r) + '</div>' : '') + '</div>';   // v1.19: tombol sesuai keadaan
+          '</div>' + (lit && r.Sumber_Dana === 'DIPA UIN Ar-Raniry' && (!r.outLengkap || !r.ocLengkap) ? kotakSuratOc(r) + kotakSiapOutput(r) + '<div class="serah-baris">' + tombolBerjalan(r) + '</div>' : '') + '</div>';   // v1.19: tombol sesuai keadaan
       }).join('') : '<div class="kosong">Tidak ada penelitian untuk saringan ini.</div>') + '</div></div>');
   }).catch(gagal);
 };
@@ -2499,4 +2501,67 @@ function hapusUnduhan(idx) {
   var r = S.unduhan[idx];
   if (!confirm('Hapus "' + r.Judul + '" dari daftar portal?\n\nFile di Google Drive tidak dihapus.')) return;
   run('hapusUnduhanPortal', r.ID).then(function () { toast('Dihapus dari daftar portal.'); tabUnduhan(); }).catch(gagal);
+}
+/* =================== v1.22: DAFTAR CAPAIAN LUARAN SEBELUM SERAHKAN OUTPUT =================== */
+function butirSiapHtml(r, cek) {
+  S.siapCek = S.siapCek || {};
+  var C = S.siapCek[r.ID] || {};
+  return '<ol class="siap-dl">' + r.siapOutput.map(function (x, i) {
+    var c = !!C[i];
+    return '<li class="' + (cek && c ? 'cek' : '') + '">' + (cek ? '<input type="checkbox" class="siap-kc" ' + (c ? 'checked' : '') + ' onchange="centangSiap(\'' + h(r.ID) + '\',' + i + ',this.checked)" aria-label="Sudah disiapkan">' : '<div class="siap-no">' + (i + 1) + '</div>') +
+      '<div class="siap-tx"><b>' + h(x.t) + '</b><span>' + h(x.k) + '</span>' + (x.f ? '<div><button class="siap-fmt" onclick="unduhUrl(\'' + h(x.f.u) + '\')">⬇ Unduh ' + h(x.f.n) + '</button></div>' : '') + '</div>' +
+      '<span class="siap-wj' + (x.w ? '' : ' bl') + '">' + (x.w ? 'Wajib' : 'Bila ada') + '</span></li>';
+  }).join('') + '</ol>';
+}
+/** Kotak di kartu: hanya sebelum Output diserahkan (hilang setelah diserahkan) */
+function kotakSiapOutput(r) {
+  if (!r || !r.siapOutput || !r.siapOutput.length || keadaan_(r, true) !== 'serah' || !r.bisaOutput) return '';
+  (S.rwById = S.rwById || {})[r.ID] = r;
+  S.siapBuka = S.siapBuka || {};
+  var b = S.siapBuka[r.ID] !== false;
+  return '<div class="siap' + (b ? ' buka' : '') + '" id="siap-' + h(r.ID) + '"><button class="siap-kepala" onclick="bukaTutupSiap(\'' + h(r.ID) + '\')" aria-expanded="' + b + '"><span><span class="siap-ch">▸</span>📋 Capaian luaran yang harus Anda siapkan sesuai Kontrak</span><span class="siap-jml">' + r.siapOutput.length + ' butir</span></button>' +
+    '<div class="siap-isi"><p class="siap-ket" style="margin:0 0 10px">Siapkan semua file dan isian berikut <b>sebelum</b> membuka form Serahkan Output, agar penyerahan selesai sekali jalan.</p>' + butirSiapHtml(r, false) +
+    '<p class="siap-ket">Format laporan tersedia di portal: <b>Download → Unduh Format Laporan</b>. File maksimal 10 MB per unggahan.</p></div></div>';
+}
+function bukaTutupSiap(id) {
+  S.siapBuka = S.siapBuka || {};
+  var el = ada('siap-' + id); if (!el) return;
+  var b = !el.classList.contains('buka'); el.classList.toggle('buka', b); S.siapBuka[id] = b;
+  var k = el.querySelector('.siap-kepala'); if (k) k.setAttribute('aria-expanded', b);
+}
+/** Klik Serahkan Output: centang dulu semua butir Wajib, baru form dibuka */
+function cekSiapOutput(id) {
+  var r = (S.rwById || {})[id]; if (!r) return;
+  S.siapCek = S.siapCek || {}; S.siapCek[id] = S.siapCek[id] || {};
+  bukaModal('Sebelum menyerahkan Output', '<p class="muted" style="margin-top:0">Centang setiap butir yang <b>sudah Anda siapkan</b>. Butir "Bila ada" boleh dilewati.</p><div id="siap-modal">' + butirSiapHtml(r, true) + '</div>' +
+    '<div class="siap-kaki"><div><div class="siap-prog" id="siap-prog"></div><div class="siap-bar"><i id="siap-bar"></i></div></div><div style="display:flex;gap:8px"><button class="btn" onclick="tutupModal()">Nanti saja</button><button class="btn primer" id="siap-lanjut" onclick="lanjutSiap(\'' + h(id) + '\')">Lanjut ke Form Output →</button></div></div>');
+  ringkasSiap(id);
+}
+function centangSiap(id, i, v) {
+  S.siapCek[id][i] = v;
+  var li = document.querySelectorAll('#siap-modal li')[i]; if (li) li.classList.toggle('cek', v);
+  ringkasSiap(id);
+}
+function ringkasSiap(id) {
+  var r = S.rwById[id], C = S.siapCek[id] || {}, w = [];
+  r.siapOutput.forEach(function (x, i) { if (x.w) w.push(i); });
+  var n = w.filter(function (i) { return C[i]; }).length, ok = n === w.length;
+  $('siap-prog').textContent = n + ' dari ' + w.length + ' butir wajib siap';
+  $('siap-bar').style.width = (w.length ? Math.round(n / w.length * 100) : 100) + '%';
+  $('siap-lanjut').disabled = !ok;
+}
+function lanjutSiap(id) {
+  var r = S.rwById[id]; tutupModal();
+  if (r.linkOutput) { var u = typeof denganAkun === 'function' ? denganAkun(r.linkOutput) : r.linkOutput; window.open(u, '_blank', 'noopener'); }
+  else bukaFormReg('output', r.No_Registrasi);
+}
+/* v1.22: kode Surat Pernyataan Outcome di halaman verifikasi */
+function kotakKodeSpo(kode) {
+  if (!kode) return '';
+  if (kode === '-') return '<div class="kode-box">Surat ini diunduh sebelum SIPENA memberi kode (versi lama). Periksa isinya secara manual.</div>';
+  return '<div class="kode-box">Kode seharusnya: <code class="kode-spo">' + h(kode) + '</code> <button class="btn kecil" onclick="salinTeks(\'' + h(kode) + '\')">Salin</button>' +
+    '<div class="muted" style="font-size:12px;margin-top:4px">Cocokkan dengan kode di kaki surat yang diunggah. Bila tidak ada atau berbeda, tolak butir ini.</div></div>';
+}
+function salinTeks(t) {
+  try { navigator.clipboard.writeText(t).then(function () { toast('Kode disalin.'); }, function () { toast(t); }); } catch (e) { toast(t); }
 }
