@@ -1,4 +1,4 @@
-/* SIPENA v1.20 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.21 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
 :root{--hijau:#14532D;--hijau2:#0B3B1F;--emas:#F4C27A;--aksen:#B45309;--latar:#F4F6F2;--kartu:#FFFFFF;--garis:#E1E6DF;--garis2:#CBD5CE;
     --teks:#1A2E22;--teks2:#52615A;--teks3:#6A776F;--ok-bg:#DCFCE7;--ok:#166534;--warn-bg:#FEF3C7;--warn:#92400E;--err-bg:#FEE2E2;--err:#991B1B;--info-bg:#DBEAFE;--info:#1E40AF}
   *{box-sizing:border-box}
@@ -271,3 +271,21 @@
 table.rekap td.tb{text-align:center;font-weight:700;width:34px}table.rekap td.tb.ok{color:#15803D}table.rekap td.tb.wt{color:#B45309}table.rekap td.tb.no{color:#B91C1C}table.rekap td.tb.na{color:#9CA3AF;font-weight:400}
 table.rekap th.tb{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;font-size:11.5px;padding:6px 2px;vertical-align:bottom}
 .kd{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}.kd.lewat{background:#7F1D1D;color:#fff}.kd.merah{background:#FEE2E2;color:#B91C1C}.kd.kuning{background:#FEF3C7;color:#B45309}.kd.abu{background:#F1F5F9;color:#475569}
+
+/* ===== v1.21: tombol Kontrak & BAST, pencarian, tahun lama, Unduhan Portal ===== */
+.b4-baris{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.b4-sep{width:1px;height:30px;background:#dfe6e2;margin:0 4px}
+.b4{display:flex;align-items:center;gap:10px;padding:6px 11px 6px 7px;border-radius:10px;border:1px solid transparent;font:inherit;line-height:1.25;cursor:pointer;text-align:left;transition:transform .18s ease,box-shadow .18s ease,background .18s ease;box-shadow:0 1px 2px #0001}
+.b4 i{font-style:normal;flex:none;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-size:12px;transition:transform .25s ease}
+.b4 span{font-weight:700;font-size:12px;line-height:1.2}.b4 small{display:block;font-weight:500;font-size:10.5px;opacity:.85}
+.b4.p{background:#B65008;color:#fff}.b4.p i{background:#ffffff26}.b4.p:hover{background:#9c4406;box-shadow:0 8px 18px #b6500855}
+.b4.s{background:#F3F7F4;color:#0f5132;border-color:#d6e6dc}.b4.s i{background:#fff;border:1px solid #d6e6dc}.b4.s:hover{background:#e8f2ec;box-shadow:0 8px 18px #0f513230}
+.b4:hover{transform:translateY(-3px)}.b4:hover i{transform:scale(1.15) rotate(-6deg)}.b4.s:hover i{transform:translateY(2px) scale(1.15)}.b4:active{transform:translateY(0) scale(.97)}.b4:disabled{opacity:.6;cursor:wait;transform:none}
+@media (prefers-reduced-motion:reduce){.b4,.b4 i{transition:none}.b4:hover,.b4:hover i{transform:none}}
+.kc-cari{flex:1;min-width:240px;min-height:44px;border:2px solid #9FC5AE;border-radius:10px;padding:0 12px;font:inherit;font-size:14px}.kc-cari:focus{outline:none;border-color:#14532D}
+.kc-bar{height:9px;background:#EEF1EC;border-radius:999px;overflow:hidden;margin:6px 0 2px}.kc-bar i{display:block;height:100%;background:#15803D;border-radius:999px;transition:width .4s}
+.kc-info{display:flex;gap:12px;align-items:flex-start;background:#FFF8EE;border:1px solid #F4D9B5;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.55;color:#5a3a12}
+tr.kc-kl td{background:#F3F7F4;color:#14532D;font-weight:700;font-size:13px;padding:8px 12px}tr.kc-kl small{color:var(--teks2);font-weight:600;margin-left:8px}
+.kc-judul{display:block;font-style:italic;font-size:12px;color:var(--teks2);margin-top:2px}
+mark{background:#FEF08A;padding:0 1px;border-radius:2px}
+.btn.unggah-ttd{border:1px dashed #15803D;background:#F3F7F4;color:#0f5132;font-weight:700}.btn.unggah-ttd:hover{background:#E8F2EC}
+.up-tg{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;cursor:pointer;border:0;background:none;padding:0}.up-tg i{width:34px;height:20px;border-radius:999px;background:#CBD5CE;position:relative}.up-tg i:after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}.up-tg.on i{background:#15803D}.up-tg.on i:after{left:16px}
