@@ -1,4 +1,4 @@
-/* SIPENA v1.19 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.20 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -902,7 +902,9 @@ function muatKontrakView() {
     '<label class="f">No. awal BAP<input class="i" id="na3" style="width:120px"></label><label class="f">No. awal BAST<input class="i" id="na4" style="width:120px"></label>' +
     '<button class="btn primer" onclick="nomorOtomatis()">Isi Nomor Otomatis</button></div>' +
     '<p class="muted" style="margin:0">Ketik nomor awal secara manual, misalnya 102; penerima berikutnya otomatis 103, 104, dst. Hanya nomor yang masih kosong yang diisi, jadi nomor data lama tidak berubah. Tanggal dokumen diambil dari Pengaturan Tahun.</p>' +
-    '<div class="bar" style="margin:0"><button class="btn aksen" onclick="pilihMassal(\'kontrak\')">Buat PDF Kontrak massal…</button><button class="btn aksen" onclick="pilihMassal(\'bast\')">Buat PDF BAST massal…</button></div>' +
+    '<div class="bar" style="margin:0"><button class="btn aksen" onclick="pilihMassal(\'kontrak\')">Buat PDF Kontrak massal…</button><button class="btn aksen" onclick="pilihMassal(\'bast\')">Buat PDF BAST massal…</button>' +
+    '<button class="btn" onclick="unduhSemuaKttd(this)">⬇ Semua Kontrak bertanda tangan (ZIP)</button><button class="btn" onclick="unduhSemuaSket(this)">⬇ Semua Surat Keterangan Output (ZIP)</button></div>' +
+    '<p class="muted" style="margin:0;font-size:12.5px">Kontrak yang sudah bertanda tangan dikunci: tidak ikut dibuat ulang (satu per satu maupun massal) sampai tanda tangannya dibatalkan.</p>' +
     '<div id="kprog"></div>' +
     '<div class="note" style="margin:0"><b>Beritahu peneliti (kontrak siap ditandatangani)</b><div class="bar" style="margin:6px 0 0;align-items:flex-end"><label class="f">Batas penyerahan kontrak<input class="i" type="date" id="kbatas"></label>' +
     '<button class="btn primer" onclick="beritahuSemua()">Beritahu semua yang PDF-nya sudah dibuat</button><span class="muted" style="font-size:12.5px">Email berisi petunjuk mengunduh Paket Kontrak di menu Dokumen Saya. Kontrak tidak dilampirkan.</span></div><div id="kber"></div></div>' +
@@ -923,14 +925,57 @@ function selNomor(r) {
     '<button class="tautan-kecil" onclick="formDokumen(\'' + r.ID + '\')">✎ Ubah nomor</button></div>';
 }
 function selDokumen(r) {
-  var chipK = r.Diberitahu ? '<span class="st ok">Diberitahu ' + tglPendek(r.Diberitahu) + '</span>' : r.pdfKontrak ? '<span class="st info">PDF siap</span>' : '<span class="st abu">Belum dibuat</span>';
+  var chipK = r.ttd ? '<span class="st ok">✔ Bertanda tangan ' + tglPendek(r.ttd) + '</span>' : r.Diberitahu ? '<span class="st ok">Diberitahu ' + tglPendek(r.Diberitahu) + '</span>' : r.pdfKontrak ? '<span class="st info">PDF siap</span>' : '<span class="st abu">Belum dibuat</span>';
   var chipB = !r.outLengkap ? '<span class="st warn">Output belum lengkap</span>' : r.pdfBast ? '<span class="st info">PDF siap</span>' : '<span class="st abu">Belum dibuat</span>';
   var lihat = function (u) { return u ? '<a class="btn kecil" target="_blank" href="' + u + '">👁 Lihat PDF</a>' : ''; };
   return '<div class="dk-dua"><div class="dk-kotak"><div class="dk-kepala"><b>Paket Kontrak</b>' + chipK + '</div><div class="dk-aksi">' +
+      (r.ttd ? lihat(r.pdfKontrak) + '<button class="btn kecil" onclick="unggahKttd(\'' + r.ID + '\')">⬆ Ganti file</button><button class="btn kecil" onclick="batalKttd(\'' + r.ID + '\')">Batalkan tanda tangan</button>' :
       '<button class="btn kecil aksen" onclick="pdfDok(\'' + r.ID + '\',\'kontrak\')">' + (r.pdfKontrak ? '↻ Buat ulang PDF' : 'Buat PDF') + '</button>' + lihat(r.pdfKontrak) +
-      (r.pdfKontrak ? '<button class="btn kecil primer" onclick="beritahu([\'' + r.ID + '\'])">✉ ' + (r.Diberitahu ? 'Beritahu lagi' : 'Beritahu peneliti') + '</button>' : '') + '</div></div>' +
+      (r.pdfKontrak ? '<button class="btn kecil primer" onclick="beritahu([\'' + r.ID + '\'])">✉ ' + (r.Diberitahu ? 'Beritahu lagi' : 'Beritahu peneliti') + '</button><button class="btn kecil" onclick="unggahKttd(\'' + r.ID + '\')">⬆ Unggah bertanda tangan</button>' : '')) + '</div></div>' +
     '<div class="dk-kotak"><div class="dk-kepala"><b>BAST</b>' + chipB + '</div><div class="dk-aksi">' +
-      '<button class="btn kecil aksen" onclick="pdfDok(\'' + r.ID + '\',\'bast\')">' + (r.pdfBast ? '↻ Buat ulang PDF' : 'Buat PDF') + '</button>' + lihat(r.pdfBast) + '</div></div></div>';
+      '<button class="btn kecil aksen" onclick="pdfDok(\'' + r.ID + '\',\'bast\')">' + (r.pdfBast ? '↻ Buat ulang PDF' : 'Buat PDF') + '</button>' + lihat(r.pdfBast) +
+      (r.suratKet ? '<button class="btn kecil" onclick="unduhSket(\'' + r.ID + '\',this)">⬇ Surat Keterangan Output</button>' : '') + '</div></div></div>';
+}
+/* v1.20: Kontrak bertanda tangan & Surat Keterangan Output */
+function unggahKttd(pid) {
+  var r = (S.kontrak || []).filter(function (x) { return x.ID === pid; })[0] || {};
+  var inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'application/pdf,.pdf';
+  inp.onchange = function () {
+    var f = inp.files[0]; if (!f) return;
+    if (f.size > 25 * 1024 * 1024) { toast('Ukuran PDF melebihi 25 MB. Pindai ulang dengan resolusi lebih kecil (mis. 150 dpi).', true); return; }
+    if (!confirm('Unggah "' + f.name + '" sebagai Paket Kontrak bertanda tangan ' + (r.Nama_Ketua || '') + '?\n\nFile ini menggantikan PDF Kontrak lama (PDF lama disimpan di subfolder Draf), dapat diunduh peneliti, dan tampil di portal publik.')) return;
+    var rd = new FileReader();
+    rd.onload = function () {
+      toast('Mengunggah ' + Math.round(f.size / 1024) + ' KB…');
+      run('unggahKontrakTtd', pid, { nama: f.name, mime: 'application/pdf', b64: String(rd.result).split(',')[1] })
+        .then(function (x) { toast('Kontrak bertanda tangan tersimpan.' + (x.publik ? '' : ' Catatan: file belum dapat dibagikan ke publik (aturan berbagi Google Workspace).'), !x.publik); muatKontrak(); }).catch(gagal);
+    };
+    rd.readAsDataURL(f);
+  };
+  inp.click();
+}
+function batalKttd(pid) {
+  if (!confirm('Batalkan status bertanda tangan?\n\nFile bertanda tangan dipindah ke subfolder "Dibatalkan" (tidak dihapus), PDF draf dikembalikan, dan Kontrak dapat dibuat ulang lagi.')) return;
+  run('batalKontrakTtd', pid).then(function () { toast('Status bertanda tangan dibatalkan.'); muatKontrak(); }).catch(gagal);
+}
+function unduhSket(pid, btn) {
+  var l = btn.textContent; btn.disabled = true; btn.textContent = 'Menyiapkan…';
+  run('unduhSuratKetOutput', pid).then(function (r) { btn.disabled = false; btn.textContent = l; simpanKePerangkat(r); }).catch(function (e) { btn.disabled = false; btn.textContent = l; gagal(e); });
+}
+function unduhSemuaKttd(btn) {
+  var t = ada('kt') ? $('kt').value : S.f.srt.tahun, l = btn.textContent; btn.disabled = true; btn.textContent = 'Menyiapkan ZIP…';
+  run('unduhSemuaKontrakTtd', t).then(function (r) {
+    btn.disabled = false; btn.textContent = l;
+    if (r.folder) { toast('Total ' + r.mb + ' MB terlalu besar untuk satu unduhan. Folder dibuka: klik kanan folder → Download untuk mengunduh ZIP.'); window.open(r.folder, '_blank'); return; }
+    simpanKePerangkat(r); toast(r.jumlah + ' Kontrak bertanda tangan diunduh.');
+  }).catch(function (e) { btn.disabled = false; btn.textContent = l; gagal(e); });
+}
+function unduhSemuaSket(btn) {
+  var t = ada('kt') ? $('kt').value : S.f.srt.tahun, l = btn.textContent; btn.disabled = true; btn.textContent = 'Menyiapkan surat…';
+  run('unduhSemuaSuratKet', t).then(function (r) {
+    btn.disabled = false; btn.textContent = l; simpanKePerangkat(r);
+    toast(r.jumlah + ' surat diunduh.' + (r.sisa ? ' ' + r.sisa + ' surat lagi belum sempat dibuat; klik lagi untuk melanjutkan.' : '') + (r.gagal && r.gagal.length ? ' Gagal: ' + r.gagal.join('; ') : ''), !!(r.sisa || (r.gagal && r.gagal.length)));
+  }).catch(function (e) { btn.disabled = false; btn.textContent = l; gagal(e); });
 }
 function muatKontrak() {
   if (!ada('ktabel')) return;
@@ -1277,7 +1322,7 @@ VIEWS.pengaturan = function () {
       $('setv').innerHTML = '<p class="muted" style="margin-top:0">Hanya penandatangan aktif yang bisa dipilih saat membuat surat. PPK dipilih per tahun di Pengaturan Tahun.</p><div class="bar"><button class="btn primer" onclick="formTtd({})">+ Tambah Penandatangan</button></div><div class="tbl-wrap"><table class="t"><thead><tr><th>Nama</th><th>NIP</th><th>Pangkat/Gol.</th><th>Jabatan</th><th>Peran</th><th>Aktif</th><th></th></tr></thead><tbody>' +
         d.ttd.map(function (t, i) { return '<tr><td><b>' + h(t.Nama) + '</b></td><td>' + h(t.NIP) + '</td><td>' + h(t.Pangkat_Golongan) + '</td><td>' + h(t.Jabatan) + '</td><td>' + h(t.Peran) + '</td><td>' + (t.Aktif === 'YA' ? '<span class="st ok">Aktif</span>' : '<span class="st abu">Nonaktif</span>') + '</td><td><button class="btn kecil" onclick="formTtd(S.set.ttd[' + i + '])">Ubah</button></td></tr>'; }).join('') + '</tbody></table></div>';
     } else {
-      $('setv').innerHTML = '<div class="card" style="margin-bottom:14px;background:#F6FAF6"><b>Template dokumen (v1.19)</b><div class="muted" style="margin:4px 0 10px;font-size:13px">Unggah 8 file Word template (6 Kontrak & BAST, Surat Pernyataan Penyelesaian Outcome, Lembar Penyerahan Output) ke folder <b>02 TEMPLATE DOKUMEN</b>, lalu klik <b>Pasang template baru</b>. Kontrak & BAST dipilih otomatis menurut kolom <b>Jenis</b> di Klaster & Dana. Bila ada file bernama sama, yang terbaru dipakai. Template lama tidak dihapus.</div><div id="tpl-info"><div class="loading">Memuat…</div></div>' +
+      $('setv').innerHTML = '<div class="card" style="margin-bottom:14px;background:#F6FAF6"><b>Template dokumen (v1.19)</b><div class="muted" style="margin:4px 0 10px;font-size:13px">Unggah 9 file Word template (6 Kontrak & BAST, Surat Pernyataan Penyelesaian Outcome, Lembar Penyerahan Output, Surat Keterangan Penyelesaian Output) ke folder <b>02 TEMPLATE DOKUMEN</b>, lalu klik <b>Pasang template baru</b>. Kontrak & BAST dipilih otomatis menurut kolom <b>Jenis</b> di Klaster & Dana. Bila ada file bernama sama, yang terbaru dipakai. Template lama tidak dihapus.</div><div id="tpl-info"><div class="loading">Memuat…</div></div>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn primer" id="tpl-btn" onclick="pasangTpl(this)">Pasang template baru</button></div></div>' +
         '<div class="card" style="margin-bottom:14px;background:#F6FAF6"><b>Form Output & Outcome: bagian Pendampingan Rumah Jurnal</b><div class="muted" id="frj-info" style="margin:4px 0 10px;font-size:13px">Memuat…</div>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primer" id="frj-btn" onclick="perbaruiFrj(this)">Tambahkan bagian Rumah Jurnal ke form</button></div><div id="frj-hasil" style="margin-top:10px"></div></div>' +
@@ -1310,22 +1355,29 @@ VIEWS.pengaturan = function () {
 function infoPso() {
   run('infoPenyerahanOutput').then(function (i) {
     if (!ada('pso')) return;
+    S.pso = i;
+    var tbl = function (m, t) { return '<button class="btn' + (i.mode === m ? ' primer' : '') + '" onclick="modePso(\'' + m + '\',this)">' + t + '</button>'; };
     $('pso').innerHTML = '<b>Penyerahan Output ' + h(i.tahun) + '</b>' +
-      '<div class="pso-baris"><div><b>Status penyerahan</b><div class="muted" style="font-size:12.5px">Bila ditutup, form Output tidak menerima isian dan tombol Serahkan Output di Dasbor disembunyikan.</div></div>' +
-      '<label class="saklar"><input type="checkbox" id="pso-buka"' + (i.dibuka ? ' checked' : '') + '><i></i><span>' + (i.dibuka ? 'Dibuka' : 'Ditutup') + '</span></label></div>' +
-      '<div class="pso-baris"><div><b>Batas waktu (tentatif)</b><div class="muted" style="font-size:12.5px">Ditampilkan di Dasbor Peneliti dan di form. Penyerahan tidak otomatis ditutup.</div></div>' +
+      '<div class="pso-baris"><div><b>Status saat ini: <span style="color:' + (i.dibuka ? 'var(--ok,#1E7B45)' : 'var(--err,#B3261E)') + '">' + (i.dibuka ? 'DIBUKA' : 'DITUTUP') + '</span></b><div class="muted" style="font-size:12.5px">' + h(i.alasan) + '<br>Bila ditutup, form Output tidak menerima isian dan tombol Serahkan Output di Dasbor peneliti disembunyikan.</div></div></div>' +
+      '<div class="pso-baris"><div><b>Cara buka/tutup</b><div class="muted" style="font-size:12.5px"><b>Otomatis</b>: dibuka mulai tanggal Batas Revisi Laporan Hasil ' + h(i.tahun) + (i.tglBuka ? ' (' + h(i.tglBuka) + ')' : ' (belum diisi di Pengaturan Tahun)') + '. <b>Buka sekarang</b> / <b>Tutup sekarang</b>: langsung, tanpa menunggu tanggal.</div></div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">' + tbl('OTOMATIS', 'Otomatis (ikut tanggal)') + tbl('BUKA', 'Buka sekarang') + tbl('TUTUP', 'Tutup sekarang') + '</div></div>' +
+      '<div class="pso-baris"><div><b>Tanggal tutup</b><div class="muted" style="font-size:12.5px">Bila "Tutup otomatis" aktif, penyerahan ditutup sendiri setelah tanggal ini. Bila "Ditampilkan", tanggal ini tampil sebagai batas di Dasbor peneliti dan di form.</div></div>' +
       '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><input class="i" type="date" id="pso-batas" style="max-width:170px" value="' + h(i.batas) + '">' +
+      '<label class="saklar"><input type="checkbox" id="pso-oto"' + (i.tutupOto ? ' checked' : '') + '><i></i><span>' + (i.tutupOto ? 'Tutup otomatis' : 'Tidak tutup otomatis') + '</span></label>' +
       '<label class="saklar"><input type="checkbox" id="pso-tampil"' + (i.tampil ? ' checked' : '') + '><i></i><span>' + (i.tampil ? 'Ditampilkan' : 'Disembunyikan') + '</span></label></div></div>' +
-      '<button class="btn primer" style="margin-top:10px" onclick="simpanPso(this)">Simpan</button>';
-    ['pso-buka', 'pso-tampil'].forEach(function (id) { $(id).onchange = function () { this.nextElementSibling.nextElementSibling.textContent = id === 'pso-buka' ? (this.checked ? 'Dibuka' : 'Ditutup') : (this.checked ? 'Ditampilkan' : 'Disembunyikan'); }; });
+      '<button class="btn primer" style="margin-top:10px" onclick="simpanPso(this)">Simpan tanggal</button>';
+    $('pso-oto').onchange = function () { this.nextElementSibling.nextElementSibling.textContent = this.checked ? 'Tutup otomatis' : 'Tidak tutup otomatis'; };
+    $('pso-tampil').onchange = function () { this.nextElementSibling.nextElementSibling.textContent = this.checked ? 'Ditampilkan' : 'Disembunyikan'; };
   }).catch(function () { });
 }
-function simpanPso(btn) {
-  if ($('pso-tampil').checked && !$('pso-batas').value) { toast('Isi tanggal batas waktu dulu, atau matikan "Ditampilkan".', true); return; }
+function kirimPso(mode, btn, pesan) {
+  if (($('pso-tampil').checked || $('pso-oto').checked) && !$('pso-batas').value) { toast('Isi tanggal tutup dulu, atau matikan "Tutup otomatis" dan "Ditampilkan".', true); return; }
   btn.disabled = true;
-  run('aturPenyerahanOutput', { dibuka: $('pso-buka').checked, batas: $('pso-batas').value, tampil: $('pso-tampil').checked })
-    .then(function () { btn.disabled = false; toast('Pengaturan penyerahan Output disimpan.'); infoPso(); }).catch(function (e) { btn.disabled = false; gagal(e); });
+  run('aturPenyerahanOutput', { mode: mode, batas: $('pso-batas').value, tutupOto: $('pso-oto').checked, tampil: $('pso-tampil').checked })
+    .then(function (i) { btn.disabled = false; toast(pesan + ' Status sekarang: ' + (i.dibuka ? 'DIBUKA' : 'DITUTUP') + '.'); infoPso(); }).catch(function (e) { btn.disabled = false; gagal(e); });
 }
+function modePso(mode, btn) { kirimPso(mode, btn, mode === 'BUKA' ? 'Penyerahan Output dibuka.' : mode === 'TUTUP' ? 'Penyerahan Output ditutup.' : 'Kembali ke otomatis.'); }
+function simpanPso(btn) { kirimPso((S.pso && S.pso.mode) || 'OTOMATIS', btn, 'Tanggal disimpan.'); }
 function infoCdg() {
   run('infoCadangan').then(function (i) {
     if (!ada('cdg')) return;
@@ -1654,7 +1706,7 @@ function tombolSerahkan(p) {
     tombolBesar('outcome', p.linkOutcome, p.No_Registrasi);
 }
 function bannerBatas(d) {
-  return d.batasOutput && d.outputDibuka !== false ? '<div class="card batas-out"><b>📅 Batas penyerahan Output: ' + h(d.batasOutput) + '</b><div class="muted" style="font-size:12.5px">Tentatif, dapat berubah sesuai pengumuman Puslitpen.</div></div>' : '';
+  return d.batasOutput && d.outputDibuka !== false ? '<div class="card batas-out"><b>📅 Batas penyerahan Output: ' + h(d.batasOutput) + '</b><div class="muted" style="font-size:12.5px">Setelah tanggal ini penyerahan dapat ditutup. Ikuti pengumuman Puslitpen.</div></div>' : '';
 }
 /* ===== v1.14: penelitian berjalan, pengingat abstrak, Riwayat Penelitian Saya ===== */
 function berjalan_(r) { return r.sumber === 'lit' && (!r.outLengkap || !r.ocLengkap); }

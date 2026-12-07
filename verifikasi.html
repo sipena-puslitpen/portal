@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verifikasi Dokumen · SIPENA Puslitpen LP2M UIN Ar-Raniry</title>
+<meta name="robots" content="noindex">
+<style>
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:#eef3f0;color:#1d2b24}
+header{background:#0f5132;color:#fff;padding:14px 18px;font-weight:600}header small{display:block;font-weight:400;opacity:.85}
+.k{max-width:460px;margin:18px auto;background:#fff;border-radius:12px;box-shadow:0 2px 10px #0002;padding:18px}
+.st{display:flex;gap:10px;align-items:center;border-radius:10px;padding:12px;font-weight:600}
+.ok{background:#e7f6ec;border:1px solid #9fd4b0;color:#0f5132}.no{background:#fdecea;border:1px solid #f1b0a8;color:#8a1c12}
+.st span{font-size:26px}table{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px}
+td{padding:7px 4px;vertical-align:top;border-bottom:1px solid #eee}td:first-child{color:#5b6b63;width:40%}
+.c{font-size:12px;color:#6b7a72;margin-top:12px}.m{color:#6b7a72}
+form{display:flex;gap:8px;margin-top:14px}input{flex:1;padding:9px;border:1px solid #ccd;border-radius:8px;font-size:14px;text-transform:uppercase}
+button{padding:9px 14px;border:0;border-radius:8px;background:#0f5132;color:#fff;font-weight:600}
+</style></head><body>
+<header>SIPENA · Verifikasi Dokumen<small>Pusat Penelitian dan Penerbitan LP2M UIN Ar-Raniry Banda Aceh</small></header>
+<div class="k" id="k"><div class="m">Memeriksa…</div></div>
+<script src="config.js?v=1.20"></script>
+<script>
+function h(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+var kode=(new URLSearchParams(location.search).get('k')||'').trim().toUpperCase(), el=document.getElementById('k');
+function formKode(){return '<form onsubmit="location.search=\'?k=\'+encodeURIComponent(this.k.value.trim());return false"><input name="k" placeholder="Kode verifikasi, mis. SKO-2026-XXXXXX" value="'+h(kode)+'"><button>Periksa</button></form>';}
+function tampil(d){
+  if(!d||!d.sah){el.innerHTML='<div class="st no"><span>✖</span>Kode verifikasi tidak dikenal. Dokumen tidak dapat dipastikan keasliannya.</div>'+formKode()+'<div class="c">Pastikan kode diketik sama persis seperti pada surat, atau pindai ulang QR-nya.</div>';return;}
+  var b=function(l,v){return '<tr><td>'+l+'</td><td>'+h(v||'-')+'</td></tr>';};
+  el.innerHTML='<div class="st ok"><span>✔</span>Dokumen SAH, ditandatangani secara elektronik</div><table>'+
+    b('Jenis dokumen',d.jenis)+b('Kode verifikasi',d.kode)+b('Ketua',d.ketua)+b('Judul',d.judul)+b('Nomor Registrasi',d.reg)+b('Tahun Anggaran',d.tahun)+
+    '<tr><td>Ditandatangani oleh</td><td>'+h(d.oleh)+'<br><span class="m">'+h(d.jabatan)+'</span></td></tr>'+b('Tanggal',d.tanggal)+'</table>'+
+    '<div class="c">Bila data pada surat berbeda dengan halaman ini, surat tersebut tidak sah. Halaman ini tidak menampilkan data pribadi (NIP, rekening, NPWP).</div>';
+}
+(function(){
+  var C=window.SIPENA_CFG||{};
+  if(!kode){el.innerHTML='<b>Verifikasi dokumen SIPENA</b><div class="c">Pindai QR pada surat, atau ketik kode verifikasinya.</div>'+formKode();return;}
+  fetch(C.API_URL,{method:'POST',body:JSON.stringify({fn:'_verifikasi',args:[kode]}),credentials:'omit',redirect:'follow'})
+    .then(function(r){return r.json();}).then(function(j){if(!j.ok)throw new Error(j.error);tampil(j.data);})
+    .catch(function(e){el.innerHTML='<div class="st no"><span>!</span>Server sedang tidak dapat dihubungi. Coba muat ulang halaman.</div><div class="c">'+h(e.message||e)+'</div>';});
+})();
+</script></body></html>
