@@ -1,4 +1,4 @@
-/* SIPENA v1.22 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.23 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -1347,7 +1347,7 @@ function aktifUser(i) { var u = S.users[i]; run('simpanPengguna', Object.assign(
 
 /* =================== ADMIN: PENGATURAN =================== */
 var FIELD_TAHUN = [['Tahun', 'Tahun anggaran'], ['Aktif', 'Tahun aktif (untuk pengajuan baru)', 'yn'], ['Nomor_DIPA', 'Nomor DIPA'], ['Tanggal_DIPA', 'Tanggal DIPA (lengkap, contoh 1 Desember 2025)'],
-  ['No_SK_Rektor', 'No. SK Rektor'], ['Tanggal_SK', 'Tanggal SK', 'date'], ['Format_No_Kontrak', 'Format No. Kontrak (contoh /PPK-UIN/PUSLIT/V/)'], ['Format_No_BAPP', 'Format No. BAPP (contoh /PPK-UIN/PUSLIT/BAPP/V/)'], ['Format_No_BAP', 'Format No. BAP (contoh /PPK-UIN/PUSLIT/BAP/V/)'], ['Format_No_BAST', 'Format No. BAST (contoh /PPK-UIN/PUSLIT/BAST/XI/)'], ['Persen_Tahap1', '% Tahap 1'], ['Persen_Tahap2', '% Tahap 2'],
+  ['No_SK_Rektor', 'No. SK Rektor Penelitian'], ['Tanggal_SK', 'Tanggal SK Penelitian', 'date'], ['No_SK_Rektor_Pengabdian', 'No. SK Rektor Pengabdian kepada Masyarakat'], ['Tanggal_SK_Pengabdian', 'Tanggal SK Pengabdian', 'date'], ['No_SK_Rektor_Publikasi', 'No. SK Rektor Publikasi Ilmiah'], ['Tanggal_SK_Publikasi', 'Tanggal SK Publikasi Ilmiah', 'date'], ['Format_No_Kontrak', 'Format No. Kontrak (contoh /PPK-UIN/PUSLIT/V/)'], ['Format_No_BAPP', 'Format No. BAPP (contoh /PPK-UIN/PUSLIT/BAPP/V/)'], ['Format_No_BAP', 'Format No. BAP (contoh /PPK-UIN/PUSLIT/BAP/V/)'], ['Format_No_BAST', 'Format No. BAST (contoh /PPK-UIN/PUSLIT/BAST/XI/)'], ['Persen_Tahap1', '% Tahap 1'], ['Persen_Tahap2', '% Tahap 2'],
   ['Jumlah_Tahap_BAP', 'Jumlah tahap BAP (1/2)'], ['Tgl_Kontrak', 'Tgl. Kontrak', 'date'], ['Tgl_BAPP', 'Tgl. BAPP', 'date'], ['Tgl_BAP', 'Tgl. BAP', 'date'], ['Tgl_Pernyataan', 'Tgl. Pernyataan', 'date'],
   ['Tgl_SPTJB', 'Tgl. SPTJB', 'date'], ['Tgl_SPTJM', 'Tgl. SPTJM', 'date'], ['Tgl_BAST', 'Tgl. BAST', 'date'], ['Tanggal_Pelaksanaan', 'Masa pelaksanaan (contoh 20 Mei s.d 30 November)'],
   ['Lama_Waktu_Pelaksanaan', 'Lama pelaksanaan (contoh 6 (Enam))'], ['Unggah_Lap_Antara', 'Batas Laporan Antara', 'date'], ['Unggah_Lap_Hasil', 'Batas Laporan Hasil', 'date'],
