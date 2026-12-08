@@ -1,4 +1,4 @@
-/* SIPENA v1.24 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.25 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -309,20 +309,16 @@ VIEWS.beranda = function () {
     var fmax = Math.max.apply(null, d.perFakultas.map(function (x) { return x.n; }).concat([1]));
     var sa = S.init.user.peran === 'Super Admin';
     setMain('<div class="stack">' + kotakSambutan(ringkasAdmin(d)) +
-      '<div class="grid">' +
+      '<div class="grid kartu6">' +
       statCard('Total penelitian', d.total, 'semua tahun', "buka('penelitian')") +
       statCard('Penelitian ' + d.tahun, d.totalTahun, 'Rp ' + rp(d.danaTahun), "S.f.pen={tahun:'" + d.tahun + "'};buka('penelitian')") +
       statCard('Pengajuan menunggu', d.pending, 'dari Google Form', "buka('pengajuan')") +
-      statCard('Luaran terverifikasi', d.luaranVerif, d.luaranPublik + ' tampil di portal publik', "buka('luaran')") + '</div>' +
-      '<div class="row"><div class="card"><h2 class="sec">Jumlah penelitian per tahun</h2><div class="chart">' +
+      statCard('Luaran terverifikasi', d.luaranVerif, d.luaranPublik + ' tampil di portal publik', "buka('luaran')") +
+      kartuLengkap('Output', d) + kartuLengkap('Outcome', d) + '</div>' +
+      kotakAntre(d) +
+'<div class="card"><h2 class="sec">Jumlah penelitian per tahun</h2><div class="chart">' +
       d.perTahun.map(function (x) { return '<div class="c" data-tip="' + h(x.t + ': ' + x.n + ' penelitian · Rp ' + rp(x.dana)) + '" onclick="this.parentNode.querySelectorAll(\'.c\').forEach(function(e){e.classList.remove(\'on\')});this.classList.add(\'on\')"><span>' + x.n + '</span><div class="b" style="height:' + Math.round(x.n / max * 140) + 'px;' + (x.t === d.tahun ? 'background:var(--aksen)' : '') + '"></div></div>'; }).join('') +
       '</div><div class="chart-x">' + d.perTahun.map(function (x) { return '<span>' + x.t + '</span>'; }).join('') + '</div></div>' +
-      '<div class="card"><div class="bar" style="justify-content:space-between;margin:0 0 4px"><h2 class="sec" style="margin:0">Pengajuan terbaru</h2>' + (d.pengajuanMenunggu ? '<span class="st warn">' + d.pengajuanMenunggu + ' menunggu verifikasi</span>' : '') + '</div>' +
-      '<p class="muted" style="margin:0 0 4px;font-size:12.5px">Hanya pengajuan yang <b>belum diverifikasi</b>.</p>' +
-      (d.pengajuanTerbaru.length ? d.pengajuanTerbaru.map(function (g) {
-        return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #EEF1EC;flex-wrap:wrap"><div><b>' + h(g.jenis) + '</b><br><span class="muted">' + h(g.pemohon) + ' · ' + h(g.waktu) + '</span></div><button class="btn kecil primer" onclick="bukaPgMenunggu(\'' + h(g.kode) + '\',\'' + h(g.ID) + '\')">Verifikasi →</button></div>';
-      }).join('') : '<p class="muted">✔ Tidak ada pengajuan yang menunggu verifikasi.</p>') +
-      '<div style="margin-top:10px"><button class="btn kecil" onclick="S.f.pg={jenis:\'\',tahun:\'\',status:\'\'};buka(\'pengajuan\')">Lihat semua riwayat pengajuan →</button></div></div></div>' +
       '<div class="card"><div class="bar" style="justify-content:space-between"><h2 class="sec" style="margin:0">Sebaran per fakultas</h2><select class="i" onchange="S.f.tahunBeranda=this.value;VIEWS.beranda()">' + opsi(S.init.tahunList, d.tahun) + '</select></div>' +
       d.perFakultas.map(function (x) { return '<div class="hbar"><span class="n">' + h(x.nama) + '</span><span class="t"><i style="width:' + Math.round(x.n / fmax * 100) + '%"></i></span><b>' + x.n + '</b></div>'; }).join('') + '</div>' +
       '<div id="rk-klaster"></div><div id="rk-serah"></div>' + grafikLuaran(d.luaranPerTahun || []) + '<div id="rk-jenis"></div>' + grafikGender(d.gender) +
@@ -481,6 +477,26 @@ function grafikGender(g) {
   }).join('') + '</div><div class="chart-x">' + per.map(function (r) { return '<span>' + r.t + '</span>'; }).join('') + '</div>';
   return '<div class="row"><div class="card"><h2 class="sec">Gender seluruh dosen di Data Peneliti</h2>' + donat + '</div>' +
     '<div class="card"><h2 class="sec">Gender dosen per tahun (ketua & anggota)</h2>' + batang + legenda([['Laki-laki', WARNA_JK['Laki-laki']], ['Perempuan', WARNA_JK['Perempuan']], ['Belum diisi', WARNA_JK['Belum diisi']]]) + '</div></div>';
+}
+/* v1.25: kartu Output/Outcome terverifikasi lengkap */
+function kartuLengkap(jenis, d) {
+  var x = d.lengkapTahun || { n: 0, output: 0, outcome: 0 }, v = jenis === 'Output' ? x.output : x.outcome, pct = x.n ? Math.round(v / x.n * 100) : 0;
+  return '<button class="card stat stat-baru" onclick="S.f.lr={kategori:\'' + jenis + '\',tahun:\'' + d.tahun + '\',sar:\'semua\'};buka(\'luaran\')"><span class="l">' + jenis + ' ' + h(d.tahun) + '</span><span class="v">' + v + ' <small>/ ' + x.n + '</small></span><span class="n">terverifikasi lengkap ' + v + ' dari ' + x.n + ' penelitian</span><span class="stat-bar"><i style="width:' + pct + '%"></i></span></button>';
+}
+/* v1.25: kotak pengajuan Output & Outcome dan Surat; hilang bila kosong */
+function kotakAntre(d) {
+  var kotak = function (judul, a, tombol) {
+    if (!a || !a.n) return '';
+    return '<div class="card"><div class="bar" style="justify-content:space-between;margin:0 0 4px"><h2 class="sec" style="margin:0">' + judul + '</h2><span class="st warn">' + a.n + ' ' + (tombol === 'Tangani' ? 'perlu ditangani' : 'menunggu verifikasi') + '</span></div>' +
+      '<p class="muted" style="margin:0 0 4px;font-size:12.5px">Urutan: <b>terlama di atas</b>' + (a.n > 10 ? ' · tampil 10 dari ' + a.n : '') + '.</p>' +
+      a.list.map(function (g, i) {
+        return '<div class="antre"><div style="display:flex;align-items:flex-start;gap:8px"><span class="antre-no">' + (i + 1) + '</span><div><b>' + h(g.jenis) + (i === 0 ? ' <span class="antre-lama">terlama</span>' : '') + '</b><br><span class="muted">' + h(g.pemohon) + ' · ' + h(g.waktu) + '</span></div></div>' +
+          '<button class="btn kecil primer" onclick="bukaPgMenunggu(\'' + h(g.kode) + '\',\'' + h(g.ID) + '\')">' + tombol + ' →</button></div>';
+      }).join('') +
+      '<div style="margin-top:10px"><button class="btn kecil" onclick="S.f.pg={jenis:\'\',tahun:\'\',status:\'\'};buka(\'pengajuan\')">Lihat semua riwayat pengajuan →</button></div></div>';
+  };
+  var b = [kotak('Pengajuan Terbaru Output &amp; Outcome', d.pengajuanOO, 'Verifikasi'), kotak('Pengajuan Terbaru Surat &amp; Konfirmasi Kelulusan', d.pengajuanSurat, 'Tangani')].filter(String);
+  return b.length ? '<div class="row">' + b.join('') + '</div>' : '';
 }
 function statCard(l, v, n, onclick) { return '<button class="card stat" onclick="' + onclick + '"><span class="l">' + h(l) + '</span><span class="v">' + h(v) + '</span><span class="n">' + h(n) + '</span></button>'; }
 function rp(n) { return String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
@@ -738,22 +754,34 @@ function gambarPengajuan() {
   var list = all.filter(function (g) { return (!f.jenis || g.Jenis === f.jenis) && (!f.tahun || String(g.Waktu).substring(0, 4) === f.tahun) && (!f.status || g.Status === f.status); });
   S.pgList = list;
   if (f.jenis === 'lain') return gambarPenelitianLain();
-  setMain('<div class="tabs">' + tabLain() + JENIS.map(function (j) {
+  setMain('<div id="pgwrap"><div class="pg-kembali"><button class="btn" onclick="tutupFokusPg()">← Kembali ke daftar</button> <span class="muted" style="font-size:12.5px">Pengajuan lain disembunyikan selama verifikasi.</span></div><div class="pg-daftar-saja"><div class="tabs">' + tabLain() + JENIS.map(function (j) {
     var n = all.filter(function (g) { return g.Status === 'Menunggu' && (!j[0] || g.Jenis === j[0]); }).length;
     return '<button class="tab' + (f.jenis === j[0] ? ' aktif' : '') + '" onclick="S.f.pg.jenis=\'' + j[0] + '\';gambarPengajuan()">' + j[1] + (n ? ' <span class="badge">' + n + '</span>' : '') + '</button>';
   }).join('') + '</div>' +
     '<div class="bar" style="justify-content:space-between"><div class="pills" style="margin:0">' + [''].concat(Object.keys(tahunSet).sort().reverse()).map(function (t) {
       return '<button class="pill' + (f.tahun === t ? ' aktif' : '') + '" onclick="S.f.pg.tahun=\'' + t + '\';gambarPengajuan()">' + (t || 'Semua tahun') + '</button>';
     }).join('') + '<select class="i" style="min-height:34px" onchange="S.f.pg.status=this.value;gambarPengajuan()">' + '<option value="">Semua status</option>' + [['Menunggu', 'Menunggu verifikasi'], ['Disetujui', 'Disetujui'], ['Sebagian diterima', 'Sebagian diterima'], ['Ditolak', 'Ditolak'], ['Ditahan', 'Ditahan (Outcome lewat batas)']].map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === f.status ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></div>' +
-    '<div style="display:flex;gap:8px">' + tombolUnduh('pengajuan', 'S.f.pg') + '</div></div>' +
+    '<div style="display:flex;gap:8px">' + tombolUnduh('pengajuan', 'S.f.pg') + '</div></div></div>' +
     (list.length ? list.map(function (g, i) {
-      return '<div class="card" style="margin-bottom:12px"><div class="bar" style="justify-content:space-between;margin:0"><div><b>' + h(g.jenisLabel) + '</b> <span class="st abu">via Google Form</span><br>' + h(g.pemohon) + '<br><span class="muted">' + h(g.judul) + ' · ' + h(g.No_Registrasi) + ' · masuk ' + h(g.Waktu) + '</span>' +
+      return '<div class="card pg-kartu" id="pgk' + i + '" style="margin-bottom:12px"><div class="bar" style="justify-content:space-between;margin:0"><div><b>' + h(g.jenisLabel) + '</b> <span class="st abu">via Google Form</span><br>' + h(g.pemohon) + '<br><span class="muted">' + h(g.judul) + ' · ' + h(g.No_Registrasi) + ' · masuk ' + h(g.Waktu) + '</span>' +
         (g.peringatan ? '<br><span class="st err">' + h(g.peringatan) + '</span>' : '') + '</div><div style="display:flex;gap:8px;align-items:center">' + st(g.Status) + '<button class="btn" onclick="detailPg(' + i + ')">Lihat Detail</button></div></div>' +
         (g.Status === 'Ditahan' ? '<div class="tahan-box"><b>Ditahan otomatis: Outcome lewat batas.</b><br>' + h(g.Alasan) + '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn kecil aksen" onclick="izinkanKel(' + i + ')">Izinkan lanjut</button><span class="muted" style="font-size:12px">Penahanan lepas otomatis bila Outcome sudah lengkap.</span></div></div>'
           : g.Alasan ? '<div class="note err" style="margin-top:10px"><b>Alasan penolakan:</b> ' + h(g.Alasan) + '</div>' : '') +
         (g.izin ? '<div class="note" style="margin-top:10px">Diizinkan lanjut oleh ' + h(g.izin.oleh) + ' (' + h(g.izin.waktu) + '): ' + h(g.izin.alasan) + '</div>' : '') +
         (g.lembar ? '<div style="margin-top:10px"><a class="btn kecil" target="_blank" rel="noopener" href="' + h(g.lembar) + '">📄 Lembar Penyerahan Output (PDF)</a></div>' : '') + '<div id="pgd' + i + '"></div></div>';
-    }).join('') : '<div class="kosong">Tidak ada pengajuan pada tab dan tahun ini.</div>'));
+    }).join('') : '<div class="kosong">Tidak ada pengajuan pada tab dan tahun ini.</div>') + '</div>');
+}
+/* v1.25: verifikasi fokus — saat detail dibuka, hanya pengajuan itu yang tampil */
+function fokusPg(i) {
+  var w = ada('pgwrap'); if (!w) return;
+  document.querySelectorAll('#pgwrap .pg-kartu').forEach(function (k) { k.classList.toggle('aktif', k.id === 'pgk' + i); });
+  w.classList.add('pg-fokus');
+  var k = ada('pgk' + i); if (k) { var p = $('view').parentNode; p.scrollTop = 0; }
+}
+function tutupFokusPg() {
+  var w = ada('pgwrap'); if (!w) return;
+  w.classList.remove('pg-fokus');
+  document.querySelectorAll('#pgwrap .pg-kartu').forEach(function (k) { k.classList.remove('aktif'); var d = k.querySelector('[id^="pgd"]'); if (d) d.innerHTML = ''; });
 }
 /* v1.24: dari Beranda → buka pengajuan yang menunggu verifikasi */
 function bukaPgMenunggu(kode, id) {
@@ -782,7 +810,8 @@ function kirimIzinKel(id) {
 }
 function detailPg(i) {
   var box = $('pgd' + i);
-  if (box.innerHTML) { box.innerHTML = ''; return; }
+  if (box.innerHTML) { tutupFokusPg(); return; }
+  tutupFokusPg(); fokusPg(i);
   var g = S.pgList[i];
   var data = Object.keys(g.data).filter(function (k) { return !Array.isArray(g.data[k]) && g.data[k] !== ''; });
   box.innerHTML = '<div style="background:#F8FAF7;border:1px solid var(--garis);border-radius:12px;padding:16px;margin-top:12px;display:flex;flex-direction:column;gap:14px">' +
@@ -1124,59 +1153,65 @@ function nomorOtomatis() {
 VIEWS.luaran = function () {
   S.f.lr = S.f.lr || { kategori: 'Output', tahun: '' };
   loading();
-  run('daftarLuaran', {}).then(function (all) { S.lrAll = all; gambarLuaran(); }).catch(gagal);
+  Promise.all([run('daftarLuaran', {}), run('daftarLuaranDitolak')]).then(function (r) { S.lrAll = r[0]; S.lrTolak = r[1] || []; gambarLuaran(); }).catch(gagal);   // v1.25
 };
 function gambarLuaran() {
-  var f = S.f.lr, src = S.lrAll.filter(function (l) { return l.Kategori === f.kategori; });
-  var th = {}; src.forEach(function (l) { th[l.Tahun] = 1; });
+  // v1.25: Semua | Terverifikasi (hanya yang sudah diterima) | Masih Perbaikan-Ditolak; dikelompokkan per klaster
+  var f = S.f.lr; f.cari = f.cari || ''; f.sar = f.sar || 'semua'; S.lrBuka = S.lrBuka || {};
+  var ver = S.lrAll.filter(function (l) { return l.Kategori === f.kategori && l.Terverifikasi === 'YA'; });
+  var tol = (S.lrTolak || []).filter(function (r) { return r.Kategori === f.kategori; });
+  var th = {}; ver.concat(tol).forEach(function (l) { if (l.Tahun) th[l.Tahun] = 1; });
   var tahun = Object.keys(th).sort().reverse();
   if (!f.tahun || !th[f.tahun]) f.tahun = tahun[0] || '';
-  f.cari = f.cari || ''; f.sar = f.sar || 'semua'; S.lrBuka = S.lrBuka || {};
-  // v1.24: satu baris = satu penelitian (No. Registrasi + Nama Ketua), isi dibuka lewat Detail
-  var grup = {}, urut = [];
-  src.forEach(function (l) {
-    if (String(l.Tahun) !== String(f.tahun)) return;
-    var k = l.Penelitian_ID || l.reg || ('L-' + l.ID);
-    if (!grup[k]) { grup[k] = { k: k, reg: l.reg, ketua: l.peneliti, judul: l.judulPen || l.Judul, klaster: l.klaster, it: [] }; urut.push(k); }
-    grup[k].it.push(l);
-  });
-  var q = String(f.cari).toLowerCase().trim();
-  var L = urut.map(function (k) { return grup[k]; }).filter(function (g) {
-    var nb = g.it.filter(function (l) { return l.Terverifikasi !== 'YA'; }).length;
-    if (f.sar === 'belum' && !nb) return false;
-    if (f.sar === 'sudah' && nb) return false;
-    return !q || [g.reg, g.ketua, g.judul].join(' ').toLowerCase().indexOf(q) >= 0;
-  }).sort(function (a, b) { return String(a.reg).localeCompare(String(b.reg)); });
-  S.lrGrup = L;
-  var nGrup = function (k) { var o = {}; S.lrAll.forEach(function (l) { if (l.Kategori === k) o[l.Penelitian_ID || l.reg || l.ID] = 1; }); return Object.keys(o).length; };
-  setMain('<div class="tabs">' + ['Output', 'Outcome'].map(function (k) { return '<button class="tab' + (f.kategori === k ? ' aktif' : '') + '" onclick="S.f.lr={kategori:\'' + k + '\',tahun:\'\'};S.lrBuka={};gambarLuaran()">' + k + ' (' + nGrup(k) + ' penelitian)</button>'; }).join('') +
+  var kelompok = function (src, kunci) {
+    var g = {}, urut = [];
+    src.forEach(function (l) {
+      if (String(l.Tahun) !== String(f.tahun)) return;
+      var k = l.Penelitian_ID || l.reg || ('L-' + l.ID);
+      if (!g[k]) { g[k] = { k: kunci + k, reg: l.reg, ketua: l.peneliti, judul: l.judulPen || l.Judul, klaster: l.klaster || 'Tanpa Klaster', it: [] }; urut.push(k); }
+      g[k].it.push(l);
+    });
+    return urut.map(function (k) { return g[k]; });
+  };
+  S.lrVer = kelompok(ver, 'v:'); S.lrTol = kelompok(tol, 't:');
+  var nPen = function (kat, tolak) { var o = {}; (tolak ? (S.lrTolak || []) : S.lrAll.filter(function (l) { return l.Terverifikasi === 'YA'; })).forEach(function (l) { if (l.Kategori === kat) o[l.Penelitian_ID || l.reg || l.ID] = 1; }); return Object.keys(o).length; };
+  setMain('<div class="tabs">' + ['Output', 'Outcome'].map(function (k) { return '<button class="tab' + (f.kategori === k ? ' aktif' : '') + '" onclick="S.f.lr={kategori:\'' + k + '\',tahun:\'\',sar:S.f.lr.sar};S.lrBuka={};gambarLuaran()">' + k + ' (' + nPen(k) + ' penelitian)</button>'; }).join('') +
     '</div><div class="bar" style="justify-content:space-between"><div class="pills" style="margin:0">' +
     tahun.map(function (t) { return '<button class="pill' + (f.tahun === String(t) ? ' aktif' : '') + '" onclick="S.f.lr.tahun=\'' + t + '\';S.lrBuka={};gambarLuaran()">' + t + '</button>'; }).join('') +
     '</div><div style="display:flex;gap:8px">' + tombolUnduh('luaran', 'S.f.lr') + '</div></div>' +
-    '<div class="card"><p class="muted" style="margin-top:0">Satu baris = satu penelitian. Klik baris atau <b>Detail</b> untuk melihat semua ' + f.kategori + '-nya. File tampil di Portal Publik hanya bila sudah diverifikasi <b>dan</b> diizinkan. Laporan keuangan tetap internal.</p>' +
-    '<input class="kc-cari" style="width:100%;margin-bottom:10px" placeholder="🔍 Cari No. Registrasi, nama ketua, atau judul…" value="' + h(f.cari) + '" oninput="S.f.lr.cari=this.value;gambarLrDaftar()">' +
-    '<div class="seg" style="margin-bottom:12px">' + [['semua', 'Semua'], ['belum', 'Ada yang belum diverifikasi'], ['sudah', 'Semua sudah diverifikasi']].map(function (x) { return '<button class="' + (f.sar === x[0] ? 'on' : '') + '" onclick="S.f.lr.sar=\'' + x[0] + '\';gambarLuaran()">' + x[1] + '</button>'; }).join('') + '</div>' +
+    '<div class="card"><div class="lr-seg">' + [['semua', 'Semua', S.lrVer.length], ['verif', 'Terverifikasi', S.lrVer.length], ['tolak', 'Masih Perbaikan-Ditolak', S.lrTol.length]].map(function (x) {
+      return '<button class="' + (f.sar === x[0] ? 'on' : '') + (x[0] === 'tolak' ? ' merah' : '') + '" onclick="S.f.lr.sar=\'' + x[0] + '\';S.lrBuka={};gambarLuaran()">' + x[1] + '<span class="n">' + x[2] + '</span></button>';
+    }).join('') + '</div>' +
+    '<p class="muted" style="margin:0 0 8px;font-size:12.5px">' + (f.sar === 'tolak' ? 'Hanya butir yang <b>ditolak</b> dan belum selesai diperbaiki. Setelah perbaikannya diterima, butir itu hilang dari tab ini dan pindah ke Semua/Terverifikasi.' : 'Hanya butir yang sudah <b>diverifikasi diterima</b>. File tampil di Portal Publik hanya bila diizinkan; Laporan Keuangan tetap internal.') + ' Dikelompokkan per klaster; klik baris atau <b>Detail</b>.</p>' +
+    '<input class="kc-cari" style="width:100%;margin-bottom:6px" placeholder="🔍 Cari No. Registrasi, nama ketua, atau judul…" value="' + h(f.cari) + '" oninput="S.f.lr.cari=this.value;gambarLrDaftar()">' +
     '<div id="lr-daftar"></div></div>');
   gambarLrDaftar();
 }
 function gambarLrDaftar() {
-  var f = S.f.lr, q = String(f.cari || '').toLowerCase().trim(), kat = f.kategori.toLowerCase();
-  var L = (S.lrGrup || []).filter(function (g) { return !q || [g.reg, g.ketua, g.judul].join(' ').toLowerCase().indexOf(q) >= 0; });
-  $('lr-daftar').innerHTML = L.length ? L.map(function (g, i) {
-    var n = g.it.length, v = g.it.filter(function (l) { return l.Terverifikasi === 'YA'; }).length, p = g.it.filter(function (l) { return l.Publik === 'YA'; }).length, b = !!S.lrBuka[g.k];
-    return '<div class="lr-pn' + (b ? ' buka' : '') + '"><div class="lr-k" onclick="bukaLr(\'' + h(g.k) + '\')"><div class="lr-no">' + (i + 1) + '.</div><div><span class="lr-reg">' + h(g.reg || '-') + '</span> · <b>' + h(g.ketua || '-') + '</b>' +
-      '<div class="lr-ring"><span>' + n + ' ' + kat + '</span><span class="' + (v === n ? 'h' : 'k') + '">' + (v === n ? '✔ semua terverifikasi' : (n - v) + ' belum diverifikasi') + '</span><span class="b">' + p + ' tampil di portal</span></div></div>' +
-      '<div><button class="btn kecil' + (b ? ' primer' : '') + '">' + (b ? 'Tutup' : 'Detail') + ' <span class="lr-ch">▸</span></button></div></div>' +
-      (b ? '<div class="lr-det"><p style="margin:0 0 10px;font-size:13px;line-height:1.5"><b>' + h(g.judul) + '</b><br><span class="muted">' + h(g.klaster) + (g.klaster ? ' · ' : '') + 'Tahun ' + h(f.tahun) + '</span></p>' +
-        g.it.map(function (l) {
-          var ver = l.Terverifikasi === 'YA', pub = l.Publik === 'YA', keu = /keuangan/i.test(l.Jenis), idx = S.lrAll.indexOf(l);
-          var info = kat === 'outcome' ? [l.Judul !== g.judul ? l.Judul : '', l.Status_Jurnal || l.Jenis_HKI, l.DOI || l.Nomor_HKI].filter(String).join(' · ') : '';
-          return '<div class="lr-it"><div><b>' + h(l.Jenis) + '</b>' + (info ? '<div class="muted" style="font-size:12px">' + h(info) + '</div>' : '') + '<div style="margin-top:4px">' + (ver ? '<span class="st ok">Terverifikasi</span>' : '<span class="st warn">Belum diverifikasi</span>') + '</div></div>' +
-            '<div class="lr-ak">' + (l.files.length ? l.files.map(function (u, j) { return '<a class="btn kecil" target="_blank" rel="noopener" href="' + u + '">👁 Lihat file' + (l.files.length > 1 ? ' ' + (j + 1) : '') + '</a>'; }).join('') : (l.Link_Jurnal || l.URL ? '<a class="btn kecil" target="_blank" rel="noopener" href="' + h(l.Link_Jurnal || l.URL) + '">👁 Lihat link</a>' : '')) +
-            (ver ? '' : '<button class="btn kecil primer" onclick="setLrId(' + idx + ',{Terverifikasi:\'YA\'})">Verifikasi</button>') +
-            (keu ? '<span class="st abu">Internal</span>' : '<button class="up-tg' + (pub ? ' on' : '') + '" ' + (ver ? '' : 'disabled title="Verifikasi dulu"') + ' onclick="setLrId(' + idx + ',{Publik:\'' + (pub ? 'TIDAK' : 'YA') + '\'})"><i></i>' + (pub ? 'Publik' : 'Internal') + '</button>') + '</div></div>';
-        }).join('') + '</div>' : '') + '</div>';
-  }).join('') : '<div class="kosong">Belum ada data untuk tahun ini.</div>';
+  var f = S.f.lr, q = String(f.cari || '').toLowerCase().trim(), kat = f.kategori.toLowerCase(), tolak = f.sar === 'tolak';
+  var L = (tolak ? S.lrTol : S.lrVer).filter(function (g) { return !q || [g.reg, g.ketua, g.judul].join(' ').toLowerCase().indexOf(q) >= 0; });
+  var kl = {}, urut = [];
+  L.forEach(function (g) { if (!kl[g.klaster]) { kl[g.klaster] = []; urut.push(g.klaster); } kl[g.klaster].push(g); });
+  urut.sort();
+  $('lr-daftar').innerHTML = urut.length ? urut.map(function (k) {
+    var G = kl[k].sort(function (a, b) { return String(a.reg).localeCompare(String(b.reg)); });
+    return '<div class="lr-kl">' + h(k) + ' <small>' + G.length + ' penelitian</small></div>' + G.map(function (g, i) {
+      var n = g.it.length, p = g.it.filter(function (l) { return l.Publik === 'YA'; }).length, b = !!S.lrBuka[g.k];
+      var ring = tolak ? '<span class="m">' + n + ' ditolak, belum selesai diperbaiki</span>' : '<span class="h">' + n + ' ' + kat + ' terverifikasi</span><span class="b">' + p + ' tampil di portal</span>';
+      return '<div class="lr-pn' + (b ? ' buka' : '') + '"><div class="lr-k" onclick="bukaLr(\'' + h(g.k) + '\')"><div class="lr-no">' + (i + 1) + '.</div><div><span class="lr-reg">' + h(g.reg || '-') + '</span> · <b>' + h(g.ketua || '-') + '</b><div class="lr-ring">' + ring + '</div></div>' +
+        '<div><button class="btn kecil' + (b ? ' primer' : '') + '">' + (b ? 'Tutup' : 'Detail') + ' <span class="lr-ch">▸</span></button></div></div>' +
+        (b ? '<div class="lr-det"><p style="margin:0 0 10px;font-size:13px;line-height:1.5"><b>' + h(g.judul) + '</b><br><span class="muted">' + h(g.klaster) + ' · Tahun ' + h(f.tahun) + '</span></p>' +
+          g.it.map(function (l) {
+            if (tolak) return '<div class="lr-it"><div><b>' + h(l.Butir) + '</b><div style="font-size:12.5px;color:#B3261E;margin-top:3px">Alasan: ' + h(l.Alasan) + '</div><div class="muted" style="font-size:12px">Ditolak ' + h(String(l.Dibuat || '').substring(0, 16)) + '</div></div>' +
+              '<div class="lr-ak"><span class="st ' + (l.Status === 'Diperbaiki' ? 'info' : 'err') + '">' + (l.Status === 'Diperbaiki' ? 'Perbaikan dikirim · menunggu verifikasi' : 'Menunggu perbaikan peneliti') + '</span></div></div>';
+            var pub = l.Publik === 'YA', keu = /keuangan/i.test(l.Jenis), idx = S.lrAll.indexOf(l);
+            var info = kat === 'outcome' ? [l.Judul !== g.judul ? l.Judul : '', l.Status_Jurnal || l.Jenis_HKI, l.DOI || l.Nomor_HKI].filter(String).join(' · ') : '';
+            return '<div class="lr-it"><div><b>' + h(l.Jenis) + '</b>' + (info ? '<div class="muted" style="font-size:12px">' + h(info) + '</div>' : '') + '<div style="margin-top:4px"><span class="st ok">Terverifikasi</span></div></div>' +
+              '<div class="lr-ak">' + (l.files.length ? l.files.map(function (u, j) { return '<a class="btn kecil" target="_blank" rel="noopener" href="' + u + '">👁 Lihat file' + (l.files.length > 1 ? ' ' + (j + 1) : '') + '</a>'; }).join('') : (l.Link_Jurnal || l.URL ? '<a class="btn kecil" target="_blank" rel="noopener" href="' + h(l.Link_Jurnal || l.URL) + '">👁 Lihat link</a>' : '')) +
+              (keu ? '<span class="st abu">Internal</span>' : '<button class="up-tg' + (pub ? ' on' : '') + '" onclick="setLrId(' + idx + ',{Publik:\'' + (pub ? 'TIDAK' : 'YA') + '\'})"><i></i>' + (pub ? 'Publik' : 'Internal') + '</button>') + '</div></div>';
+          }).join('') + '</div>' : '') + '</div>';
+    }).join('');
+  }).join('') : '<div class="kosong">' + (tolak ? '✔ Tidak ada ' + f.kategori + ' yang ditolak pada tahun ini.' : 'Belum ada ' + f.kategori + ' terverifikasi pada tahun ini.') + '</div>';
 }
 function bukaLr(k) { S.lrBuka[k] = !S.lrBuka[k]; gambarLrDaftar(); }
 function setLrId(idx, patch) {

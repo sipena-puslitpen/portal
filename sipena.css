@@ -1,4 +1,4 @@
-/* SIPENA v1.24 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.25 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
 :root{--hijau:#14532D;--hijau2:#0B3B1F;--emas:#F4C27A;--aksen:#B45309;--latar:#F4F6F2;--kartu:#FFFFFF;--garis:#E1E6DF;--garis2:#CBD5CE;
     --teks:#1A2E22;--teks2:#52615A;--teks3:#6A776F;--ok-bg:#DCFCE7;--ok:#166534;--warn-bg:#FEF3C7;--warn:#92400E;--err-bg:#FEE2E2;--err:#991B1B;--info-bg:#DBEAFE;--info:#1E40AF}
   *{box-sizing:border-box}
@@ -334,3 +334,27 @@ code.kode-spo{font-family:"Courier New",monospace;font-weight:800;font-size:13.5
 .lr-it{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;background:#fff;border:1px solid var(--garis,#E1E6DF);border-radius:10px;padding:10px 12px;margin-bottom:8px}
 .lr-ak{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}.up-tg:disabled{opacity:.5;cursor:not-allowed}
 @media (max-width:640px){.lr-it{grid-template-columns:1fr}.lr-ak{justify-content:flex-start}}
+
+/* v1.25: verifikasi fokus */
+.pg-kembali{display:none;margin-bottom:10px;align-items:center;gap:10px;flex-wrap:wrap}
+.pg-fokus .pg-kembali{display:flex}.pg-fokus .pg-daftar-saja{display:none}
+.pg-fokus .pg-kartu{display:none}.pg-fokus .pg-kartu.aktif{display:block;border:2px solid var(--hijau,#14532D);box-shadow:0 10px 26px #14532d22}
+
+/* v1.25: Output & Outcome — tab & klaster */
+.lr-seg{display:flex;border:1px solid #CBD5CE;border-radius:10px;overflow:hidden;margin-bottom:10px;flex-wrap:wrap}
+.lr-seg button{border:0;background:#fff;padding:8px 14px;font:inherit;font-weight:700;font-size:13px;cursor:pointer;color:#52615A}.lr-seg button.on{background:#14532D;color:#fff}.lr-seg button.merah.on{background:#B3261E}
+.lr-seg .n{display:inline-block;margin-left:6px;font-size:11px;background:#EEF1EC;color:#52615A;border-radius:999px;padding:1px 7px}.lr-seg button.on .n{background:#ffffff33;color:#fff}
+.lr-kl{margin:14px 0 8px;font-weight:800;color:#14532D;font-size:14px}.lr-kl small{font-weight:600;color:#52615A;margin-left:6px}
+.lr-ring .m{background:#FDECEA;color:#B3261E}
+.pg-kartu.aktif::before{content:"SEDANG DIVERIFIKASI";display:block;font-size:11px;font-weight:800;letter-spacing:.06em;color:#B45309;margin-bottom:6px}
+
+/* v1.25: Beranda — 6 kartu sebaris, antrean pengajuan */
+.grid.kartu6{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.grid.kartu6 .stat{padding:12px 13px}.grid.kartu6 .stat .l{font-size:12px}.grid.kartu6 .stat .v{font-size:26px}.grid.kartu6 .stat .n{font-size:11.5px;line-height:1.35}
+.stat-baru{border:2px solid #15803D !important;background:#F6FBF7 !important}.stat-baru .v small{font-size:13px;color:var(--teks2,#52615A);font-weight:700}
+.stat-bar{display:block;height:6px;background:#EEF1EC;border-radius:9px;overflow:hidden;margin-top:6px}.stat-bar i{display:block;height:100%;background:#15803D;border-radius:9px}
+@media (max-width:1100px){.grid.kartu6{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:560px){.grid.kartu6{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.antre{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #EEF1EC;flex-wrap:wrap}
+.antre-no{flex:none;width:22px;height:22px;border-radius:7px;background:#E7F0EA;color:#14532D;font-weight:800;font-size:11.5px;display:grid;place-items:center}
+.antre-lama{font-size:11px;font-weight:800;color:#B3261E;background:#FDECEA;border-radius:999px;padding:1px 8px}
