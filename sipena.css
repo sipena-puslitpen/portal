@@ -1,4 +1,4 @@
-/* SIPENA v1.23 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.24 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
 :root{--hijau:#14532D;--hijau2:#0B3B1F;--emas:#F4C27A;--aksen:#B45309;--latar:#F4F6F2;--kartu:#FFFFFF;--garis:#E1E6DF;--garis2:#CBD5CE;
     --teks:#1A2E22;--teks2:#52615A;--teks3:#6A776F;--ok-bg:#DCFCE7;--ok:#166534;--warn-bg:#FEF3C7;--warn:#92400E;--err-bg:#FEE2E2;--err:#991B1B;--info-bg:#DBEAFE;--info:#1E40AF}
   *{box-sizing:border-box}
@@ -322,3 +322,15 @@ code.kode-spo{font-family:"Courier New",monospace;font-weight:800;font-size:13.5
 .dk-aksi .btn:active:not(:disabled){transform:translateY(0) scale(.97)}
 .dk-nomor .tautan-kecil{transition:transform .18s ease}.dk-nomor .tautan-kecil:hover{transform:translateX(3px)}
 @media (prefers-reduced-motion:reduce){.dk-aksi .btn,.dk-nomor .tautan-kecil{transition:none}.dk-aksi .btn:hover,.dk-nomor .tautan-kecil:hover{transform:none}}
+
+/* v1.24: Output & Outcome per penelitian */
+.lr-pn{border:1px solid var(--garis,#E1E6DF);border-radius:12px;margin-bottom:10px;overflow:hidden;background:#fff;transition:box-shadow .18s,border-color .18s}
+.lr-pn.buka{box-shadow:0 8px 20px #14532d1c;border-color:#9FC5AE}
+.lr-k{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:12px 14px;cursor:pointer;transition:background .15s}.lr-k:hover{background:#F3F7F4}
+.lr-no{font-weight:800;color:var(--teks2,#52615A)}.lr-reg{font-weight:800;font-variant-numeric:tabular-nums}
+.lr-ring{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.lr-ring span{font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px;background:#EEF1EC;color:#52615A}.lr-ring .h{background:#DCFCE7;color:#166534}.lr-ring .k{background:#FEF3C7;color:#92400E}.lr-ring .b{background:#DBEAFE;color:#1E40AF}
+.lr-ch{display:inline-block;transition:transform .2s}.lr-pn.buka .lr-ch{transform:rotate(90deg)}
+.lr-det{border-top:1px solid var(--garis,#E1E6DF);background:#FAFBF9;padding:12px 14px}
+.lr-it{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;background:#fff;border:1px solid var(--garis,#E1E6DF);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.lr-ak{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}.up-tg:disabled{opacity:.5;cursor:not-allowed}
+@media (max-width:640px){.lr-it{grid-template-columns:1fr}.lr-ak{justify-content:flex-start}}
