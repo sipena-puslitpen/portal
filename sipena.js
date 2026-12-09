@@ -1,4 +1,4 @@
-/* SIPENA v1.26 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.26.1 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -783,6 +783,13 @@ function gambarPengajuan() {
         (g.lembar ? '<div style="margin-top:10px"><a class="btn kecil" target="_blank" rel="noopener" href="' + h(g.lembar) + '">📄 Lembar Penyerahan Output (PDF)</a></div>' : '') + '<div id="pgd' + i + '"></div></div>';
     }).join('') : '<div class="kosong">Tidak ada pengajuan pada tab dan tahun ini.</div>') + '</div>');
 }
+/* v1.26.1: link & DOI di isian bisa diklik (tab baru) */
+function nilaiTautan(v) {
+  var t = String(v == null ? '' : v).trim(), m;
+  if (/^https?:\/\/\S+$/i.test(t)) return '<a class="tautan-isi" target="_blank" rel="noopener" href="' + h(t) + '">' + h(t) + ' ↗</a>';
+  if ((m = t.match(/^(?:doi:\s*|https?:\/\/(?:dx\.)?doi\.org\/)?(10\.\d{4,9}\/\S+)$/i))) return '<a class="tautan-isi" target="_blank" rel="noopener" href="https://doi.org/' + h(m[1]) + '">' + h(t) + ' ↗</a>';
+  return h(v);
+}
 /* ===== v1.26: cek tim pengirim, salah pilih penelitian, NIDN perlu dicek, pulihkan ===== */
 function tandaV126(g) {
   var x = g.v126; if (!x) return '';
@@ -876,7 +883,7 @@ function detailPg(i) {
   var g = S.pgList[i];
   var data = Object.keys(g.data).filter(function (k) { return k.charAt(0) !== '_' && !Array.isArray(g.data[k]) && g.data[k] !== '' && typeof g.data[k] !== 'object'; });   // v1.26: tanpa '_v' dan penanda sistem
   box.innerHTML = '<div style="background:#F8FAF7;border:1px solid var(--garis);border-radius:12px;padding:16px;margin-top:12px;display:flex;flex-direction:column;gap:14px">' +
-    '<b style="color:var(--hijau)">Isian Google Form</b><div class="kv">' + '<div><span>Email pengirim</span>' + h(g.Email) + '</div>' + data.map(function (k) { return '<div><span>' + h(k) + '</span>' + h(g.data[k]) + '</div>'; }).join('') + '</div>' +
+    '<b style="color:var(--hijau)">Isian Google Form</b><div class="kv">' + '<div><span>Email pengirim</span>' + h(g.Email) + '</div>' + data.map(function (k) { return '<div><span>' + h(k) + '</span>' + nilaiTautan(g.data[k]) + '</div>'; }).join('') + '</div>' +
     (g.lampiran.length ? '<div style="display:flex;gap:8px;flex-wrap:wrap"><b style="font-size:12px;color:var(--teks2)">Lampiran:</b>' + g.lampiran.map(function (l) { return '<a class="btn kecil" target="_blank" href="https://drive.google.com/file/d/' + h(l.id) + '/view">' + h(l.judul) + '</a>'; }).join('') + '</div>' : '<span class="muted">Tidak ada lampiran.</span>') +
     (g.v11 ? '<div id="pgb' + i + '"><div class="loading">Memuat butir…</div></div>' :
     (g.Status === 'Menunggu' ? '<div id="pga' + i + '" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn bahaya" onclick="formTolak(' + i + ')">Tolak</button><button class="btn primer" onclick="setujui(' + i + ')">Verifikasi</button></div>' : '')) + '</div>';
@@ -893,7 +900,7 @@ function muatButir(i) {
         var kp = b.keputusan;
         return '<div class="butir-v" id="bv' + i + '_' + k + '"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><b>' + h(b.jenis) + '</b> ' +
           b.file.map(function (f, n) { return '<a class="btn kecil" target="_blank" href="' + h(f.url) + '">lihat file' + (b.file.length > 1 ? ' ' + (n + 1) : '') + ' ↗</a>'; }).join(' ') +
-          (b.info.length ? '<div class="muted" style="font-size:12.5px;margin-top:4px">' + b.info.map(function (x) { return h(x[0]) + ': ' + h(x[1].length > 220 ? x[1].substring(0, 220) + '…' : x[1]); }).join('<br>') + '</div>' : '') + kotakKodeSpo(b.kode) + '</div>' +
+          (b.info.length ? '<div class="muted" style="font-size:12.5px;margin-top:4px">' + b.info.map(function (x) { return h(x[0]) + ': ' + (x[1].length > 220 ? h(x[1].substring(0, 220) + '…') : nilaiTautan(x[1])); }).join('<br>') + '</div>' : '') + kotakKodeSpo(b.kode) + '</div>' +
           (tunggu ? '<div class="bv-aksi" id="bvk' + i + '_' + k + '">' + tombolButir(i, k) + '</div>'
             : (kp ? (kp.ok ? '<span class="tanda-bv ok">✓ Diterima</span>' : '<span class="tanda-bv tolak">✗ Ditolak</span><div class="muted" style="font-size:12.5px;margin-top:4px">Alasan: ' + h(kp.alasan) + '</div>') : '')) + '</div>' +
           '<div id="bva' + i + '_' + k + '"></div></div>';

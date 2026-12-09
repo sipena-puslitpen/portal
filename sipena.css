@@ -1,4 +1,4 @@
-/* SIPENA v1.26 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.26.1 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
 :root{--hijau:#14532D;--hijau2:#0B3B1F;--emas:#F4C27A;--aksen:#B45309;--latar:#F4F6F2;--kartu:#FFFFFF;--garis:#E1E6DF;--garis2:#CBD5CE;
     --teks:#1A2E22;--teks2:#52615A;--teks3:#6A776F;--ok-bg:#DCFCE7;--ok:#166534;--warn-bg:#FEF3C7;--warn:#92400E;--err-bg:#FEE2E2;--err:#991B1B;--info-bg:#DBEAFE;--info:#1E40AF}
   *{box-sizing:border-box}
@@ -365,3 +365,9 @@ code.kode-spo{font-family:"Courier New",monospace;font-weight:800;font-size:13.5
   .v126.kuning{background:#FEF7E1;border:1px solid #F1D48A;color:#78350F}
   .v126 .muted{color:inherit;opacity:.8}
   .v126-aksi{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  /* v1.26.1: teks panjang (link, DOI, email) turun baris di kolomnya sendiri */
+  .kv>div{min-width:0;overflow-wrap:anywhere;word-break:break-word}
+  .butir-v>div>div:first-child{min-width:0;flex:1 1 260px}
+  .butir-v .muted{overflow-wrap:anywhere;word-break:break-word}
+  a.tautan-isi{color:var(--hijau);text-decoration:underline;overflow-wrap:anywhere}
+  a.tautan-isi:hover{color:#B45309}
