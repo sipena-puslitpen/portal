@@ -1,4 +1,4 @@
-/* SIPENA v1.27 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.27.2 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -757,12 +757,12 @@ var JENIS = [['', 'Semua'], ['izin', 'Surat Izin'], ['tugas', 'Surat Tugas'], ['
 VIEWS.pengajuan = function () {
   S.f.pg = S.f.pg || { jenis: '', tahun: '', status: '' };
   loading();
-  run('daftarPengajuan', {}).then(function (all) { S.pgAll = all; gambarPengajuan(); fokusPengajuan(); }).catch(gagal);
+  run('daftarPengajuan', { semua: true }).then(function (all) { S.pgAll = all; gambarPengajuan(); fokusPengajuan(); }).catch(gagal);
 };
 function gambarPengajuan() {
   var f = S.f.pg, all = S.pgAll;
   var tahunSet = {}; all.forEach(function (g) { tahunSet[String(g.Waktu).substring(0, 4)] = 1; });
-  var list = all.filter(function (g) { return (!f.jenis || g.Jenis === f.jenis) && (!f.tahun || String(g.Waktu).substring(0, 4) === f.tahun) && (!f.status || (f.status === 'Ditolak otomatis' ? g.otomatis : g.Status === f.status)); });
+  var list = all.filter(function (g) { return (!f.jenis || g.Jenis === f.jenis) && (!f.tahun || String(g.Waktu).substring(0, 4) === f.tahun) && cocokStatusPg(g, f.status); });   // v1.27.2
   S.pgList = list;
   if (f.jenis === 'lain') return gambarPenelitianLain();
   setMain('<div id="pgwrap"><div class="pg-kembali"><button class="btn" onclick="tutupFokusPg()">← Kembali ke daftar</button> <span class="muted" style="font-size:12.5px">Pengajuan lain disembunyikan selama verifikasi.</span></div><div class="pg-daftar-saja"><div class="tabs">' + tabLain() + JENIS.map(function (j) {
@@ -771,7 +771,7 @@ function gambarPengajuan() {
   }).join('') + '</div>' +
     '<div class="bar" style="justify-content:space-between"><div class="pills" style="margin:0">' + [''].concat(Object.keys(tahunSet).sort().reverse()).map(function (t) {
       return '<button class="pill' + (f.tahun === t ? ' aktif' : '') + '" onclick="S.f.pg.tahun=\'' + t + '\';gambarPengajuan()">' + (t || 'Semua tahun') + '</button>';
-    }).join('') + '<select class="i" style="min-height:34px" onchange="S.f.pg.status=this.value;gambarPengajuan()">' + '<option value="">Semua status</option>' + [['Menunggu', 'Menunggu verifikasi'], ['Disetujui', 'Disetujui'], ['Sebagian diterima', 'Sebagian diterima'], ['Ditolak', 'Ditolak'], ['Ditolak otomatis', 'Ditolak otomatis (ganda / bukan tim)'], ['Ditahan', 'Ditahan (Outcome lewat batas)']].map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === f.status ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></div>' +
+    }).join('') + '<select class="i" style="min-height:34px" onchange="S.f.pg.status=this.value;gambarPengajuan()">' + '<option value="">Perlu ditindaklanjuti</option>' + [['riwayat', 'Riwayat (sudah diverifikasi)'], ['Menunggu', 'Menunggu verifikasi'], ['Disetujui', 'Disetujui'], ['Sebagian diterima', 'Sebagian diterima'], ['Ditolak', 'Ditolak'], ['Ditolak otomatis', 'Ditolak otomatis (ganda / bukan tim)'], ['Ditahan', 'Ditahan (Outcome lewat batas)']].map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === f.status ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></div>' +
     '<div style="display:flex;gap:8px">' + tombolUnduh('pengajuan', 'S.f.pg') + '</div></div></div>' +
     (list.length ? list.map(function (g, i) {
       return '<div class="card pg-kartu" id="pgk' + i + '" style="margin-bottom:12px"><div class="bar" style="justify-content:space-between;margin:0"><div><b>' + h(g.jenisLabel) + '</b> <span class="st abu">' + (g.Jenis === 'ringkasan' || g.Jenis === 'abstrak' ? 'via Dasbor SIPENA' : 'via Google Form') + '</span>' + tandaV126(g) + '<br>' + h(g.pemohon) + '<br><span class="muted">' + h(g.judul) + ' · ' + h(g.No_Registrasi) + ' · masuk ' + h(g.Waktu) + '</span>' +
@@ -781,7 +781,14 @@ function gambarPengajuan() {
         kotakV126(g, i) +
         (g.izin ? '<div class="note" style="margin-top:10px">Diizinkan lanjut oleh ' + h(g.izin.oleh) + ' (' + h(g.izin.waktu) + '): ' + h(g.izin.alasan) + '</div>' : '') +
         (g.lembar ? '<div style="margin-top:10px"><a class="btn kecil" target="_blank" rel="noopener" href="' + h(g.lembar) + '">📄 Lembar Penyerahan Output (PDF)</a></div>' : '') + '<div id="pgd' + i + '"></div></div>';
-    }).join('') : '<div class="kosong">Tidak ada pengajuan pada tab dan tahun ini.</div>') + '</div>');
+    }).join('') : '<div class="kosong">' + (f.status ? 'Tidak ada pengajuan pada tab, tahun, dan status ini.' : 'Tidak ada pengajuan yang perlu ditindaklanjuti pada tab dan tahun ini.') + '</div>') + '</div>');
+}
+/* v1.27.2: Pengajuan Masuk hanya yang perlu ditindaklanjuti (Menunggu / Ditahan); yang sudah diverifikasi ada di "Riwayat" */
+function cocokStatusPg(g, s) {
+  if (!s) return g.Status === 'Menunggu' || g.Status === 'Ditahan';
+  if (s === 'riwayat') return g.Status !== 'Menunggu' && g.Status !== 'Ditahan';
+  if (s === 'Ditolak otomatis') return !!g.otomatis;
+  return g.Status === s;
 }
 /* ===== v1.27: Detail Output & Outcome — tombol Publik hanya untuk Abstrak, HKI, Artikel Jurnal terbit ===== */
 function infoLr(l, g, kat) {
