@@ -1,4 +1,4 @@
-/* SIPENA v1.25 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.26 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -309,12 +309,12 @@ VIEWS.beranda = function () {
     var fmax = Math.max.apply(null, d.perFakultas.map(function (x) { return x.n; }).concat([1]));
     var sa = S.init.user.peran === 'Super Admin';
     setMain('<div class="stack">' + kotakSambutan(ringkasAdmin(d)) +
-      '<div class="grid kartu6">' +
+      '<div class="grid">' +
       statCard('Total penelitian', d.total, 'semua tahun', "buka('penelitian')") +
       statCard('Penelitian ' + d.tahun, d.totalTahun, 'Rp ' + rp(d.danaTahun), "S.f.pen={tahun:'" + d.tahun + "'};buka('penelitian')") +
       statCard('Pengajuan menunggu', d.pending, 'dari Google Form', "buka('pengajuan')") +
       statCard('Luaran terverifikasi', d.luaranVerif, d.luaranPublik + ' tampil di portal publik', "buka('luaran')") +
-      kartuLengkap('Output', d) + kartuLengkap('Outcome', d) + '</div>' +
+      '</div>' +   // v1.26: kartu Output/Outcome dihapus
       kotakAntre(d) +
 '<div class="card"><h2 class="sec">Jumlah penelitian per tahun</h2><div class="chart">' +
       d.perTahun.map(function (x) { return '<div class="c" data-tip="' + h(x.t + ': ' + x.n + ' penelitian · Rp ' + rp(x.dana)) + '" onclick="this.parentNode.querySelectorAll(\'.c\').forEach(function(e){e.classList.remove(\'on\')});this.classList.add(\'on\')"><span>' + x.n + '</span><div class="b" style="height:' + Math.round(x.n / max * 140) + 'px;' + (x.t === d.tahun ? 'background:var(--aksen)' : '') + '"></div></div>'; }).join('') +
@@ -490,7 +490,7 @@ function kotakAntre(d) {
     return '<div class="card"><div class="bar" style="justify-content:space-between;margin:0 0 4px"><h2 class="sec" style="margin:0">' + judul + '</h2><span class="st warn">' + a.n + ' ' + (tombol === 'Tangani' ? 'perlu ditangani' : 'menunggu verifikasi') + '</span></div>' +
       '<p class="muted" style="margin:0 0 4px;font-size:12.5px">Urutan: <b>terlama di atas</b>' + (a.n > 10 ? ' · tampil 10 dari ' + a.n : '') + '.</p>' +
       a.list.map(function (g, i) {
-        return '<div class="antre"><div style="display:flex;align-items:flex-start;gap:8px"><span class="antre-no">' + (i + 1) + '</span><div><b>' + h(g.jenis) + (i === 0 ? ' <span class="antre-lama">terlama</span>' : '') + '</b><br><span class="muted">' + h(g.pemohon) + ' · ' + h(g.waktu) + '</span></div></div>' +
+        return '<div class="antre"><div style="display:flex;align-items:flex-start;gap:8px"><span class="antre-no">' + (i + 1) + '</span><div><b>' + h(g.jenis) + (i === 0 ? ' <span class="antre-lama">terlama</span>' : '') + (g.tanda ? ' <span class="antre-lama" style="background:#FEF3C7;color:#92400E">' + h(g.tanda) + '</span>' : '') + '</b><br><span class="muted">' + h(g.pemohon) + ' · ' + h(g.waktu) + '</span></div></div>' +
           '<button class="btn kecil primer" onclick="bukaPgMenunggu(\'' + h(g.kode) + '\',\'' + h(g.ID) + '\')">' + tombol + ' →</button></div>';
       }).join('') +
       '<div style="margin-top:10px"><button class="btn kecil" onclick="S.f.pg={jenis:\'\',tahun:\'\',status:\'\'};buka(\'pengajuan\')">Lihat semua riwayat pengajuan →</button></div></div>';
@@ -670,15 +670,18 @@ VIEWS.peneliti = function () {
 /* v1.10: nama peneliti ganda (mis. satu dengan gelar, satu tanpa gelar). Tidak ada penggabungan otomatis. */
 function periksaGanda() {
   bukaModal('Periksa nama peneliti ganda', '<div class="loading">Memeriksa…</div>');
-  run('daftarNamaGanda').then(function (grup) {
+  Promise.all([run('daftarNamaGanda'), run('daftarNidnTidakCocok').catch(function () { return []; })]).then(function (hs) {
+    var grup = hs[0], tc = hs[1] || [];
     S.ganda = grup;
-    $('modal-body').innerHTML = grup.length ? '<p style="margin:0 0 8px;line-height:1.6">Ditemukan ' + grup.length + ' kelompok nama yang mirip. Pilih data yang <b>dipertahankan</b>, lalu klik <b>Gabungkan</b>: penelitian, keanggotaan tim, artikel, dan akun dipindahkan ke data itu. Bila memang orang berbeda, klik <b>Bukan orang yang sama</b>.</p>' +
+    $('modal-body').innerHTML = (tc.length ? '<div class="v126 kuning" style="margin:0 0 12px"><b>⚠ ' + tc.length + ' penelitian dengan NIDN ketua milik orang lain</b> (nama ketua di penelitian tidak cocok dengan Data Peneliti NIDN itu). Penelitian ini muncul di akun orang yang salah. Klik untuk membuka, lalu perbaiki NIDN Ketua.' +
+      '<ul>' + tc.map(function (t) { return '<li><a href="#" onclick="tutupModal();detailPen(\'' + h(t.ID) + '\');return false"><b>' + h(t.reg) + '</b> (' + h(t.tahun) + ')</a> · ketua: <b>' + h(t.namaKetua) + '</b> · NIDN ' + h(t.nidn) + ' tercatat milik <b>' + h(t.milik) + '</b></li>'; }).join('') + '</ul></div>' : '') +
+      (grup.length ? '<p style="margin:0 0 8px;line-height:1.6">Ditemukan ' + grup.length + ' kelompok nama yang mirip. Pilih data yang <b>dipertahankan</b>, lalu klik <b>Gabungkan</b>: penelitian, keanggotaan tim, artikel, dan akun dipindahkan ke data itu. Bila memang orang berbeda, klik <b>Bukan orang yang sama</b>.</p>' +
       grup.map(function (g, i) {
-        return '<div class="card" style="margin-bottom:10px" id="gd-' + i + '">' + g.map(function (m, j) {
+        return '<div class="card" style="margin-bottom:10px" id="gd-' + i + '">' + (g[0] && g[0].alasan ? '<div class="muted" style="font-size:12.5px;margin-bottom:4px">Dikelompokkan karena: <b>' + h(g[0].alasan) + '</b></div>' : '') + g.map(function (m, j) {
           return '<label style="display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--garis);cursor:pointer"><input type="radio" name="gd' + i + '" value="' + h(m.NIDN) + '"' + (j === 0 ? ' checked' : '') + '>' +
             '<span><b>' + h(m.Nama_Gelar || m.Nama) + '</b><br><span class="muted" style="font-size:13px">NIDN ' + (m.NIDN_Tampil ? h(m.NIDN_Tampil) : 'belum ada') + ' · ' + h(m.Email || 'tanpa email') + ' · ' + h(m.Fakultas || '-') + ' · ketua ' + m.ketua + ', anggota ' + m.anggota + '</span></span></label>';
         }).join('') + '<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn primer kecil" onclick="gabungGanda(' + i + ', this)">Gabungkan ke yang dipilih</button><button class="btn kecil" onclick="bukanGanda(' + i + ', this)">Bukan orang yang sama</button></div></div>';
-      }).join('') : '<p class="muted">Tidak ada nama ganda.</p>';
+      }).join('') : '<p class="muted">Tidak ada nama ganda.</p>');
   }).catch(function (e) { tutupModal(); gagal(e); });
 }
 function gabungGanda(i, btn) {
@@ -727,7 +730,15 @@ function formPeneliti(m) {
 function simpanPnl() {
   var o = collect($('fpnl')); o.NIDN_Lama = S.nidnLama || ''; o.Terapkan = ada('pnl-terapkan') ? $('pnl-terapkan').value : 'tidak';
   $('pnl-btn').disabled = true;
-  run('simpanPeneliti', o).then(function (r) {
+  // v1.26: peringatan bila NIDN baru kemungkinan milik peneliti yang sudah ada (email/NIP sama, atau beda 1 angka + nama mirip)
+  var nidnBaru = String(o.NIDN || '').replace(/\D/g, ''), cek = nidnBaru && nidnBaru !== String(S.nidnLama || '') ? run('cekNidnPeneliti', o) : Promise.resolve([]);
+  cek.then(function (mirip) {
+    if (mirip && mirip.length && !confirm('Perhatian: NIDN ' + nidnBaru + ' kemungkinan milik peneliti yang sudah ada:\n\n' +
+      mirip.map(function (m) { return '• ' + m.nama + ' · NIDN ' + (m.nidn || 'belum ada') + ' (' + m.alasan + ')'; }).join('\n') +
+      '\n\nBila orang yang sama, klik Batal lalu perbaiki NIDN (atau pakai "Periksa nama ganda"). Tetap simpan?')) { $('pnl-btn').disabled = false; return null; }
+    return run('simpanPeneliti', o);
+  }).then(function (r) {
+    if (r === null) return;
     var pesan = 'Tersimpan.';
     if (r && r.nidn) pesan += ' NIDN diganti di ' + r.nidn.penelitian + ' penelitian.';
     if (r && r.penelitian) pesan += ' ' + r.penelitian + ' data penelitian ikut diperbarui.';
@@ -751,7 +762,7 @@ VIEWS.pengajuan = function () {
 function gambarPengajuan() {
   var f = S.f.pg, all = S.pgAll;
   var tahunSet = {}; all.forEach(function (g) { tahunSet[String(g.Waktu).substring(0, 4)] = 1; });
-  var list = all.filter(function (g) { return (!f.jenis || g.Jenis === f.jenis) && (!f.tahun || String(g.Waktu).substring(0, 4) === f.tahun) && (!f.status || g.Status === f.status); });
+  var list = all.filter(function (g) { return (!f.jenis || g.Jenis === f.jenis) && (!f.tahun || String(g.Waktu).substring(0, 4) === f.tahun) && (!f.status || (f.status === 'Ditolak otomatis' ? g.otomatis : g.Status === f.status)); });
   S.pgList = list;
   if (f.jenis === 'lain') return gambarPenelitianLain();
   setMain('<div id="pgwrap"><div class="pg-kembali"><button class="btn" onclick="tutupFokusPg()">← Kembali ke daftar</button> <span class="muted" style="font-size:12.5px">Pengajuan lain disembunyikan selama verifikasi.</span></div><div class="pg-daftar-saja"><div class="tabs">' + tabLain() + JENIS.map(function (j) {
@@ -760,16 +771,66 @@ function gambarPengajuan() {
   }).join('') + '</div>' +
     '<div class="bar" style="justify-content:space-between"><div class="pills" style="margin:0">' + [''].concat(Object.keys(tahunSet).sort().reverse()).map(function (t) {
       return '<button class="pill' + (f.tahun === t ? ' aktif' : '') + '" onclick="S.f.pg.tahun=\'' + t + '\';gambarPengajuan()">' + (t || 'Semua tahun') + '</button>';
-    }).join('') + '<select class="i" style="min-height:34px" onchange="S.f.pg.status=this.value;gambarPengajuan()">' + '<option value="">Semua status</option>' + [['Menunggu', 'Menunggu verifikasi'], ['Disetujui', 'Disetujui'], ['Sebagian diterima', 'Sebagian diterima'], ['Ditolak', 'Ditolak'], ['Ditahan', 'Ditahan (Outcome lewat batas)']].map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === f.status ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></div>' +
+    }).join('') + '<select class="i" style="min-height:34px" onchange="S.f.pg.status=this.value;gambarPengajuan()">' + '<option value="">Semua status</option>' + [['Menunggu', 'Menunggu verifikasi'], ['Disetujui', 'Disetujui'], ['Sebagian diterima', 'Sebagian diterima'], ['Ditolak', 'Ditolak'], ['Ditolak otomatis', 'Ditolak otomatis (ganda / bukan tim)'], ['Ditahan', 'Ditahan (Outcome lewat batas)']].map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === f.status ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></div>' +
     '<div style="display:flex;gap:8px">' + tombolUnduh('pengajuan', 'S.f.pg') + '</div></div></div>' +
     (list.length ? list.map(function (g, i) {
-      return '<div class="card pg-kartu" id="pgk' + i + '" style="margin-bottom:12px"><div class="bar" style="justify-content:space-between;margin:0"><div><b>' + h(g.jenisLabel) + '</b> <span class="st abu">via Google Form</span><br>' + h(g.pemohon) + '<br><span class="muted">' + h(g.judul) + ' · ' + h(g.No_Registrasi) + ' · masuk ' + h(g.Waktu) + '</span>' +
+      return '<div class="card pg-kartu" id="pgk' + i + '" style="margin-bottom:12px"><div class="bar" style="justify-content:space-between;margin:0"><div><b>' + h(g.jenisLabel) + '</b> <span class="st abu">via Google Form</span>' + tandaV126(g) + '<br>' + h(g.pemohon) + '<br><span class="muted">' + h(g.judul) + ' · ' + h(g.No_Registrasi) + ' · masuk ' + h(g.Waktu) + '</span>' +
         (g.peringatan ? '<br><span class="st err">' + h(g.peringatan) + '</span>' : '') + '</div><div style="display:flex;gap:8px;align-items:center">' + st(g.Status) + '<button class="btn" onclick="detailPg(' + i + ')">Lihat Detail</button></div></div>' +
         (g.Status === 'Ditahan' ? '<div class="tahan-box"><b>Ditahan otomatis: Outcome lewat batas.</b><br>' + h(g.Alasan) + '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn kecil aksen" onclick="izinkanKel(' + i + ')">Izinkan lanjut</button><span class="muted" style="font-size:12px">Penahanan lepas otomatis bila Outcome sudah lengkap.</span></div></div>'
-          : g.Alasan ? '<div class="note err" style="margin-top:10px"><b>Alasan penolakan:</b> ' + h(g.Alasan) + '</div>' : '') +
+          : g.Alasan ? '<div class="note err" style="margin-top:10px"><b>' + (g.otomatis ? 'Ditolak otomatis oleh sistem:' : 'Alasan penolakan:') + '</b> ' + h(g.Alasan) + (g.bisaPulih ? '<div style="margin-top:8px"><button class="btn kecil" onclick="pulihkanPg(' + i + ', this)">↺ Pulihkan ke Menunggu</button></div>' : '') + '</div>' : '') +
+        kotakV126(g, i) +
         (g.izin ? '<div class="note" style="margin-top:10px">Diizinkan lanjut oleh ' + h(g.izin.oleh) + ' (' + h(g.izin.waktu) + '): ' + h(g.izin.alasan) + '</div>' : '') +
         (g.lembar ? '<div style="margin-top:10px"><a class="btn kecil" target="_blank" rel="noopener" href="' + h(g.lembar) + '">📄 Lembar Penyerahan Output (PDF)</a></div>' : '') + '<div id="pgd' + i + '"></div></div>';
     }).join('') : '<div class="kosong">Tidak ada pengajuan pada tab dan tahun ini.</div>') + '</div>');
+}
+/* ===== v1.26: cek tim pengirim, salah pilih penelitian, NIDN perlu dicek, pulihkan ===== */
+function tandaV126(g) {
+  var x = g.v126; if (!x) return '';
+  if (x.tipe === 'nidn') return ' <span class="st warn">NIDN perlu dicek</span>';
+  return x.kode === 'bukan' ? ' <span class="st err">pengirim bukan tim</span>' : ' <span class="st warn">pengirim perlu dicek</span>';
+}
+function kotakV126(g, i) {
+  var x = g.v126; if (!x) return '';
+  if (x.tipe === 'nidn') {
+    return '<div class="v126 kuning"><b>⚠ NIDN perlu dicek.</b><br>NIDN yang diisi peneliti: <b>' + h(x.nidn) + '</b> ' + (x.ada ? '(sudah ada di Data Peneliti)' : '(belum ada di Data Peneliti)') + '. Data peneliti yang kemungkinan orang yang sama:' +
+      '<ul>' + x.saran.map(function (s) { return '<li><b>' + h(s.nama) + '</b> · NIDN ' + h(s.nidn || 'belum ada') + (s.email ? ' · ' + h(s.email) : '') + ' <span class="muted">(' + h(s.alasan) + ')</span></li>'; }).join('') + '</ul>' +
+      '<div class="v126-aksi">' + x.saran.filter(function (s) { return s.nidn; }).map(function (s) { return '<button class="btn kecil primer" onclick="pakaiNidn(' + i + ',\'' + h(s.nidn) + '\', this)">Pakai NIDN data lama (' + h(s.nidn) + ')</button>'; }).join('') +
+      '<button class="btn kecil" onclick="nidnBenar(' + i + ', this)">NIDN baru ini benar</button></div></div>';
+  }
+  var merah = x.kode === 'bukan';
+  return '<div class="v126 ' + (merah ? 'merah' : 'kuning') + '"><b>⚠ ' + (merah ? 'Pengirim bukan tim penelitian ini.' : x.catatan ? 'NIDN ketua penelitian ini kemungkinan salah.' : 'Email pengirim belum tercatat di tim penelitian ini.') + '</b><br>' +
+    'Dikirim oleh <b>' + h(x.pengirim.email) + '</b>' + (x.pengirim.nama ? ' (' + h(x.pengirim.nama) + ')' : '') + '. Tim penelitian ini:' +
+    '<ul>' + x.tim.map(function (t) { return '<li>' + h(t.nama) + ' (' + t.peran + ')' + (t.email ? ' · <span class="muted">' + h(t.email) + '</span>' : '') + '</li>'; }).join('') + '</ul>' +
+    (x.catatan ? '<div><b>' + h(x.catatan) + '</b> Periksa di Data Penelitian.</div>' : '') +
+    (x.mirip ? '<div>Nama mirip ' + x.mirip.peran + ' <b>' + h(x.mirip.nama) + '</b>' + (x.mirip.email ? ', tetapi email yang tercatat: <i>' + h(x.mirip.email) + '</i>' : ', emailnya belum tercatat') + '.</div>' : '') +
+    (x.milik && x.milik.length ? '<div style="margin-top:4px">Penelitian milik pengirim: ' + x.milik.map(function (m) { return '<b>' + h(m.reg) + '</b> (' + h(m.tahun) + ', ' + m.peran + ') · ' + h(m.judul); }).join('<br>') + '</div>' : '') +
+    '<div class="v126-aksi"><button class="btn kecil bahaya" onclick="formSalahPilih(' + i + ')">✗ Salah pilih penelitian</button>' +
+    (x.mirip ? '<button class="btn kecil primer" onclick="benarTim(' + i + ', this)">✓ Benar anggota tim' + (x.mirip.peran === 'anggota' ? ', perbarui emailnya' : '') + '</button>' : '<button class="btn kecil" onclick="benarTim(' + i + ', this)">Tetap verifikasi seperti biasa</button>') + '</div></div>';
+}
+function formSalahPilih(i) {
+  var g = S.pgList[i], x = g.v126 || {}, m = (x.milik || [])[0], kat = g.Jenis === 'output' ? 'Output' : 'Outcome';
+  var pesan = 'Kiriman Anda memilih penelitian yang bukan milik Anda. Silakan kirim ulang Form ' + kat + ' dengan memilih ' + (m ? 'Tahun ' + m.tahun + ' dan penelitian Anda sendiri (No. Reg. ' + m.reg + ').' : 'tahun dan penelitian Anda sendiri.');
+  bukaModal('Tolak: salah pilih penelitian', '<p class="muted" style="margin-top:0">Pengajuan ini ditolak seluruhnya. <b>Tidak ada catatan perbaikan</b> yang dibuat untuk penelitian ' + h(g.pemohon) + ', dan pengajuan ini tidak dihitung sebagai ' + kat + ' penelitian mana pun.</p>' +
+    '<label class="f">Pesan untuk pengirim (bisa diubah)<textarea class="i" id="spPesan" style="min-height:100px">' + h(pesan) + '</textarea></label>' +
+    '<p class="muted" style="font-size:12.5px">Email dikirim ke: ' + h(g.Email) + ' (pengirim). Ketua penelitian <b>tidak</b> menerima email.</p>' +
+    '<div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" onclick="tutupModal()">Batal</button><button class="btn bahaya" id="spBtn" onclick="kirimSalahPilih(' + i + ')">Tolak &amp; kirim email</button></div>');
+}
+function kirimSalahPilih(i) {
+  var v = $('spPesan').value.trim();
+  if (!v) { toast('Pesan untuk pengirim wajib diisi.', true); return; }
+  $('spBtn').disabled = true;
+  run('tolakSalahPilih', S.pgList[i].ID, v).then(function (r) { tutupModal(); toast('Pengajuan ditolak (salah pilih penelitian). ' + (r && r.email ? r.email : '')); S.init.pending = Math.max(0, S.init.pending - 1); gambarMenu(); VIEWS.pengajuan(); })
+    .catch(function (e) { $('spBtn').disabled = false; gagal(e); });
+}
+function benarTim(i, btn) { btn.disabled = true; run('benarAnggotaTim', S.pgList[i].ID).then(function (r) { toast('Ditandai benar anggota tim' + (r && r.ket ? ': ' + r.ket : '') + '.'); VIEWS.pengajuan(); }).catch(function (e) { btn.disabled = false; gagal(e); }); }
+function pakaiNidn(i, nidn, btn) {
+  if (!confirm('Ganti NIDN pada isian Konfirmasi Kelulusan ini menjadi ' + nidn + '? Data peneliti lama akan dipakai saat pengajuan disetujui.')) return;
+  btn.disabled = true; run('pakaiNidnKelulusan', S.pgList[i].ID, nidn).then(function () { toast('NIDN diganti menjadi ' + nidn + '.'); VIEWS.pengajuan(); }).catch(function (e) { btn.disabled = false; gagal(e); });
+}
+function nidnBenar(i, btn) { btn.disabled = true; run('nidnKelulusanBenar', S.pgList[i].ID).then(function () { toast('NIDN ditandai benar.'); VIEWS.pengajuan(); }).catch(function (e) { btn.disabled = false; gagal(e); }); }
+function pulihkanPg(i, btn) {
+  if (!confirm('Kembalikan kiriman ini ke daftar Menunggu verifikasi?')) return;
+  btn.disabled = true; run('pulihkanPengajuan', S.pgList[i].ID).then(function () { toast('Dipulihkan ke Menunggu.'); S.init.pending = (S.init.pending || 0) + 1; gambarMenu(); VIEWS.pengajuan(); }).catch(function (e) { btn.disabled = false; gagal(e); });
 }
 /* v1.25: verifikasi fokus — saat detail dibuka, hanya pengajuan itu yang tampil */
 function fokusPg(i) {
@@ -813,7 +874,7 @@ function detailPg(i) {
   if (box.innerHTML) { tutupFokusPg(); return; }
   tutupFokusPg(); fokusPg(i);
   var g = S.pgList[i];
-  var data = Object.keys(g.data).filter(function (k) { return !Array.isArray(g.data[k]) && g.data[k] !== ''; });
+  var data = Object.keys(g.data).filter(function (k) { return k.charAt(0) !== '_' && !Array.isArray(g.data[k]) && g.data[k] !== '' && typeof g.data[k] !== 'object'; });   // v1.26: tanpa '_v' dan penanda sistem
   box.innerHTML = '<div style="background:#F8FAF7;border:1px solid var(--garis);border-radius:12px;padding:16px;margin-top:12px;display:flex;flex-direction:column;gap:14px">' +
     '<b style="color:var(--hijau)">Isian Google Form</b><div class="kv">' + '<div><span>Email pengirim</span>' + h(g.Email) + '</div>' + data.map(function (k) { return '<div><span>' + h(k) + '</span>' + h(g.data[k]) + '</div>'; }).join('') + '</div>' +
     (g.lampiran.length ? '<div style="display:flex;gap:8px;flex-wrap:wrap"><b style="font-size:12px;color:var(--teks2)">Lampiran:</b>' + g.lampiran.map(function (l) { return '<a class="btn kecil" target="_blank" href="https://drive.google.com/file/d/' + h(l.id) + '/view">' + h(l.judul) + '</a>'; }).join('') + '</div>' : '<span class="muted">Tidak ada lampiran.</span>') +
@@ -1240,6 +1301,17 @@ VIEWS.impor = function () {
   }).catch(gagal);
   muatCek();
 };
+/* v1.26: setelah impor, beri tahu bila ada data peneliti yang kemungkinan orang yang sama */
+function cekGandaSetelahImpor() {
+  run('daftarNamaGanda').then(function (g) {
+    var n = (g || []).filter(function (x) { return x[0] && /email|NIP|NIDN/.test(x[0].alasan || ''); }).length;
+    if (!n) return;
+    var pesan = 'Saat ini ada ' + n + ' kelompok data peneliti yang kemungkinan orang yang sama (email/NIP sama atau NIDN beda 1 angka). Periksa di Data Peneliti → Periksa nama ganda.';
+    var mb = ada('modal-body');
+    if (mb && !$('modal').classList.contains('hidden')) mb.insertAdjacentHTML('beforeend', '<div class="note" style="margin-top:4px">⚠ ' + h(pesan) + ' <button class="btn kecil" onclick="tutupModal();buka(\'peneliti\');setTimeout(periksaGanda,600)">Periksa sekarang</button></div>');
+    else toast(pesan);
+  }).catch(function () { });
+}
 function imporLit(i) {
   var b = $('ib' + i); b.disabled = true; b.textContent = 'Mengimpor…';
   run('imporLitapdimas', S.ifiles[i].id).then(function (r) {
@@ -1251,7 +1323,7 @@ function imporLit(i) {
       (r.lanjut ? '<div class="note">Waktu proses habis sebelum semua baris selesai. Klik Impor sekali lagi untuk melanjutkan; baris yang sudah diproses tidak diulang.</div>' : '') +
       (r.jenis === 'luaran' ? '<p class="muted" style="margin:0;font-size:13px">Berkas disalin ke Google Drive secara otomatis setiap 10 menit (sekitar 2 GB, bisa memakan waktu beberapa jam). Laporan keuangan selalu internal.</p>' : '') +
       '<div><button class="btn primer" onclick="tutupModal()">Selesai</button></div>');
-    VIEWS.impor();
+    VIEWS.impor(); cekGandaSetelahImpor();
   }).catch(function (e) { gagal(e); b.disabled = false; b.textContent = 'Impor data Litapdimas'; });
 }
 function muatSalin() {
@@ -1281,7 +1353,7 @@ function imporKonf(i) {
       '<div><span>Dosen anggota baru di Data Peneliti</span>' + r.dosenBaru + '</div><div><span>No. Registrasi tidak dikenal</span>' + r.tidakAda + '</div></div>' +
       '<p class="muted" style="margin:0;font-size:13px">Data yang sudah ada tidak ditimpa. Anggota hanya ditambahkan ke penelitian yang belum punya data anggota, jadi file ini aman diimpor ulang. Kecocokan nama yang meragukan bisa dikonfirmasi di menu Riwayat Peneliti.</p>' +
       '<div><button class="btn primer" onclick="tutupModal()">Selesai</button></div>');
-    VIEWS.impor();
+    VIEWS.impor(); cekGandaSetelahImpor();
   }).catch(function (e) { gagal(e); b.disabled = false; b.textContent = 'Impor anggota & email'; });
 }
 function imporSatu(i) {
@@ -1289,7 +1361,7 @@ function imporSatu(i) {
   run('imporFile', S.ifiles[i].id, $('it' + i).value).then(function (r) {
     toast('Tahun ' + r.tahun + ': ' + r.diimpor + ' data diimpor, ' + r.catatan + ' catatan.');
     S.init.tahunList = Array.from(new Set(S.init.tahunList.concat([r.tahun]))).sort().reverse();
-    VIEWS.impor();
+    VIEWS.impor(); cekGandaSetelahImpor();
   }).catch(function (e) { gagal(e); b.disabled = false; b.textContent = 'Impor'; });
 }
 function formNidn(row) {

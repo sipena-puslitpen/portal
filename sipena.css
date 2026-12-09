@@ -1,4 +1,4 @@
-/* SIPENA v1.25 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.26 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
 :root{--hijau:#14532D;--hijau2:#0B3B1F;--emas:#F4C27A;--aksen:#B45309;--latar:#F4F6F2;--kartu:#FFFFFF;--garis:#E1E6DF;--garis2:#CBD5CE;
     --teks:#1A2E22;--teks2:#52615A;--teks3:#6A776F;--ok-bg:#DCFCE7;--ok:#166534;--warn-bg:#FEF3C7;--warn:#92400E;--err-bg:#FEE2E2;--err:#991B1B;--info-bg:#DBEAFE;--info:#1E40AF}
   *{box-sizing:border-box}
@@ -358,3 +358,10 @@ code.kode-spo{font-family:"Courier New",monospace;font-weight:800;font-size:13.5
 .antre{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #EEF1EC;flex-wrap:wrap}
 .antre-no{flex:none;width:22px;height:22px;border-radius:7px;background:#E7F0EA;color:#14532D;font-weight:800;font-size:11.5px;display:grid;place-items:center}
 .antre-lama{font-size:11px;font-weight:800;color:#B3261E;background:#FDECEA;border-radius:999px;padding:1px 8px}
+  /* v1.26: peringatan pengirim bukan tim / NIDN perlu dicek */
+  .v126{border-radius:12px;padding:12px 14px;margin-top:10px;line-height:1.55;font-size:13.5px}
+  .v126 ul{margin:6px 0;padding-left:18px}
+  .v126.merah{background:#FDECEA;border:1px solid #F3B4AE;color:#7F1D1D}
+  .v126.kuning{background:#FEF7E1;border:1px solid #F1D48A;color:#78350F}
+  .v126 .muted{color:inherit;opacity:.8}
+  .v126-aksi{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
