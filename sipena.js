@@ -1,4 +1,4 @@
-/* SIPENA v1.26.2 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.26.3 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -787,7 +787,7 @@ function gambarPengajuan() {
 function kepalaIsian(g) {
   var I = g.info;
   if (!I) return '<div><span>Email pengirim</span>' + h(g.Email) + '</div>';
-  return '<div><span>Tahun Penelitian</span>' + h(I.thForm || '-') + '</div>' +
+  return '<div><span>Tahun Penelitian</span>' + (I.thForm ? h(I.thForm) : h(I.thData || '-') + (I.thData ? ' <small class="muted" style="display:block;font-size:11.5px">dari Data Penelitian</small>' : '')) + '</div>' +   // v1.26.3
     '<div class="kv-klas"><span>Klaster</span><b>' + h(I.klaster || '-') + '</b></div>' +
     '<div><span>No. Registrasi</span>' + h(I.reg) + '</div>' +
     '<div class="kv-th' + (I.beda ? ' beda' : '') + '"><span>' + I.label + ' Penelitian Tahun</span><b>' + h(I.thData || '-') + '</b>' + (I.beda ? ' <span class="st warn">berbeda dengan isian peneliti (' + h(I.thForm) + ')</span>' : '') + '</div>' +
