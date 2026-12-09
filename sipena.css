@@ -1,4 +1,4 @@
-/* SIPENA v1.26.3 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.27 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
 :root{--hijau:#14532D;--hijau2:#0B3B1F;--emas:#F4C27A;--aksen:#B45309;--latar:#F4F6F2;--kartu:#FFFFFF;--garis:#E1E6DF;--garis2:#CBD5CE;
     --teks:#1A2E22;--teks2:#52615A;--teks3:#6A776F;--ok-bg:#DCFCE7;--ok:#166534;--warn-bg:#FEF3C7;--warn:#92400E;--err-bg:#FEE2E2;--err:#991B1B;--info-bg:#DBEAFE;--info:#1E40AF}
   *{box-sizing:border-box}
@@ -397,3 +397,8 @@ code.kode-spo{font-family:"Courier New",monospace;font-weight:800;font-size:13.5
   .pa-dua ul{grid-template-columns:1fr}
   .pa-dua ol{margin:4px 0 0;padding-left:20px}
   .pa-lbl{font-size:12px;font-weight:700;color:var(--teks2)}
+  /* v1.27 */
+  @media (min-width:641px){.lr-ak{flex-wrap:nowrap}}
+  .lr-kiri{min-width:0;overflow-wrap:anywhere}
+  .rg-hit{font-size:12.5px;font-weight:700;margin-top:6px}
+  .rg-hit.ok{color:#15803D}.rg-hit.no{color:#B3261E}

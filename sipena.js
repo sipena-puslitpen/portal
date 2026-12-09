@@ -1,4 +1,4 @@
-/* SIPENA v1.26.3 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.27 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -753,7 +753,7 @@ function detailPnl(nidn) {
 }
 
 /* =================== ADMIN: PENGAJUAN =================== */
-var JENIS = [['', 'Semua'], ['izin', 'Surat Izin'], ['tugas', 'Surat Tugas'], ['kelulusan', 'Konfirmasi Kelulusan'], ['output', 'Penyerahan Output'], ['outcome', 'Penyerahan Outcome']];
+var JENIS = [['', 'Semua'], ['izin', 'Surat Izin'], ['tugas', 'Surat Tugas'], ['kelulusan', 'Konfirmasi Kelulusan'], ['output', 'Penyerahan Output'], ['outcome', 'Penyerahan Outcome'], ['ringkasan', 'Ringkasan/Intisari'], ['abstrak', 'Abstrak']];   // v1.27
 VIEWS.pengajuan = function () {
   S.f.pg = S.f.pg || { jenis: '', tahun: '', status: '' };
   loading();
@@ -774,7 +774,7 @@ function gambarPengajuan() {
     }).join('') + '<select class="i" style="min-height:34px" onchange="S.f.pg.status=this.value;gambarPengajuan()">' + '<option value="">Semua status</option>' + [['Menunggu', 'Menunggu verifikasi'], ['Disetujui', 'Disetujui'], ['Sebagian diterima', 'Sebagian diterima'], ['Ditolak', 'Ditolak'], ['Ditolak otomatis', 'Ditolak otomatis (ganda / bukan tim)'], ['Ditahan', 'Ditahan (Outcome lewat batas)']].map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === f.status ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></div>' +
     '<div style="display:flex;gap:8px">' + tombolUnduh('pengajuan', 'S.f.pg') + '</div></div></div>' +
     (list.length ? list.map(function (g, i) {
-      return '<div class="card pg-kartu" id="pgk' + i + '" style="margin-bottom:12px"><div class="bar" style="justify-content:space-between;margin:0"><div><b>' + h(g.jenisLabel) + '</b> <span class="st abu">via Google Form</span>' + tandaV126(g) + '<br>' + h(g.pemohon) + '<br><span class="muted">' + h(g.judul) + ' · ' + h(g.No_Registrasi) + ' · masuk ' + h(g.Waktu) + '</span>' +
+      return '<div class="card pg-kartu" id="pgk' + i + '" style="margin-bottom:12px"><div class="bar" style="justify-content:space-between;margin:0"><div><b>' + h(g.jenisLabel) + '</b> <span class="st abu">' + (g.Jenis === 'ringkasan' || g.Jenis === 'abstrak' ? 'via Dasbor SIPENA' : 'via Google Form') + '</span>' + tandaV126(g) + '<br>' + h(g.pemohon) + '<br><span class="muted">' + h(g.judul) + ' · ' + h(g.No_Registrasi) + ' · masuk ' + h(g.Waktu) + '</span>' +
         (g.peringatan ? '<br><span class="st err">' + h(g.peringatan) + '</span>' : '') + '</div><div style="display:flex;gap:8px;align-items:center">' + st(g.Status) + '<button class="btn" onclick="detailPg(' + i + ')">Lihat Detail</button></div></div>' +
         (g.Status === 'Ditahan' ? '<div class="tahan-box"><b>Ditahan otomatis: Outcome lewat batas.</b><br>' + h(g.Alasan) + '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn kecil aksen" onclick="izinkanKel(' + i + ')">Izinkan lanjut</button><span class="muted" style="font-size:12px">Penahanan lepas otomatis bila Outcome sudah lengkap.</span></div></div>'
           : g.Alasan ? '<div class="note err" style="margin-top:10px"><b>' + (g.otomatis ? 'Ditolak otomatis oleh sistem:' : 'Alasan penolakan:') + '</b> ' + h(g.Alasan) + (g.bisaPulih ? '<div style="margin-top:8px"><button class="btn kecil" onclick="pulihkanPg(' + i + ', this)">↺ Pulihkan ke Menunggu</button></div>' : '') + '</div>' : '') +
@@ -782,6 +782,94 @@ function gambarPengajuan() {
         (g.izin ? '<div class="note" style="margin-top:10px">Diizinkan lanjut oleh ' + h(g.izin.oleh) + ' (' + h(g.izin.waktu) + '): ' + h(g.izin.alasan) + '</div>' : '') +
         (g.lembar ? '<div style="margin-top:10px"><a class="btn kecil" target="_blank" rel="noopener" href="' + h(g.lembar) + '">📄 Lembar Penyerahan Output (PDF)</a></div>' : '') + '<div id="pgd' + i + '"></div></div>';
     }).join('') : '<div class="kosong">Tidak ada pengajuan pada tab dan tahun ini.</div>') + '</div>');
+}
+/* ===== v1.27: Detail Output & Outcome — tombol Publik hanya untuk Abstrak, HKI, Artikel Jurnal terbit ===== */
+function infoLr(l, g, kat) {
+  var baris = [], j = String(l.Jenis || '');
+  if (/artikel jurnal|^bukti submit/i.test(j)) {
+    if (l.Judul && l.Judul !== g.judul && !/^bukti submit/i.test(j)) baris.push(h(l.Judul));
+    if (l.Nama_Jurnal) baris.push('<b style="color:var(--teks)">' + h(l.Nama_Jurnal) + '</b>');
+    var r2 = [l.Status_Jurnal, /^bukti submit/i.test(j) ? 'jurnal tujuan' : (/loa/i.test(j) ? 'belum terbit' : l.DOI)].filter(String);
+    if (r2.length) baris.push(h(r2.join(' · ')));
+  } else if (/hki/i.test(j)) {
+    var r3 = [l.Jenis_HKI, l.Nomor_HKI].filter(String); if (r3.length) baris.push(h(r3.join(' · ')));
+  } else if (/policy brief|artikel populer/i.test(j)) {
+    if (l.Judul && l.Judul !== g.judul) baris.push(h(l.Judul));
+    baris.push(String(l.Abstrak || '').trim() ? 'Ringkasan/Intisari ✓ <span class="muted">(tampil di portal; file internal)</span>' : 'Ringkasan/Intisari belum ada');
+  } else if (kat === 'outcome' && l.Judul && l.Judul !== g.judul) baris.push(h(l.Judul));
+  return baris.length ? '<div class="muted" style="font-size:12px;line-height:1.45">' + baris.join('<br>') + '</div>' : '';
+}
+function tombolLr(l) {
+  var j = String(l.Jenis || ''), t = [], link = l.Link_Jurnal || l.URL || '';
+  if (/^artikel jurnal$/i.test(j) && !l.files.length) {
+    if (link) t.push('<a class="btn kecil" target="_blank" rel="noopener" href="' + h(link) + '">Buka artikel ↗</a>');
+    if (l.DOI) t.push('<a class="btn kecil" target="_blank" rel="noopener" href="https://doi.org/' + h(String(l.DOI).replace(/^https?:\/\/(dx\.)?doi\.org\//i, '')) + '">DOI ↗</a>');
+    return t.join('');
+  }
+  if (/^bukti submit/i.test(j) && link) t.push('<a class="btn kecil" target="_blank" rel="noopener" href="' + h(link) + '">Buka jurnal ↗</a>');
+  if (l.files.length) l.files.forEach(function (u, k) { t.push('<a class="btn kecil" target="_blank" rel="noopener" href="' + u + '">👁 Lihat file' + (l.files.length > 1 ? ' ' + (k + 1) : '') + '</a>'); });
+  else if (link && !/^bukti submit/i.test(j)) t.push('<a class="btn kecil" target="_blank" rel="noopener" href="' + h(link) + '">👁 Lihat link</a>');
+  return t.join('');
+}
+function itemLr(l, g, kat) {
+  var pub = l.Publik === 'YA', idx = S.lrAll.indexOf(l), boleh = l.bolehPublik !== false && !/keuangan/i.test(l.Jenis);
+  var tg = boleh ? '<button class="up-tg' + (pub ? ' on' : '') + '" onclick="setLrId(' + idx + ',{Publik:\'' + (pub ? 'TIDAK' : 'YA') + '\'})"><i></i>' + (pub ? 'Publik' : 'Internal') + '</button>' : '<span class="st abu" title="Hanya untuk internal">🔒 Internal</span>';
+  return '<div class="lr-it"><div class="lr-kiri"><b>' + h(l.Jenis) + '</b>' + infoLr(l, g, kat) + '<div style="margin-top:4px"><span class="st ok">Terverifikasi</span></div></div>' +
+    '<div class="lr-ak">' + tombolLr(l) + tg + '</div></div>';
+}
+function barisAbsLr(g) {
+  var x = null; g.it.forEach(function (l) { if (l.penAbs && !x) x = l.penAbs; });
+  if (!x) return '';
+  S.absLr = S.absLr || {}; S.absLr[x.id] = x;
+  return '<div class="lr-it"><div class="lr-kiri"><b>Abstrak &amp; Keyword</b><div class="muted" style="font-size:12px">' + (String(x.a).trim() ? 'Tampil di halaman penelitian' : 'Abstrak belum ada') + '</div><div style="margin-top:4px"><span class="st ok">Terverifikasi</span></div></div>' +
+    '<div class="lr-ak">' + (String(x.a).trim() ? '<button class="btn kecil" onclick="lihatAbsLr(\'' + h(x.id) + '\')">Lihat teks</button><button class="up-tg' + (x.publik ? ' on' : '') + '" onclick="setAbsPub(\'' + h(x.id) + '\',' + (x.publik ? 'false' : 'true') + ')"><i></i>' + (x.publik ? 'Publik' : 'Internal') + '</button>' : '') + '</div></div>';
+}
+function lihatAbsLr(id) {
+  var x = S.absLr[id];
+  bukaModal('Abstrak & Keyword', '<p style="line-height:1.6;white-space:pre-wrap;margin-top:0">' + h(x.a) + '</p><p class="muted" style="font-size:13px"><b>Keyword:</b> ' + h(x.kw || '-') + '</p><div><button class="btn" onclick="tutupModal()">Tutup</button></div>');
+}
+function setAbsPub(id, ya) {
+  run('setAbstrakPublik', id, ya).then(function () {
+    (S.lrAll || []).forEach(function (l) { if (l.penAbs && l.penAbs.id === id) l.penAbs.publik = ya; });
+    toast(ya ? 'Abstrak tampil di Portal Publik.' : 'Abstrak disembunyikan dari Portal Publik.'); gambarLrDaftar();
+  }).catch(gagal);
+}
+/* ===== v1.27: Ringkasan/Intisari Policy Brief & Artikel Populer (Dasbor Peneliti) ===== */
+function kartuRingkasan(d) {
+  var L = (d.ringkasan || []).filter(function (x) { return !x.ada || (x.aju && x.aju.status !== 'Disetujui'); });
+  S.rgList = L;
+  if (!L.length) return '';
+  return L.map(function (x, i) {
+    var aj = x.aju;
+    if (aj && aj.status === 'Menunggu') return '<div class="card"><b>Ringkasan/Intisari ' + h(x.jenis) + '</b> <span class="st warn">Menunggu verifikasi Tim Puslitpen</span><div class="muted" style="font-size:13px;margin-top:4px">' + h(x.tahun) + ' · ' + h(x.judul) + ' · tersimpan ' + h(String(aj.waktu).substring(0, 16)) + '. Anda masih bisa mengubahnya sebelum diverifikasi.</div><button class="btn kecil" style="margin-top:8px" onclick="bukaRingkasan(' + i + ')">Ubah</button><div id="rg' + i + '"></div></div>';
+    return '<div class="card peringatan abs-kartu rg-kartu"><div class="pw-judul">📝 ' + (aj && aj.status === 'Ditolak' ? 'Perbaiki' : 'Lengkapi') + ' Ringkasan/Intisari ' + h(x.jenis) + ' Anda</div>' +
+      '<div class="muted" style="font-size:13px">Agar tampil di Portal Publik. 130–250 kata, satu paragraf.</div>' +
+      '<div style="margin:8px 0 4px;font-size:13.5px"><b>' + h(x.tahun) + ' · ' + h(x.jenis) + ':</b> ' + h(x.judul) + '</div>' +
+      (aj && aj.status === 'Ditolak' ? '<div style="color:var(--err);font-size:13px;margin-bottom:6px">Alasan Tim Puslitpen: ' + h(aj.alasan) + '</div>' : '') +
+      '<div id="rg' + i + '"></div></div>';
+  }).join('') + (setTimeout(isiRingkasanKartu, 0) ? '' : '');
+}
+function isiRingkasanKartu() {
+  (S.rgList || []).forEach(function (x, i) { if (!(x.aju && x.aju.status === 'Menunggu')) bukaRingkasan(i); });
+}
+function bukaRingkasan(i) {
+  var x = S.rgList[i], box = ada('rg' + i);
+  if (!box) return;
+  box.innerHTML = '<textarea class="i" id="rgT' + i + '" style="min-height:140px;margin-top:6px;width:100%;box-sizing:border-box" oninput="hitungRg(' + i + ')" placeholder="Tulis ringkasan/intisari ' + h(x.jenis) + ' (130–250 kata)…">' + h(x.aju ? x.aju.teks : '') + '</textarea>' +
+    '<div class="rg-hit" id="rgN' + i + '"></div><div style="margin-top:8px"><button class="btn primer kecil" id="rgB' + i + '" onclick="simpanRg(' + i + ')">Simpan Ringkasan/Intisari</button></div>';
+  hitungRg(i);
+}
+function hitungRg(i) {
+  var n = (String($('rgT' + i).value).trim().match(/\S+/g) || []).length, ok = n >= 130 && n <= 250, e = $('rgN' + i);
+  e.textContent = n + ' kata · 130–250 kata' + (ok ? ' ✓' : n < 130 ? ' (kurang ' + (130 - n) + ')' : ' (lebih ' + (n - 250) + ')');
+  e.className = 'rg-hit ' + (ok ? 'ok' : 'no');
+  $('rgB' + i).disabled = !ok;
+}
+function simpanRg(i) {
+  var b = $('rgB' + i); b.disabled = true; b.textContent = 'Menyimpan…';
+  run('simpanRingkasan', S.rgList[i].luaranId, $('rgT' + i).value).then(function () {
+    toast('Ringkasan/Intisari tersimpan dan menunggu verifikasi Tim Puslitpen.'); S.pd = null; buka(S.view);
+  }).catch(function (e) { b.disabled = false; b.textContent = 'Simpan Ringkasan/Intisari'; gagal(e); });
 }
 /* ===== v1.26.2: baris tahun/klaster/No. Reg, tanggal diserahkan, Tim Penelitian, penulis artikel ===== */
 function kepalaIsian(g) {
@@ -1007,7 +1095,7 @@ function tolak(i) {
 function setujui(i) {
   run('verifikasiPengajuan', S.pgList[i].ID).then(function (r) {
     var j = S.pgList[i].Jenis;
-    toast(j === 'izin' || j === 'tugas' ? 'Disetujui. Lengkapi nomor surat di menu Surat, SK & Kontrak.' : 'Pengajuan disetujui dan data sudah masuk database.' + (r && r.email ? ' ' + r.email : ''));
+    toast(j === 'izin' || j === 'tugas' ? 'Disetujui. Lengkapi nomor surat di menu Surat, SK & Kontrak.' : j === 'ringkasan' || j === 'abstrak' ? 'Diterima. Teks tampil di Portal Publik.' : 'Pengajuan disetujui dan data sudah masuk database.' + (r && r.email ? ' ' + r.email : ''));
     S.init.pending = Math.max(0, S.init.pending - 1); gambarMenu(); VIEWS.pengajuan();
   }).catch(gagal);
 }
@@ -1285,7 +1373,7 @@ function gambarLuaran() {
     '<div class="card"><div class="lr-seg">' + [['semua', 'Semua', S.lrVer.length], ['verif', 'Terverifikasi', S.lrVer.length], ['tolak', 'Masih Perbaikan-Ditolak', S.lrTol.length]].map(function (x) {
       return '<button class="' + (f.sar === x[0] ? 'on' : '') + (x[0] === 'tolak' ? ' merah' : '') + '" onclick="S.f.lr.sar=\'' + x[0] + '\';S.lrBuka={};gambarLuaran()">' + x[1] + '<span class="n">' + x[2] + '</span></button>';
     }).join('') + '</div>' +
-    '<p class="muted" style="margin:0 0 8px;font-size:12.5px">' + (f.sar === 'tolak' ? 'Hanya butir yang <b>ditolak</b> dan belum selesai diperbaiki. Setelah perbaikannya diterima, butir itu hilang dari tab ini dan pindah ke Semua/Terverifikasi.' : 'Hanya butir yang sudah <b>diverifikasi diterima</b>. File tampil di Portal Publik hanya bila diizinkan; Laporan Keuangan tetap internal.') + ' Dikelompokkan per klaster; klik baris atau <b>Detail</b>.</p>' +
+    '<p class="muted" style="margin:0 0 8px;font-size:12.5px">' + (f.sar === 'tolak' ? 'Hanya butir yang <b>ditolak</b> dan belum selesai diperbaiki. Setelah perbaikannya diterima, butir itu hilang dari tab ini dan pindah ke Semua/Terverifikasi.' : 'Hanya butir yang sudah <b>diverifikasi diterima</b>. Yang bisa tampil di Portal Publik hanya <b>Abstrak, HKI, dan Artikel Jurnal terbit</b> (Ringkasan/Intisari PB/AP tampil otomatis); butir lain 🔒 Internal.') + ' Dikelompokkan per klaster; klik baris atau <b>Detail</b>.</p>' +
     '<input class="kc-cari" style="width:100%;margin-bottom:6px" placeholder="🔍 Cari No. Registrasi, nama ketua, atau judul…" value="' + h(f.cari) + '" oninput="S.f.lr.cari=this.value;gambarLrDaftar()">' +
     '<div id="lr-daftar"></div></div>');
   gambarLrDaftar();
@@ -1299,19 +1387,15 @@ function gambarLrDaftar() {
   $('lr-daftar').innerHTML = urut.length ? urut.map(function (k) {
     var G = kl[k].sort(function (a, b) { return String(a.reg).localeCompare(String(b.reg)); });
     return '<div class="lr-kl">' + h(k) + ' <small>' + G.length + ' penelitian</small></div>' + G.map(function (g, i) {
-      var n = g.it.length, p = g.it.filter(function (l) { return l.Publik === 'YA'; }).length, b = !!S.lrBuka[g.k];
+      var n = g.it.length, p = g.it.filter(function (l) { return l.Publik === 'YA' && l.bolehPublik !== false; }).length, b = !!S.lrBuka[g.k];   // v1.27
       var ring = tolak ? '<span class="m">' + n + ' ditolak, belum selesai diperbaiki</span>' : '<span class="h">' + n + ' ' + kat + ' terverifikasi</span><span class="b">' + p + ' tampil di portal</span>';
       return '<div class="lr-pn' + (b ? ' buka' : '') + '"><div class="lr-k" onclick="bukaLr(\'' + h(g.k) + '\')"><div class="lr-no">' + (i + 1) + '.</div><div><span class="lr-reg">' + h(g.reg || '-') + '</span> · <b>' + h(g.ketua || '-') + '</b><div class="lr-ring">' + ring + '</div></div>' +
         '<div><button class="btn kecil' + (b ? ' primer' : '') + '">' + (b ? 'Tutup' : 'Detail') + ' <span class="lr-ch">▸</span></button></div></div>' +
         (b ? '<div class="lr-det"><p style="margin:0 0 10px;font-size:13px;line-height:1.5"><b>' + h(g.judul) + '</b><br><span class="muted">' + h(g.klaster) + ' · Tahun ' + h(f.tahun) + '</span></p>' +
-          g.it.map(function (l) {
+          (!tolak && kat === 'output' ? barisAbsLr(g) : '') + g.it.map(function (l) {
             if (tolak) return '<div class="lr-it"><div><b>' + h(l.Butir) + '</b><div style="font-size:12.5px;color:#B3261E;margin-top:3px">Alasan: ' + h(l.Alasan) + '</div><div class="muted" style="font-size:12px">Ditolak ' + h(String(l.Dibuat || '').substring(0, 16)) + '</div></div>' +
               '<div class="lr-ak"><span class="st ' + (l.Status === 'Diperbaiki' ? 'info' : 'err') + '">' + (l.Status === 'Diperbaiki' ? 'Perbaikan dikirim · menunggu verifikasi' : 'Menunggu perbaikan peneliti') + '</span></div></div>';
-            var pub = l.Publik === 'YA', keu = /keuangan/i.test(l.Jenis), idx = S.lrAll.indexOf(l);
-            var info = kat === 'outcome' ? [l.Judul !== g.judul ? l.Judul : '', l.Status_Jurnal || l.Jenis_HKI, l.DOI || l.Nomor_HKI].filter(String).join(' · ') : '';
-            return '<div class="lr-it"><div><b>' + h(l.Jenis) + '</b>' + (info ? '<div class="muted" style="font-size:12px">' + h(info) + '</div>' : '') + '<div style="margin-top:4px"><span class="st ok">Terverifikasi</span></div></div>' +
-              '<div class="lr-ak">' + (l.files.length ? l.files.map(function (u, j) { return '<a class="btn kecil" target="_blank" rel="noopener" href="' + u + '">👁 Lihat file' + (l.files.length > 1 ? ' ' + (j + 1) : '') + '</a>'; }).join('') : (l.Link_Jurnal || l.URL ? '<a class="btn kecil" target="_blank" rel="noopener" href="' + h(l.Link_Jurnal || l.URL) + '">👁 Lihat link</a>' : '')) +
-              (keu ? '<span class="st abu">Internal</span>' : '<button class="up-tg' + (pub ? ' on' : '') + '" onclick="setLrId(' + idx + ',{Publik:\'' + (pub ? 'TIDAK' : 'YA') + '\'})"><i></i>' + (pub ? 'Publik' : 'Internal') + '</button>') + '</div></div>';
+            return itemLr(l, g, kat);   // v1.27
           }).join('') + '</div>' : '') + '</div>';
     }).join('');
   }).join('') : '<div class="kosong">' + (tolak ? '✔ Tidak ada ' + f.kategori + ' yang ditolak pada tahun ini.' : 'Belum ada ' + f.kategori + ' terverifikasi pada tahun ini.') + '</div>';
@@ -2056,24 +2140,26 @@ function kartuKelulusan(d) {
 }
 function tglID(v) { var b = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'], m = String(v).match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? Number(m[3]) + ' ' + b[Number(m[2]) - 1] + ' ' + m[1] : String(v); }
 function kartuAbstrak(d) {
-  var rows = (d.riwayatSemua || []).filter(function (r) { return r.bisaAbstrak && !String(r.Abstrak || '').trim(); });   // v1.15: tahun berjalan diisi saat Serahkan Output
+  var rows = (d.riwayatSemua || []).filter(function (r) { return r.bisaAbstrak && !String(r.Abstrak || '').trim() && !(r.absAju && r.absAju.status === 'Menunggu'); });   // v1.15 · v1.27: yang menunggu verifikasi tidak diingatkan
   if (!rows.length) return '';
   var th = []; rows.forEach(function (r) { if (th.indexOf(r.Tahun) < 0) th.push(r.Tahun); });
   var teksTh = th.length > 1 ? th.slice(0, -1).join(', ') + ' dan ' + th[th.length - 1] : th[0];
   S.absRows = rows;
   return '<div class="card peringatan abs-kartu"><div class="pw-judul">📝 Abstrak belum diisi</div><div style="margin:2px 0 8px">Penelitian Anda tahun <b>' + h(teksTh) + '</b> belum punya abstrak dan keyword. Abstrak tampil di Portal Publik.</div>' +
     rows.slice(0, 8).map(function (r, i) {
-      return '<div class="abs-baris"><span><b>' + h(r.Tahun) + '</b> · ' + h(r.Judul) + '</span><button class="btn kecil primer" onclick="formAbstrak(S.absRows[' + i + '])">Lengkapi</button></div>';
+      return '<div class="abs-baris"><span><b>' + h(r.Tahun) + '</b> · ' + h(r.Judul) + (r.absAju && r.absAju.status === 'Ditolak' ? '<br><span style="color:var(--err);font-size:12.5px">Perlu diperbaiki · Alasan Tim Puslitpen: ' + h(r.absAju.alasan) + '</span>' : '') + '</span><button class="btn kecil primer" onclick="formAbstrak(S.absRows[' + i + '])">' + (r.absAju && r.absAju.status === 'Ditolak' ? 'Perbaiki' : 'Lengkapi') + '</button></div>';
     }).join('') + (rows.length > 8 ? '<div class="muted" style="font-size:12.5px;margin-top:6px">dan ' + (rows.length - 8) + ' penelitian lain · <a href="#" onclick="event.preventDefault();buka(\'priwayatpen\')">lihat semua</a></div>' : '') + '</div>';
 }
 function formAbstrak(r) {
   S.absEdit = r;
+  var aj = r.absAju || null;   // v1.27: isi yang menunggu / ditolak
   bukaModal('Abstrak & Keyword · ' + r.Tahun, '<p style="margin:0 0 10px"><b>' + h(r.Judul) + '</b></p>' +
-    '<label class="f">Abstrak' + wajib() + '<textarea class="i" id="ab-a" style="min-height:200px" oninput="$(\'ab-err\').textContent=\'\';hitungKw()">' + h(r.Abstrak || '') + '</textarea><span class="muted" style="font-size:12px">Tulis abstrak saja, tanpa keyword atau kata kunci.</span></label>' +
-    '<label class="f" style="margin-top:10px">Keyword' + wajib() + '<input class="i" id="ab-k" value="' + h(r.Keywords || '') + '" placeholder="pendidikan Islam, moderasi beragama, madrasah" oninput="$(\'ab-err\').textContent=\'\';hitungKw()"><span class="muted" style="font-size:12px" id="ab-n">3 sampai 5 keyword, dipisahkan koma.</span></label>' +
+    (aj && aj.status === 'Ditolak' ? '<div class="note err" style="margin-bottom:10px"><b>Perlu diperbaiki.</b> Alasan Tim Puslitpen: ' + h(aj.alasan) + '</div>' : aj && aj.status === 'Menunggu' ? '<div class="note" style="margin-bottom:10px">Abstrak sebelumnya <b>menunggu verifikasi</b> Tim Puslitpen. Anda masih bisa mengubahnya.</div>' : '') +
+    '<label class="f">Abstrak' + wajib() + '<textarea class="i" id="ab-a" style="min-height:200px" oninput="$(\'ab-err\').textContent=\'\';hitungKw()">' + h(aj ? aj.teks : (r.Abstrak || '')) + '</textarea><span class="muted" style="font-size:12px">Tulis abstrak saja, tanpa keyword atau kata kunci.</span></label>' +
+    '<label class="f" style="margin-top:10px">Keyword' + wajib() + '<input class="i" id="ab-k" value="' + h(aj ? aj.kw : (r.Keywords || '')) + '" placeholder="pendidikan Islam, moderasi beragama, madrasah" oninput="$(\'ab-err\').textContent=\'\';hitungKw()"><span class="muted" style="font-size:12px" id="ab-n">3 sampai 5 keyword, dipisahkan koma.</span></label>' +
     '<div id="ab-err" style="color:var(--err);font-size:13px;margin-top:8px"></div>' +
     '<div style="margin-top:12px;display:flex;gap:8px"><button class="btn primer" id="ab-btn" onclick="simpanAbstrakKlik()">Simpan</button><button class="btn" onclick="tutupModal()">Batal</button></div>' +
-    '<p class="muted" style="font-size:12px;margin:10px 0 0">Setelah disimpan, abstrak langsung tampil di Portal Publik dan dapat diperbaiki kapan saja.</p>');
+    '<p class="muted" style="font-size:12px;margin:10px 0 0">Setelah disimpan, abstrak <b>diverifikasi Tim Puslitpen</b> lebih dulu, lalu tampil di Portal Publik bila diterima.</p>');
   hitungKw();
 }
 function kwList_(v) { return String(v || '').split(/\s*[,;]\s*/).map(function (x) { return x.trim(); }).filter(String); }
@@ -2090,8 +2176,8 @@ function simpanAbstrakKlik() {
   var r = S.absEdit, a = $('ab-a').value, k = $('ab-k').value, g = cekAbstrakKlien(a, k);
   if (g) { $('ab-err').textContent = g; return; }
   $('ab-btn').disabled = true; $('ab-btn').textContent = 'Menyimpan…';
-  run('simpanAbstrak', r.sumber, r.ID, a, k).then(function () {
-    tutupModal(); toast('Abstrak tersimpan dan tampil di Portal Publik.'); S.pd = null; S.rwSaya = null; buka(S.view);
+  run('simpanAbstrak', r.sumber, r.ID, a, k).then(function (x) {
+    tutupModal(); toast(x && x.menunggu ? 'Abstrak tersimpan dan menunggu verifikasi Tim Puslitpen.' : 'Abstrak tersimpan.'); S.pd = null; S.rwSaya = null; buka(S.view);
   }).catch(function (e) { $('ab-btn').disabled = false; $('ab-btn').textContent = 'Simpan'; $('ab-err').textContent = (e && e.message) || String(e); });
 }
 VIEWS.priwayatpen = function () {
@@ -2118,7 +2204,7 @@ VIEWS.priwayatpen = function () {
         return '<div class="rw-saya"><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"><span class="st abu">' + h(r.Tahun) + '</span><span class="st ' + (r.Peran === 'Ketua' ? 'ok' : 'info') + '">' + h(r.Peran) + '</span><span class="st abu">' + h(r.Klaster) + '</span><span class="st info">' + h(r.Sumber_Dana) + '</span></div>' +
           '<b>' + h(r.Judul) + '</b><p class="muted" style="margin:4px 0 8px">' + (r.No_Registrasi ? 'No. Registrasi ' + h(r.No_Registrasi) + ' · ' : '') + (r.Peran !== 'Ketua' ? 'Ketua: ' + h(r.Ketua) + ' · ' : '') + (r.Dana ? 'Rp ' + h(r.Dana) : '') + '</p>' +
           '<div style="display:flex;gap:6px;flex-wrap:wrap">' + (lit ? st(r.Tahap || '-') + pilKeadaan(keadaan_(r, true), 'Output') + pilKeadaan(keadaan_(r, false), 'Outcome') : (r.Status === 'Disetujui' ? '<span class="st ok">Disetujui · tampil di portal</span>' : r.Status === 'Ditolak' ? '<span class="st err">Ditolak</span>' : '<span class="st warn">Menunggu verifikasi</span>')) +
-          (String(r.Abstrak || '').trim() ? '<span class="st ok">Abstrak ✓</span>' : r.bisaAbstrak ? '<span class="st err">Abstrak belum diisi</span>' : '') + '</div>' +
+          (r.absAju && r.absAju.status === 'Menunggu' ? '<span class="st warn">Abstrak menunggu verifikasi</span>' : r.absAju && r.absAju.status === 'Ditolak' ? '<span class="st err">Abstrak perlu diperbaiki</span>' : String(r.Abstrak || '').trim() ? '<span class="st ok">Abstrak ✓</span>' : r.bisaAbstrak ? '<span class="st err">Abstrak belum diisi</span>' : '') + '</div>' +   // v1.27
           '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' + (lit && r.Peran === 'Ketua' ? '<button class="btn kecil" onclick="detailPen(\'' + r.ID + '\')">Detail</button>' : '') +
           (r.bisaAbstrak ? '<button class="btn kecil' + (String(r.Abstrak || '').trim() ? '' : ' primer') + '" onclick="formAbstrak(S.rwSaya[' + i + '])">' + (String(r.Abstrak || '').trim() ? 'Ubah abstrak' : 'Isi abstrak') + '</button>' : '<span class="muted" style="font-size:12.5px;align-self:center">Abstrak diisi saat Serahkan Output</span>') +
           '</div>' + (lit && r.Sumber_Dana === 'DIPA UIN Ar-Raniry' && (!r.outLengkap || !r.ocLengkap) ? kotakSuratOc(r) + kotakSiapOutput(r) + '<div class="serah-baris">' + tombolBerjalan(r) + '</div>' : '') + '</div>';   // v1.19: tombol sesuai keadaan
@@ -2130,7 +2216,7 @@ VIEWS.pberanda = function () {
   dataPeneliti(true).then(function (d) {
     var p = d.penelitian[0];
     var tolak = d.pengajuan.filter(function (g) { return g.Status === 'Ditolak'; });
-    setMain('<div class="stack">' + kotakSambutan(ringkasPeneliti(d)) + bannerBatas(d) + kartuKelulusan(d) + kartuLewat(d) + kartuPerbaikan(d) + kartuPeringatan(d) + kartuAbstrak(d) + '<div class="grid">' +
+    setMain('<div class="stack">' + kotakSambutan(ringkasPeneliti(d)) + bannerBatas(d) + kartuKelulusan(d) + kartuLewat(d) + kartuPerbaikan(d) + kartuPeringatan(d) + kartuAbstrak(d) + kartuRingkasan(d) + '<div class="grid">' +
       statCard('Penelitian saya', (d.riwayatSemua || []).length, (d.riwayatSemua || []).filter(function (r) { return r.Peran === 'Ketua'; }).length + ' ketua · ' + (d.riwayatSemua || []).filter(function (r) { return r.Peran !== 'Ketua'; }).length + ' anggota', "buka('priwayatpen')") +
       statCard('Pengajuan diproses', d.pengajuan.filter(function (g) { return g.Status === 'Menunggu'; }).length, 'menunggu verifikasi', "buka('priwayat')") +
       statCard('Dokumen terbit', d.dokumen.length, 'siap diunduh PDF', "buka('priwayat')") +

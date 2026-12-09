@@ -54,6 +54,7 @@
 
 /* v1.25: label Outcome & sorotan penelitian asal */
 .tag.oc{background:#14532D;color:#F4C27A;font-weight:800;text-decoration:none;cursor:pointer;transition:transform .15s,box-shadow .15s}.tag.oc:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(20,83,45,.3)}
+.ring{background:#F7F9F6;border-left:4px solid #14532D;border-radius:8px;padding:10px 14px;line-height:1.65;font-size:14px;margin:10px 0}.ring b{display:block;font-size:11.5px;letter-spacing:.04em;color:#14532D;margin-bottom:4px}
 .sorot{animation:sorot 2.4s ease}@keyframes sorot{0%,60%{box-shadow:0 0 0 4px #F4C27A;border-color:#F4C27A}100%{box-shadow:none}}
 /* v1.21: menu Download */
 nav .dd{position:relative}nav .dd>button .car{margin-left:6px;font-size:10px;transition:transform .2s}nav .dd.on>button .car{transform:rotate(180deg)}
@@ -116,7 +117,7 @@ nav .dd.on .ddm{display:block;animation:mun .18s ease}@keyframes mun{from{opacit
   <p class="fket">SIPENA merupakan sistem pendukung administrasi dan arsip penelitian Puslitpen LP2M UIN Ar-Raniry. Pengajuan, penilaian, dan pelaporan utama tetap melalui <a href="https://litapdimas.kemenag.go.id/" target="_blank" rel="noopener">Litapdimas Kemenag RI</a>.</p>
   <div class="fbawah"><span>© <span id="thn">2026</span> Pusat Penelitian dan Penerbitan LP2M UIN Ar-Raniry</span><span id="upd"></span></div>
 </footer>
-<script src="config.js?v=1.26.3"></script>
+<script src="config.js?v=1.27"></script>
 <script>
 var D = null, K = 'penelitian', Y = '', Q = '', SD = '', JP = '', OPEN = {}, HAL = 1, PER = 15;
 var LBL = { penelitian: 'Penelitian', hki: 'HKI', artikel: 'Artikel Jurnal', pb: 'Policy Brief & Artikel Populer' };
@@ -188,8 +189,8 @@ function draw() {
       (r.d ? tombolAbs(id, r.d, '') : '') + '</div>';
     if (K === 'pb') return '<div class="card" style="margin-bottom:14px"><div class="tags"><span class="tag">' + h(r.t) + '</span><span class="tag ' + (r.jp === 'Policy Brief' ? 'b' : 'o') + '">' + h(r.jp) + '</span>' + (r.lk ? '<span class="tag g">Sudah diterbitkan</span>' : '') + '</div><h2>' + h(r.j) + '</h2>' +
       '<div class="meta2"><span><b>Penulis:</b> ' + d(r.n) + '</span>' + (r.ins ? '<span><b>Instansi sasaran:</b> ' + h(r.ins) + '</span>' : '') + '<span><b>Dari penelitian:</b> ' + d(r.pj) + '</span></div>' +
-      (r.lk ? '<div class="mut" style="font-size:13px;margin-top:6px">Sudah diterbitkan di tempat lain.</div>' : '') +
-      (r.lk || (r.fl || []).length ? '<div class="aksi">' + (r.lk ? '<a class="btnk p" target="_blank" rel="noopener" href="' + h(r.lk) + '">Lihat terbitan ↗</a>' : '') + ((r.fl || []).length ? '<a class="btnk" target="_blank" rel="noopener" href="' + h(r.fl[0]) + '">Lihat PDF</a>' : '') + '</div>' : '') + '</div>';
+      (r.rg ? '<div class="ring"><b>RINGKASAN/INTISARI</b>' + h(r.rg) + '</div>' : '') +
+      (r.lk ? '<div class="aksi"><a class="btnk p" target="_blank" rel="noopener" href="' + h(r.lk) + '">Lihat terbitan ↗</a></div>' : '') + '</div>';   // v1.27: tanpa PDF
     var doi = String(r.doi || '').replace(/^https?:\/\/(dx\.)?doi\.org\//, '');
     var link = doi ? 'https://doi.org/' + doi : (r.lj || '');
     return '<div class="card" style="margin-bottom:14px"><div class="tags"><span class="tag">' + h(r.t) + '</span>' + (doi ? '<span class="tag v">DOI</span>' : '') + (r.sj ? '<span class="tag b">' + h(r.sj) + '</span>' : '') + labelOc(r.oc) + '</div><h2>' + h(r.j) + '</h2>' +
