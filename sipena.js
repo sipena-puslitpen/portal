@@ -1,4 +1,4 @@
-/* SIPENA v1.26.1 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.26.2 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -783,6 +783,38 @@ function gambarPengajuan() {
         (g.lembar ? '<div style="margin-top:10px"><a class="btn kecil" target="_blank" rel="noopener" href="' + h(g.lembar) + '">📄 Lembar Penyerahan Output (PDF)</a></div>' : '') + '<div id="pgd' + i + '"></div></div>';
     }).join('') : '<div class="kosong">Tidak ada pengajuan pada tab dan tahun ini.</div>') + '</div>');
 }
+/* ===== v1.26.2: baris tahun/klaster/No. Reg, tanggal diserahkan, Tim Penelitian, penulis artikel ===== */
+function kepalaIsian(g) {
+  var I = g.info;
+  if (!I) return '<div><span>Email pengirim</span>' + h(g.Email) + '</div>';
+  return '<div><span>Tahun Penelitian</span>' + h(I.thForm || '-') + '</div>' +
+    '<div class="kv-klas"><span>Klaster</span><b>' + h(I.klaster || '-') + '</b></div>' +
+    '<div><span>No. Registrasi</span>' + h(I.reg) + '</div>' +
+    '<div class="kv-th' + (I.beda ? ' beda' : '') + '"><span>' + I.label + ' Penelitian Tahun</span><b>' + h(I.thData || '-') + '</b>' + (I.beda ? ' <span class="st warn">berbeda dengan isian peneliti (' + h(I.thForm) + ')</span>' : '') + '</div>' +
+    '<div class="kv-th"><span>Diserahkan pada</span><b>' + h(I.diserahkan) + '</b></div>' +
+    '<div><span>Email pengirim</span>' + h(g.Email) + '</div>' +
+    '<div class="kv-tim"><span>Tim Penelitian (dari Data Penelitian)</span><ul>' + I.tim.map(function (t) {
+      return '<li><span class="peran">' + h(t.peran) + '</span> <b>' + h(t.nama) + '</b>' + (t.ket ? ' <span class="muted">· ' + h(t.ket) + '</span>' : '') + (t.pengirim ? ' <span class="st ok">pengirim</span>' : '') + '</li>';
+    }).join('') + '</ul></div>';
+}
+function muatPenulisArtikel(i) {
+  var g = S.pgList[i], box = ada('pgpa' + i);
+  if (!box) return;
+  box.innerHTML = '<div class="loading">Mencocokkan penulis artikel dengan tim…</div>';
+  run('cocokPenulisArtikel', g.ID).then(function (r) {
+    if (!r || !r.ada) { box.innerHTML = ''; return; }
+    var info = r.sumber === 'isian' ? '<div class="pa-info">ⓘ ' + h(r.alasanIsian) + '. Pencocokan memakai isian "Semua Penulis" dari peneliti.</div>' : '';
+    var beda = r.sumber === 'doi' && r.bedaIsian ? (r.samaIsian ? ' · isian "Semua Penulis" peneliti: sama ✓' :
+      ' · <b>isian "Semua Penulis" berbeda</b>' + (r.bedaIsian.tidakDiDoi.length ? ': tidak ada di DOI → ' + h(r.bedaIsian.tidakDiDoi.join(', ')) : '') + (r.bedaIsian.tidakDiIsian.length ? '; di DOI tetapi tidak diisi → ' + h(r.bedaIsian.tidakDiIsian.join(', ')) : '')) : '';
+    box.innerHTML = '<div class="pa"><b style="color:var(--hijau)">Penulis Artikel vs Tim Penelitian</b>' +
+      '<div class="pa-st ' + r.status + '"><b>' + h(r.pesan) + '</b></div>' + info +
+      '<div class="pa-dua"><div><div class="pa-lbl">' + (r.sumber === 'doi' ? 'PENULIS DI ARTIKEL (dari DOI)' : 'PENULIS (dari isian peneliti)') + '</div><ol>' +
+      r.penulis.map(function (x) { return '<li>' + h(x.nama) + ' ' + (x.cocok ? '<span class="st ok">✓ ' + h(x.cocok) + '</span>' : '<span class="st abu">bukan tim penelitian</span>') + '</li>'; }).join('') + '</ol></div>' +
+      '<div><div class="pa-lbl">TIM PENELITIAN (dari Data Penelitian)</div><ul>' +
+      r.tim.map(function (t) { return '<li><span class="peran">' + h(t.peran) + '</span> ' + h(t.nama) + ' ' + (t.hadir ? '<span class="st ok">✓ tercantum</span>' : '<span class="st err">✗ tidak tercantum</span>') + '</li>'; }).join('') + '</ul></div></div>' +
+      '<div class="muted" style="font-size:12px">Sumber: ' + (r.sumber === 'doi' ? 'data DOI ' + h(r.doi) + ' (' + h(r.sumberNama) + ')' + beda : 'isian "Semua Penulis" peneliti') + '</div></div>';
+  }).catch(function (e) { box.innerHTML = '<div class="muted" style="font-size:12.5px">Penulis artikel belum bisa dicocokkan: ' + h(e.message || e) + '</div>'; });
+}
 /* v1.26.1: link & DOI di isian bisa diklik (tab baru) */
 function nilaiTautan(v) {
   var t = String(v == null ? '' : v).trim(), m;
@@ -881,13 +913,16 @@ function detailPg(i) {
   if (box.innerHTML) { tutupFokusPg(); return; }
   tutupFokusPg(); fokusPg(i);
   var g = S.pgList[i];
-  var data = Object.keys(g.data).filter(function (k) { return k.charAt(0) !== '_' && !Array.isArray(g.data[k]) && g.data[k] !== '' && typeof g.data[k] !== 'object'; });   // v1.26: tanpa '_v' dan penanda sistem
+  var I = g.info, sembunyi = I ? ['Tahun Penelitian', 'Nomor Registrasi'] : [];   // v1.26.2: dipindah ke baris pertama
+  var data = Object.keys(g.data).filter(function (k) { return k.charAt(0) !== '_' && sembunyi.indexOf(k) < 0 && !Array.isArray(g.data[k]) && g.data[k] !== '' && typeof g.data[k] !== 'object'; });   // v1.26: tanpa '_v' dan penanda sistem
   box.innerHTML = '<div style="background:#F8FAF7;border:1px solid var(--garis);border-radius:12px;padding:16px;margin-top:12px;display:flex;flex-direction:column;gap:14px">' +
-    '<b style="color:var(--hijau)">Isian Google Form</b><div class="kv">' + '<div><span>Email pengirim</span>' + h(g.Email) + '</div>' + data.map(function (k) { return '<div><span>' + h(k) + '</span>' + nilaiTautan(g.data[k]) + '</div>'; }).join('') + '</div>' +
+    '<b style="color:var(--hijau)">Isian Google Form</b><div class="kv' + (I ? ' kv3' : '') + '">' + kepalaIsian(g) + data.map(function (k) { return '<div><span>' + h(k) + '</span>' + nilaiTautan(g.data[k]) + '</div>'; }).join('') + '</div>' +
+    (I && g.Jenis === 'outcome' ? '<div id="pgpa' + i + '"></div>' : '') +
     (g.lampiran.length ? '<div style="display:flex;gap:8px;flex-wrap:wrap"><b style="font-size:12px;color:var(--teks2)">Lampiran:</b>' + g.lampiran.map(function (l) { return '<a class="btn kecil" target="_blank" href="https://drive.google.com/file/d/' + h(l.id) + '/view">' + h(l.judul) + '</a>'; }).join('') + '</div>' : '<span class="muted">Tidak ada lampiran.</span>') +
     (g.v11 ? '<div id="pgb' + i + '"><div class="loading">Memuat butir…</div></div>' :
     (g.Status === 'Menunggu' ? '<div id="pga' + i + '" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn bahaya" onclick="formTolak(' + i + ')">Tolak</button><button class="btn primer" onclick="setujui(' + i + ')">Verifikasi</button></div>' : '')) + '</div>';
   if (g.v11) muatButir(i);
+  if (I && g.Jenis === 'outcome') muatPenulisArtikel(i);
 }
 /* v1.12: verifikasi Output/Outcome per file (butir) */
 function muatButir(i) {
