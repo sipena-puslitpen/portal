@@ -1,4 +1,4 @@
-/* SIPENA v1.28 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.28.1 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -1844,6 +1844,7 @@ function cekUnggah(btn) {
         (x.belum.length ? '<br>• <b>' + x.belum.length + ' belum diubah menjadi Upload file</b>: ' + x.belum.map(h).join(' · ') : '') +
         (hl.length ? '<br>• <b>' + hl.length + ' kolom tidak ditemukan</b> (judulnya mungkin terhapus atau berubah): ' + hl.map(h).join(' · ') : '') +
         (dp.length ? '<br>• Judul dikembalikan otomatis: ' + dp.map(h).join(' · ') : '') +
+        ((x.petunjuk || []).length ? '<br>• Petunjuk unggah diperbarui: ' + x.petunjuk.map(h).join(' · ') : '') +   // v1.28.1
         (salah ? '<br><a target="_blank" href="' + h(x.edit) + '">Buka form untuk memperbaiki</a>' : '') + '</div>';
     }).join('');
   }).catch(function (e) { btn.disabled = false; gagal(e); });
