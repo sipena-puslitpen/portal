@@ -1,4 +1,4 @@
-/* SIPENA v1.29.1 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.30 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -913,7 +913,7 @@ var JENIS = [['', 'Semua'], ['izin', 'Surat Izin'], ['tugas', 'Surat Tugas'], ['
 VIEWS.pengajuan = function () {
   S.f.pg = S.f.pg || { jenis: '', tahun: '', status: '' };
   loading();
-  run('daftarPengajuan', { semua: true }).then(function (all) { S.pgAll = all; gambarPengajuan(); fokusPengajuan(); }).catch(gagal);
+  run('daftarPengajuan', { semua: true, paket: true }).then(function (all) { S.pgAll = all; gambarPengajuan(); fokusPengajuan(); }).catch(gagal);
 };
 function gambarPengajuan() {
   var f = S.f.pg, all = S.pgAll;
@@ -930,7 +930,7 @@ function gambarPengajuan() {
     }).join('') + '<select class="i" style="min-height:34px" onchange="S.f.pg.status=this.value;gambarPengajuan()">' + '<option value="">Perlu ditindaklanjuti</option>' + [['riwayat', 'Riwayat (sudah diverifikasi)'], ['Menunggu', 'Menunggu verifikasi'], ['Disetujui', 'Disetujui'], ['Sebagian diterima', 'Sebagian diterima'], ['Ditolak', 'Ditolak'], ['Ditolak otomatis', 'Ditolak otomatis (ganda / bukan tim)'], ['Ditahan', 'Ditahan (Outcome lewat batas)']].map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === f.status ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></div>' +
     '<div style="display:flex;gap:8px">' + tombolUnduh('pengajuan', 'S.f.pg') + '</div></div></div>' +
     (list.length ? list.map(function (g, i) {
-      return '<div class="card pg-kartu" id="pgk' + i + '" style="margin-bottom:12px"><div class="bar" style="justify-content:space-between;margin:0"><div><b>' + h(g.jenisLabel) + '</b> <span class="st abu">' + (g.Jenis === 'ringkasan' || g.Jenis === 'abstrak' ? 'via Dasbor SIPENA' : 'via Google Form') + '</span>' + tandaV126(g) + '<br>' + h(g.pemohon) + '<br><span class="muted">' + h(g.judul) + ' · ' + h(g.No_Registrasi) + ' · masuk ' + h(g.Waktu) + '</span>' +
+      return '<div class="card pg-kartu" id="pgk' + i + '" style="margin-bottom:12px"><div class="bar" style="justify-content:space-between;margin:0"><div><b>' + h(g.jenisLabel) + '</b> <span class="st abu">' + (g.Jenis === 'ringkasan' || g.Jenis === 'abstrak' ? 'via Dasbor SIPENA' : 'via Google Form') + '</span>' + (g.paketN ? ' <span class="st info">' + g.paketButir.length + ' butir · ' + g.paketN + ' kiriman</span><div class="muted" style="font-size:12.5px;margin-top:3px">' + h(g.paketButir.join(', ')) + ' · dikirim ' + h(String(g.Waktu).substring(0, 16)) + ' s.d. ' + h(String(g.WaktuAkhir).substring(0, 16)) + '</div>' : '') + tandaV126(g) + '<br>' + h(g.pemohon) + '<br><span class="muted">' + h(g.judul) + ' · ' + h(g.No_Registrasi) + ' · masuk ' + h(g.Waktu) + '</span>' +
         (g.peringatan ? '<br><span class="st err">' + h(g.peringatan) + '</span>' : '') + '</div><div style="display:flex;gap:8px;align-items:center">' + st(g.Status) + '<button class="btn" onclick="detailPg(' + i + ')">Lihat Detail</button></div></div>' +
         (g.Status === 'Ditahan' ? '<div class="tahan-box"><b>Ditahan otomatis: Outcome lewat batas.</b><br>' + h(g.Alasan) + '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn kecil aksen" onclick="izinkanKel(' + i + ')">Izinkan lanjut</button><span class="muted" style="font-size:12px">Penahanan lepas otomatis bila Outcome sudah lengkap.</span></div></div>'
           : g.Alasan ? '<div class="note err" style="margin-top:10px"><b>' + (g.otomatis ? 'Ditolak otomatis oleh sistem:' : 'Alasan penolakan:') + '</b> ' + h(g.Alasan) + (g.bisaPulih ? '<div style="margin-top:8px"><button class="btn kecil" onclick="pulihkanPg(' + i + ', this)">↺ Pulihkan ke Menunggu</button></div>' : '') + '</div>' : '') +
@@ -1140,7 +1140,7 @@ function bukaPgMenunggu(kode, id) {
 }
 function fokusPengajuan() {
   if (!S.pgFokus || !S.pgList) return;
-  var i = S.pgList.map(function (g) { return g.ID; }).indexOf(S.pgFokus); S.pgFokus = null;
+  var fk = S.pgFokus, i = -1; S.pgList.forEach(function (g, n) { if (i < 0 && (g.ID === fk || (g.paket && g.paket.indexOf(fk) >= 0))) i = n; }); S.pgFokus = null;   // v1.30: bisa di dalam paket
   if (i < 0) return;
   try { detailPg(i); } catch (e) { }
   setTimeout(function () { var el = ada('pgd' + i); if (el && el.parentNode) el.parentNode.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300);
@@ -1178,14 +1178,15 @@ function detailPg(i) {
 /* v1.12: verifikasi Output/Outcome per file (butir) */
 function muatButir(i) {
   var g = S.pgList[i];
-  run('butirPengajuan', g.ID).then(function (r) {
+  (g.paket ? run('butirPaket', g.paket) : run('butirPengajuan', g.ID)).then(function (r) {   // v1.30
     S.pgButir = S.pgButir || {}; S.pgButir[i] = r.butir;
     var tunggu = g.Status === 'Menunggu';
-    $('pgb' + i).innerHTML = '<b style="color:var(--hijau)">Verifikasi per file</b>' + (r.perbaikan ? ' <span class="st info">Perbaikan ' + h(r.perbaikan) + '</span>' : '') +
+    $('pgb' + i).innerHTML = '<b style="color:var(--hijau)">Verifikasi per file</b>' + (r.paket ? ' <span class="st info">Satu paket · ' + h(r.perbaikan) + '</span>' : r.perbaikan ? ' <span class="st info">Perbaikan ' + h(r.perbaikan) + '</span>' : '') +
       '<div style="margin-top:8px">' + r.butir.map(function (b, k) {
         var kp = b.keputusan;
         return '<div class="butir-v" id="bv' + i + '_' + k + '"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><b>' + h(b.jenis) + '</b> ' +
           b.file.map(function (f, n) { return '<a class="btn kecil" target="_blank" href="' + h(f.url) + '">lihat file' + (b.file.length > 1 ? ' ' + (n + 1) : '') + ' ↗</a>'; }).join(' ') +
+          (b.pid ? '<div class="muted" style="font-size:12px;margin-top:3px">' + (b.perbaikan ? 'Perbaikan · ' : '') + 'dikirim ' + h(b.waktu) + (b.alasanLama ? '<br>Ditolak sebelumnya: ' + h(b.alasanLama) : '') + '</div>' : '') +   // v1.30
           (b.info.length ? '<div class="muted" style="font-size:12.5px;margin-top:4px">' + b.info.map(function (x) { return h(x[0]) + ': ' + (x[1].length > 220 ? h(x[1].substring(0, 220) + '…') : nilaiTautan(x[1])); }).join('<br>') + '</div>' : '') + kotakKodeSpo(b.kode) + '</div>' +
           (tunggu ? '<div class="bv-aksi" id="bvk' + i + '_' + k + '">' + tombolButir(i, k) + '</div>'
             : (kp ? (kp.ok ? '<span class="tanda-bv ok">✓ Diterima</span>' : '<span class="tanda-bv tolak">✗ Ditolak</span><div class="muted" style="font-size:12.5px;margin-top:4px">Alasan: ' + h(kp.alasan) + '</div>') : '')) + '</div>' +
@@ -1200,26 +1201,27 @@ function muatButir(i) {
 function tombolButir(i, k) {
   return '<button class="btn kecil bv-t" onclick="pilihButir(' + i + ',' + k + ',true)">✓ Terima</button><button class="btn kecil bv-x" onclick="pilihButir(' + i + ',' + k + ',false)">✗ Tolak</button>';
 }
+function kunciBv(b) { return b.kunci || b.jenis; }   // v1.30: dalam paket, butir dibedakan per kiriman
 function pilihButir(i, k, ok) {
-  var b = S.pgButir[i][k].jenis, el = $('bv' + i + '_' + k);
+  var b = kunciBv(S.pgButir[i][k]), el = $('bv' + i + '_' + k);
   if (S.pgKep[i][b]) return;   // sudah diputuskan: tidak bisa diklik dua kali
   S.pgKep[i][b] = { ok: ok, alasan: '' };
   el.classList.toggle('ok', ok); el.classList.toggle('tolak', !ok);
   $('bvk' + i + '_' + k).innerHTML = '<span class="tanda-bv ' + (ok ? 'ok' : 'tolak') + '">' + (ok ? '✓ Diterima' : '✗ Ditolak') + '</span>' +
     '<button class="btn-ubah" onclick="ubahButir(' + i + ',' + k + ')" title="Batalkan pilihan sebelum disimpan">✎ ubah</button>';
-  $('bva' + i + '_' + k).innerHTML = ok ? '' : '<input class="i" style="margin-top:6px" placeholder="Alasan penolakan (wajib, dikirim ke peneliti)" oninput="S.pgKep[' + i + '][S.pgButir[' + i + '][' + k + '].jenis].alasan=this.value">';
+  $('bva' + i + '_' + k).innerHTML = ok ? '' : '<input class="i" style="margin-top:6px" placeholder="Alasan penolakan (wajib, dikirim ke peneliti)" oninput="S.pgKep[' + i + '][kunciBv(S.pgButir[' + i + '][' + k + '])].alasan=this.value">';
   if (!ok) { var inp = $('bva' + i + '_' + k).querySelector('input'); if (inp) inp.focus(); }
   ringkasButir(i);
 }
 function ubahButir(i, k) {
-  var b = S.pgButir[i][k].jenis, el = $('bv' + i + '_' + k);
+  var b = kunciBv(S.pgButir[i][k]), el = $('bv' + i + '_' + k);
   delete S.pgKep[i][b];
   el.classList.remove('ok'); el.classList.remove('tolak');
   $('bvk' + i + '_' + k).innerHTML = tombolButir(i, k);
   $('bva' + i + '_' + k).innerHTML = '';
   ringkasButir(i);
 }
-function terimaSemuaButir(i) { S.pgButir[i].forEach(function (b, k) { if (!S.pgKep[i][b.jenis]) pilihButir(i, k, true); }); }
+function terimaSemuaButir(i) { S.pgButir[i].forEach(function (b, k) { if (!S.pgKep[i][kunciBv(b)]) pilihButir(i, k, true); }); }
 function ringkasButir(i) {
   if (!ada('bvr' + i)) return;
   var n = S.pgButir[i].length, kp = S.pgKep[i], t = 0, x = 0;
@@ -1231,14 +1233,19 @@ function ringkasButir(i) {
 }
 function simpanButir(i) {
   var bl = S.pgButir[i], kp = S.pgKep[i];
-  var belum = bl.filter(function (b) { return !kp[b.jenis]; });
+  var belum = bl.filter(function (b) { return !kp[kunciBv(b)]; });
   if (belum.length) { toast('Masih ada ' + belum.length + ' file yang belum diperiksa.', true); return; }
-  var kosong = bl.filter(function (b) { return !kp[b.jenis].ok && !String(kp[b.jenis].alasan || '').trim(); });
+  var kosong = bl.filter(function (b) { var x = kp[kunciBv(b)]; return !x.ok && !String(x.alasan || '').trim(); });
   if (kosong.length) { toast('Alasan penolakan wajib diisi: ' + kosong.map(function (b) { return b.jenis; }).join(', '), true); return; }
   $('bvs' + i).disabled = true; $('bvs' + i).textContent = 'Menyimpan…';
   document.querySelectorAll('#pgb' + i + ' .btn-ubah').forEach(function (b) { b.remove(); });
-  run('verifikasiPerButir', S.pgList[i].ID, kp).then(function (r) {
-    toast(r.diterima + ' diterima, ' + r.ditolak + ' ditolak. ' + (r.email || ''));
+  var gP = S.pgList[i], kirim;
+  if (gP.paket) {   // v1.30: satu paket, satu email
+    var per = {}; bl.forEach(function (b) { (per[b.pid] = per[b.pid] || {})[b.jenis] = kp[kunciBv(b)]; });
+    kirim = run('verifikasiPaket', gP.paket, per);
+  } else kirim = run('verifikasiPerButir', gP.ID, kp);
+  kirim.then(function (r) {
+    toast(r.diterima + ' diterima, ' + r.ditolak + ' ditolak' + (r.kiriman ? ' (' + r.kiriman + ' kiriman, 1 email)' : '') + '. ' + (r.email || ''));
     S.init.pending = Math.max(0, S.init.pending - 1); gambarMenu(); VIEWS.pengajuan();
   }).catch(function (e) { $('bvs' + i).disabled = false; $('bvs' + i).textContent = 'Simpan verifikasi dan kirim email'; gagal(e); });
 }
