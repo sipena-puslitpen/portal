@@ -1,4 +1,4 @@
-/* SIPENA v1.30 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.30.1 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
 :root{--hijau:#14532D;--hijau2:#0B3B1F;--emas:#F4C27A;--aksen:#B45309;--latar:#F4F6F2;--kartu:#FFFFFF;--garis:#E1E6DF;--garis2:#CBD5CE;
     --teks:#1A2E22;--teks2:#52615A;--teks3:#6A776F;--ok-bg:#DCFCE7;--ok:#166534;--warn-bg:#FEF3C7;--warn:#92400E;--err-bg:#FEE2E2;--err:#991B1B;--info-bg:#DBEAFE;--info:#1E40AF}
   *{box-sizing:border-box}
@@ -414,6 +414,8 @@ code.kode-spo{font-family:"Courier New",monospace;font-weight:800;font-size:13.5
   .art-saring .pil.on{background:var(--hijau);color:#fff;border-color:var(--hijau)}
   .ars-t td{vertical-align:middle}
   @media (max-width:640px){.rpg{min-width:0!important}.rpg thead{display:none}.rpg tr{display:block;border-bottom:1px solid var(--garis);padding:8px 2px}.rpg td{display:block;border:0!important;padding:3px 8px!important}.rpg td:nth-child(2){font-size:12.5px;color:var(--teks2)}.rpg td:nth-child(2):before{content:'Terakhir diperbarui: '}}
+  .bv-lengkap{margin-top:6px;background:#DCFCE7;border:1px solid #86EFAC;color:#166534;border-radius:9px;padding:7px 10px;font-size:13px}   /* v1.30.1 */
+  .btn.lengkap{background:#15803D;border-color:#15803D}
   .beda-k{background:#FFFBEB;border:1px solid #FCD34D;border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.7}   /* v1.29.1 */
   /* v1.29: anggota tim */
   .tim-sek{border:1px solid #D8E3DA;border-radius:12px;padding:12px 14px;background:#FAFCF9;margin:4px 0 12px}

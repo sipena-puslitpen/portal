@@ -1,4 +1,4 @@
-/* SIPENA v1.30 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.30.1 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -1194,6 +1194,7 @@ function muatButir(i) {
       }).join('') + '</div>' +
       (tunggu ? '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><button class="btn" id="bvt' + i + '" onclick="terimaSemuaButir(' + i + ')">Terima semua yang belum diperiksa</button><button class="btn primer" id="bvs' + i + '" onclick="simpanButir(' + i + ')">Simpan verifikasi dan kirim email</button></div><div class="muted" id="bvr' + i + '" style="font-size:12.5px;margin-top:6px"></div>' : '');
     S.pgKep = S.pgKep || {}; S.pgKep[i] = {};
+    S.pgLengkap = S.pgLengkap || {}; S.pgLengkap[i] = r.lengkap && r.lengkap.bila ? (r.lengkap.jenis === 'outcome' ? 'Outcome' : 'Output') : '';   // v1.30.1
     ringkasButir(i);
   }).catch(function (e) { $('pgb' + i).innerHTML = '<div class="note err">' + h(e.message || e) + '</div>'; });
 }
@@ -1227,8 +1228,9 @@ function ringkasButir(i) {
   var n = S.pgButir[i].length, kp = S.pgKep[i], t = 0, x = 0;
   Object.keys(kp).forEach(function (b) { if (kp[b].ok) t++; else x++; });
   var belum = n - t - x;
-  $('bvr' + i).textContent = t + ' diterima · ' + x + ' ditolak · ' + belum + ' belum diperiksa';
-  if (ada('bvs' + i)) { $('bvs' + i).textContent = belum ? 'Simpan verifikasi (' + belum + ' belum diperiksa)' : 'Simpan verifikasi dan kirim email'; $('bvs' + i).classList.toggle('redup', !!belum); }
+  var lk = !belum && !x && S.pgLengkap && S.pgLengkap[i];   // v1.30.1: semua sisa butir diterima → Output/Outcome lengkap
+  $('bvr' + i).innerHTML = h(t + ' diterima · ' + x + ' ditolak · ' + belum + ' belum diperiksa') + (lk ? '<div class="bv-lengkap">✓ Ini butir terakhir. Setelah disimpan, ' + lk + ' penelitian ini <b>LENGKAP</b>' + (lk === 'Output' ? ' (BAST dan Surat Keterangan terbit)' : '') + '.</div>' : '');
+  if (ada('bvs' + i)) { $('bvs' + i).textContent = belum ? 'Simpan verifikasi (' + belum + ' belum diperiksa)' : lk ? 'Simpan Verifikasi dan Kirim Email ' + lk + ' Lengkap' : 'Simpan verifikasi dan kirim email'; $('bvs' + i).classList.toggle('redup', !!belum); $('bvs' + i).classList.toggle('lengkap', !!lk); }
   if (ada('bvt' + i)) $('bvt' + i).style.display = belum ? '' : 'none';
 }
 function simpanButir(i) {
@@ -1247,7 +1249,7 @@ function simpanButir(i) {
   kirim.then(function (r) {
     toast(r.diterima + ' diterima, ' + r.ditolak + ' ditolak' + (r.kiriman ? ' (' + r.kiriman + ' kiriman, 1 email)' : '') + '. ' + (r.email || ''));
     S.init.pending = Math.max(0, S.init.pending - 1); gambarMenu(); VIEWS.pengajuan();
-  }).catch(function (e) { $('bvs' + i).disabled = false; $('bvs' + i).textContent = 'Simpan verifikasi dan kirim email'; gagal(e); });
+  }).catch(function (e) { $('bvs' + i).disabled = false; ringkasButir(i); gagal(e); });
 }
 function formTolak(i) {
   var kel = S.pgList[i].Jenis === 'kelulusan';
