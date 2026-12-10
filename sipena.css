@@ -1,4 +1,4 @@
-/* SIPENA v1.28.3 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.29 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
 :root{--hijau:#14532D;--hijau2:#0B3B1F;--emas:#F4C27A;--aksen:#B45309;--latar:#F4F6F2;--kartu:#FFFFFF;--garis:#E1E6DF;--garis2:#CBD5CE;
     --teks:#1A2E22;--teks2:#52615A;--teks3:#6A776F;--ok-bg:#DCFCE7;--ok:#166534;--warn-bg:#FEF3C7;--warn:#92400E;--err-bg:#FEE2E2;--err:#991B1B;--info-bg:#DBEAFE;--info:#1E40AF}
   *{box-sizing:border-box}
@@ -414,3 +414,14 @@ code.kode-spo{font-family:"Courier New",monospace;font-weight:800;font-size:13.5
   .art-saring .pil.on{background:var(--hijau);color:#fff;border-color:var(--hijau)}
   .ars-t td{vertical-align:middle}
   @media (max-width:640px){.rpg{min-width:0!important}.rpg thead{display:none}.rpg tr{display:block;border-bottom:1px solid var(--garis);padding:8px 2px}.rpg td{display:block;border:0!important;padding:3px 8px!important}.rpg td:nth-child(2){font-size:12.5px;color:var(--teks2)}.rpg td:nth-child(2):before{content:'Terakhir diperbarui: '}}
+  /* v1.29: anggota tim */
+  .tim-sek{border:1px solid #D8E3DA;border-radius:12px;padding:12px 14px;background:#FAFCF9;margin:4px 0 12px}
+  .tim-t td{vertical-align:middle;padding:4px 5px}.tim-t td .i{padding:6px 7px;font-size:12.5px}.tim-t .btn.kecil{padding:4px 8px}
+  .tim-ak{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}.tim-ak .btn.kecil{padding:3px 7px;font-size:11.5px}
+  .tim-gt{font-size:11.5px;color:var(--teks2);margin-top:3px;line-height:1.35}
+  .tim-panel{border:1px solid #CBD5CE;background:#fff;border-radius:12px;padding:12px 14px;margin:10px 0}
+  .po-list{display:flex;flex-direction:column;gap:4px;margin-top:6px;max-height:260px;overflow:auto}
+  .po-item{text-align:left;border:1px solid #E5E7E3;background:#fff;border-radius:9px;padding:7px 10px;font:inherit;font-size:13px;cursor:pointer}.po-item:hover{border-color:var(--hijau)}.po-item:disabled{opacity:.5;cursor:default}
+  .tim-riw{margin-top:10px;font-size:12.5px;line-height:1.7;border-top:1px dashed #CBD5CE;padding-top:8px}
+  .kg-op{display:block;font-size:13px;margin:4px 0;cursor:pointer}
+  #ketua-ganti{background:#FFFBEB;border-color:#FCD34D}

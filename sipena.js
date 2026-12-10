@@ -1,4 +1,4 @@
-/* SIPENA v1.28.3 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.29 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -591,12 +591,158 @@ function inputField(f, v) {
 }
 function formPenelitian(p) {
   p = p || {};
+  var dt = p.ID && S.detail && S.detail.p && S.detail.p.ID === p.ID ? S.detail : null;
+  S.tim = dt ? siapkanTim(p, dt.anggota || []) : null;
+  S.ketuaLama = p.ID ? { nidn: String(p.NIDN_Ketua || ''), nama: p.Nama_Ketua || '' } : null;
   bukaModal(p.ID ? 'Ubah Penelitian' : 'Tambah Penelitian', '<div class="form-grid" id="fpen">' + FIELD_PEN.map(function (f) { return inputField(f, f[0] === 'Jumlah_Biaya' && p.Jumlah_Biaya ? rp(p.Jumlah_Biaya) : p[f[0]]); }).join('') + '</div>' +
-    '<div style="display:flex;gap:10px"><button class="btn primer" onclick="simpanPen(\'' + (p.ID || '') + '\')">Simpan</button><button class="btn" onclick="tutupModal()">Batal</button></div>');
+    (p.ID ? '<div id="ketua-ganti" class="tim-sek" style="display:none"></div>' : '') +
+    (S.tim ? '<div class="tim-sek"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><b>Anggota tim</b><div class="muted" style="font-size:12.5px">Ubah langsung di tabel. Perubahan baru tersimpan saat klik Simpan.</div></div>' +
+      '<button class="btn primer kecil" onclick="bukaPilihOrang(\'tambah\')">+ Tambah anggota</button></div><div id="tim-panel"></div><div id="tim-tb"></div>' + riwayatTimHtml(dt.riwayatTim || []) + '</div>'
+      : (p.ID ? '' : '<p class="muted" style="font-size:12.5px;margin:0">Anggota tim dapat ditambahkan setelah penelitian disimpan (buka Detail → Ubah data penelitian).</p>')) +
+    '<div style="display:flex;gap:10px"><button class="btn primer" id="pen-simpan" onclick="simpanPen(\'' + (p.ID || '') + '\')">Simpan</button><button class="btn" onclick="tutupModal()">Batal</button></div>');
+  if (S.tim) gambarTim();
+  var ni = document.querySelector('#fpen [data-k="NIDN_Ketua"]');
+  if (ni && p.ID) ni.addEventListener('change', nidnKetuaBerubah);
 }
 function simpanPen(id) {
   var o = collect($('fpen')); if (id) o.ID = id;
-  run('simpanPenelitian', o).then(function () { toast('Tersimpan.'); tutupModal(); if (S.view === 'penelitian') muatPen(); }).catch(gagal);
+  if (S.tim) { ambilTim(); o._tim = { rows: S.tim.rows.map(function (r) { var c = Object.assign({}, r); delete c._lama; return c; }), hapus: S.tim.hapus }; }
+  if (id && S.ketuaLama && S.ketuaLama.nidn && String(o.NIDN_Ketua || '').trim() !== S.ketuaLama.nidn) {
+    var md = document.querySelector('input[name="kg-mode"]:checked');
+    if (!md) { toast('NIDN ketua berubah: pilih dulu "Penggantian ketua" atau "Koreksi salah ketik".'); $('ketua-ganti').scrollIntoView({ block: 'center' }); return; }
+    o._gantiKetua = { mode: md.value, alasan: alasanDari('kg'), tgl: ($('kg-tgl') || {}).value || '' };
+    if (md.value === 'ganti' && !o._gantiKetua.alasan) { toast('Isi alasan penggantian ketua.'); return; }
+  }
+  $('pen-simpan').disabled = true;
+  run('simpanPenelitian', o).then(function () { toast('Tersimpan.'); tutupModal(); if (S.view === 'penelitian') muatPen(); }).catch(function (e) { if (ada('pen-simpan')) $('pen-simpan').disabled = false; gagal(e); });
+}
+/* ---------- v1.29: anggota tim (khusus Admin) ---------- */
+var KOLOM_TIM = [['Nama', 'Nama (dengan gelar)', 150], ['NIP_NIM', 'NIP / NIM', 105], ['Fakultas', 'Fakultas', 120], ['Program_Studi', 'Prodi', 110], ['Email', 'Email', 160]];
+var ALASAN_GANTI = ['Meninggal dunia', 'Mengundurkan diri', 'Pindah tugas / studi', 'Lainnya'];
+function kunciNm(n) { return String(n || '').toLowerCase().split(',')[0].replace(/\b(dr|prof|drs|dra|ir|h|hj|tgk)\.?\s+/g, '').replace(/[^a-z]/g, ''); }
+function siapkanTim(p, ang) {
+  var rows = ang.slice().sort(function (a, b) { return (Number(a.Urutan) || 99) - (Number(b.Urutan) || 99); }).map(function (a) {
+    var r = { ID: a.ID, NIDN_Tautan: String(a.NIDN_Tautan || '') };
+    KOLOM_TIM.forEach(function (k) { r[k[0]] = a[k[0]] || ''; }); r.Jenis_Kelamin = a.Jenis_Kelamin || ''; r.Keterangan = a.Keterangan || ''; r.Universitas = a.Universitas || ''; r.No_HP = a.No_HP || '';
+    return r;
+  });
+  var kn = String(p.NIDN_Ketua || ''), kk = kunciNm(p.Nama_Ketua);
+  var ki = -1; rows.forEach(function (r, i) { if (ki < 0 && ((kn && r.NIDN_Tautan.replace(/^X/, '') === kn) || (kk && kunciNm(r.Nama) === kk))) ki = i; });
+  if (ki >= 0) { var kr = rows.splice(ki, 1)[0]; kr.ketua = true; rows.unshift(kr); }
+  return { rows: rows, hapus: [] };
+}
+function jenisOrang(r) {
+  if (r.ketua) return '<span class="st ok">Ketua</span>';
+  if (/^\d+$/.test(String(r.NIDN_Tautan || ''))) return '<span class="st ok">Dosen</span>';
+  if (/mahasiswa/i.test(r.Keterangan) || /student/i.test(r.Email) || /^\d{8,12}$/.test(String(r.NIP_NIM || ''))) return '<span class="st info">Mahasiswa</span>';
+  return '<span class="st abu">Lainnya</span>';
+}
+function ambilTim() {
+  document.querySelectorAll('#tim-tb [data-ti]').forEach(function (el) { var r = S.tim.rows[Number(el.getAttribute('data-ti'))]; if (r && !r.ketua) r[el.getAttribute('data-tk')] = el.value; });
+}
+function gambarTim() {
+  if (!ada('tim-tb')) return;
+  var R = S.tim.rows;
+  $('tim-tb').innerHTML = R.length ? '<div class="tbl-wrap" style="max-height:none"><table class="t tim-t" style="min-width:820px"><thead><tr><th>#</th><th>Status / aksi</th>' + KOLOM_TIM.map(function (k) { return '<th>' + k[1] + '</th>'; }).join('') + '</tr></thead><tbody>' + R.map(function (r, i) {
+    if (r.ketua) return '<tr><td>' + (i + 1) + '</td><td>' + jenisOrang(r) + '</td><td colspan="' + KOLOM_TIM.length + '"><b>' + h(r.Nama) + '</b> <span class="muted" style="font-size:12px">· mengikuti data ketua di atas</span></td></tr>';
+    return '<tr><td>' + (i + 1) + '</td><td style="min-width:150px">' + jenisOrang(r) + (r.ganti ? '<div class="tim-gt">menggantikan ' + h(r._lama.Nama) + '<br>' + h(r.ganti.alasan) + (r.ganti.tgl ? ' · ' + h(r.ganti.tgl) : '') + '</div>' : '') +
+      '<div class="tim-ak"><button class="btn kecil" title="Naik" onclick="geserTim(' + i + ',-1)"' + (i === 0 || (R[i - 1] && R[i - 1].ketua) ? ' disabled' : '') + '>▲</button><button class="btn kecil" title="Turun" onclick="geserTim(' + i + ',1)"' + (i === R.length - 1 ? ' disabled' : '') + '>▼</button> ' +
+      (r.ganti ? '<button class="btn kecil" onclick="batalGanti(' + i + ')">Batalkan ganti</button>' : (r.ID ? '<button class="btn kecil" onclick="bukaPilihOrang(\'ganti\',' + i + ')">Ganti</button> ' : '') + '<button class="btn kecil" style="color:var(--err)" onclick="hapusTim(' + i + ')">Hapus</button>') + '</div></td>' +
+      KOLOM_TIM.map(function (k) { return '<td><input class="i" style="min-width:' + k[2] + 'px" data-ti="' + i + '" data-tk="' + k[0] + '" value="' + h(r[k[0]]) + '"></td>'; }).join('') + '</tr>';
+  }).join('') + '</tbody></table></div>' : '<p class="muted" style="margin:8px 0 0">Belum ada anggota tim.</p>';
+}
+function geserTim(i, d) { ambilTim(); var R = S.tim.rows, j = i + d; if (j < 0 || j >= R.length || R[j].ketua) return; var t = R[i]; R[i] = R[j]; R[j] = t; gambarTim(); }
+function hapusTim(i) {
+  ambilTim(); var r = S.tim.rows[i];
+  if (r.ID && !confirm('Hapus ' + (r.Nama || 'anggota ini') + ' dari tim?\n\nGunakan Hapus hanya untuk data yang salah input. Untuk anggota yang meninggal dunia atau mengundurkan diri, gunakan tombol Ganti agar riwayatnya tersimpan.')) return;
+  if (r.ID) S.tim.hapus.push(r.ID);
+  S.tim.rows.splice(i, 1); gambarTim();
+}
+function batalGanti(i) { ambilTim(); S.tim.rows[i] = S.tim.rows[i]._lama; gambarTim(); }
+function alasanDari(px) { var a = ($(px + '-alasan') || {}).value || '', l = ($(px + '-lain') || {}).value || ''; return a === 'Lainnya' ? String(l).trim() : a; }
+function pilihAlasanHtml(px) {
+  return '<label class="f">Alasan *<select class="i" id="' + px + '-alasan" onchange="$(\'' + px + '-lain\').style.display=this.value===\'Lainnya\'?\'\':\'none\'"><option value="">Pilih alasan</option>' + ALASAN_GANTI.map(function (a) { return '<option>' + a + '</option>'; }).join('') + '</select>' +
+    '<input class="i" id="' + px + '-lain" style="display:none;margin-top:6px" placeholder="Tulis alasannya"></label>' +
+    '<label class="f">Berlaku sejak<input class="i" type="date" id="' + px + '-tgl" value="' + new Date().toISOString().substring(0, 10) + '"></label>';
+}
+/** mode 'tambah' | 'ganti' (i = indeks baris yang diganti) */
+function bukaPilihOrang(mode, i) {
+  ambilTim();
+  S.pilih = { mode: mode, i: i };
+  var lama = mode === 'ganti' ? S.tim.rows[i] : null;
+  $('tim-panel').innerHTML = '<div class="tim-panel"><div style="display:flex;justify-content:space-between;gap:8px"><b>' + (lama ? 'Ganti anggota: ' + h(lama.Nama) : 'Tambah anggota') + '</b><button class="btn kecil" onclick="$(\'tim-panel\').innerHTML=\'\'">✕</button></div>' +
+    (lama ? '<div class="muted" style="font-size:12.5px;margin:2px 0 8px">Anggota lama tidak dihapus: dipindah ke riwayat, lalu tidak tampil lagi di portal, dokumen, dan dasbor.</div><div class="form-grid">' + pilihAlasanHtml('tg') + '</div>' : '') +
+    '<div class="form-grid"><label class="f">' + (lama ? 'Pengganti' : 'Jenis') + '<select class="i" id="po-jenis" onchange="gantiJenisOrang()"><option value="dosen">Dosen UIN Ar-Raniry (dari Data Peneliti)</option><option value="mhs">Mahasiswa</option><option value="luar">Pihak luar / lainnya</option></select></label>' +
+    '<label class="f" id="po-cari-w">Cari nama / NIDN dosen<input class="i" id="po-cari" placeholder="Ketik minimal 3 huruf…" oninput="cariOrang()"></label>' +
+    '<label class="f" id="po-nama-w" style="display:none">Nama lengkap *<input class="i" id="po-nama"></label></div>' +
+    '<div id="po-hasil"></div><div id="po-manual" style="display:none;margin-top:8px"><button class="btn primer kecil" onclick="pakaiOrangManual()">' + (lama ? 'Ganti' : 'Tambahkan') + '</button> <span class="muted" style="font-size:12px">Data lain (NIM, fakultas, email) bisa dilengkapi di tabel.</span></div></div>';
+  $('tim-panel').scrollIntoView({ block: 'nearest' });
+}
+function gantiJenisOrang() {
+  var d = $('po-jenis').value === 'dosen';
+  $('po-cari-w').style.display = d ? '' : 'none'; $('po-nama-w').style.display = d ? 'none' : ''; $('po-manual').style.display = d ? 'none' : ''; $('po-hasil').innerHTML = '';
+}
+var _cariT = null;
+function cariOrang() {
+  clearTimeout(_cariT);
+  var q = $('po-cari').value.trim();
+  if (q.length < 3) { $('po-hasil').innerHTML = ''; return; }
+  _cariT = setTimeout(function () {
+    $('po-hasil').innerHTML = '<div class="muted" style="font-size:12.5px;margin-top:6px">Mencari…</div>';
+    run('daftarPeneliti', { q: q }).then(function (L) {
+      if (!ada('po-hasil')) return;
+      var sudah = {}; S.tim.rows.forEach(function (r) { var n = String(r.NIDN_Tautan || '').replace(/^X/, ''); if (n) sudah[n] = 1; });
+      var kn = (document.querySelector('#fpen [data-k="NIDN_Ketua"]') || {}).value; if (kn) sudah[kn] = 1;
+      $('po-hasil').innerHTML = L.length ? '<div class="po-list">' + L.slice(0, 12).map(function (m) {
+        var x = sudah[String(m.NIDN)];
+        return '<button class="po-item" ' + (x ? 'disabled' : 'onclick="pakaiDosen(\'' + h(m.NIDN) + '\')"') + '><b>' + h(m.Nama_Gelar || m.Nama) + '</b><span class="muted"> · NIDN ' + h(m.NIDN) + ' · ' + h(m.Fakultas || '') + (x ? ' · sudah di tim' : '') + '</span></button>';
+      }).join('') + (L.length > 12 ? '<div class="muted" style="font-size:12px;padding:4px 8px">' + (L.length - 12) + ' lainnya, ketik lebih lengkap</div>' : '') + '</div>' : '<div class="muted" style="font-size:12.5px;margin-top:6px">Tidak ditemukan di Data Peneliti. Pilih "Pihak luar / lainnya" untuk mengisi manual.</div>';
+    }).catch(gagal);
+  }, 350);
+}
+function masukkanOrang(r) {
+  var P = S.pilih;
+  if (P.mode === 'ganti') {
+    var al = alasanDari('tg');
+    if (!al) { toast('Pilih alasan penggantian.'); return; }
+    var lama = S.tim.rows[P.i];
+    r.ganti = { id: lama.ID, alasan: al, tgl: ($('tg-tgl') || {}).value || '' }; r._lama = lama;
+    S.tim.rows[P.i] = r;
+  } else S.tim.rows.push(r);
+  $('tim-panel').innerHTML = ''; gambarTim();
+}
+function pakaiDosen(nidn) {
+  run('detailPeneliti', nidn).then(function (d) {
+    var m = d.m;
+    masukkanOrang({ NIDN_Tautan: String(m.NIDN), Nama: m.Nama_Gelar || m.Nama, NIP_NIM: m.NIP || '', Jenis_Kelamin: m.Jenis_Kelamin || '', Fakultas: m.Fakultas || '', Program_Studi: m.Program_Studi || '', Universitas: 'UIN Ar-Raniry', Email: m.Email || '', No_HP: m.No_HP || '', Keterangan: '' });
+  }).catch(gagal);
+}
+function pakaiOrangManual() {
+  var nm = $('po-nama').value.trim();
+  if (!nm) { toast('Isi nama lengkap.'); return; }
+  var mhs = $('po-jenis').value === 'mhs';
+  masukkanOrang({ Nama: nm, NIP_NIM: '', Jenis_Kelamin: '', Fakultas: '', Program_Studi: '', Universitas: mhs ? 'UIN Ar-Raniry' : '', Email: '', No_HP: '', Keterangan: mhs ? 'Mahasiswa' : '' });
+}
+function riwayatTimHtml(L) {
+  if (!L.length) return '';
+  return '<div class="tim-riw"><b>Riwayat penggantian</b>' + L.map(function (r) {
+    return '<div>' + h(r.Peran) + ': <s>' + h(r.Nama) + '</s> → ' + h(r.Pengganti || '-') + ' <span class="muted">· ' + h(r.Alasan) + (r.Tgl_Berlaku ? ' · sejak ' + h(r.Tgl_Berlaku) : '') + ' · dicatat ' + h(String(r.Dicatat || '').substring(0, 10)) + '</span></div>';
+  }).join('') + '</div>';
+}
+var PETA_KETUA = { Nama_Gelar: 'Nama_Ketua', NIP: 'NIP_Ketua', NIPN: 'NIPN_Ketua', Jabatan_Fungsional: 'Jabatan_Fungsional', Golongan: 'Golongan', Fakultas: 'Fakultas', Program_Studi: 'Program_Studi', Nama_Bank: 'Nama_Bank', No_Rekening: 'No_Rekening', Rek_Atas_Nama: 'Rek_Atas_Nama', NPWP: 'NPWP' };
+function nidnKetuaBerubah() {
+  var v = this.value.trim(), box = $('ketua-ganti');
+  if (!S.ketuaLama || !S.ketuaLama.nidn || v === S.ketuaLama.nidn) { box.style.display = 'none'; box.innerHTML = ''; return; }
+  box.style.display = '';
+  box.innerHTML = '<b>NIDN ketua berubah</b> <span class="muted" style="font-size:12.5px">(sebelumnya ' + h(S.ketuaLama.nama) + ' · ' + h(S.ketuaLama.nidn) + ')</span><div id="kg-info" class="muted" style="font-size:12.5px;margin:4px 0 8px">Mencari data di Data Peneliti…</div>' +
+    '<label class="kg-op"><input type="radio" name="kg-mode" value="ganti" onchange="$(\'kg-f\').style.display=\'\'"> <b>Penggantian ketua</b> (meninggal dunia, mengundurkan diri, dll.): ketua lama dicatat di riwayat</label>' +
+    '<label class="kg-op"><input type="radio" name="kg-mode" value="koreksi" onchange="$(\'kg-f\').style.display=\'none\'"> <b>Koreksi salah ketik</b>: orangnya sama, tidak dicatat sebagai penggantian</label>' +
+    '<div id="kg-f" class="form-grid" style="display:none;margin-top:6px">' + pilihAlasanHtml('kg') + '</div>';
+  run('detailPeneliti', v).then(function (d) {
+    var m = d.m, isi = [];
+    Object.keys(PETA_KETUA).forEach(function (k) { var el = document.querySelector('#fpen [data-k="' + PETA_KETUA[k] + '"]'); if (el && m[k]) { el.value = m[k]; isi.push(PETA_KETUA[k]); } });
+    if (ada('kg-info')) $('kg-info').innerHTML = '✓ Data ketua baru diisi otomatis dari Data Peneliti: <b>' + h(m.Nama_Gelar || m.Nama) + '</b>. Periksa sebelum menyimpan.';
+  }).catch(function () { if (ada('kg-info')) $('kg-info').innerHTML = '<span style="color:var(--err)">NIDN ' + h(v) + ' belum ada di Data Peneliti. Tambahkan dulu di menu Data Peneliti, atau isi data ketua secara manual.</span>'; });
 }
 /* v1.15: Kontrak → Pelaksanaan (manual; hanya penelitian tahun berjalan yang masih tahap Kontrak) */
 function formPelaksanaan() {
@@ -634,7 +780,7 @@ function detailPen(id) {
       '<div><span>Dana</span>Rp ' + h(p.Jumlah_Biaya_Teks) + '</div><div><span>Jabatan / Gol.</span>' + h(p.Jabatan_Fungsional) + ' (' + h(p.Golongan) + ')</div>' +
       (admin ? '<div><span>Rekening</span>' + h(p.Nama_Bank) + ' ' + h(p.No_Rekening) + ' a.n. ' + h(p.Rek_Atas_Nama) + '</div><div><span>NPWP</span>' + h(p.NPWP) + '</div>' : '') + '</div>' +
       (p.Tim_Teks ? '<div><b>Tim:</b> ' + h(p.Tim_Teks) + '</div>' : '') +
-      (d.anggota.length ? '<div><b>Anggota tim</b><table class="t"><tbody>' + d.anggota.map(function (a) { return '<tr><td>' + h(a.Urutan) + '</td><td>' + h(a.Nama) + '</td><td>' + h(a.Fakultas || a.Universitas) + '</td><td>' + h(a.Email) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '') +
+      (d.anggota.length ? '<div><b>Anggota tim</b><table class="t"><tbody>' + d.anggota.slice().sort(function (a, b) { return (Number(a.Urutan) || 99) - (Number(b.Urutan) || 99); }).map(function (a) { return '<tr><td>' + h(a.Urutan) + '</td><td>' + h(a.Nama) + '</td><td>' + h(a.Fakultas || a.Universitas) + '</td><td>' + h(a.Email) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '') + (admin ? riwayatTimHtml(d.riwayatTim || []) : '') +
       '<div class="card" style="padding:14px"><b>Dokumen kontrak</b><div class="kv" style="margin-top:8px"><div><span>No. Kontrak</span>' + h(dk.No_Kontrak || '-') + ' ' + h(dk.Tgl_Kontrak || '') + '</div><div><span>No. BAPP</span>' + h(dk.No_BAPP || '-') + '</div><div><span>No. BAP</span>' + h(dk.No_BAP || '-') + (dk.No_BAP_Tahap2 ? ' / ' + h(dk.No_BAP_Tahap2) : '') + '</div><div><span>No. BAST</span>' + h(dk.No_BAST || '-') + '</div></div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' + (d.pdf.kontrak ? '<a class="btn kecil" target="_blank" href="' + d.pdf.kontrak + '">Lihat PDF Kontrak</a>' : '') + (d.pdf.bast ? '<a class="btn kecil" target="_blank" href="' + d.pdf.bast + '">Lihat PDF BAST</a>' : '') + (d.pdf.lembar ? '<a class="btn kecil" target="_blank" href="' + d.pdf.lembar + '">Lembar Penyerahan Output</a>' : '') +
       (admin ? '<button class="btn kecil" onclick="formDokumen(\'' + p.ID + '\')">Ubah nomor & tanggal</button><button class="btn kecil aksen" onclick="pdfDok(\'' + p.ID + '\',\'kontrak\')">Buat PDF Kontrak</button><button class="btn kecil aksen" onclick="pdfDok(\'' + p.ID + '\',\'bast\')">Buat PDF BAST</button>' : '') + '</div></div>' +
