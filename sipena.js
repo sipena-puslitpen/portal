@@ -1,4 +1,4 @@
-/* SIPENA v1.28.1 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.28.2 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -2318,7 +2318,7 @@ VIEWS.priwayat = function () {
   loading();
   dataPeneliti(true).then(function (d) {
     setMain('<div class="stack"><div class="card"><h2 class="sec">Dokumen saya</h2><p class="muted" style="margin:0 0 6px;font-size:13px">Kontrak, BAST, Surat Izin/Tugas, Lembar Penyerahan Output, dan Surat Pernyataan Penyelesaian Outcome untuk penelitian Anda sebagai ketua maupun anggota. File langsung tersimpan di perangkat Anda.</p>' + (d.dokumen.length ? d.dokumen.map(function (x) {
-      return '<div class="dok-baris"><span><b>' + h(x.nama) + '</b><br><span class="muted" style="font-size:12.5px">' + h(x.peran) + ' · ' + h(String(x.judul || '').substring(0, 90)) + (x.ket ? '<br>' + h(x.ket) : '') + '</span></span>' +
+      return '<div class="dok-baris"><span><b>' + h(x.nama) + '</b><br><span class="muted" style="font-size:12.5px">' + h(x.peran) + ' · ' + h(String(x.judul || '').substring(0, 90)) + (x.ket || x.tebal ? '<br>' + h(x.ket || '') + (x.tebal ? (x.ket ? ' ' : '') + '<b style="color:var(--teks)">' + h(x.tebal) + '</b>' : '') : '') + '</span></span>' +   // v1.28.2
         '<button class="btn kecil" onclick="unduhDok(this,\'' + x.jenis + '\',\'' + h(x.id) + '\')">⬇ Unduh</button></div>'; }).join('') : '<p class="muted">Belum ada dokumen terbit.</p>') + '</div>' +
       kartuSkRektor(d.sk || []) + kartuRiwayatPg(d.riwayatPg || []) + '</div>');
   }).catch(gagal);
