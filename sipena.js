@@ -1,4 +1,4 @@
-/* SIPENA v1.29 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.29.1 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -779,6 +779,9 @@ function detailPen(id) {
       '<div class="kv"><div><span>Ketua</span>' + h(p.Nama_Ketua) + '</div><div><span>NIDN</span>' + h(p.NIDN_Ketua) + '</div><div><span>Fakultas / Prodi</span>' + h(p.Fakultas) + ' / ' + h(p.Program_Studi) + '</div>' +
       '<div><span>Dana</span>Rp ' + h(p.Jumlah_Biaya_Teks) + '</div><div><span>Jabatan / Gol.</span>' + h(p.Jabatan_Fungsional) + ' (' + h(p.Golongan) + ')</div>' +
       (admin ? '<div><span>Rekening</span>' + h(p.Nama_Bank) + ' ' + h(p.No_Rekening) + ' a.n. ' + h(p.Rek_Atas_Nama) + '</div><div><span>NPWP</span>' + h(p.NPWP) + '</div>' : '') + '</div>' +
+      (admin && (d.bedaKetua || []).length ? '<div class="beda-k"><b>⚠ Data ketua berbeda dengan Data Peneliti</b> <span class="muted" style="font-size:12.5px">(diperbarui di profil peneliti)</span>' +
+        d.bedaKetua.map(function (b) { return '<div>' + h(b.label) + ': <s>' + h(b.lama || '(kosong)') + '</s> → <b>' + h(b.baru) + '</b></div>'; }).join('') +
+        '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px"><button class="btn primer kecil" onclick="samakanKetua(this,\'' + p.ID + '\')">Samakan dengan Data Peneliti</button><span class="muted" style="font-size:12px">Lalu buat ulang PDF Kontrak/BAST bila perlu. Tidak ada yang berubah sebelum tombol ini diklik.</span></div></div>' : '') +   // v1.29.1
       (p.Tim_Teks ? '<div><b>Tim:</b> ' + h(p.Tim_Teks) + '</div>' : '') +
       (d.anggota.length ? '<div><b>Anggota tim</b><table class="t"><tbody>' + d.anggota.slice().sort(function (a, b) { return (Number(a.Urutan) || 99) - (Number(b.Urutan) || 99); }).map(function (a) { return '<tr><td>' + h(a.Urutan) + '</td><td>' + h(a.Nama) + '</td><td>' + h(a.Fakultas || a.Universitas) + '</td><td>' + h(a.Email) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '') + (admin ? riwayatTimHtml(d.riwayatTim || []) : '') +
       '<div class="card" style="padding:14px"><b>Dokumen kontrak</b><div class="kv" style="margin-top:8px"><div><span>No. Kontrak</span>' + h(dk.No_Kontrak || '-') + ' ' + h(dk.Tgl_Kontrak || '') + '</div><div><span>No. BAPP</span>' + h(dk.No_BAPP || '-') + '</div><div><span>No. BAP</span>' + h(dk.No_BAP || '-') + (dk.No_BAP_Tahap2 ? ' / ' + h(dk.No_BAP_Tahap2) : '') + '</div><div><span>No. BAST</span>' + h(dk.No_BAST || '-') + '</div></div>' +
@@ -790,6 +793,13 @@ function detailPen(id) {
       (admin ? '<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primer" onclick="formPenelitian(S.detail.p)">Ubah data penelitian</button>' +
         (p.Tahap === 'Kontrak' ? '<button class="btn aksen" onclick="if(confirm(\'Ubah tahap penelitian ini ke Pelaksanaan? Pastikan kontrak bertanda tangan sudah diserahkan.\'))simpanPelaksanaan([S.detail.p.ID])">Ubah ke Pelaksanaan</button>' : '') + '</div>' : '');
   }).catch(gagal);
+}
+function samakanKetua(btn, id) {   // v1.29.1
+  btn.disabled = true;
+  run('samakanDataKetua', id).then(function (r) {
+    toast(r.diubah.length ? 'Data ketua disamakan: ' + r.diubah.join(', ') + '. Buat ulang PDF Kontrak/BAST bila perlu.' : 'Data sudah sama.');
+    detailPen(id);
+  }).catch(function (e) { btn.disabled = false; gagal(e); });
 }
 function pdfDok(id, jenis) {
   toast('Membuat PDF ' + jenis + '… (sekitar 10 detik)');
