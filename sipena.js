@@ -1,4 +1,4 @@
-/* SIPENA v1.28.2 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.28.3 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -2318,7 +2318,7 @@ VIEWS.priwayat = function () {
   loading();
   dataPeneliti(true).then(function (d) {
     setMain('<div class="stack"><div class="card"><h2 class="sec">Dokumen saya</h2><p class="muted" style="margin:0 0 6px;font-size:13px">Kontrak, BAST, Surat Izin/Tugas, Lembar Penyerahan Output, dan Surat Pernyataan Penyelesaian Outcome untuk penelitian Anda sebagai ketua maupun anggota. File langsung tersimpan di perangkat Anda.</p>' + (d.dokumen.length ? d.dokumen.map(function (x) {
-      return '<div class="dok-baris"><span><b>' + h(x.nama) + '</b><br><span class="muted" style="font-size:12.5px">' + h(x.peran) + ' · ' + h(String(x.judul || '').substring(0, 90)) + (x.ket || x.tebal ? '<br>' + h(x.ket || '') + (x.tebal ? (x.ket ? ' ' : '') + '<b style="color:var(--teks)">' + h(x.tebal) + '</b>' : '') : '') + '</span></span>' +   // v1.28.2
+      return '<div class="dok-baris"><span><b>' + h(x.nama) + '</b><br><span class="muted" style="font-size:12.5px">' + h(x.peran) + ' · ' + h(x.judul || '') + (x.ket || x.tebal ? '<br>' + h(x.ket || '') + (x.tebal ? (x.ket ? ' ' : '') + '<b style="color:var(--teks)">' + h(x.tebal) + '</b>' : '') : '') + '</span></span>' +   // v1.28.2
         '<button class="btn kecil" onclick="unduhDok(this,\'' + x.jenis + '\',\'' + h(x.id) + '\')">⬇ Unduh</button></div>'; }).join('') : '<p class="muted">Belum ada dokumen terbit.</p>') + '</div>' +
       kartuSkRektor(d.sk || []) + kartuRiwayatPg(d.riwayatPg || []) + '</div>');
   }).catch(gagal);
@@ -2334,7 +2334,7 @@ function kartuSkRektor(sk) {
 function kartuRiwayatPg(rows) {
   if (!rows.length) return '<div class="card"><h2 class="sec">Riwayat pengajuan</h2><p class="muted">Belum ada pengajuan.</p></div>';
   return '<div class="card"><h2 class="sec">Riwayat pengajuan</h2><div class="tbl-wrap" style="max-height:none"><table class="t rpg" style="min-width:640px"><thead><tr><th>Jenis</th><th>Terakhir diperbarui</th><th>Status akhir</th><th>Dokumen</th></tr></thead><tbody>' + rows.map(function (g, i) {
-    var sub = '<div class="muted" style="font-size:12.5px">' + h([g.reg, String(g.judul || '').substring(0, 80)].filter(String).join(' · ')) + '</div>';
+    var sub = '<div class="muted" style="font-size:12.5px">' + h([g.reg, g.judul || ''].filter(String).join(' · ')) + '</div>';
     if (g.tipe !== 'grup') {
       return '<tr><td><b>' + h(g.Jenis) + (g.tahun && !/Konfirmasi|Ringkasan|Abstrak/.test(g.Jenis) ? ' ' + h(g.tahun) : '') + '</b>' + sub + (g.Alasan && g.Status === 'Ditolak' ? '<div class="rpg-al">Alasan: ' + h(g.Alasan) + '</div>' : '') + '</td><td style="white-space:nowrap">' + h(g.waktu) + '</td><td>' + st(g.Status) + '</td><td>' +
         (g.suratId ? '<button class="btn kecil" onclick="unduhDok(this,\'surat\',\'' + h(g.suratId) + '\')">⬇ Unduh</button>' : g.Status === 'Ditolak' && FORM_ULANG[g.jenisKey] ? '<button class="btn kecil" onclick="bukaFormUlang(\'' + g.jenisKey + '\',\'' + h(g.reg) + '\')">Ajukan ulang →</button>' : '<span class="muted">–</span>') + '</td></tr>';

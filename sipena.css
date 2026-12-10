@@ -1,4 +1,4 @@
-/* SIPENA v1.28.2 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.28.3 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
 :root{--hijau:#14532D;--hijau2:#0B3B1F;--emas:#F4C27A;--aksen:#B45309;--latar:#F4F6F2;--kartu:#FFFFFF;--garis:#E1E6DF;--garis2:#CBD5CE;
     --teks:#1A2E22;--teks2:#52615A;--teks3:#6A776F;--ok-bg:#DCFCE7;--ok:#166534;--warn-bg:#FEF3C7;--warn:#92400E;--err-bg:#FEE2E2;--err:#991B1B;--info-bg:#DBEAFE;--info:#1E40AF}
   *{box-sizing:border-box}
@@ -403,8 +403,9 @@ code.kode-spo{font-family:"Courier New",monospace;font-weight:800;font-size:13.5
   .rg-hit{font-size:12.5px;font-weight:700;margin-top:6px}
   .rg-hit.ok{color:#15803D}.rg-hit.no{color:#B3261E}
   /* v1.28 */
-  .dok-baris{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #EEF1EC}
-  .dok-baris>span{min-width:0;overflow-wrap:anywhere}.dok-baris .btn{flex-shrink:0}
+  .dok-baris{display:flex;justify-content:space-between;gap:32px;align-items:center;padding:10px 0;border-bottom:1px solid #EEF1EC}
+  .dok-baris>span{flex:1 1 auto;min-width:0;max-width:calc(100% - 190px);overflow-wrap:break-word;line-height:1.5}.dok-baris .btn{flex-shrink:0;white-space:nowrap}   /* v1.28.3: teks rata kanan sejajar, tidak menyentuh tombol */
+  @media (max-width:600px){.dok-baris{flex-direction:column;align-items:flex-start;gap:8px}.dok-baris>span{max-width:100%}}
   .rpg td{vertical-align:top}.rpg-al{color:var(--err);font-size:12.5px;margin-top:4px}
   .rpg-buka{display:inline-block;margin-top:5px;font-size:12.5px;font-weight:700;color:var(--hijau);text-decoration:none}
   .rpg-rantai{background:#F7F9F6;border-radius:10px;padding:8px 10px;margin-top:6px;font-size:12.5px;line-height:1.75}
