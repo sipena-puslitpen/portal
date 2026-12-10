@@ -1,4 +1,4 @@
-/* SIPENA v1.30.1 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.31 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -2525,7 +2525,7 @@ VIEWS.pformat = function () {
   run('formatLaporanSaya').then(function (fm) {
     setMain('<div class="card"><h2 class="sec">Unduh Format Laporan</h2><p class="muted" style="margin:0 0 6px;font-size:13px">Format laporan resmi Puslitpen, sama dengan Format Laporan di menu Download Portal Publik. Surat dan dokumen lain ada di menu Dokumen Saya.</p>' +
       (fm.length ? fm.map(function (x) {
-        return '<div class="dok-baris"><span><b>' + h(x.j) + '</b>' + (x.x ? ' <span class="st abu">' + h(x.x) + '</span>' : '') + (x.k ? '<br><span class="muted" style="font-size:12.5px">' + h(x.k) + '</span>' : '') + '</span><a class="btn primer kecil" target="_blank" rel="noopener" href="' + h(x.u) + '">⬇ Unduh</a></div>';
+        return '<div class="dok-baris"><span>' + (x.z ? '🗂 ' : '') + '<b>' + h(x.j) + '</b>' + (x.x ? ' <span class="st abu">' + h(x.x) + '</span>' : '') + (x.k ? '<br><span class="muted" style="font-size:12.5px">' + h(x.k) + '</span>' : '') + '</span><a class="btn primer kecil" target="_blank" rel="noopener" href="' + h(x.u) + '">' + (x.f ? '📂 Buka folder' : '⬇ Unduh') + '</a></div>';
       }).join('') : '<p class="muted">Belum ada format laporan yang disediakan.</p>') + '</div>');
   }).catch(gagal);
 };
@@ -2991,7 +2991,7 @@ function tabUnduhan() {
     var sk = S.f.unTab === 'SK', L = rows.filter(function (r) { return r.Jenis === S.f.unTab; });
     var nSk = rows.filter(function (r) { return r.Jenis === 'SK'; }).length, nFm = rows.length - nSk;
     $('setv').innerHTML = '<div class="stack"><div class="kc-info" style="background:#F6FAF6;border-color:#D6E6DC;color:var(--teks)"><div style="font-size:20px">⬇</div><div>Isi daftar yang tampil di menu <b>Download</b> portal publik. ' +
-      '<b>Unduh Kontrak</b> terisi otomatis dari Kontrak bertanda tangan, jadi tidak diatur di sini. Untuk SK Rektor dan Format Laporan, tempel <b>tautan file Google Drive</b> (SK Rektor juga bisa diunggah langsung sebagai PDF). ' +
+      '<b>Unduh Kontrak</b> terisi otomatis dari Kontrak bertanda tangan, jadi tidak diatur di sini. Untuk SK Rektor dan Format Laporan, tempel <b>tautan file Google Drive</b> (SK Rektor juga bisa diunggah langsung sebagai PDF). Format Laporan juga boleh berupa <b>tautan folder</b>: isinya dikemas menjadi satu file .zip. ' +
       'Saat diklik di portal, file <b>langsung terunduh</b> (Google Docs/Sheets otomatis menjadi Word/Excel). SIPENA mengatur akses file menjadi "Siapa saja yang memiliki link".</div></div>' +
       '<div class="tabs" style="margin:0"><button class="tab' + (sk ? ' aktif' : '') + '" onclick="S.f.unTab=\'SK\';tabUnduhan()">SK Rektor (' + nSk + ')</button><button class="tab' + (!sk ? ' aktif' : '') + '" onclick="S.f.unTab=\'FORMAT\';tabUnduhan()">Format Laporan (' + nFm + ')</button></div>' +
       '<div class="bar" style="margin:0"><button class="btn primer" onclick="formUnduhan(-1)">+ Tambah ' + (sk ? 'SK Rektor' : 'Format Laporan') + '</button></div>' +
@@ -2999,7 +2999,9 @@ function tabUnduhan() {
         L.map(function (r, i) {
           var idx = rows.indexOf(r);
           return '<tr>' + (sk ? '<td><b>' + h(r.Tahun) + '</b></td><td>' + h(r.Judul) + '</td>' : '<td>' + (i + 1) + '.</td><td><b>' + h(r.Judul) + '</b></td><td class="muted">' + h(r.Keterangan) + '</td>') +
-            '<td>' + (r.url ? '<button class="btn kecil" onclick="unduhUrl(\'' + r.url + '\')">⬇ Uji unduh</button>' : '<span class="muted">–</span>') + '</td>' +
+            '<td>' + (r.Jenis_File === 'folder' ? '<div style="font-size:12.5px;margin-bottom:4px">🗂 <b>Folder</b> · ' + (r.zip.galat ? '<span style="color:var(--err)">' + h(r.zip.galat) + '</span>' : 'ZIP ' + (r.zip.n || 0) + ' file' + (r.zip.ukuran ? ' · ' + ukuranMb(r.zip.ukuran) : '') + (r.zip.waktu ? '<br><span class="muted">dikemas ' + h(String(r.zip.waktu).substring(0, 16)) + '</span>' : '')) + '</div>' : '') +
+              (r.url ? '<button class="btn kecil" onclick="unduhUrl(\'' + r.url + '\')">⬇ Uji unduh</button>' : '<span class="muted">–</span>') +
+              (r.Jenis_File === 'folder' ? ' <button class="btn kecil" onclick="perbaruiZip(this,\'' + h(r.ID) + '\')">↻ Perbarui zip sekarang</button>' : '') + '</td>' +   // v1.31
             '<td><button class="up-tg' + (r.Tampil !== 'TIDAK' ? ' on' : '') + '" onclick="tampilUnduhan(' + idx + ')"><i></i>' + (r.Tampil !== 'TIDAK' ? 'Ya' : 'Tidak') + '</button></td>' +
             '<td style="white-space:nowrap">' + (!sk ? '<button class="btn kecil" title="Naik" onclick="geserUnduhan(' + idx + ',-1)"' + (i === 0 ? ' disabled' : '') + '>↑</button> <button class="btn kecil" title="Turun" onclick="geserUnduhan(' + idx + ',1)"' + (i === L.length - 1 ? ' disabled' : '') + '>↓</button> ' : '') +
             '<button class="btn kecil" onclick="formUnduhan(' + idx + ')">Ubah</button> <button class="btn kecil bahaya" onclick="hapusUnduhan(' + idx + ')">Hapus</button></td></tr>';
@@ -3014,8 +3016,8 @@ function formUnduhan(idx) {
     (sk ? '<label class="f">Tahun<input class="i" id="un-th" type="number" min="2000" max="2100" value="' + h(r.Tahun) + '"></label>' : '') +
     '<label class="f">' + (sk ? 'Judul SK' : 'Nama format') + '<input class="i" id="un-j" value="' + h(r.Judul) + '" placeholder="' + (sk ? 'SK Rektor UIN Ar-Raniry Nomor … Tahun … tentang …' : 'mis. Format Laporan Akhir Penelitian') + '"></label>' +
     '<label class="f">Keterangan singkat (opsional)<input class="i" id="un-k" value="' + h(r.Keterangan) + '" placeholder="' + (sk ? 'mis. Penelitian dan Pengabdian' : 'mis. Word · untuk Seminar Hasil') + '"></label>' +
-    '<label class="f">Tautan file Google Drive<input class="i" id="un-l" value="' + h(r.Link) + '" placeholder="https://drive.google.com/file/d/…  atau  https://docs.google.com/document/d/…"></label>' +
-    '<div class="muted" style="font-size:12.5px">Buka file di Google Drive → Bagikan → Salin link. Jangan tempel tautan folder.' + (sk ? ' Atau <button class="tautan-kecil" onclick="pilihBerkasUnduhan()">unggah PDF SK dari komputer</button> <span id="un-f"></span>' : '') + '</div>' +
+    '<label class="f">Tautan ' + (sk ? 'file' : 'file atau folder') + ' Google Drive<input class="i" id="un-l" value="' + h(r.Link) + '" placeholder="https://drive.google.com/file/d/…' + (sk ? '  atau  https://docs.google.com/document/d/…' : '  atau  https://drive.google.com/drive/folders/…') + '"></label>' +
+    '<div class="muted" style="font-size:12.5px">Buka file' + (sk ? '' : ' atau folder') + ' di Google Drive → Bagikan → Salin link.' + (sk ? ' Jangan tempel tautan folder.' : ' <b>Folder</b> (mis. berisi beberapa file Laporan Antara) dikemas SIPENA menjadi satu file <b>.zip</b> yang langsung terunduh; isinya diperiksa sekali sehari, atau klik "Perbarui zip sekarang".') + (sk ? ' Atau <button class="tautan-kecil" onclick="pilihBerkasUnduhan()">unggah PDF SK dari komputer</button> <span id="un-f"></span>' : '') + '</div>' +
     '<div class="bar" style="justify-content:flex-end;margin:6px 0 0"><button class="btn" onclick="tutupModal()">Batal</button><button class="btn primer" id="un-simpan" onclick="simpanUnduhan(' + idx + ')">Simpan</button></div></div>');
 }
 function pilihBerkasUnduhan() {
@@ -3034,8 +3036,12 @@ function simpanUnduhan(idx) {
   var o = { ID: r.ID || '', Jenis: S.f.unTab, Tahun: ada('un-th') ? $('un-th').value.trim() : '', Judul: $('un-j').value.trim(), Keterangan: $('un-k').value.trim(), Link: $('un-l').value.trim(), Tampil: r.Tampil || 'YA' };
   var b = $('un-simpan'); b.disabled = true; b.textContent = 'Menyimpan…';
   run('simpanUnduhanPortal', o, S.unBerkas).then(function (x) {
-    tutupModal(); toast(x.peringatan || 'Tersimpan. Tampil di portal: Download → ' + (S.f.unTab === 'SK' ? 'Unduh SK Rektor' : 'Unduh Format Laporan') + '.', !!x.peringatan); tabUnduhan();
+    tutupModal(); toast(x.peringatan || ((x.zip ? 'Folder dikemas menjadi zip (' + x.zip + ' file). ' : '') + 'Tersimpan. Tampil di portal: Download → ' + (S.f.unTab === 'SK' ? 'Unduh SK Rektor' : 'Unduh Format Laporan') + '.'), !!x.peringatan); tabUnduhan();
   }).catch(function (e) { b.disabled = false; b.textContent = 'Simpan'; gagal(e); });
+}
+function perbaruiZip(btn, id) {   // v1.31
+  btn.disabled = true; btn.textContent = 'Mengemas…';
+  run('perbaruiZipFormat', id).then(function (L) { var x = L[0] || {}; toast(x.galat ? x.galat : 'Zip diperbarui (' + (x.n || 0) + ' file).', !!x.galat); tabUnduhan(); }).catch(function (e) { btn.disabled = false; btn.textContent = '↻ Perbarui zip sekarang'; gagal(e); });
 }
 function tampilUnduhan(idx) { var r = S.unduhan[idx]; run('aturTampilUnduhan', r.ID, r.Tampil === 'TIDAK').then(tabUnduhan).catch(gagal); }
 function geserUnduhan(idx, d) { run('geserUnduhanPortal', S.unduhan[idx].ID, d).then(tabUnduhan).catch(gagal); }
