@@ -117,7 +117,7 @@ nav .dd.on .ddm{display:block;animation:mun .18s ease}@keyframes mun{from{opacit
   <p class="fket">SIPENA merupakan sistem pendukung administrasi dan arsip penelitian Puslitpen LP2M UIN Ar-Raniry. Pengajuan, penilaian, dan pelaporan utama tetap melalui <a href="https://litapdimas.kemenag.go.id/" target="_blank" rel="noopener">Litapdimas Kemenag RI</a>.</p>
   <div class="fbawah"><span>© <span id="thn">2026</span> Pusat Penelitian dan Penerbitan LP2M UIN Ar-Raniry</span><span id="upd"></span></div>
 </footer>
-<script src="config.js?v=1.30.1"></script>
+<script src="config.js?v=1.31"></script>
 <script>
 var D = null, K = 'penelitian', Y = '', Q = '', SD = '', JP = '', OPEN = {}, HAL = 1, PER = 15;
 var LBL = { penelitian: 'Penelitian', hki: 'HKI', artikel: 'Artikel Jurnal', pb: 'Policy Brief & Artikel Populer' };
@@ -235,7 +235,7 @@ function renderDl() {
   if (K === 'format') {
     var F = D.dl.fm;
     el.innerHTML = '<div class="card"><h2>Unduh Format Laporan</h2><div class="mut">Format dan panduan laporan untuk peneliti. Klik Unduh, file langsung tersimpan.</div></div><div class="daftar">' +
-      (F.length ? F.map(function (x) { return '<div class="li"><div class="ic">📄</div><div class="tx"><b>' + h(x.j) + '</b><span>' + h([x.x, x.k].filter(String).join(' · ')) + '</span></div><a class="ud" href="' + h(x.u) + '" rel="noopener" onclick="ztoast(\'⬇ Mengunduh ' + h(x.j).replace(/'/g, '') + '…\')">⬇ Unduh</a></div>'; }).join('') : '<div class="kosong">Belum ada format laporan.</div>') + '</div>';
+      (F.length ? F.map(function (x) { return '<div class="li"><div class="ic">' + (x.z ? '🗂' : '📄') + '</div><div class="tx"><b>' + h(x.j) + '</b><span>' + h([x.x, x.k].filter(String).join(' · ')) + '</span></div><a class="ud" href="' + h(x.u) + '" rel="noopener"' + (x.f ? ' target="_blank"' : '') + ' onclick="ztoast(\'' + (x.f ? '📂 Membuka folder ' : '⬇ Mengunduh ') + h(x.j).replace(/'/g, '') + '…\')">' + (x.f ? '📂 Buka folder' : '⬇ Unduh') + '</a></div>'; }).join('') : '<div class="kosong">Belum ada format laporan.</div>') + '</div>';
     return;
   }
   // Unduh Kontrak: hanya tahun yang punya Kontrak bertanda tangan
