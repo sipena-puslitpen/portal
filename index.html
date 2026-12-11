@@ -118,7 +118,7 @@ nav .dd.on .ddm{display:block;animation:mun .18s ease}@keyframes mun{from{opacit
   <p class="fket">SIPENA merupakan sistem pendukung administrasi dan arsip penelitian Puslitpen LP2M UIN Ar-Raniry. Pengajuan, penilaian, dan pelaporan utama tetap melalui <a href="https://litapdimas.kemenag.go.id/" target="_blank" rel="noopener">Litapdimas Kemenag RI</a>.</p>
   <div class="fbawah"><span>© <span id="thn">2026</span> Pusat Penelitian dan Penerbitan LP2M UIN Ar-Raniry</span><span id="upd"></span></div>
 </footer>
-<script src="config.js?v=1.34.1"></script>
+<script src="config.js?v=1.34.2"></script>
 <script>
 var D = null, K = 'penelitian', Y = '', Q = '', SD = '', JP = '', OPEN = {}, HAL = 1, PER = 15;
 var LBL = { penelitian: 'Penelitian', hki: 'HKI', artikel: 'Artikel Jurnal', pb: 'Policy Brief & Artikel Populer' };
@@ -184,7 +184,7 @@ function draw() {
       '<span class="tag y">Sumber Dana: ' + d(r.sd) + '</span><span class="tag g">Terverifikasi</span>' + (r.th ? '<span class="tag ' + (r.th === 'Selesai' ? 'g selesai' : 'y') + '">' + h(r.th) + '</span>' : '') + '</div><h2>' + h(r.j) + '</h2>' +
       '<div class="meta2">' + (r.reg ? '<span><b>Nomor Registrasi:</b> ' + h(r.reg) + '</span>' : '') + '<span><b>Ketua:</b> ' + d(r.n) + '</span><span><b>Anggota:</b> ' + ((r.ag || []).length ? h(r.ag.join(', ')) : '-') + '</span>' +
       '<span><b>Fakultas:</b> ' + d(r.f) + ' · <b>Program Studi:</b> ' + d(r.ps) + '</span></div>' + tombolAbs(id, r.a, r.kw) + '</div>';
-    if (K === 'hki') return '<div class="card" style="margin-bottom:14px"><div class="tags"><span class="tag o">' + h(r.jh) + '</span><span class="tag">' + h(r.t) + '</span>' + labelOc(r.oc, r.ot) + '</div><h2>' + h(r.j) + '</h2>' +
+    if (K === 'hki') return '<div class="card" style="margin-bottom:14px"><div class="tags"><span class="tag o">' + h(r.jh) + '</span><span class="tag">' + h(r.t) + '</span>' + labelOc(r.oc, r.ot, r.oj) + '</div><h2>' + h(r.j) + '</h2>' +
       '<div class="meta2"><span><b>Pencipta / Inventor:</b> ' + d(r.pc) + '</span><span><b>Pemegang hak:</b> UIN Ar-Raniry Banda Aceh</span><span><b>Nomor:</b> ' + d(r.no) + (r.tg ? ' · <b>Tanggal:</b> ' + h(r.tg) : '') + '</span></div>' +
       (r.fl.length ? '<div class="aksi">' + r.fl.map(function (u, j) { return '<a class="btnk" target="_blank" rel="noopener" href="' + h(u) + '">Lihat Sertifikat' + (r.fl.length > 1 ? ' ' + (j + 1) : '') + '</a>'; }).join('') + '</div>' : '') +
       (r.d ? tombolAbs(id, r.d, '') : '') + '</div>';
@@ -194,7 +194,7 @@ function draw() {
       (r.lk ? '<div class="aksi"><a class="btnk p" target="_blank" rel="noopener" href="' + h(r.lk) + '">Lihat terbitan ↗</a></div>' : '') + '</div>';   // v1.27: tanpa PDF
     var doi = String(r.doi || '').replace(/^https?:\/\/(dx\.)?doi\.org\//, '');
     var link = doi ? 'https://doi.org/' + doi : (r.lj || '');
-    return '<div class="card" style="margin-bottom:14px"><div class="tags"><span class="tag">' + h(r.t) + '</span>' + (doi ? '<span class="tag v">DOI</span>' : '') + (r.sj ? '<span class="tag b">' + h(r.sj) + '</span>' : '') + labelOc(r.oc, r.ot) + '</div><h2>' + h(r.j) + '</h2>' +
+    return '<div class="card" style="margin-bottom:14px"><div class="tags"><span class="tag">' + h(r.t) + '</span>' + (doi ? '<span class="tag v">DOI</span>' : '') + (r.sj ? '<span class="tag b">' + h(r.sj) + '</span>' : '') + labelOc(r.oc, r.ot, r.oj) + '</div><h2>' + h(r.j) + '</h2>' +
       '<div class="meta2"><span><b>Penulis:</b> ' + d(r.pn) + '</span><span><b>Jurnal:</b> ' + d(r.nj) + '</span><span><b>Status jurnal:</b> ' + d(r.sj) + '</span>' + (doi ? '<span><b>DOI:</b> ' + h(doi) + '</span>' : '') + '</div>' +
       '<div class="aksi">' + (link ? '<a class="btnk p" target="_blank" rel="noopener" href="' + h(link) + '">Buka artikel ↗</a>' : '') +
       (r.ljr && r.ljr !== link ? '<a class="btnk" target="_blank" rel="noopener" href="' + h(r.ljr) + '">Link jurnal ↗</a>' : '') + (r.fl && r.fl.length ? '<a class="btnk" target="_blank" rel="noopener" href="' + h(r.fl[0]) + '">Full PDF</a>' : '') +
@@ -283,10 +283,10 @@ function unduhSemuaKontrak(btn) {
     .catch(function (e) { btn.disabled = false; btn.innerHTML = l; ztoast('Gagal menyiapkan ZIP: ' + (e.message || e)); });
 }
 /* v1.25: label Outcome → menuju penelitian asalnya */
-function labelOc(id, th) {   // v1.34.1: dengan tahun penelitian asal; tidak bisa diklik bila penelitian asal belum tampil di portal
-  var t = '★ Outcome' + (th ? ' Penelitian ' + h(th) : '');
-  if (id) return '<a class="tag oc" href="#penelitian" title="Lihat penelitian asal Outcome ini" onclick="keOutcome(\'' + h(id) + '\');return false">' + t + '</a>';
-  return th ? '<span class="tag oc mati" title="Penelitian asal belum ditampilkan di portal">' + t + '</span>' : '';
+function labelOc(id, th, jn) {   // v1.34.1: dengan tahun; v1.34.2: Penelitian / Pengabdian / Publikasi Ilmiah
+  var t = '★ Outcome' + (th || jn ? ' ' + h(jn || 'Penelitian') + (th ? ' ' + h(th) : '') : '');
+  if (id) return '<a class="tag oc" href="#penelitian" title="Lihat kegiatan asal Outcome ini" onclick="keOutcome(\'' + h(id) + '\');return false">' + t + '</a>';
+  return th ? '<span class="tag oc mati" title="Kegiatan asal belum ditampilkan di portal">' + t + '</span>' : '';
 }
 function keOutcome(id) {
   K = 'penelitian'; Y = ''; Q = ''; SD = ''; JP = ''; DDON = false;

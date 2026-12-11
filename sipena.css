@@ -1,4 +1,4 @@
-/* SIPENA v1.34.1 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.34.2 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
 :root{--hijau:#14532D;--hijau2:#0B3B1F;--emas:#F4C27A;--aksen:#B45309;--latar:#F4F6F2;--kartu:#FFFFFF;--garis:#E1E6DF;--garis2:#CBD5CE;
     --teks:#1A2E22;--teks2:#52615A;--teks3:#6A776F;--ok-bg:#DCFCE7;--ok:#166534;--warn-bg:#FEF3C7;--warn:#92400E;--err-bg:#FEE2E2;--err:#991B1B;--info-bg:#DBEAFE;--info:#1E40AF}
   *{box-sizing:border-box}
@@ -443,3 +443,5 @@ code.kode-spo{font-family:"Courier New",monospace;font-weight:800;font-size:13.5
 .jm-mundur b{display:block;font-size:22px;line-height:1.2;font-variant-numeric:tabular-nums;color:#92400E}
 .jm-mundur span{font-size:11px;color:var(--muted,#52615A);font-weight:700;letter-spacing:.04em}
 .jm-mundur.merah div{border-color:#F2B8B5}.jm-mundur.merah b{color:#B3261E}
+.serah-judul{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:12px 0 6px;font-size:14px}
+.serah-judul .muted{font-size:12px}

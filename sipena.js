@@ -1,4 +1,4 @@
-/* SIPENA v1.34.1 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.34.2 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -441,24 +441,30 @@ function muatRekapSerah() {
   runSegar('rekapPenyerahan', [t], function (r) {
     if (!ada('rk-serah')) return;
     S.rkSerah = r;
-    var g = r.grup, kirim = { belumOutput: 1, perbaikan: 1, ocBelum: 1 }, warna = { perbaikan: 'var(--merah,#B91C1C)', outLengkap: 'var(--hijau)', ocLengkap: 'var(--hijau)' };
-    $('rk-serah').innerHTML = '<div class="card"><div class="bar" style="justify-content:space-between;margin:0 0 10px"><h2 class="sec" style="margin:0">Penyerahan Output dan Outcome (DIPA UIN Ar-Raniry)</h2>' +
-      '<select class="i" style="max-width:120px" onchange="S.f.thSerah=this.value;muatRekapSerah()">' + opsi(S.init.tahunList, t) + '</select></div><div class="grid serah-grid">' +
-      Object.keys(g).map(function (k) {
+    var g = r.grup, kirim = { belumOutput: 1, perbaikan: 1, ocBelum: 1, ocPerbaikan: 1 }, warna = { perbaikan: 'var(--merah,#B91C1C)', ocPerbaikan: 'var(--merah,#B91C1C)', outLengkap: 'var(--hijau)', ocLengkap: 'var(--hijau)' };
+    // v1.34.2: dua baris (Output, Outcome); setiap penelitian masuk tepat satu kartu per baris
+    var baris = function (judul, keys) {
+      return '<div class="serah-judul"><b>' + judul + '</b><span class="muted">' + r.total + ' penelitian</span></div><div class="grid serah-grid">' + keys.filter(function (k) { return g[k]; }).map(function (k) {
         return '<div class="card stat serah"><div class="lbl">' + h(g[k].label) + '</div><a href="#" class="val" style="color:' + (warna[k] || 'inherit') + '" onclick="event.preventDefault();daftarSerah(\'' + k + '\')">' + g[k].n + '</a>' +
           (kirim[k] && g[k].n ? '<button class="btn kecil" onclick="pengingat(\'' + k + '\')">Kirim pengingat</button>' : '') + '</div>';
-      }).join('') + '</div><div id="rk-serah-msg"></div><div class="muted" style="font-size:12.5px;margin-top:8px">Pengingat hanya dikirim saat tombol diklik. Klik angka untuk melihat daftar penelitiannya.</div></div>';
+      }).join('') + '</div>';
+    };
+    $('rk-serah').innerHTML = '<div class="card"><div class="bar" style="justify-content:space-between;margin:0 0 10px"><div><h2 class="sec" style="margin:0">Penyerahan Output dan Outcome (DIPA UIN Ar-Raniry)</h2>' +
+      '<div class="muted" style="font-size:13px;margin-top:2px"><b>' + (r.total || 0) + '</b> penelitian DIPA UIN Ar-Raniry ' + h(r.tahun) + '</div></div>' +
+      '<select class="i" style="max-width:120px" onchange="S.f.thSerah=this.value;muatRekapSerah()">' + opsi(S.init.tahunList, t) + '</select></div>' +
+      baris('Output', ['belumOutput', 'menunggu', 'perbaikan', 'outLengkap']) + baris('Outcome', ['ocBelum', 'ocMenunggu', 'ocPerbaikan', 'ocLengkap']) + '<div id="rk-serah-msg"></div><div class="muted" style="font-size:12.5px;margin-top:8px">Pengingat hanya dikirim saat tombol diklik. Klik angka untuk melihat daftar penelitiannya.</div></div>';
   }, function () { });
 }
+function prefSerah(k, label) { var oc = /^oc/.test(k); return (oc ? /outcome/i : /output/i).test(label) ? '' : (oc ? 'Outcome · ' : 'Output · '); }
 function daftarSerah(k) {
   var x = S.rkSerah.grup[k];
-  bukaModal(x.label + ' · ' + S.rkSerah.tahun + ' (' + x.n + ')', x.list.length ? '<table class="t"><tbody>' + x.list.map(function (p) {
+  bukaModal(prefSerah(k, x.label) + x.label + ' · ' + S.rkSerah.tahun + ' (' + x.n + ')', x.list.length ? '<table class="t"><tbody>' + x.list.map(function (p) {
     return '<tr class="klik" onclick="tutupModal();detailPen(\'' + p.ID + '\')"><td><b>' + h(p.Judul) + '</b><br><span class="muted">' + h(p.Ketua) + ' · ' + h(p.No_Registrasi) + '</span></td></tr>';
   }).join('') + '</tbody></table>' : '<p class="muted">Tidak ada.</p>');
 }
 function pengingat(k) {
   var x = S.rkSerah.grup[k];
-  $('rk-serah-msg').innerHTML = '<div class="note warn" style="margin-top:10px">Kirim email pengingat ke <b>' + x.n + '</b> penelitian (' + h(x.label) + ')? ' +
+  $('rk-serah-msg').innerHTML = '<div class="note warn" style="margin-top:10px">Kirim email pengingat ke <b>' + x.n + '</b> penelitian (' + prefSerah(k, x.label) + h(x.label) + ')? ' +
     '<button class="btn kecil primer" id="pg-ya" onclick="kirimPengingatKlik(\'' + k + '\')">Ya, kirim</button> <button class="btn kecil" onclick="$(\'rk-serah-msg\').innerHTML=\'\'">Batal</button></div>';
 }
 function kirimPengingatKlik(k) {
