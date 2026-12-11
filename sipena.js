@@ -1,4 +1,4 @@
-/* SIPENA v1.33 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.34 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -1934,11 +1934,12 @@ function infoPso() {
       '<div class="pso-baris"><div><b>Status saat ini: <span style="color:' + (i.dibuka ? 'var(--ok,#1E7B45)' : 'var(--err,#B3261E)') + '">' + (i.dibuka ? 'DIBUKA' : 'DITUTUP') + '</span></b><div class="muted" style="font-size:12.5px">' + h(i.alasan) + '<br>Bila ditutup, form Output tidak menerima isian dan tombol Serahkan Output di Dasbor peneliti disembunyikan.</div></div></div>' +
       '<div class="pso-baris"><div><b>Cara buka/tutup</b><div class="muted" style="font-size:12.5px"><b>Otomatis</b>: dibuka mulai tanggal Batas Revisi Laporan Hasil ' + h(i.tahun) + (i.tglBuka ? ' (' + h(i.tglBuka) + ')' : ' (belum diisi di Pengaturan Tahun)') + '. <b>Buka sekarang</b> / <b>Tutup sekarang</b>: langsung, tanpa menunggu tanggal.</div></div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap">' + tbl('OTOMATIS', 'Otomatis (ikut tanggal)') + tbl('BUKA', 'Buka sekarang') + tbl('TUTUP', 'Tutup sekarang') + '</div></div>' +
-      '<div class="pso-baris"><div><b>Tanggal tutup</b><div class="muted" style="font-size:12.5px">Bila "Tutup otomatis" aktif, penyerahan ditutup sendiri setelah tanggal ini. Bila "Ditampilkan", tanggal ini tampil sebagai batas di Dasbor peneliti dan di form.</div></div>' +
+      '<div class="pso-baris"><div><b>Batas / tanggal tutup</b><div class="muted" style="font-size:12.5px">Bila "Tutup otomatis" aktif, penyerahan ditutup tepat pada tanggal dan jam ini (WIB). Bila "Ditampilkan", batas ini tampil di Dasbor Peneliti (dengan jam mundur), Form Output, dan email pengingat.</div></div>' +
       '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><input class="i" type="date" id="pso-batas" style="max-width:170px" value="' + h(i.batas) + '">' +
+      '<input class="i" type="time" id="pso-jam" style="max-width:130px" value="' + h(i.jam || '23:59') + '" aria-label="Jam batas (WIB)"><span class="muted" style="font-size:12px">WIB</span>' +   // v1.34
       '<label class="saklar"><input type="checkbox" id="pso-oto"' + (i.tutupOto ? ' checked' : '') + '><i></i><span>' + (i.tutupOto ? 'Tutup otomatis' : 'Tidak tutup otomatis') + '</span></label>' +
       '<label class="saklar"><input type="checkbox" id="pso-tampil"' + (i.tampil ? ' checked' : '') + '><i></i><span>' + (i.tampil ? 'Ditampilkan' : 'Disembunyikan') + '</span></label></div></div>' +
-      '<button class="btn primer" style="margin-top:10px" onclick="simpanPso(this)">Simpan tanggal</button>';
+      '<button class="btn primer" style="margin-top:10px" onclick="simpanPso(this)">Simpan tanggal & jam</button>';
     $('pso-oto').onchange = function () { this.nextElementSibling.nextElementSibling.textContent = this.checked ? 'Tutup otomatis' : 'Tidak tutup otomatis'; };
     $('pso-tampil').onchange = function () { this.nextElementSibling.nextElementSibling.textContent = this.checked ? 'Ditampilkan' : 'Disembunyikan'; };
   }).catch(function () { });
@@ -1946,11 +1947,11 @@ function infoPso() {
 function kirimPso(mode, btn, pesan) {
   if (($('pso-tampil').checked || $('pso-oto').checked) && !$('pso-batas').value) { toast('Isi tanggal tutup dulu, atau matikan "Tutup otomatis" dan "Ditampilkan".', true); return; }
   btn.disabled = true;
-  run('aturPenyerahanOutput', { mode: mode, batas: $('pso-batas').value, tutupOto: $('pso-oto').checked, tampil: $('pso-tampil').checked })
+  run('aturPenyerahanOutput', { mode: mode, batas: $('pso-batas').value, jam: $('pso-jam').value || '23:59', tutupOto: $('pso-oto').checked, tampil: $('pso-tampil').checked })
     .then(function (i) { btn.disabled = false; toast(pesan + ' Status sekarang: ' + (i.dibuka ? 'DIBUKA' : 'DITUTUP') + '.'); infoPso(); }).catch(function (e) { btn.disabled = false; gagal(e); });
 }
 function modePso(mode, btn) { kirimPso(mode, btn, mode === 'BUKA' ? 'Penyerahan Output dibuka.' : mode === 'TUTUP' ? 'Penyerahan Output ditutup.' : 'Kembali ke otomatis.'); }
-function simpanPso(btn) { kirimPso((S.pso && S.pso.mode) || 'OTOMATIS', btn, 'Tanggal disimpan.'); }
+function simpanPso(btn) { kirimPso((S.pso && S.pso.mode) || 'OTOMATIS', btn, 'Tanggal & jam disimpan.'); }
 function infoCdg() {
   run('infoCadangan').then(function (i) {
     if (!ada('cdg')) return;
@@ -2291,7 +2292,7 @@ function formTtd(t) {
 /* =================== PENELITI =================== */
 function dataPeneliti(paksa) {
   if (S.pd && !paksa) return Promise.resolve(S.pd);
-  return run('berandaPeneliti').then(function (d) { S.pd = d; return d; });
+  return run('berandaPeneliti').then(function (d) { d._diterima = Date.now(); S.pd = d; return d; });
 }
 var LABEL_TAHAP = ['Proposal', 'Lulus seleksi', 'Kontrak', 'Pelaksanaan', 'Output', 'Outcome', 'Selesai'];
 function track(tahap) {
@@ -2344,7 +2345,28 @@ function tombolSerahkan(p) {
     (ocTerkunci(p) ? tombolOcKunci(p) : tombolBesar('outcome', p.linkOutcome, p.No_Registrasi));
 }
 function bannerBatas(d) {
-  return d.batasOutput && d.outputDibuka !== false ? '<div class="card batas-out"><b>📅 Batas penyerahan Output: ' + h(d.batasOutput) + '</b><div class="muted" style="font-size:12.5px">Setelah tanggal ini penyerahan dapat ditutup. Ikuti pengumuman Puslitpen.</div></div>' : '';
+  if (!d.batasOutput || d.outputDibuka === false) return '';
+  // v1.34: hanya untuk peneliti yang masih punya Output tahun berjalan untuk diserahkan
+  if (Array.isArray(d.riwayatSemua) && !d.riwayatSemua.some(function (r) { return r.sumber === 'lit' && r.bisaOutput && !r.outLengkap; })) return '';
+  if (d.batasMs && d.batasMs - Date.now() - ((d.serverMs || 0) - (d._diterima || 0)) <= 0) return '';
+  if (d.batasMs) { S.selisihJam = (d.serverMs || Date.now()) - (d._diterima || Date.now()); setTimeout(detakMundur, 0); }
+  return '<div class="card batas-out"><b>📅 Batas penyerahan Output: ' + h(d.batasOutput) + '</b>' +
+    (d.batasMs ? '<div class="jm-mundur" data-ms="' + Number(d.batasMs) + '" aria-label="Sisa waktu penyerahan Output"></div>' : '') +
+    '<div class="muted" style="font-size:12.5px;margin-top:6px">Serahkan semua Output sebelum batas waktu ini.</div></div>';
+}
+/* v1.34: jam mundur (mengikuti jam server WIB, bukan jam perangkat) */
+function detakMundur() {
+  var el = document.querySelectorAll('.jm-mundur');
+  if (!el.length) { clearInterval(S.tikMundur); S.tikMundur = null; return; }
+  if (!S.tikMundur) S.tikMundur = setInterval(detakMundur, 1000);
+  var kini = Date.now() + (S.selisihJam || 0);
+  el.forEach(function (x) {
+    var ms = Number(x.getAttribute('data-ms')) - kini;
+    if (ms <= 0) { var n = x.nextElementSibling; if (n) n.remove(); x.outerHTML = '<div class="note warn" style="margin-top:8px">Batas waktu penyerahan Output telah berakhir.</div>'; return; }
+    var s = Math.floor(ms / 1000), v = [[Math.floor(s / 86400), 'HARI'], [Math.floor(s % 86400 / 3600), 'JAM'], [Math.floor(s % 3600 / 60), 'MENIT'], [s % 60, 'DETIK']];
+    x.classList.toggle('merah', ms <= 3 * 86400000);
+    x.innerHTML = v.map(function (a) { return '<div><b>' + (a[0] < 10 ? '0' : '') + a[0] + '</b><span>' + a[1] + '</span></div>'; }).join('');
+  });
 }
 /* ===== v1.14: penelitian berjalan, pengingat abstrak, Riwayat Penelitian Saya ===== */
 function berjalan_(r) { return r.sumber === 'lit' && (!r.outLengkap || !r.ocLengkap); }
