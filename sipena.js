@@ -1,4 +1,4 @@
-/* SIPENA v1.32 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.33 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -6,6 +6,7 @@ var S = { init: null, view: '', f: {}, cache: {} };
 
 function run(fn) {
   var args = Array.prototype.slice.call(arguments, 1);
+  if (S.lihat) return Promise.reject(new Error('Lihat sebagai Peneliti hanya tersedia di SIPENA versi GitHub.'));   // v1.33
   return new Promise(function (resolve, reject) {
     google.script.run.withSuccessHandler(resolve).withFailureHandler(function (e) { reject(e); })[fn].apply(null, args);
   });
@@ -142,16 +143,74 @@ function tataLetak(menu, label) {
     '<div class="brand">' + (d.logo ? '<img src="' + d.logo + '" alt="Logo UIN Ar-Raniry">' : '') +
     '<div><strong>' + h(d.appName) + '</strong><span>' + h(d.appSub) + '</span></div></div>' +
     '<span class="label">' + label + '</span><div id="menu"></div>' +
-    '<div class="side-foot"><div><strong style="color:#fff">' + h(d.user.nama || '') + '</strong><br><span style="color:#C9DCCF">' + h(d.user.email) + '</span><br><span style="color:#C9DCCF">' + h(S.mode === 'peneliti' ? 'Peneliti · mode admin' : d.user.peran) + '</span></div>' +
+    '<div class="side-foot"><div><strong style="color:#fff">' + h(d.user.nama || '') + '</strong><br><span style="color:#C9DCCF">' + h(d.user.email) + '</span><br><span style="color:#C9DCCF">' + h(S.lihat ? 'Peneliti · dilihat Tim Puslitpen' : S.mode === 'peneliti' ? 'Peneliti · mode admin' : d.user.peran) + '</span></div>' +
     (d.bisaPeneliti ? '<button class="mode-btn" onclick="gantiMode()">⇄ ' + (S.mode === 'peneliti' ? 'Kembali ke Dasbor Admin' : 'Beralih ke Dasbor Peneliti') + '</button>' : '') +
     (d.portalUrl ? '<a href="' + h(d.portalUrl) + '" target="_blank">Buka Portal Publik →</a>' : '') +
     '<button class="keluar-btn" onclick="keluarSipena()">⎋ Keluar dari SIPENA</button></div></nav>' +
     '<main class="main"><div class="top"><div class="top-kiri" style="display:flex;gap:12px;align-items:center"><button class="burger" onclick="$(\'side\').classList.toggle(\'open\')" aria-label="Buka menu">☰</button>' +
     '<div style="min-width:0"><div class="kecil">SIPENA · PUSLITPEN LP2M UIN AR-RANIRY</div><h1 id="judul"></h1></div>' +
-    '<button class="keluar-top" onclick="keluarSipena()" aria-label="Keluar dari SIPENA">⎋ Keluar</button></div><div id="top-kanan"></div></div><div id="view"></div></main></div>';
+    '<button class="keluar-top" onclick="keluarSipena()" aria-label="Keluar dari SIPENA">⎋ Keluar</button></div><div id="top-kanan"></div></div>' + pitaLihat() + '<div id="view"></div></main></div>';
   gambarMenu();
   var mn = document.querySelector('.main');
   mn.addEventListener('scroll', function () { document.querySelector('.top').classList.toggle('geser', mn.scrollTop > 4); });
+}
+/* ===== v1.33: Lihat sebagai Peneliti (hanya lihat) — berbeda dari ⇄ Beralih ke Dasbor Peneliti (dasbor sendiri) ===== */
+var API_LIHAT = ['berandaPeneliti', 'detailPenelitian', 'profilSaya', 'formatLaporanSaya', 'artikelSayaLengkap', 'penelitianLainSaya', 'unduhDokumenSaya', 'unduhSuratKetOutput', 'unduhSuratKetOutcome'];
+var API_LIHAT_BEBAS = ['mulaiLihatSebagai', 'selesaiLihatSebagai', 'keluarSipena', 'initApp'];
+var PESAN_LIHAT = 'Mode hanya lihat: tindakan ini dinonaktifkan saat melihat dasbor peneliti.';
+var AKSI_LIHAT_MATI = /^\s*(bukaForm\w*|bukaPerbaikan|bukaPbSerah|cekSiapOutput|lanjutSiap|kirim\w*|simpan\w*|formPenelitianLain|formAbstrak|unggah\w*|lengkapiInfoArtikel|bukaRingkasan|bookmarkSinta|cekSinta|gantiMode|halamanLengkapi)\(/;
+function tombolLihat(email, kecil) {
+  return email ? '<button class="btn kecil mata-lihat" title="Lihat dasbor peneliti ini (hanya lihat)" onclick="event.stopPropagation();lihatSebagai(\'' + h(email) + '\')">👁 Lihat' + (kecil ? '' : ' dasbor') + '</button>' : '';
+}
+function pitaLihat() {
+  if (!S.lihat) return '';
+  return '<div class="pita-lihat" role="status"><span>👁 Anda melihat dasbor <b>' + h(S.lihat.namaGelar || S.lihat.nama) + '</b> (' + h(S.lihat.email) + '). <b>Mode hanya lihat</b>: tidak ada data yang bisa diubah atau dikirim. Unduh dokumen tetap bisa.</span>' +
+    '<button class="btn kecil" onclick="selesaiLihat()">✕ Kembali ke Dasbor Admin</button></div>';
+}
+function lihatSebagai(email) {
+  if (typeof window.api !== 'function') { toast('Lihat sebagai Peneliti hanya tersedia di SIPENA versi GitHub.', true); return; }
+  toast('Membuka dasbor peneliti…');
+  run('mulaiLihatSebagai', email).then(function (t) {
+    tutupModal();
+    S.lihatAsal = { init: S.init, view: S.view, mode: S.mode };
+    S.lihat = t; S.pd = null; S.cacheK = {};
+    S.init = Object.assign({}, S.init, { user: { email: t.email, peran: 'Peneliti', nidn: t.nidn, nama: t.nama }, namaGelar: t.namaGelar, bisaPeneliti: false, pending: 0 });
+    S.mode = 'lihat';
+    tataLetak(MENU_PENELITI, 'MENU PENELITI · HANYA LIHAT');
+    pasangPengamatLihat();
+    buka('pberanda');
+  }).catch(gagal);
+}
+function selesaiLihat() {
+  var t = S.lihat, a = S.lihatAsal || {};
+  if (!t) return;
+  S.lihat = null; S.lihatAsal = null; S.pd = null; S.cacheK = {};
+  run('selesaiLihatSebagai', t.email).catch(function () { });
+  S.init = a.init || S.init; S.mode = a.mode || '';
+  tutupModal();
+  tataLetak(MENU_ADMIN, 'MENU ADMIN');
+  buka(MENU_ADMIN.some(function (m) { return m[0] === a.view; }) ? a.view : 'beranda');
+  toast('Anda kembali di Dasbor Admin.');
+}
+/* Tombol yang mengubah/mengirim dibuat abu-abu dan tidak bisa diklik (server juga menolaknya) */
+function tandaiLihat() {
+  if (!S.lihat) return;
+  var mati = function (el) { if (!el.classList.contains('mati-lihat')) { el.classList.add('mati-lihat'); el.setAttribute('aria-disabled', 'true'); el.title = PESAN_LIHAT; } };
+  document.querySelectorAll('#view [onclick], #modal [onclick]').forEach(function (el) { if (AKSI_LIHAT_MATI.test(el.getAttribute('onclick') || '')) mati(el); });
+  document.querySelectorAll('#view a[href*="docs.google.com/forms"], #view a[href*="forms.gle"], #modal a[href*="docs.google.com/forms"], #modal a[href*="forms.gle"]').forEach(mati);
+  if (S.view === 'pprofil') document.querySelectorAll('#view input, #view select, #view textarea').forEach(function (el) { el.disabled = true; });
+  document.querySelectorAll('#view textarea, #modal textarea').forEach(function (el) { el.disabled = true; });
+}
+function pasangPengamatLihat() {
+  if (S.pengamatLihat) return;
+  var antre = false;
+  S.pengamatLihat = new MutationObserver(function () { if (!S.lihat || antre) return; antre = true; setTimeout(function () { antre = false; tandaiLihat(); }, 0); });
+  S.pengamatLihat.observe(document.body, { childList: true, subtree: true });
+  document.addEventListener('click', function (e) {
+    if (!S.lihat) return;
+    var el = e.target.closest && e.target.closest('.mati-lihat');
+    if (el) { e.preventDefault(); e.stopPropagation(); toast(PESAN_LIHAT, true); }
+  }, true);
 }
 /* Admin yang juga peneliti: beralih Dasbor Admin ⇄ Dasbor Peneliti tanpa masuk ulang */
 function gantiMode() {
@@ -776,14 +835,14 @@ function detailPen(id) {
     $('modal-body').innerHTML =
       '<div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">' + st(p.Tahap) + '<span class="st abu">' + h(p.Tahun) + '</span><span class="st info">' + h(p.Klaster) + '</span></div>' +
       '<h3 style="margin:0 0 4px;font-size:17px">' + h(p.Revisi_Judul || p.Judul) + '</h3><span class="muted">No. Registrasi ' + h(p.No_Registrasi) + '</span></div>' +
-      '<div class="kv"><div><span>Ketua</span>' + h(p.Nama_Ketua) + '</div><div><span>NIDN</span>' + h(p.NIDN_Ketua) + '</div><div><span>Fakultas / Prodi</span>' + h(p.Fakultas) + ' / ' + h(p.Program_Studi) + '</div>' +
+      '<div class="kv"><div><span>Ketua</span>' + h(p.Nama_Ketua) + (admin && d.akunTim && d.akunTim.ketua ? '<div style="margin-top:4px">' + tombolLihat(d.akunTim.ketua) + '</div>' : '') + '</div><div><span>NIDN</span>' + h(p.NIDN_Ketua) + '</div><div><span>Fakultas / Prodi</span>' + h(p.Fakultas) + ' / ' + h(p.Program_Studi) + '</div>' +
       '<div><span>Dana</span>Rp ' + h(p.Jumlah_Biaya_Teks) + '</div><div><span>Jabatan / Gol.</span>' + h(p.Jabatan_Fungsional) + ' (' + h(p.Golongan) + ')</div>' +
       (admin ? '<div><span>Rekening</span>' + h(p.Nama_Bank) + ' ' + h(p.No_Rekening) + ' a.n. ' + h(p.Rek_Atas_Nama) + '</div><div><span>NPWP</span>' + h(p.NPWP) + '</div>' : '') + '</div>' +
       (admin && (d.bedaKetua || []).length ? '<div class="beda-k"><b>⚠ Data ketua berbeda dengan Data Peneliti</b> <span class="muted" style="font-size:12.5px">(diperbarui di profil peneliti)</span>' +
         d.bedaKetua.map(function (b) { return '<div>' + h(b.label) + ': <s>' + h(b.lama || '(kosong)') + '</s> → <b>' + h(b.baru) + '</b></div>'; }).join('') +
         '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px"><button class="btn primer kecil" onclick="samakanKetua(this,\'' + p.ID + '\')">Samakan dengan Data Peneliti</button><span class="muted" style="font-size:12px">Lalu buat ulang PDF Kontrak/BAST bila perlu. Tidak ada yang berubah sebelum tombol ini diklik.</span></div></div>' : '') +   // v1.29.1
       (p.Tim_Teks ? '<div><b>Tim:</b> ' + h(p.Tim_Teks) + '</div>' : '') +
-      (d.anggota.length ? '<div><b>Anggota tim</b><table class="t"><tbody>' + d.anggota.slice().sort(function (a, b) { return (Number(a.Urutan) || 99) - (Number(b.Urutan) || 99); }).map(function (a) { return '<tr><td>' + h(a.Urutan) + '</td><td>' + h(a.Nama) + '</td><td>' + h(a.Fakultas || a.Universitas) + '</td><td>' + h(a.Email) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '') + (admin ? riwayatTimHtml(d.riwayatTim || []) : '') +
+      (d.anggota.length ? '<div><b>Anggota tim</b><table class="t"><tbody>' + d.anggota.slice().sort(function (a, b) { return (Number(a.Urutan) || 99) - (Number(b.Urutan) || 99); }).map(function (a) { return '<tr><td>' + h(a.Urutan) + '</td><td>' + h(a.Nama) + '</td><td>' + h(a.Fakultas || a.Universitas) + '</td><td>' + h(a.Email) + '</td>' + (admin && d.akunTim ? '<td>' + tombolLihat(d.akunTim.anggota[a.ID]) + '</td>' : '') + '</tr>'; }).join('') + '</tbody></table></div>' : '') + (admin ? riwayatTimHtml(d.riwayatTim || []) : '') +
       '<div class="card" style="padding:14px"><b>Dokumen kontrak</b><div class="kv" style="margin-top:8px"><div><span>No. Kontrak</span>' + h(dk.No_Kontrak || '-') + ' ' + h(dk.Tgl_Kontrak || '') + '</div><div><span>No. BAPP</span>' + h(dk.No_BAPP || '-') + '</div><div><span>No. BAP</span>' + h(dk.No_BAP || '-') + (dk.No_BAP_Tahap2 ? ' / ' + h(dk.No_BAP_Tahap2) : '') + '</div><div><span>No. BAST</span>' + h(dk.No_BAST || '-') + '</div></div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' + (d.pdf.kontrak ? '<a class="btn kecil" target="_blank" href="' + d.pdf.kontrak + '">Lihat PDF Kontrak</a>' : '') + (d.pdf.bast ? '<a class="btn kecil" target="_blank" href="' + d.pdf.bast + '">Lihat PDF BAST</a>' : '') + (d.pdf.lembar && !d.dokLuaran ? '<a class="btn kecil" target="_blank" href="' + d.pdf.lembar + '">Lembar Penyerahan Output</a>' : '') +
       (admin ? '<button class="btn kecil" onclick="formDokumen(\'' + p.ID + '\')">Ubah nomor & tanggal</button><button class="btn kecil aksen" onclick="pdfDok(\'' + p.ID + '\',\'kontrak\')">Buat PDF Kontrak</button><button class="btn kecil aksen" onclick="pdfDok(\'' + p.ID + '\',\'bast\')">Buat PDF BAST</button>' : '') + '</div>' + blokDokLuaran(d.dokLuaran, p.ID) + '</div>' +
@@ -859,8 +918,8 @@ function muatPnl() {
   runSegar('daftarPeneliti', [S.f.pnl], function (rows) {
     if (!ada('ntabel')) return;
     if (!rows.length) { $('ntabel').innerHTML = '<p class="muted">0 peneliti</p><div class="kosong">Belum ada data.</div>'; return; }
-    tabelBertahap('ntabel', '<p class="muted">' + rows.length + ' peneliti</p><table class="t" style="min-width:820px"><thead><tr><th>Nama</th><th>NIDN</th><th>Email</th><th>Fakultas</th><th>Prodi</th><th>Jabatan</th><th>Penelitian</th></tr></thead><tbody>',
-      rows, function (m) { return '<tr class="klik" onclick="detailPnl(\'' + h(m.NIDN) + '\')"><td><b>' + h(m.Nama_Gelar || m.Nama) + '</b></td><td>' + nidnTampil(m.NIDN) + '</td><td>' + h(m.Email || '-') + '</td><td>' + h(m.Fakultas) + '</td><td>' + h(m.Program_Studi) + '</td><td>' + h(m.Jabatan_Fungsional) + '</td><td>' + m.jumlah + '</td></tr>'; });
+    tabelBertahap('ntabel', '<p class="muted">' + rows.length + ' peneliti</p><table class="t" style="min-width:820px"><thead><tr><th>Nama</th><th>NIDN</th><th>Email</th><th>Fakultas</th><th>Prodi</th><th>Jabatan</th><th>Penelitian</th><th>Akun</th></tr></thead><tbody>',
+      rows, function (m) { return '<tr class="klik" onclick="detailPnl(\'' + h(m.NIDN) + '\')"><td><b>' + h(m.Nama_Gelar || m.Nama) + '</b></td><td>' + nidnTampil(m.NIDN) + '</td><td>' + h(m.Email || '-') + '</td><td>' + h(m.Fakultas) + '</td><td>' + h(m.Program_Studi) + '</td><td>' + h(m.Jabatan_Fungsional) + '</td><td>' + m.jumlah + '</td><td>' + (m.akun ? tombolLihat(m.akun, true) : '<span class="muted" style="font-size:12px">Belum punya akun</span>') + '</td></tr>'; });
   });
 }
 var FIELD_PNL = [['NIDN', 'NIDN'], ['NIP', 'NIP'], ['NIPN', 'NIPN'], ['Nama', 'Nama (tanpa gelar)'], ['Nama_Gelar', 'Nama dengan gelar'], ['Jenis_Kelamin', 'Jenis kelamin'], ['Email', 'Email kampus'],
@@ -904,6 +963,7 @@ function simpanPnl() {
 function detailPnl(nidn) {
   run('detailPeneliti', nidn).then(function (d) {
     formPeneliti(d.m);
+    if (d.akun) $('modal-body').insertAdjacentHTML('afterbegin', '<div class="lihat-baris">' + tombolLihat(d.akun) + '<span class="muted" style="font-size:12px">Buka Dasbor Peneliti ini dalam mode hanya lihat.</span></div>');   // v1.33
     $('modal-body').insertAdjacentHTML('beforeend', '<div><b>Riwayat penelitian (' + d.penelitian.length + ')</b><table class="t"><tbody>' + d.penelitian.map(function (p) { return '<tr class="klik" onclick="detailPen(\'' + p.ID + '\')"><td>' + h(p.Tahun) + '</td><td>' + h(p.Judul) + '</td><td>' + st(p.Tahap) + '</td></tr>'; }).join('') + '</tbody></table></div>');
   }).catch(gagal);
 }

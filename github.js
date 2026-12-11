@@ -14,9 +14,15 @@
     if (!CFG.API_URL || CFG.API_URL.indexOf('https://script.google.com/') !== 0) {
       return Promise.reject(new Error('Alamat server (API_URL) di config.js belum diisi.'));
     }
+    // v1.33: Lihat sebagai Peneliti — hanya fungsi baca; email peneliti dikirim sebagai "sbg"
+    var sbg = '';
+    if (S.lihat && (window.API_LIHAT_BEBAS || []).indexOf(fn) < 0) {
+      if ((window.API_LIHAT || []).indexOf(fn) < 0) return Promise.reject(new Error(window.PESAN_LIHAT || 'Mode hanya lihat.'));
+      sbg = S.lihat.email;
+    }
     return fetch(CFG.API_URL, {
       method: 'POST',
-      body: JSON.stringify({ fn: fn, args: args || [], t: S.token || '' }),
+      body: JSON.stringify({ fn: fn, args: args || [], t: S.token || '', sbg: sbg }),
       credentials: 'omit',
       redirect: 'follow'
     }).catch(function () {
@@ -28,7 +34,7 @@
         if (fn === 'initApp' && j.data) { j.data.portalUrl = './'; if (!j.data.logo) j.data.logo = 'logo.png'; }
         return j.data;
       }
-      if (j.kode === 'KUNCI') { S.token = ''; S.init = null; halamanGoogle(j.error); }
+      if (j.kode === 'KUNCI') { S.token = ''; S.init = null; S.lihat = null; halamanGoogle(j.error); }
       var err = new Error(j.error || 'Terjadi kesalahan.');
       err.kode = j.kode || '';
       throw err;
