@@ -1,4 +1,4 @@
-/* SIPENA v1.31 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.32 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -785,8 +785,8 @@ function detailPen(id) {
       (p.Tim_Teks ? '<div><b>Tim:</b> ' + h(p.Tim_Teks) + '</div>' : '') +
       (d.anggota.length ? '<div><b>Anggota tim</b><table class="t"><tbody>' + d.anggota.slice().sort(function (a, b) { return (Number(a.Urutan) || 99) - (Number(b.Urutan) || 99); }).map(function (a) { return '<tr><td>' + h(a.Urutan) + '</td><td>' + h(a.Nama) + '</td><td>' + h(a.Fakultas || a.Universitas) + '</td><td>' + h(a.Email) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '') + (admin ? riwayatTimHtml(d.riwayatTim || []) : '') +
       '<div class="card" style="padding:14px"><b>Dokumen kontrak</b><div class="kv" style="margin-top:8px"><div><span>No. Kontrak</span>' + h(dk.No_Kontrak || '-') + ' ' + h(dk.Tgl_Kontrak || '') + '</div><div><span>No. BAPP</span>' + h(dk.No_BAPP || '-') + '</div><div><span>No. BAP</span>' + h(dk.No_BAP || '-') + (dk.No_BAP_Tahap2 ? ' / ' + h(dk.No_BAP_Tahap2) : '') + '</div><div><span>No. BAST</span>' + h(dk.No_BAST || '-') + '</div></div>' +
-      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' + (d.pdf.kontrak ? '<a class="btn kecil" target="_blank" href="' + d.pdf.kontrak + '">Lihat PDF Kontrak</a>' : '') + (d.pdf.bast ? '<a class="btn kecil" target="_blank" href="' + d.pdf.bast + '">Lihat PDF BAST</a>' : '') + (d.pdf.lembar ? '<a class="btn kecil" target="_blank" href="' + d.pdf.lembar + '">Lembar Penyerahan Output</a>' : '') +
-      (admin ? '<button class="btn kecil" onclick="formDokumen(\'' + p.ID + '\')">Ubah nomor & tanggal</button><button class="btn kecil aksen" onclick="pdfDok(\'' + p.ID + '\',\'kontrak\')">Buat PDF Kontrak</button><button class="btn kecil aksen" onclick="pdfDok(\'' + p.ID + '\',\'bast\')">Buat PDF BAST</button>' : '') + '</div></div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' + (d.pdf.kontrak ? '<a class="btn kecil" target="_blank" href="' + d.pdf.kontrak + '">Lihat PDF Kontrak</a>' : '') + (d.pdf.bast ? '<a class="btn kecil" target="_blank" href="' + d.pdf.bast + '">Lihat PDF BAST</a>' : '') + (d.pdf.lembar && !d.dokLuaran ? '<a class="btn kecil" target="_blank" href="' + d.pdf.lembar + '">Lembar Penyerahan Output</a>' : '') +
+      (admin ? '<button class="btn kecil" onclick="formDokumen(\'' + p.ID + '\')">Ubah nomor & tanggal</button><button class="btn kecil aksen" onclick="pdfDok(\'' + p.ID + '\',\'kontrak\')">Buat PDF Kontrak</button><button class="btn kecil aksen" onclick="pdfDok(\'' + p.ID + '\',\'bast\')">Buat PDF BAST</button>' : '') + '</div>' + blokDokLuaran(d.dokLuaran, p.ID) + '</div>' +
       (admin && d.SL ? blokStatusLuaran(d.SL, p) : '') +
       (d.luaran.length ? '<div><b>Luaran</b><table class="t"><tbody>' + d.luaran.map(function (l) { return '<tr><td>' + h(l.Kategori) + '</td><td>' + h(l.Jenis) + '</td><td>' + h(l.Judul) + '</td><td>' + (String(l.Publik) === 'YA' ? '<span class="st pub">Publik</span>' : '<span class="st abu">Internal</span>') + '</td></tr>'; }).join('') + '</tbody></table></div>' : '') +
       (p.Abstrak ? '<div><b>Abstrak</b><p style="margin:4px 0;line-height:1.6">' + h(p.Abstrak) + '</p></div>' : '') +
@@ -1838,6 +1838,8 @@ VIEWS.pengaturan = function () {
         '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primer" id="frj-btn" onclick="perbaruiFrj(this)">Tambahkan bagian Rumah Jurnal ke form</button></div><div id="frj-hasil" style="margin-top:10px"></div></div>' +
         '<div class="card" style="margin-bottom:14px;background:#F6FAF6"><b>Form Output, Outcome & Perbaikan: isian v1.19</b><div class="muted" id="f119-info" style="margin:4px 0 10px;font-size:13px">Memuat…</div>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primer" id="f119-btn" onclick="perbaruiF119(this)">Tambahkan isian v1.19 ke form</button></div><div id="f119-hasil" style="margin-top:10px"></div></div>' +
+        '<div class="card" style="margin-bottom:14px;background:#FFF8E6;border-left:4px solid #D97706"><b>Form Output & Perbaikan: isian v1.32</b><div class="muted" id="f132-info" style="margin:4px 0 10px;font-size:13px">Memuat…</div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primer" id="f132-btn" onclick="perbaruiF132(this)">Tambahkan isian v1.32 ke form</button><button class="btn" id="f132-tpl" onclick="pasangTplOc(this)">Pasang template Surat Keterangan Outcome</button></div><div id="f132-hasil" style="margin-top:10px"></div></div>' +
         '<div class="card" style="margin-bottom:14px;border-left:4px solid var(--err)"><b>Bersihkan Data Uji Coba</b><div class="muted" style="margin:4px 0 10px;font-size:13px">Untuk SATU Nomor Registrasi: menghapus kiriman Output/Outcome/Perbaikan uji coba, status terima/tolak per file, butir perbaikan, dan tanggapan Google Form ujinya, lalu mengembalikan tahap ke <b>Pelaksanaan</b>. Data penelitian, Kontrak, BAST, dan penelitian lain tidak berubah. File di Drive hanya dipindah ke Sampah bila dicentang.</div>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input class="i" id="bu-reg" inputmode="numeric" placeholder="Nomor Registrasi" style="max-width:240px"><button class="btn" onclick="pratinjauUji(this)">Periksa</button></div><div id="bu-hasil" style="margin-top:10px"></div></div>' +
         '<div class="card" style="margin-bottom:14px;background:#F6FAF6"><b>Google Form Konfirmasi Kelulusan</b><div class="muted" id="fkl-info" style="margin:4px 0 10px;font-size:13px">Memuat…</div>' +
@@ -1857,7 +1859,7 @@ VIEWS.pengaturan = function () {
       }).join('') + '<tr><td><b>KOP_ALAMAT</b><br><span class="muted">Alamat di kop surat (opsional)</span></td><td><input class="i" id="apk" style="min-width:320px"></td><td><button class="btn kecil" onclick="run(\'simpanPengaturanApp\',\'KOP_ALAMAT\',$(\'apk\').value).then(function(){toast(\'Tersimpan.\')}).catch(gagal)">Simpan</button></td></tr></tbody></table></div>' +
         '<div class="note" style="margin-top:14px"><b>Pertanyaan upload yang perlu ditambahkan manual di setiap Google Form</b> (buka link FORM_..._EDIT, tambah pertanyaan tipe "Upload file" dengan judul persis):<br>' +
         Object.keys(d.upload).filter(function (k) { return d.upload[k].length; }).map(function (k) { return '<b>' + h(d.formJenis[k]) + ':</b> ' + d.upload[k].map(h).join(' · '); }).join('<br>') + '</div>';
-      infoFormLu(); infoFormKel(); infoPso(); infoCdg(); infoArsip(); muatInfoV118(); muatInfoV119();
+      infoFormLu(); infoFormKel(); infoPso(); infoCdg(); infoArsip(); muatInfoV118(); muatInfoV119(); muatInfoV132();
       var ka = d.app.filter(function (a) { return a.Kunci === 'KOP_ALAMAT'; })[0];
       if (ka) { $('apk').closest('tr').remove(); }
     }
@@ -2070,6 +2072,36 @@ function perbaruiF119(btn) {
     muatInfoV119();
   }).catch(function (e) { btn.disabled = false; btn.textContent = t0; gagal(e); });
 }
+/* ===== v1.32: Logbook Litapdimas & artikel sudah terbit ===== */
+function muatInfoV132() {
+  run('infoFormV132').then(function (r) {
+    if (!ada('f132-info')) return;
+    $('f132-info').innerHTML = (r.sudah ? '✓ Isian v1.32 sudah ada di form Output: <b>Unggah Logbook Litapdimas</b> (halaman 1, semua kategori) dan pertanyaan <b>Apakah artikel sudah terbit?</b> beserta halaman Artikel Sudah Terbit. Logbook wajib bagi penelitian yang belum pernah mengirim Output sebelum ' + h(r.mulai || '-') + '.' +
+      (r.belumUnggah.length ? '<br>Masih perlu diubah menjadi <b>Upload file</b>: ' + r.belumUnggah.map(h).join(' · ') : '')
+      : 'Menambahkan <b>Unggah Logbook Litapdimas</b> (PDF, wajib, semua kategori) di halaman pertama form Output, dan pertanyaan <b>Apakah artikel sudah terbit?</b>: bila sudah, peneliti mengisi Link artikel, Volume/Nomor/Tahun (format Vol. 5, No. 1, Tahun 2026), dan DOI tanpa bukti submit. Form Perbaikan mendapat butir Logbook Litapdimas dan Artikel Terbit. Form tidak dibuat ulang; isian yang sudah masuk tetap aman.') +
+      '<br>Template Surat Keterangan Penyelesaian Outcome: ' + (r.template ? '<span class="st ok">terpasang</span>' : '<span class="st err">belum</span> (unggah Format-Surat_Keterangan_Outcome.docx ke folder 02 TEMPLATE DOKUMEN, lalu klik tombol <b>Pasang template Surat Keterangan Outcome</b>)');
+    if (ada('f132-tpl')) $('f132-tpl').textContent = r.template ? 'Pasang ulang template Surat Keterangan Outcome' : 'Pasang template Surat Keterangan Outcome';
+    if (r.sudah && ada('f132-btn')) $('f132-btn').textContent = 'Periksa ulang isian v1.32';
+  }).catch(function (e) { if (ada('f132-info')) $('f132-info').textContent = e.message || e; });
+}
+function pasangTplOc(btn) {
+  btn.disabled = true; var t0 = btn.textContent; btn.textContent = 'Memasang…';
+  run('pasangTemplateOutcome').then(function (r) {
+    btn.disabled = false; btn.textContent = t0;
+    $('f132-hasil').innerHTML = '<div class="note ok">✓ Template terpasang: <a target="_blank" href="' + h(r.url) + '">' + h(r.nama) + '</a>. Template lain tidak diubah.</div>';
+    muatInfoV132();
+  }).catch(function (e) { btn.disabled = false; btn.textContent = t0; gagal(e); });
+}
+function perbaruiF132(btn) {
+  if (!confirm('Tambahkan isian v1.32 ke form Output dan Perbaikan? Mulai saat ini, Logbook Litapdimas wajib bagi penelitian yang belum pernah mengirim Output.')) return;
+  btn.disabled = true; var t0 = btn.textContent; btn.textContent = 'Memperbarui form…';
+  run('perbaruiFormV132').then(function (r) {
+    btn.disabled = false; btn.textContent = t0;
+    $('f132-hasil').innerHTML = '<div class="note ' + (r.belumUnggah.length ? 'warn' : 'ok') + '">' + r.pesan.map(h).join('<br>') +
+      (r.belumUnggah.length ? '<br><b>Langkah Tim Puslitpen:</b> ubah jenis pertanyaan berikut menjadi <b>Upload file</b> (hanya PDF, maks. 10 MB; judul jangan diubah): ' + r.belumUnggah.map(h).join(' · ') + '<br>' + r.edit.map(function (e) { return '<a target="_blank" href="' + h(e[1]) + '">Buka ' + h(e[0]) + '</a>'; }).join(' · ') : '') + '</div>';
+    muatInfoV132();
+  }).catch(function (e) { btn.disabled = false; btn.textContent = t0; gagal(e); });
+}
 function pratinjauUji(btn) {
   var reg = $('bu-reg').value.trim();
   if (!reg) { toast('Isi Nomor Registrasi.', true); return; }
@@ -2239,10 +2271,17 @@ function tombolBesar(jenis, link, reg) {
   return link ? '<a class="btn-serah' + (o ? '' : ' oc') + '" target="_blank" rel="noopener" href="' + h(link) + '">' + isi + '</a>'
     : '<button class="btn-serah' + (o ? '' : ' oc') + '" onclick="bukaFormReg(\'' + jenis + '\',\'' + h(reg) + '\')">' + isi + '</button>';
 }
+/* v1.32: Outcome penelitian tahun berjalan dibuka mulai 1 Januari tahun berikutnya */
+function ocTerkunci(r) { return r && r.ocBuka === false; }
+function tombolOcKunci(r, kecil) {
+  var t = '🔒 Serahkan Outcome: dibuka ' + (r.ocBukaTgl || ('1 Januari ' + (Number(r.Tahun) + 1)));
+  return kecil ? '<span class="btn kecil kunci-oc" title="Outcome diserahkan setelah tahun penelitian berakhir">' + h(t) + '</span>'
+    : '<div class="btn-serah kunci" role="status"><i class="ti-ikon">🔒</i><span>Serahkan Outcome<small>Dibuka ' + h(r.ocBukaTgl || ('1 Januari ' + (Number(r.Tahun) + 1))) + '</small></span></div>';
+}
 function tombolSerahkan(p) {
   if (p.Sumber_Dana !== 'DIPA UIN Ar-Raniry') return '';
   return (p.bisaOutput ? tombolBesar('output', p.linkOutput, p.No_Registrasi) : '<span class="muted" style="font-size:12.5px;align-self:center">Penyerahan Output ' + h(p.Tahun) + ' sudah ditutup</span>') +
-    tombolBesar('outcome', p.linkOutcome, p.No_Registrasi);
+    (ocTerkunci(p) ? tombolOcKunci(p) : tombolBesar('outcome', p.linkOutcome, p.No_Registrasi));
 }
 function bannerBatas(d) {
   return d.batasOutput && d.outputDibuka !== false ? '<div class="card batas-out"><b>📅 Batas penyerahan Output: ' + h(d.batasOutput) + '</b><div class="muted" style="font-size:12.5px">Setelah tanggal ini penyerahan dapat ditutup. Ikuti pengumuman Puslitpen.</div></div>' : '';
@@ -2264,6 +2303,7 @@ function tombolKeadaan(r, jenis) {
   if (k === 'perbaikan') return '<button class="btn-serah pb" onclick="bukaPbSerah(\'' + h(r.ID) + '\',\'' + jenis + '\')"><i class="ti-ikon">✎</i><span>Perbaikan ' + L + '<small>' + (n || 1) + ' berkas perlu diperbaiki</small></span><i class="ti-panah">→</i></button>';
   if (o && !r.bisaOutput) return '<span class="muted" style="font-size:12.5px;align-self:center">Penyerahan Output ' + h(r.Tahun) + ' sudah ditutup</span>';
   if (o && r.siapOutput && r.siapOutput.length) return '<button class="btn-serah" onclick="cekSiapOutput(\'' + h(r.ID) + '\')"><i class="ti-ikon">⬆</i><span>Serahkan Output<small>Laporan, artikel, HKI, dll.</small></span><i class="ti-panah">→</i></button>';   // v1.22
+  if (!o && ocTerkunci(r)) return tombolOcKunci(r);   // v1.32
   return tombolBesar(jenis, o ? r.linkOutput : r.linkOutcome, r.No_Registrasi);
 }
 function tombolBerjalan(r) {
@@ -2297,6 +2337,7 @@ function tombolKecilKeadaan(r, jenis) {
   if (k === 'perbaikan') return '<button class="btn kecil bahaya" onclick="bukaPbSerah(\'' + h(r.ID) + '\',\'' + jenis + '\')">Perbaikan ' + L + '</button>';
   if (o && !r.bisaOutput) return '';
   if (o && r.siapOutput && r.siapOutput.length) return '<button class="btn kecil" onclick="cekSiapOutput(\'' + h(r.ID) + '\')">Serahkan Output</button>';   // v1.22
+  if (!o && ocTerkunci(r)) return tombolOcKunci(r, true);   // v1.32
   return '<a class="btn kecil" target="_blank" rel="noopener" href="' + h(link || '#') + '"' + (link ? '' : ' onclick="event.preventDefault();bukaFormReg(\'' + jenis + '\',\'' + h(r.No_Registrasi) + '\')"') + '>Serahkan ' + L + '</a>';
 }
 /* v1.19: Surat Pernyataan Penyelesaian Outcome (di atas tombol Serahkan Output) */
@@ -2530,6 +2571,13 @@ VIEWS.pformat = function () {
   }).catch(gagal);
 };
 /* v1.16: dokumen diunduh lewat SIPENA (ketua & anggota), tanpa membuka Google Drive */
+/* v1.32: Admin · Detail Penelitian → Dokumen kontrak: dokumen Output/Outcome di bawah BAST (muncul otomatis bila syaratnya terpenuhi) */
+function blokDokLuaran(x, pid) {
+  if (!x || !(x.lembar || x.suratket || x.suratoc)) return '';
+  var b = function (jenis, label) { return '<button class="btn kecil" onclick="unduhDok(this,\'' + jenis + '\',\'' + h(pid) + '\')">📄 ' + label + '</button>'; };
+  return '<div class="dok-luaran">' + (x.lembar ? b('lembar', 'Lembar Penyerahan Output') : '') + (x.suratket ? b('suratket', 'Surat Keterangan Penyelesaian Output') : '') +
+    (x.suratoc ? b('suratoc', 'Surat Keterangan Penyelesaian Outcome') : '') + '</div>';
+}
 function unduhDok(btn, jenis, id) {
   var l = btn.textContent; btn.disabled = true; btn.textContent = 'Menyiapkan…';
   run('unduhDokumenSaya', jenis, id).then(function (r) { btn.disabled = false; btn.textContent = l; simpanKePerangkat(r); })

@@ -1,4 +1,4 @@
-/* SIPENA v1.31 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.32 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
 :root{--hijau:#14532D;--hijau2:#0B3B1F;--emas:#F4C27A;--aksen:#B45309;--latar:#F4F6F2;--kartu:#FFFFFF;--garis:#E1E6DF;--garis2:#CBD5CE;
     --teks:#1A2E22;--teks2:#52615A;--teks3:#6A776F;--ok-bg:#DCFCE7;--ok:#166534;--warn-bg:#FEF3C7;--warn:#92400E;--err-bg:#FEE2E2;--err:#991B1B;--info-bg:#DBEAFE;--info:#1E40AF}
   *{box-sizing:border-box}
@@ -428,3 +428,7 @@ code.kode-spo{font-family:"Courier New",monospace;font-weight:800;font-size:13.5
   .tim-riw{margin-top:10px;font-size:12.5px;line-height:1.7;border-top:1px dashed #CBD5CE;padding-top:8px}
   .kg-op{display:block;font-size:13px;margin:4px 0;cursor:pointer}
   #ketua-ganti{background:#FFFBEB;border-color:#FCD34D}
+.btn-serah.kunci{opacity:.72;cursor:default;background:#F3F4F6;border-color:#D1D5DB;color:#4B5563}
+.btn-serah.kunci:hover,.btn-serah.kunci:focus-visible{transform:none;background:#F3F4F6;box-shadow:none;color:#4B5563}
+.btn.kecil.kunci-oc{opacity:.75;cursor:default;background:#F3F4F6;color:#4B5563}
+.dok-luaran{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px dashed var(--garis)}
