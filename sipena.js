@@ -1,4 +1,4 @@
-/* SIPENA v1.36.1 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.37 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -1100,7 +1100,8 @@ function tombolLr(l) {
 function itemLr(l, g, kat) {
   var pub = l.Publik === 'YA', idx = S.lrAll.indexOf(l), boleh = l.bolehPublik !== false && !/keuangan/i.test(l.Jenis);
   var tg = boleh ? '<button class="up-tg' + (pub ? ' on' : '') + '" onclick="setLrId(' + idx + ',{Publik:\'' + (pub ? 'TIDAK' : 'YA') + '\'})"><i></i>' + (pub ? 'Publik' : 'Internal') + '</button>' : '<span class="st abu" title="Hanya untuk internal">🔒 Internal</span>';
-  return '<div class="lr-it"><div class="lr-kiri"><b>' + h(l.Jenis) + '</b>' + infoLr(l, g, kat) + '<div style="margin-top:4px"><span class="st ok">Terverifikasi</span></div></div>' +
+  var oto = pub && /"publikOto"/.test(String(l.Rincian || ''));   // v1.37
+  return '<div class="lr-it"><div class="lr-kiri"><b>' + h(l.Jenis) + '</b>' + infoLr(l, g, kat) + '<div style="margin-top:4px"><span class="st ok">Terverifikasi</span>' + (oto ? ' <span class="st pub">Publik otomatis</span>' : '') + '</div></div>' +
     '<div class="lr-ak">' + tombolLr(l) + tg + '</div></div>';
 }
 function barisAbsLr(g) {
@@ -1756,6 +1757,23 @@ function gambarLuaran() {
     '<input class="kc-cari" style="width:100%;margin-bottom:6px" placeholder="🔍 Cari No. Registrasi, nama ketua, atau judul…" value="' + h(f.cari) + '" oninput="S.f.lr.cari=this.value;gambarLrDaftar()">' +
     '<div id="lr-daftar"></div></div>');
   gambarLrDaftar();
+  bannerPublikLama();   // v1.37
+}
+/* v1.37: data lama yang memenuhi syarat tampil otomatis tetapi masih Internal */
+function bannerPublikLama() {
+  run('ringkasPublikLama').then(function (n) {
+    if (!n.total || !ada('lr-daftar') || ada('pl-banner')) return;
+    var b = document.createElement('div'); b.id = 'pl-banner'; b.className = 'note ok';
+    b.style.cssText = 'margin-bottom:12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center';
+    b.innerHTML = '<span>Data lama yang memenuhi syarat tampil di Portal Publik tetapi masih Internal: <b>' + [[n.hki, 'HKI bersertifikat'], [n.artikel, 'Artikel terbit'], [n.es, 'Executive Summary'], [n.video, 'Video']].filter(function (x) { return x[0]; }).map(function (x) { return x[0] + ' ' + x[1]; }).join(' · ') + '</b>. Yang pernah disembunyikan manual tidak ikut.</span>' +
+      '<button class="btn primer" onclick="terapkanPl(this,' + n.total + ')">Tampilkan semua yang memenuhi syarat (' + n.total + ')</button>';
+    var c = $('lr-daftar').closest('.card'); c.parentNode.insertBefore(b, c);
+  }).catch(function () { });
+}
+function terapkanPl(btn, n) {
+  if (!confirm('Tampilkan ' + n + ' luaran ini di Portal Publik? Masing-masing tetap bisa disembunyikan lagi.')) return;
+  btn.disabled = true; btn.textContent = 'Memproses…';
+  run('terapkanPublikLama').then(function (r) { toast(r.diterapkan + ' luaran kini tampil di Portal Publik.'); VIEWS.luaran(); }).catch(function (e) { btn.disabled = false; gagal(e); });
 }
 function gambarLrDaftar() {
   var f = S.f.lr, q = String(f.cari || '').toLowerCase().trim(), kat = f.kategori.toLowerCase(), tolak = f.sar === 'tolak';
