@@ -1,4 +1,4 @@
-/* SIPENA v1.37 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.37.1 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -637,7 +637,31 @@ VIEWS.penelitian = function () {
     '<button class="btn" onclick="buka(\'impor\')">Impor Excel</button><button class="btn aksen" onclick="formPelaksanaan()">Ubah ke Pelaksanaan</button><button class="btn" onclick="formSubTahap()">Ubah tahap Pelaksanaan</button><button class="btn primer" onclick="formPenelitian()">+ Tambah Penelitian</button></div></div>' +
     '<div id="ptabel" class="tbl-wrap"></div></div>');
   muatPen();
+  bannerRevisi();   // v1.37.1
 };
+/* v1.37.1: Revisi Judul berisi "-"/"tidak ada" → dikosongkan sekali */
+function bannerRevisi() {
+  run('daftarRevisiJudulKosong').then(function (l) {
+    if (!l.length || !ada('ptabel') || ada('rv-banner')) return;
+    S.rvList = l;
+    var b = document.createElement('div'); b.id = 'rv-banner'; b.className = 'note';
+    b.style.cssText = 'margin-bottom:12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;background:#FFF7E6;border:1px solid #F5C77E';
+    b.innerHTML = '<span><b>' + l.length + ' penelitian</b> punya Revisi Judul berisi "-", "tidak ada", atau sejenisnya, sehingga tulisan itu tampil sebagai judul.</span><button class="btn primer" onclick="lihatRevisi()">Lihat & rapikan</button>';
+    var c = $('ptabel').closest('.card'); c.parentNode.insertBefore(b, c);
+  }).catch(function () { });
+}
+function lihatRevisi() {
+  var l = S.rvList || [];
+  bukaModal('Rapikan Revisi Judul (' + l.length + ')', '<p class="muted" style="margin-top:0;font-size:13px">Revisi Judul berikut akan dikosongkan sehingga <b>judul asli</b> tampil lagi di dasbor, surat, dan portal. Tercatat di Log.</p>' +
+    '<div class="tbl-wrap" style="max-height:50vh;overflow:auto"><table class="t"><thead><tr><th>Tahun</th><th>No. Registrasi · Ketua</th><th>Revisi Judul sekarang</th><th>Judul yang akan tampil</th></tr></thead><tbody>' +
+    l.map(function (x) { return '<tr><td>' + h(x.Tahun) + '</td><td>' + h(x.reg) + '<br><span class="muted">' + h(x.ketua) + '</span></td><td><span class="st err">' + h(x.revisi) + '</span></td><td>' + h(x.judul) + '</td></tr>'; }).join('') +
+    '</tbody></table></div><div style="margin-top:12px"><button class="btn primer" id="rv-btn" onclick="rapikanRv()">Rapikan ' + l.length + ' Revisi Judul</button></div>');
+}
+function rapikanRv() {
+  $('rv-btn').disabled = true;
+  run('rapikanRevisiJudul').then(function (r) { tutupModal(); toast(r.dirapikan + ' Revisi Judul dirapikan.'); var b = ada('rv-banner'); if (b) b.remove(); muatPen(); })
+    .catch(function (e) { $('rv-btn').disabled = false; gagal(e); });
+}
 function cariPen() { S.f.pen = { q: $('pq').value, tahun: $('pt').value, fakultas: $('pf').value, klaster: $('pk').value, tahap: $('ph').value }; muatPen(); }
 function unduhPen(fmt) { var f = Object.assign({}, S.f.pen, { lengkap: $('plengkap').checked }); unduh('penelitian', fmt, f); }
 function muatPen() {
