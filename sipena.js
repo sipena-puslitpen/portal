@@ -1,4 +1,4 @@
-/* SIPENA v1.36 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.36.1 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -2847,12 +2847,38 @@ VIEWS.pluaran = function () {
 VIEWS.priwayat = function () {
   loading();
   dataPeneliti(true).then(function (d) {
-    setMain('<div class="stack"><div class="card"><h2 class="sec">Dokumen saya</h2><p class="muted" style="margin:0 0 6px;font-size:13px">Kontrak, BAST, Surat Izin/Tugas, Lembar Penyerahan Output, dan Surat Pernyataan Penyelesaian Outcome untuk penelitian Anda sebagai ketua maupun anggota. File langsung tersimpan di perangkat Anda.</p>' + (d.dokumen.length ? d.dokumen.map(function (x) {
-      return '<div class="dok-baris"><span><b>' + h(x.nama) + '</b><br><span class="muted" style="font-size:12.5px">' + h(x.peran) + ' · ' + h(x.judul || '') + (x.ket || x.tebal ? '<br>' + h(x.ket || '') + (x.tebal ? (x.ket ? ' ' : '') + '<b style="color:var(--teks)">' + h(x.tebal) + '</b>' : '') : '') + '</span></span>' +   // v1.28.2
-        '<button class="btn kecil" onclick="unduhDok(this,\'' + x.jenis + '\',\'' + h(x.id) + '\')">⬇ Unduh</button></div>'; }).join('') : '<p class="muted">Belum ada dokumen terbit.</p>') + '</div>' +
-      kartuSkRektor(d.sk || []) + kartuRiwayatPg(d.riwayatPg || []) + '</div>');
+    setMain('<div class="stack"><div class="card"><h2 class="sec">Dokumen saya</h2><p class="muted" style="margin:0 0 6px;font-size:13px">Kontrak, BAST, Surat Izin/Tugas, Lembar Penyerahan Output, dan Surat Pernyataan Penyelesaian Outcome untuk penelitian Anda sebagai ketua maupun anggota. File langsung tersimpan di perangkat Anda. Surat berwarna oranye perlu dicetak dan ditandatangani.</p>' +
+      (d.dokumen.length ? dokPerTahun(d.dokumen) : '<p class="muted">Belum ada dokumen terbit.</p>') + '</div>' +
+      kartuSkRektor(d.sk || []) + tombolRiwayatPg(d.riwayatPg || []) + '</div>');
   }).catch(gagal);
 };
+/* v1.36.1: Dokumen Saya per tahun; keterangan menyambung; surat yang perlu dicetak berwarna oranye sampai diunduh */
+function titik(t) { t = String(t || '').trim(); return !t ? '' : /[.!?:)]$/.test(t) ? t : t + '.'; }
+function dokPerTahun(list) {
+  var g = {}, urut = [], kini = String(new Date().getFullYear());
+  list.forEach(function (x) { var t = String(x.tahun || '–'); if (!g[t]) { g[t] = []; urut.push(t); } g[t].push(x); });
+  urut.sort(function (a, b) { return b.localeCompare(a); });
+  return urut.map(function (t) {
+    var rows = g[t], perlu = rows.filter(function (x) { return x.perlu && !x.diunduh; }).length, buka = t === kini || perlu > 0 || urut.length === 1;
+    return '<details class="dok-thn"' + (buka ? ' open' : '') + '><summary><span><i class="ik">▶</i>Tahun ' + h(t) + '</span><span class="r">' + rows.length + ' dokumen' + (perlu ? ' <span class="dok-tag">' + perlu + ' perlu dicetak</span>' : '') + '</span></summary><div class="isi">' + rows.map(function (x) {
+      var oranye = x.perlu && !x.diunduh;
+      return '<div class="dok-item' + (oranye ? ' perlu' : '') + '"><div class="dt"><div class="dj"><b>' + h(x.nama) + '</b>' + (oranye ? ' <span class="dok-tag">Perlu dicetak &amp; ditandatangani</span>' : x.perlu ? ' <span class="dok-tag ok">✓ Sudah diunduh ' + h(x.diunduh) + '</span>' : '') + '</div>' +
+        '<div class="dm">' + h(titik(x.peran + ' · ' + (x.judul || ''))) + (x.ket ? ' ' + h(titik(x.ket)) : '') + (x.tebal ? ' <b>' + h(titik(x.tebal)) + '</b>' : '') + '</div></div>' +
+        '<button class="btn kecil' + (oranye ? ' oranye' : '') + '" onclick="unduhDokSaya(this,\'' + x.jenis + '\',\'' + h(x.id) + '\')">⬇ Unduh</button></div>';
+    }).join('') + '</div></details>';
+  }).join('');
+}
+function unduhDokSaya(btn, jenis, id) {
+  var l = btn.textContent; btn.disabled = true; btn.textContent = 'Menyiapkan…';
+  run('unduhDokumenSaya', jenis, id).then(function (r) {
+    btn.disabled = false; btn.textContent = l; simpanKePerangkat(r);
+    if (!S.lihat && btn.classList.contains('oranye')) { S.pd = null; setTimeout(function () { if (S.view === 'priwayat') VIEWS.priwayat(); }, 900); }
+  }).catch(function (e) { btn.disabled = false; btn.textContent = l; gagal(e); });
+}
+/* v1.36.1: riwayat pengajuan ditampilkan lewat tombol */
+function tombolRiwayatPg(rows) {
+  return '<button class="rw-tombol" onclick="var x=$(\'rw-isi\'),b=x.hidden;x.hidden=!b;this.querySelector(\'em\').textContent=b?\'▲ Sembunyikan\':\'▼ Tampilkan\'"><span>📜 Lihat detail riwayat pengajuan (' + rows.length + ')</span><em>▼ Tampilkan</em></button><div id="rw-isi" hidden>' + kartuRiwayatPg(rows) + '</div>';
+}
 /* v1.28: SK Rektor (sama dengan Portal Publik), hanya tahun yang ada nama peneliti */
 function kartuSkRektor(sk) {
   if (!sk.length) return '';
@@ -3142,10 +3168,16 @@ VIEWS.artikel = function () {
     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--garis)">' +
     '<button class="btn primer" id="ar-info-btn" onclick="lengkapiInfoArtikel(this, false)">Lengkapi link artikel & status jurnal</button>' +
     '<button class="btn" onclick="lengkapiInfoArtikel(this, true)">Periksa ulang semua artikel</button>' +
-    '<button class="btn" onclick="ambilSjr(this)">Ambil daftar SJR (Scopus)</button><button class="btn" onclick="imporSjrFile()">Impor file SJR</button></div>' +
+    '<button class="btn" onclick="ambilSjr(this)">Ambil daftar SJR (Scopus)</button><button class="btn" onclick="imporSjrFile()">Impor file SJR</button>' +
+    '<button class="btn" onclick="cocokUlang(this)" title="Mengisi kolom Penulis cocok yang masih kosong. Status artikel tidak diubah.">Cocokkan ulang penulis</button></div>' +   // v1.36.1
     '<div id="ar-info" class="muted" style="font-size:13px;margin-top:10px;line-height:1.6"></div></div><div id="ar-isi"><div class="loading">Memuat…</div></div></div>');
   muatArtikel();
 };
+function cocokUlang(btn) {
+  var l = btn.textContent; btn.disabled = true; btn.textContent = 'Mencocokkan…';
+  run('cocokkanUlangPenulis').then(function (r) { btn.disabled = false; btn.textContent = l; toast(r.diperbarui + ' artikel diperbarui.'); muatArtikel(); })
+    .catch(function (e) { btn.disabled = false; btn.textContent = l; gagal(e); });
+}
 function muatArtikel() {
   var f = S.f.ar;
   run('daftarArtikel', f).then(function (d) {
