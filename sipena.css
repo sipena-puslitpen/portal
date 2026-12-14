@@ -1,4 +1,4 @@
-/* SIPENA v1.37.1 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.38 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
 :root{--hijau:#14532D;--hijau2:#0B3B1F;--emas:#F4C27A;--aksen:#B45309;--latar:#F4F6F2;--kartu:#FFFFFF;--garis:#E1E6DF;--garis2:#CBD5CE;
     --teks:#1A2E22;--teks2:#52615A;--teks3:#6A776F;--ok-bg:#DCFCE7;--ok:#166534;--warn-bg:#FEF3C7;--warn:#92400E;--err-bg:#FEE2E2;--err:#991B1B;--info-bg:#DBEAFE;--info:#1E40AF}
   *{box-sizing:border-box}
@@ -507,3 +507,16 @@ button.chip{border:1px solid transparent;font:inherit;font-size:11.5px;font-weig
 .rw-tombol{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border:1px solid var(--garis);background:#fff;border-radius:14px;padding:13px 18px;font:inherit;font-weight:800;font-size:15px;cursor:pointer;color:inherit}
 .rw-tombol:hover{border-color:#14532D;box-shadow:0 6px 14px rgba(20,83,45,.1)}.rw-tombol em{font-style:normal;font-size:13px;color:#14532D}
 @media (max-width:720px){.dok-item{flex-direction:column;align-items:flex-start;gap:8px}.dok-item .btn{align-self:flex-end}}
+/* v1.38 Surat Pembukaan Blokir */
+.bl-kepala{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:10px}
+.bl-kepala h2{margin:0 0 4px}.bl-kepala select{margin-left:6px}
+.bl-peringatan{border-left:4px solid #d97706;background:#fff7ed}
+.bl-info{margin-bottom:8px}.bl-kecil{font-size:12px}
+.bl-tbl td{vertical-align:top}.bl-tbl .kanan,.kanan{text-align:right}
+.bl-merah td{background:#fef2f2}.bl-salah{color:#b91c1c;font-size:12px;margin-top:3px}.bl-awas{color:#b45309;font-size:12px;margin-top:3px}
+.bl-cek{white-space:nowrap;cursor:pointer}
+.bl-form h3{margin-top:0}.bl-grid{display:grid;grid-template-columns:2fr 1fr 2fr;gap:12px;margin-bottom:10px}
+.bl-grid label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:13px}.bl-grid input{font-weight:400}
+.bl-isi{font-weight:400;padding:6px 0}.bl-ringkas{margin:8px 0 12px}
+.bl-batal td{opacity:.55}.bl-aksi{white-space:nowrap}.bl-aksi .btn{margin-left:4px}
+@media(max-width:760px){.bl-grid{grid-template-columns:1fr}}
