@@ -1,4 +1,4 @@
-/* SIPENA v1.44 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.45 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -660,17 +660,17 @@ VIEWS.penelitian = function () {
   if (S.f.penTab === 'rekap') return rekapBelumView();
   if (S.f.penTab === 'rangkap') return cekRangkapView();   // v1.35
   var f = S.f.pen = S.f.pen || {};
-  setMain(tabPen('data') + '<div class="card"><div class="bar">' +
+  setMain(tabPen('data') + '<div class="card"><div class="bar saring6">' +
     '<label class="f grow">Cari judul, nama ketua, No. Registrasi, NIDN<input class="i" id="pq" value="' + h(f.q || '') + '" onkeydown="if(event.key===\'Enter\')cariPen()"></label>' +
     '<label class="f">Tahun<select class="i" id="pt">' + opsi(S.init.tahunList, f.tahun, 'Semua tahun') + '</select></label>' +
     '<label class="f">Fakultas<select class="i" id="pf">' + opsi(S.init.ref['Fakultas'], f.fakultas, 'Semua fakultas') + '</select></label>' +
     '<label class="f">Klaster<select class="i" id="pk"><option value="">Semua klaster</option></select></label>' +
     '<label class="f">Tahap<select class="i" id="ph">' + opsi(['Proposal', 'Lulus seleksi', 'Kontrak', 'Pelaksanaan', 'Output', 'Outcome', 'Selesai'], f.tahap, 'Semua tahap') + '</select></label>' +
     '<button class="btn primer" onclick="cariPen()">Cari</button></div>' +
-    '<div class="bar" style="justify-content:space-between"><span class="muted" id="pinfo"></span><div style="display:flex;gap:8px;flex-wrap:wrap">' +
+    '<div class="bar" style="justify-content:space-between"><span class="muted" id="pinfo"></span><div class="grp-btn">' +
     '<label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" id="plengkap"> sertakan data rekening/NPWP</label>' +
     '<button class="btn xls" onclick="unduhPen(\'xlsx\')">Unduh Excel</button><button class="btn pdf" onclick="unduhPen(\'pdf\')">Unduh PDF</button>' +
-    '<button class="btn" onclick="buka(\'impor\')">Impor Excel</button><button class="btn aksen" onclick="formPelaksanaan()">Ubah ke Pelaksanaan</button><button class="btn" onclick="formSubTahap()">Ubah tahap Pelaksanaan</button><button class="btn primer" onclick="formPenelitian()">+ Tambah Penelitian</button></div></div>' +
+    '<button class="btn" onclick="buka(\'impor\')">Impor Excel</button><span class="sepv"></span><button class="btn aksen" onclick="formPelaksanaan()">Ubah ke Pelaksanaan</button><button class="btn" onclick="formSubTahap()">Ubah tahap Pelaksanaan</button><button class="btn primer" onclick="formPenelitian()">+ Tambah Penelitian</button></div></div>' +
     (f.prodi ? '<div class="bar"><span class="pill">Program Studi: <b>' + h(f.prodi) + '</b> <a href="#" onclick="delete S.f.pen.prodi;VIEWS.penelitian();return false" title="Hapus saringan prodi">✕</a></span></div>' : '') +   // v1.41
     '<div id="ptabel" class="tbl-wrap"></div></div>');
   muatPen();
@@ -710,9 +710,12 @@ function muatPen() {
     $('pinfo').textContent = d.total + ' data ditemukan' + (d.total > 500 ? ' (ditampilkan 500 teratas; unduhan memuat semuanya)' : '') + ' · unduhan mengikuti filter';
     if (!d.rows.length) { $('ptabel').innerHTML = '<div class="kosong">Tidak ada data untuk filter ini.</div>'; return; }
     tabelBertahap('ptabel', '<p class="muted" style="margin:0 0 8px;font-size:13px">Klik baris atau tombol <b>Detail</b> untuk melihat dan mengubah data. Status: ✓ tervalidasi · ⏳ menunggu validasi · – belum diserahkan. Baris hijau = Output dan Outcome lengkap.</p>' +
-      '<table class="t" style="min-width:1500px"><thead><tr><th>Tahun</th><th>Judul</th><th>Ketua</th><th>Fakultas</th><th>Klaster</th><th>Dana (Rp)</th><th>Tahap</th><th>Status Output</th><th>Status Outcome</th><th></th></tr></thead><tbody>',
-      d.rows, function (p, i) { var sl = p.SL || {}; return '<tr class="klik' + (sl.outLengkap && sl.ocLengkap ? ' lengkap' : '') + '" onclick="detailPen(\'' + p.ID + '\')"><td>' + h(p.Tahun) + '</td><td style="max-width:380px"><b class="jd" title="' + h(p.Judul) + '">' + h(p.Judul) + '</b><br><span class="muted">' + h(p.No_Registrasi) + '</span></td><td>' + h(p.Nama_Ketua) + '</td><td>' + h(p.Fakultas) + '</td><td>' + h(p.Klaster) + '</td><td style="white-space:nowrap">' + h(p.Jumlah_Biaya) + '</td><td>' + st(p.Tahap) + '</td><td style="min-width:330px">' + chipsLuaran(sl, 'output', p.ID) + '</td><td style="min-width:200px">' + chipsLuaran(sl, 'outcome', p.ID) +
-        '</td><td><button class="btn kecil" onclick="event.stopPropagation();detailPen(\'' + p.ID + '\')">Detail</button></td></tr>'; });
+      '<table class="t tpen"><colgroup><col style="width:50px"><col><col style="width:17%"><col style="width:92px"><col style="width:108px"><col style="width:280px"></colgroup><thead><tr><th>Tahun</th><th>Judul · Klaster</th><th>Ketua · Fakultas</th><th>Dana (Rp)</th><th>Tahap</th><th>Status luaran</th></tr></thead><tbody>',   // v1.45
+      d.rows, function (p, i) { var sl = p.SL || {}; return '<tr class="klik' + (sl.outLengkap && sl.ocLengkap ? ' lengkap' : '') + '" onclick="detailPen(\'' + p.ID + '\')"><td>' + h(p.Tahun) + '</td>' +
+        '<td><b class="jdp">' + h(p.Judul) + '</b><div class="muted kec">' + h(p.No_Registrasi) + (p.Klaster ? ' · ' + h(p.Klaster) : '') + '</div></td>' +
+        '<td>' + h(p.Nama_Ketua) + (p.Fakultas ? '<div class="muted kec">' + h(p.Fakultas) + '</div>' : '') + '</td><td style="white-space:nowrap">' + h(p.Jumlah_Biaya) + '</td>' +
+        '<td>' + st(p.Tahap) + '<div style="margin-top:8px"><button class="btn kecil" onclick="event.stopPropagation();detailPen(\'' + p.ID + '\')">Detail</button></div></td>' +
+        '<td><div class="sl-lbl">Output</div>' + chipsLuaran(sl, 'output', p.ID) + '<div class="sl-lbl">Outcome</div>' + chipsLuaran(sl, 'outcome', p.ID) + '</td></tr>'; });
   });
 }
 function rekapBelumView() {
@@ -999,8 +1002,8 @@ function simpanDok(id) { run('simpanDokumenKontrak', id, collect($('fdok'))).the
 VIEWS.peneliti = function () {
   var f = S.f.pnl = S.f.pnl || {};
   setMain('<div class="card"><div class="bar"><label class="f grow">Cari nama, NIDN, email<input class="i" id="nq" value="' + h(f.q || '') + '" onkeydown="if(event.key===\'Enter\')cariPnl()"></label>' +
-    '<label class="f">Fakultas<select class="i" id="nf">' + opsi(S.init.ref['Fakultas'], f.fakultas, 'Semua fakultas') + '</select></label><button class="btn primer" onclick="cariPnl()">Cari</button>' +
-    tombolUnduh('peneliti', 'S.f.pnl') + '<button class="btn" onclick="formPeneliti({})">+ Tambah Peneliti</button><button class="btn" onclick="periksaGanda()">Periksa nama ganda</button></div><div id="ntabel" class="tbl-wrap"></div></div>');
+    '<label class="f">Fakultas<select class="i" id="nf">' + opsi(S.init.ref['Fakultas'], f.fakultas, 'Semua fakultas') + '</select></label><button class="btn primer" onclick="cariPnl()">Cari</button></div>' +
+    '<div class="bar" style="justify-content:flex-end"><div class="grp-btn">' + tombolUnduh('peneliti', 'S.f.pnl') + '<span class="sepv"></span><button class="btn" onclick="periksaGanda()">Periksa nama ganda</button><button class="btn primer" onclick="formPeneliti({})">+ Tambah Peneliti</button></div></div><div id="ntabel" class="tbl-wrap"></div></div>');   // v1.45
   muatPnl();
 };
 /* v1.10: nama peneliti ganda (mis. satu dengan gelar, satu tanpa gelar). Tidak ada penggabungan otomatis. */
@@ -1039,8 +1042,8 @@ function muatPnl() {
   runSegar('daftarPeneliti', [S.f.pnl], function (rows) {
     if (!ada('ntabel')) return;
     if (!rows.length) { $('ntabel').innerHTML = '<p class="muted">0 peneliti</p><div class="kosong">Belum ada data.</div>'; return; }
-    tabelBertahap('ntabel', '<p class="muted">' + rows.length + ' peneliti</p><table class="t" style="min-width:820px"><thead><tr><th>Nama</th><th>NIDN</th><th>Email</th><th>Fakultas</th><th>Prodi</th><th>Jabatan</th><th style="text-align:center">Penelitian</th><th>Akun</th></tr></thead><tbody>',
-      rows, function (m) { return '<tr class="klik" onclick="detailPnl(\'' + h(m.NIDN) + '\')"><td><b>' + h(m.Nama_Gelar || m.Nama) + '</b></td><td>' + nidnTampil(m.NIDN) + '</td><td>' + h(m.Email || '-') + '</td><td>' + h(m.Fakultas) + '</td><td>' + h(m.Program_Studi) + '</td><td>' + h(m.Jabatan_Fungsional) + '</td><td style="text-align:center"><b>' + m.jumlah + '</b></td><td>' + (m.akun ? tombolLihat(m.akun, true) : '<span class="muted" style="font-size:12px">Belum punya akun</span>') + '</td></tr>'; });
+    tabelBertahap('ntabel', '<p class="muted">' + rows.length + ' peneliti</p><table class="t tpnl"><colgroup><col style="width:19%"><col style="width:100px"><col style="width:19%"><col style="width:13%"><col style="width:13%"><col style="width:90px"><col style="width:80px"><col style="width:140px"></colgroup><thead><tr><th>Nama</th><th>NIDN</th><th>Email</th><th>Fakultas</th><th>Prodi</th><th>Jabatan</th><th style="text-align:center">Penelitian</th><th>Akun</th></tr></thead><tbody>',
+      rows, function (m) { return '<tr class="klik" onclick="detailPnl(\'' + h(m.NIDN) + '\')"><td><b>' + h(m.Nama_Gelar || m.Nama) + '</b></td><td>' + nidnTampil(m.NIDN) + '</td><td>' + h(m.Email || '-') + '</td><td>' + h(m.Fakultas) + '</td><td>' + h(m.Program_Studi) + '</td><td>' + h(m.Jabatan_Fungsional) + '</td><td style="text-align:center"><b>' + m.jumlah + '</b></td><td>' + (m.akun ? tombolLihat(m.akun, true) : '<span class="st abu" style="font-size:11.5px;white-space:nowrap">Belum punya akun</span>') + '</td></tr>'; });
   });
 }
 var FIELD_PNL = [['NIDN', 'NIDN'], ['NIP', 'NIP'], ['NIPN', 'NIPN'], ['Nama', 'Nama (tanpa gelar)'], ['Nama_Gelar', 'Nama dengan gelar'], ['Jenis_Kelamin', 'Jenis kelamin'], ['Email', 'Email kampus'],
@@ -3622,16 +3625,16 @@ function putuskanPl(i, status) {
 /* ---- ADMIN: Artikel Jurnal ---- */
 VIEWS.artikel = function () {
   S.f.ar = S.f.ar || { status: 'Antre', tahun: '', sumber: '', cocok: '', q: '', hal: 0 };
-  setMain('<div class="stack"><div class="card"><div style="display:flex;gap:8px;flex-wrap:wrap">' +
+  setMain('<div class="stack"><div class="card"><div class="grpk-dua"><div class="grpk"><h4>Ambil data artikel</h4><div class="grp-btn" style="justify-content:flex-start">' +
     '<button class="btn primer" id="ar-oa" onclick="ambilArtikel(\'ambilOpenAlex\', this)">Ambil dari OpenAlex</button>' +
     '<button class="btn primer" id="ar-sinta" onclick="ambilArtikel(\'ambilSinta\', this)">Ambil dari SINTA</button>' +
     '<button class="btn" onclick="cekSinta()">Cek koneksi SINTA</button><button class="btn" onclick="bookmarkSinta()">Tombol bookmark SINTA</button>' +
-    '<button class="btn" onclick="unggahArtikel()">Unggah file (Scopus / PoP / Garuda)</button></div>' +
-    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--garis)">' +
+    '<button class="btn" onclick="unggahArtikel()">Unggah file (Scopus / PoP / Garuda)</button></div></div>' +
+    '<div class="grpk"><h4>Periksa & lengkapi</h4><div class="grp-btn" style="justify-content:flex-start">' +
     '<button class="btn primer" id="ar-info-btn" onclick="lengkapiInfoArtikel(this, false)">Lengkapi link artikel & status jurnal</button>' +
     '<button class="btn" onclick="lengkapiInfoArtikel(this, true)">Periksa ulang semua artikel</button>' +
     '<button class="btn" onclick="ambilSjr(this)">Ambil daftar SJR (Scopus)</button><button class="btn" onclick="imporSjrFile()">Impor file SJR</button>' +
-    '<button class="btn" onclick="cocokUlang(this)" title="Mengisi kolom Penulis cocok yang masih kosong. Status artikel tidak diubah.">Cocokkan ulang penulis</button></div>' +   // v1.36.1
+    '<button class="btn" onclick="cocokUlang(this)" title="Mengisi kolom Penulis cocok yang masih kosong. Status artikel tidak diubah.">Cocokkan ulang penulis</button></div></div></div>' +   // v1.36.1 · v1.45: dua kelompok
     '<div id="ar-info" class="muted" style="font-size:13px;margin-top:10px;line-height:1.6"></div></div><div id="ar-isi"><div class="loading">Memuat…</div></div></div>');
   muatArtikel();
 };

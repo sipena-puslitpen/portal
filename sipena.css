@@ -1,4 +1,4 @@
-/* SIPENA v1.44 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.45 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
 :root{--hijau:#14532D;--hijau2:#0B3B1F;--emas:#F4C27A;--aksen:#B45309;--latar:#F4F6F2;--kartu:#FFFFFF;--garis:#E1E6DF;--garis2:#CBD5CE;
     --teks:#1A2E22;--teks2:#52615A;--teks3:#6A776F;--ok-bg:#DCFCE7;--ok:#166534;--warn-bg:#FEF3C7;--warn:#92400E;--err-bg:#FEE2E2;--err:#991B1B;--info-bg:#DBEAFE;--info:#1E40AF}
   *{box-sizing:border-box}
@@ -52,8 +52,9 @@
   label.f.grow{flex:1 1 260px}
   input.i,select.i,textarea.i{min-height:42px;border:1px solid var(--garis2);border-radius:10px;padding:0 12px;background:#fff;color:var(--teks)}
   textarea.i{padding:10px 12px;min-height:84px;resize:vertical}
-  .tabs{display:flex;gap:4px;border-bottom:1px solid var(--garis);overflow-x:auto;margin-bottom:14px}
-  .tab{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:0;border-bottom:3px solid transparent;background:transparent;color:var(--teks2);font-weight:700;cursor:pointer;white-space:nowrap}
+  .tabs{display:flex;flex-wrap:wrap;gap:0 2px;border-bottom:1px solid var(--garis);margin-bottom:14px}   /* v1.45: tab turun ke baris kedua, tanpa batang geser */
+  @media(max-width:760px){.tabs{flex-wrap:nowrap;overflow-x:auto}}
+  .tab{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 13px;border:0;border-bottom:3px solid transparent;background:transparent;color:var(--teks2);font-weight:700;cursor:pointer;white-space:nowrap}
   .tab.aktif{border-bottom-color:var(--hijau);color:var(--hijau)}
   .pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
   .pill{min-height:34px;padding:0 14px;border-radius:999px;font-weight:600;font-size:13px;cursor:pointer;border:1px solid var(--garis2);background:#fff;color:var(--teks)}
@@ -107,7 +108,7 @@
   .spinner{width:36px;height:36px;border:4px solid var(--garis);border-top-color:var(--hijau);border-radius:50%;animation:spin 1s linear infinite}
   .loading{padding:30px;text-align:center;color:var(--teks2)}
   @keyframes spin{to{transform:rotate(360deg)}}
-  .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+  .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;align-items:end}   /* v1.45: kotak isian sejajar rata bawah */
   .center-page{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
   .center-page .card{max-width:460px;width:100%;display:flex;flex-direction:column;gap:14px}
   .link-card{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:var(--teks)}
@@ -547,3 +548,14 @@ button.chip{border:1px solid transparent;font:inherit;font-size:11.5px;font-weig
 .pp-hit{font-size:12px;color:#52615A;text-align:right;margin-top:4px}.pp-hit.lebih{color:#B91C1C;font-weight:700}
 .pp-ex{display:grid;grid-template-columns:1.3fr 90px 90px 3fr 44px;gap:8px;margin-bottom:8px;align-items:center}
 @media(max-width:760px){.pp-ex{grid-template-columns:1fr 1fr}}
+/* v1.45: perapian tabel & saringan */
+.bar.saring6{display:grid;grid-template-columns:minmax(190px,1.8fr) minmax(128px,1fr) minmax(150px,1.3fr) minmax(160px,1.6fr) minmax(128px,1fr) auto;align-items:end}
+.bar.saring6 label.f{min-width:0}.bar.saring6 .i{width:100%}
+@media(max-width:1100px){.bar.saring6{grid-template-columns:1fr 1fr 1fr}}
+.grp-btn{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-end}.sepv{width:1px;height:26px;background:var(--garis);margin:0 2px}
+table.tpen{table-layout:fixed;width:100%;min-width:860px}table.tpen .chip{white-space:normal}table.tpen td{vertical-align:top}
+.jdp{display:block;line-height:1.4}.kec{font-size:12px;margin-top:3px;line-height:1.35}
+.sl-lbl{font-size:10.5px;font-weight:700;letter-spacing:.06em;color:var(--teks2);text-transform:uppercase;margin:2px 0 3px}.sl-lbl+.chip,.sl-lbl~.chip{vertical-align:top}
+table.tpnl{table-layout:fixed;width:100%;min-width:860px}table.tpnl td{vertical-align:top;overflow-wrap:break-word}
+.grpk-dua{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grpk{border:1px solid var(--garis);border-radius:12px;padding:12px 14px}.grpk h4{margin:0 0 10px;font-size:11.5px;letter-spacing:.06em;color:var(--teks2);text-transform:uppercase}
+@media(max-width:1000px){.grpk-dua{grid-template-columns:1fr}}
