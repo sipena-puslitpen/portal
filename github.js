@@ -86,7 +86,17 @@
     })();
   }
 
+  /* ---------- alamat di browser: masuk.html (belum masuk) · dasbor.html (sudah masuk) ---------- */
+  function keAlamat(nama) {
+    try {
+      var tujuan = new URL(nama, location.href);
+      if (location.pathname !== tujuan.pathname) history.replaceState(null, '', tujuan.pathname);
+    } catch (e) { }
+  }
+  window.keAlamatSipena = keAlamat;
+
   window.halamanGoogle = function (pesanGagal, pesanOk) {
+    keAlamat('masuk.html');
     kartuMasuk({ logo: 'logo.png', portalUrl: './' },
       (pesanOk ? '<div class="lg-ok">✓ ' + h(pesanOk) + '</div>' : '') +
       '<p class="lg-eye">MASUK KE SIPENA</p><h2>Selamat datang</h2>' +
@@ -117,6 +127,7 @@
     if (ada('g-btn')) $('g-btn').innerHTML = '<span class="lg-sub">Memeriksa akun…</span>';
     api('_masukGoogle', [resp && resp.credential]).then(function (r) {
       S.token = r.t; S.emailGoogle = r.email;
+      keAlamat('dasbor.html');
       mulaiAsli(false);
     }).catch(function (e) { halamanGoogle((e && e.message) || String(e)); });
   }
