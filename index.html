@@ -155,7 +155,7 @@ nav .dd.on .ddm{display:block;animation:mun .18s ease}@keyframes mun{from{opacit
   <p class="fket">SIPENA merupakan sistem pendukung administrasi dan arsip penelitian Puslitpen LP2M UIN Ar-Raniry. Pengajuan, penilaian, dan pelaporan utama tetap melalui <a href="https://litapdimas.kemenag.go.id/" target="_blank" rel="noopener">Litapdimas Kemenag RI</a>.</p>
   <div class="fbawah"><span>© <span id="thn">2026</span> Pusat Penelitian dan Penerbitan LP2M UIN Ar-Raniry</span><span id="upd"></span></div>
 </footer>
-<script src="config.js?v=1.42"></script>
+<script src="config.js?v=1.43"></script>
 <script>
 var D = null, K = 'home', SJF = '', Y = '', Q = '', SD = '', JP = '', OPEN = {}, HAL = 1, PER = 15;
 var LBL = { penelitian: 'Penelitian', hki: 'HKI', artikel: 'Artikel Jurnal', pb: 'Policy Brief & Artikel Populer' };
@@ -340,6 +340,9 @@ function labelOc(id, th, jn) {   // v1.34.1: dengan tahun; v1.34.2: Penelitian /
 function keOutcome(id) { keItem('penelitian', id); }
 function keHal(x) { HAL = x; draw(); var e = document.getElementById('hasil'); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 /* ======================= v1.41: HOME & REKAP DATA ======================= */
+var URUT_FAK = ['Tarbiyah dan Keguruan', 'Syariah dan Hukum', 'Dakwah dan Komunikasi', 'Ushuluddin dan Filsafat', 'Adab dan Humaniora', 'Ekonomi dan Bisnis Islam', 'Psikologi', 'Sains dan Teknologi', 'Ilmu Sosial dan Ilmu Pemerintahan', 'Kedokteran', 'Pascasarjana'];
+/** v1.43: urutan fakultas baku (yang lain di bawahnya menurut abjad, "belum diisi" paling akhir) */
+function urutFak(a, b) { var x = URUT_FAK.indexOf(a), y = URUT_FAK.indexOf(b); x = x < 0 ? (/belum/i.test(a) ? 999 : 500) : x; y = y < 0 ? (/belum/i.test(b) ? 999 : 500) : y; return x - y || String(a).localeCompare(String(b)); }
 var HY = {}, RF = { f: '', p: '', jn: '', sg: '', d: '', s: '', hit: 'tim', tab: 'r' };
 var JNS = ['Penelitian', 'Pengabdian', 'Pendampingan Rumah Jurnal'], SGS = ['Litapdimas', 'Mandiri', 'Lainnya'];
 var WJ = { 'Penelitian': '#14532D', 'Pengabdian': '#1F9D5B', 'Pendampingan Rumah Jurnal': '#B45309' };
@@ -402,7 +405,7 @@ function renderHome() {
   // 2. fakultas
   var thF = thPilih('fak', thDesc), fk = {};
   Object.keys(st.fak || {}).forEach(function (t) { if (!thF || t === thF) Object.keys(st.fak[t]).forEach(function (f) { fk[f] = (fk[f] || 0) + st.fak[t][f]; }); });
-  var g2 = kartu('Sebaran per fakultas', 'Berdasarkan fakultas ketua.', hbar(urutObj(fk), function (r) { return "keRekap(" + js(r.n) + ")"; }, 'kegiatan'), pilTh('fak', thDesc, true));
+  var g2 = kartu('Sebaran per fakultas', 'Berdasarkan fakultas ketua.', hbar(Object.keys(fk).sort(urutFak).map(function (k) { return { n: k, v: fk[k] }; }), function (r) { return "keRekap(" + js(r.n) + ")"; }, 'kegiatan'), pilTh('fak', thDesc, true));
   // 3-4. gender
   var gd = st.gender || { total: {}, perTahun: [] }, gt = gd.total || {};
   var g3 = kartu('Gender seluruh dosen peneliti', 'Dosen di Data Peneliti.', donat([['Laki-laki', gt['Laki-laki'] || 0, '#1D4ED8'], ['Perempuan', gt['Perempuan'] || 0, '#DB2777'], ['Belum diisi', gt['Belum diisi'] || 0, '#9CA3AF']], 'dosen'));
@@ -472,7 +475,7 @@ function judulFilter() {
 function renderRekap() {
   var el = document.getElementById('main'), semua = D.penelitian.concat(D.hki, D.artikel), fk = {}, th = {};
   semua.forEach(function (r) { (r.tp || []).forEach(function (u) { var f = u.split('|')[0], p = u.split('|')[1]; if (f) { fk[f] = fk[f] || {}; if (p) fk[f][p] = 1; } }); if (/^\d{4}$/.test(String(r.t))) th[r.t] = 1; });
-  var fl = Object.keys(fk).sort(), pl = RF.f && fk[RF.f] ? Object.keys(fk[RF.f]).sort() : [], tl = Object.keys(th).sort();
+  var fl = Object.keys(fk).sort(urutFak), pl = RF.f && fk[RF.f] ? Object.keys(fk[RF.f]).sort() : [], tl = Object.keys(th).sort();
   var sel = function (id, v, opsi, kosong) { return '<select onchange="RF.' + id + '=this.value;' + (id === 'f' ? 'RF.p=\'\';' : '') + 'renderRekap()"><option value="">' + kosong + '</option>' + opsi.map(function (o) { return '<option' + (o === v ? ' selected' : '') + '>' + h(o) + '</option>'; }).join('') + '</select>'; };
   var tabs = [['r', '📊 Ringkasan'], ['k', '🔬 Penelitian, Pengabdian & Rumah Jurnal'], ['h', '🏅 HKI'], ['a', '📰 Artikel Jurnal']];
   var html = '<div class="card"><div class="phd"><h1>Rekap Data Penelitian, Pengabdian, Pendampingan Rumah Jurnal, HKI & Artikel Jurnal</h1><p>' + h(judulFilter()) + '</p><p>Sumber: SIPENA Puslitpen LP2M UIN Ar-Raniry · dicetak ' + h(new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })) + '</p></div>' +
@@ -506,7 +509,7 @@ function tabelRingkas(I) {
   I.pen.forEach(function (r) { tambah(r, r.jn + '|' + r.sg); });
   I.hki.forEach(function (r) { tambah(r, 'HKI'); });
   I.art.forEach(function (r) { tambah(r, 'ART'); if (/^Scopus/.test(r.sk || '')) tambah(r, 'SC'); if (r.sk === 'Sinta 1' || r.sk === 'Sinta 2') tambah(r, 'S12'); });
-  var fks = Object.keys(R).filter(function (f) { return !RF.f || f === RF.f; }).sort(function (a, b) { return (/belum/.test(a) ? 1 : 0) - (/belum/.test(b) ? 1 : 0) || a.localeCompare(b); });
+  var fks = Object.keys(R).filter(function (f) { return !RF.f || f === RF.f; }).sort(urutFak);
   if (!fks.length) return '<div class="kosong">Belum ada data untuk pilihan ini.</div>';
   var sel = function (c, k) { return '<td class="n' + (k ? ' gl' : '') + '">' + nf(c[k] || 0) + '</td>'; };
   var isiBaris = function (c) { return kol.map(function (k, i) { return '<td class="n' + (i % sg.length === 0 ? ' gl' : '') + '">' + nf(c[k[0] + '|' + k[1]] || 0) + '</td>'; }).join('') + sel(c, 'HKI').replace('class="n gl"', 'class="n gl"') + '<td class="n">' + nf(c.ART || 0) + '</td><td class="n">' + nf(c.SC || 0) + '</td><td class="n">' + nf(c.S12 || 0) + '</td>'; };
