@@ -1,4 +1,4 @@
-/* SIPENA v1.40 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.41 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -380,6 +380,7 @@ VIEWS.beranda = function () {
       '</div><div class="chart-x">' + d.perTahun.map(function (x) { return '<span>' + x.t + '</span>'; }).join('') + '</div></div>' +
       '<div class="card"><div class="bar" style="justify-content:space-between"><h2 class="sec" style="margin:0">Sebaran per fakultas</h2><select class="i" onchange="S.f.tahunBeranda=this.value;VIEWS.beranda()">' + opsi(S.init.tahunList, d.tahun) + '</select></div>' +
       d.perFakultas.map(function (x) { return '<div class="hbar"><span class="n">' + h(x.nama) + '</span><span class="t"><i style="width:' + Math.round(x.n / fmax * 100) + '%"></i></span><b>' + x.n + '</b></div>'; }).join('') + '</div>' +
+      grafikProdiBeranda(d) + grafikSJBeranda(d) +   // v1.41
       '<div id="rk-klaster"></div><div id="rk-serah"></div>' + grafikLuaran(d.luaranPerTahun || []) + '<div id="rk-jenis"></div>' + grafikGender(d.gender) +
       '<div class="card"><div class="bar" style="justify-content:space-between"><div><h2 class="sec" style="margin:0">Rekap & unduhan</h2><span class="muted">File langsung tersimpan di perangkat · PDF memakai kop Puslitpen</span></div>' +
       '<label class="f" style="max-width:200px">Tahun rekap<select class="i" id="rk-thn" onchange="S.f.rekapTahun=this.value">' + opsi(S.init.tahunList, S.f.rekapTahun || '', 'Semua tahun') + '</select></label>' +
@@ -390,6 +391,41 @@ VIEWS.beranda = function () {
     muatRekapSerah(); muatRekapJenis(); muatRekapKlaster();
   }).catch(gagal);
 };
+/* v1.41: Beranda — sebaran per prodi & Outcome berdasarkan status jurnal */
+function grafikProdiBeranda(d) {
+  var L = d.perProdi || []; S.prodiBer = L;
+  var fk = []; L.forEach(function (x) { if (fk.indexOf(x.f) < 0) fk.push(x.f); }); fk.sort();
+  return '<div class="card"><div class="bar" style="justify-content:space-between"><div><h2 class="sec" style="margin:0">Sebaran per program studi</h2><span class="muted">Prodi ketua · tahun ' + h(d.tahun) + ' (ikut pilihan tahun di Sebaran per fakultas) · klik untuk daftar penelitiannya</span></div>' +
+    '<select class="i" onchange="S.f.fakProdi=this.value;gambarProdiBer()"><option value="">Semua fakultas</option>' + fk.map(function (f) { return '<option' + (S.f.fakProdi === f ? ' selected' : '') + '>' + h(f) + '</option>'; }).join('') + '</select></div>' +
+    '<div id="prodiBer" style="max-height:380px;overflow:auto">' + isiProdiBer() + '</div></div>';
+}
+function isiProdiBer() {
+  var L = (S.prodiBer || []).filter(function (x) { return !S.f.fakProdi || x.f === S.f.fakProdi; });
+  if (!L.length) return '<div class="muted" style="padding:10px 0">Belum ada data.</div>';
+  var mx = Math.max.apply(null, L.map(function (x) { return x.n; }).concat([1]));
+  return L.map(function (x) {
+    var ok = x.ps !== 'Prodi belum diisi';
+    return '<div class="hbar lift-bar"' + (ok ? ' style="cursor:pointer" data-tip="' + h(x.ps + ' · ' + x.f + ': ' + x.n + ' penelitian · klik untuk daftarnya') + '" onclick="S.f.pen={tahun:\'' + h(S.f.tahunBeranda) + '\',fakultas:' + h(JSON.stringify(x.f)).replace(/"/g, '&quot;') + ',prodi:' + h(JSON.stringify(x.ps)).replace(/"/g, '&quot;') + '};buka(\'penelitian\')"' : '') +
+      '><span class="n">' + h(x.ps) + (S.f.fakProdi ? '' : ' <small class="muted">· ' + h(x.f) + '</small>') + '</span><span class="t"><i style="width:' + Math.round(x.n / mx * 100) + '%"></i></span><b>' + x.n + '</b></div>';
+  }).join('');
+}
+function gambarProdiBer() { var e = $('prodiBer'); if (e) e.innerHTML = isiProdiBer(); }
+function grafikSJBeranda(d) {
+  var sj = d.statusJurnal; if (!sj) return '';
+  S.sjBer = sj;
+  var th = Object.keys(sj.perTahun || {}).sort().reverse();
+  return '<div class="card"><div class="bar" style="justify-content:space-between"><div><h2 class="sec" style="margin:0">Outcome berdasarkan status jurnal</h2><span class="muted">Artikel jurnal terbit yang sudah diverifikasi (sama dengan Home portal publik)</span></div>' +
+    '<select class="i" onchange="S.f.thSJ=this.value;var e=$(\'sjBer\');if(e)e.innerHTML=isiSJBer()"><option value="">Semua tahun</option>' + th.map(function (t) { return '<option' + (S.f.thSJ === t ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select></div><div id="sjBer">' + isiSJBer() + '</div>' +
+    legenda([['Scopus', '#1D4ED8'], ['Web of Science', '#7C3AED'], ['Sinta', '#B45309'], ['Lainnya', '#9CA3AF']]) + '</div>';
+}
+function isiSJBer() {
+  var sj = S.sjBer || {}, c = S.f.thSJ ? (sj.perTahun || {})[S.f.thSJ] || {} : sj.semua || {};
+  var L = (sj.urut || []).filter(function (k) { return c[k]; });
+  if (!L.length) return '<div class="muted" style="padding:10px 0">Belum ada artikel terbit yang tampil.</div>';
+  var mx = Math.max.apply(null, L.map(function (k) { return c[k]; }).concat([1]));
+  var w = function (k) { return /^Scopus/.test(k) ? '#1D4ED8' : k === 'Web of Science' ? '#7C3AED' : /^Sinta/.test(k) ? '#B45309' : '#9CA3AF'; };
+  return L.map(function (k) { return '<div class="hbar lift-bar" data-tip="' + h(k + ': ' + c[k] + ' artikel') + '"><span class="n">' + h(k) + '</span><span class="t"><i style="width:' + Math.round(c[k] / mx * 100) + '%;background:' + w(k) + '"></i></span><b>' + c[k] + '</b></div>'; }).join('');
+}
 /* v1.15: grafik penelitian per klaster (warna tetap per klaster, pilihan Jumlah/Dana) */
 function muatRekapKlaster() {
   var t = S.f.thKlaster || String(new Date().getFullYear()), mode = S.f.klMode || 'n';
@@ -635,6 +671,7 @@ VIEWS.penelitian = function () {
     '<label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" id="plengkap"> sertakan data rekening/NPWP</label>' +
     '<button class="btn xls" onclick="unduhPen(\'xlsx\')">Unduh Excel</button><button class="btn pdf" onclick="unduhPen(\'pdf\')">Unduh PDF</button>' +
     '<button class="btn" onclick="buka(\'impor\')">Impor Excel</button><button class="btn aksen" onclick="formPelaksanaan()">Ubah ke Pelaksanaan</button><button class="btn" onclick="formSubTahap()">Ubah tahap Pelaksanaan</button><button class="btn primer" onclick="formPenelitian()">+ Tambah Penelitian</button></div></div>' +
+    (f.prodi ? '<div class="bar"><span class="pill">Program Studi: <b>' + h(f.prodi) + '</b> <a href="#" onclick="delete S.f.pen.prodi;VIEWS.penelitian();return false" title="Hapus saringan prodi">✕</a></span></div>' : '') +   // v1.41
     '<div id="ptabel" class="tbl-wrap"></div></div>');
   muatPen();
   bannerRevisi();   // v1.37.1
@@ -662,7 +699,7 @@ function rapikanRv() {
   run('rapikanRevisiJudul').then(function (r) { tutupModal(); toast(r.dirapikan + ' Revisi Judul dirapikan.'); var b = ada('rv-banner'); if (b) b.remove(); muatPen(); })
     .catch(function (e) { $('rv-btn').disabled = false; gagal(e); });
 }
-function cariPen() { S.f.pen = { q: $('pq').value, tahun: $('pt').value, fakultas: $('pf').value, klaster: $('pk').value, tahap: $('ph').value }; muatPen(); }
+function cariPen() { var pr = S.f.pen && S.f.pen.prodi; S.f.pen = { q: $('pq').value, tahun: $('pt').value, fakultas: $('pf').value, klaster: $('pk').value, tahap: $('ph').value }; if (pr) S.f.pen.prodi = pr; muatPen(); }
 function unduhPen(fmt) { var f = Object.assign({}, S.f.pen, { lengkap: $('plengkap').checked }); unduh('penelitian', fmt, f); }
 function muatPen() {
   $('ptabel').innerHTML = '<div class="loading">Memuat…</div>';

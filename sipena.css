@@ -1,4 +1,4 @@
-/* SIPENA v1.40 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.41 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
 :root{--hijau:#14532D;--hijau2:#0B3B1F;--emas:#F4C27A;--aksen:#B45309;--latar:#F4F6F2;--kartu:#FFFFFF;--garis:#E1E6DF;--garis2:#CBD5CE;
     --teks:#1A2E22;--teks2:#52615A;--teks3:#6A776F;--ok-bg:#DCFCE7;--ok:#166534;--warn-bg:#FEF3C7;--warn:#92400E;--err-bg:#FEE2E2;--err:#991B1B;--info-bg:#DBEAFE;--info:#1E40AF}
   *{box-sizing:border-box}
@@ -542,3 +542,4 @@ button.chip{border:1px solid transparent;font:inherit;font-size:11.5px;font-weig
 .su-ttd{margin-left:55%;margin-top:18px;font-family:'Times New Roman',serif;font-size:12.5px}.su-ttd b{display:block;margin-top:52px}
 .su-pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11.5px}.su-pill.d{background:#fef3c7;color:#92400e}.su-pill.f{background:#dcfce7;color:#166534}
 @media(max-width:900px){.su-grid{grid-template-columns:1fr}.su-kertas{font-size:8px}.su-ttd{font-size:9px}.su-ttd b{margin-top:30px}}
+.lift-bar{transition:transform .18s ease}.lift-bar:hover{transform:translateX(3px)}.lift-bar:hover .t i{filter:brightness(1.2)}.lift-bar:hover .n{color:#14532D;font-weight:700}
