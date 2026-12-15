@@ -456,7 +456,7 @@ function renderHome() {
   var rentang = thAll.length ? thAll[0] + '–' + thAll[thAll.length - 1] : '';
   var html = '<div class="grid g6">' + kc(sum('Penelitian'), 'Penelitian', rentang, "pilih('penelitian')") + kc(sum('Pengabdian'), 'Pengabdian', rentang, "pilih('penelitian')") +
     kc(sum('Pendampingan Rumah Jurnal'), 'Pendampingan Rumah Jurnal', rentang, "pilih('penelitian')") + kc(D.artikel.length, 'Artikel Jurnal', nf(scop) + ' terindeks Scopus', "pilih('artikel')") +
-    kc(D.hki.length, 'HKI', 'bersertifikat', "pilih('hki')") + kc(st.dosen || 0, 'Dosen Peneliti', nf(st.nFak || 0) + ' fakultas') + '</div>';
+    kc(D.hki.length, 'HKI', 'bersertifikat', "pilih('hki')") + kc(st.dosen || 0, 'Dosen Peneliti', '') + '</div>';
   if (!D.st) { el.innerHTML = html + '<div class="kosong">Ringkasan grafik sedang disiapkan. Muat ulang halaman sebentar lagi.</div>'; return; }
   // 1. per tahun
   var g1 = kartu('Jumlah per tahun', 'Penelitian, pengabdian, pendampingan Rumah Jurnal.',
