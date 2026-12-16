@@ -1,4 +1,4 @@
-/* SIPENA v1.46 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.47 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -965,6 +965,9 @@ function detailPen(id) {
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' + (d.pdf.kontrak ? '<a class="btn kecil" target="_blank" href="' + d.pdf.kontrak + '">Lihat PDF Kontrak</a>' : '') + (d.pdf.bast ? '<a class="btn kecil" target="_blank" href="' + d.pdf.bast + '">Lihat PDF BAST</a>' : '') + (d.pdf.lembar && !d.dokLuaran ? '<a class="btn kecil" target="_blank" href="' + d.pdf.lembar + '">Lembar Penyerahan Output</a>' : '') +
       (admin ? '<button class="btn kecil" onclick="formDokumen(\'' + p.ID + '\')">Ubah nomor & tanggal</button><button class="btn kecil aksen" onclick="pdfDok(\'' + p.ID + '\',\'kontrak\')">Buat PDF Kontrak</button><button class="btn kecil aksen" onclick="pdfDok(\'' + p.ID + '\',\'bast\')">Buat PDF BAST</button>' : '') + '</div>' + blokDokLuaran(d.dokLuaran, p.ID) + '</div>' +
       (admin && d.SL ? blokStatusLuaran(d.SL, p) : '') +
+      (admin && d.SL && (d.SL.outLengkap || d.SL.ocLengkap) ? '<div class="note ok" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between"><span>' + (d.SL.outLengkap ? '✓ Output lengkap' : '') + (d.SL.outLengkap && d.SL.ocLengkap ? ' · ' : '') + (d.SL.ocLengkap ? '✓ Outcome lengkap' : '') + '</span><span style="display:flex;gap:6px;flex-wrap:wrap">' +
+        (d.SL.outLengkap ? '<button class="btn kecil" onclick="kirimEmailLengkapUI(\'' + p.ID + '\',\'output\',this)">✉ Kirim email Output lengkap</button>' : '') +
+        (d.SL.ocLengkap ? '<button class="btn kecil" onclick="kirimEmailLengkapUI(\'' + p.ID + '\',\'outcome\',this)">✉ Kirim email Outcome lengkap</button>' : '') + '</span></div>' : '') +   // v1.47
       (d.luaran.length ? '<div><b>Luaran</b><table class="t"><tbody>' + d.luaran.map(function (l) {   // v1.35: Lihat / Unduh / Terbitan
         var ids = String(l.File_IDs || '').split(/[,;\s]+/).filter(String), link = l.Link_Jurnal || l.Sumber_URL || '';
         return '<tr><td>' + h(l.Kategori) + '</td><td>' + h(l.Jenis) + '</td><td>' + h(l.Judul) + '</td><td>' + (String(l.Publik) === 'YA' ? '<span class="st pub">Publik</span>' : '<span class="st abu">Internal</span>') + '</td><td style="white-space:nowrap">' +
@@ -2020,9 +2023,9 @@ function pulihkanLH(i, btn) {
   var x = S.lh[i];
   if (!confirm('Pulihkan "' + x.butir + '" milik ' + x.ketua + ' (' + x.reg + ') dari pengajuan aslinya?')) return;
   btn.disabled = true; btn.textContent = 'Memulihkan…';
-  run('pulihkanLuaranHilang', x.id, x.butir).then(function () {
+  run('pulihkanLuaranHilang', x.id, x.butir).then(function (r) {
     var r = $('lh' + i); if (r) r.lastChild.innerHTML = '<span class="st ok">✓ Dipulihkan</span>';
-    toast('"' + x.butir + '" dipulihkan.');
+    toast('"' + x.butir + '" dipulihkan.' + (r && r.email ? ' Email "lengkap dan diterima": ' + r.email + '.' : ''));
   }).catch(function (e) { btn.disabled = false; btn.textContent = 'Pulihkan'; toast(e.message || e, true); });
 }
 /* v1.35: Unduh Berkas sekaligus (ZIP disiapkan di latar belakang) */
@@ -3087,7 +3090,7 @@ VIEWS.pberanda = function () {
   loading();
   dataPeneliti(true).then(function (d) {
     var p = d.penelitian[0];
-    var tolak = d.pengajuan.filter(function (g) { return g.Status === 'Ditolak'; });
+    var tolak = d.pengajuan.filter(function (g) { return g.Status === 'Ditolak' && g.perlu !== false; });   // v1.47: yang sudah selesai tidak ditampilkan
     setMain('<div class="stack">' + kotakSambutan(ringkasPeneliti(d)) + bannerBatas(d) + kartuKelulusan(d) + kartuLewat(d) + kartuPerbaikan(d) + kartuPeringatan(d) + kartuAbstrak(d) + kartuRingkasan(d) + kartuTanggalPenting(d) + '<div class="grid">' +
       statCard('Penelitian saya', (d.riwayatSemua || []).length, (d.riwayatSemua || []).filter(function (r) { return r.Peran === 'Ketua'; }).length + ' ketua · ' + (d.riwayatSemua || []).filter(function (r) { return r.Peran !== 'Ketua'; }).length + ' anggota', "buka('priwayatpen')") +
       statCard('Pengajuan diproses', d.pengajuan.filter(function (g) { return g.Status === 'Menunggu'; }).length, 'menunggu verifikasi', "buka('priwayat')") +
