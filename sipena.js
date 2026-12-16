@@ -1,4 +1,4 @@
-/* SIPENA v1.47 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.48 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -1692,7 +1692,12 @@ function pasangTplUmum(btn) {
 function muatBlokir() {
   var f = S.f.srt; f.blTahun = f.blTahun || S.init.tahunList[0] || '';
   $('sisi').innerHTML = '<div class="loading">Memuat…</div>';
-  run('daftarBlokir', f.blTahun).then(function (d) { S.blokir = d; S.blPilih = S.blPilih || {}; gambarBlokir(); }).catch(gagal);
+  run('daftarBlokir', f.blTahun).then(function (d) {
+    S.blokir = d; S.blPilih = S.blPilih || {};
+    var draf = d.riwayat.filter(function (s) { return s.status === 'Draf'; })[0];   // v1.48: draf → pilihan penelitian mengikuti draf
+    if (draf && S.blDrafMuat !== draf.id) { S.blPilih = {}; var ada = {}; draf.pid.forEach(function (x) { ada[x] = 1; }); d.rows.forEach(function (r) { S.blPilih[r.pid] = !!ada[r.pid]; }); S.blDrafMuat = draf.id; }
+    gambarBlokir();
+  }).catch(gagal);
 }
 function blPilihan() { return S.blokir.rows.filter(function (r) { return r.bast && S.blPilih[r.pid] !== false; }); }
 function gambarBlokir() {
@@ -1710,17 +1715,21 @@ function gambarBlokir() {
   var tabel = d.rows.length ? '<div class="tbl-wrap"><table class="tbl bl-tbl"><thead><tr><th title="Masuk surat"></th><th>No</th><th>Nama Ketua</th><th>NIP</th><th>Rekening</th><th class="kanan">Dana Tahap II (30%)</th><th>BAST di kantor</th></tr></thead><tbody>' + baris + '</tbody></table></div>'
     : '<div class="kosong">Belum ada penelitian ' + h(d.tahun) + ' (DIPA UIN Ar-Raniry) dengan Output lengkap yang belum masuk surat.</div>';
   var ttd = d.ttd ? h(d.ttd.nama) : '<span class="bl-salah">Koordinator Puslitpen belum diisi di Pengaturan → Penandatangan</span>';
-  var form = '<div class="card bl-form"><h3>Buat Surat Tahap ' + d.tahapBerikut + '</h3>' +
-    '<div class="bl-grid"><label>Nomor Surat<input id="blNomor" value="' + h(d.nomorSaran) + '" placeholder="836/Un.08/LP2M.1/Kp.01/12/2026"></label>' +
-    '<label>Tanggal Surat<input id="blTgl" type="date" value="' + h(d.hariIni) + '"></label>' +
+  var draf = d.riwayat.filter(function (s) { return s.status === 'Draf'; })[0];   // v1.48
+  var form = '<div class="card bl-form" id="blForm"><h3>' + (draf ? 'Edit Draf Surat Tahap ' : 'Buat Surat Tahap ') + d.tahapBerikut + '</h3>' +
+    '<div class="bl-grid"><label>Nomor Surat<input id="blNomor" value="' + h(draf ? draf.nomor : d.nomorSaran) + '" placeholder="841/Un.08/LP2M.1/Kp.01/12/2026"></label>' +
+    '<label>Tanggal Surat<input id="blTgl" type="date" value="' + h(draf && draf.tgl ? draf.tgl : d.hariIni) + '"></label>' +
     '<label>Penandatangan<div class="bl-isi">' + ttd + '<br><span class="muted">An. Ketua LP2M · Koordinator Puslitpen</span></div></label></div>' +
-    '<div id="blRingkas" class="bl-ringkas"></div><button class="btn primer" id="blBuat" onclick="buatBlokir(this)">Buat Surat Tahap ' + d.tahapBerikut + ' (PDF)</button></div>';
-  var rw = d.riwayat.length ? '<div class="card"><h3>Riwayat Surat ' + h(d.tahun) + '</h3><table class="tbl"><thead><tr><th>Tahap</th><th>Nomor & Tanggal</th><th>Penelitian</th><th class="kanan">Total Tahap II</th><th></th></tr></thead><tbody>' +
+    '<div id="blRingkas" class="bl-ringkas"></div><div class="grp-btn" style="justify-content:flex-start"><button class="btn" id="blPrev" onclick="pratinjauBlokirUI(this)">👁 Pratinjau PDF</button>' +
+    '<button class="btn primer" id="blBuat" onclick="simpanDrafBlokirUI(this)">💾 Simpan Draf</button>' + (draf ? '<button class="btn aksen" onclick="terbitBlokir(\'' + draf.id + '\',' + d.tahapBerikut + ',this)">Terbitkan Surat Tahap ' + d.tahapBerikut + '</button>' : '') + '</div>' +
+    '<p class="muted bl-kecil" style="margin:10px 0 0"><b>Pratinjau PDF</b> hanya untuk dilihat (nomor bertanda DRAF, tidak disimpan ke arsip). <b>Simpan Draf</b> menyimpan nomor, tanggal, dan pilihan penelitian; nama-nama baru keluar dari daftar setelah surat <b>diterbitkan</b>.</p></div>';
+  var rw = d.riwayat.length || d.nBatal ? '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin:0">Riwayat Surat ' + h(d.tahun) + '</h3>' + (d.nBatal ? '<button class="btn bahaya" onclick="hapusBatalBlokir(' + d.nBatal + ')">🗑 Hapus riwayat yang dibatalkan (' + d.nBatal + ')</button>' : '') + '</div><table class="tbl"><thead><tr><th>Tahap</th><th>Nomor & Tanggal</th><th>Penelitian</th><th class="kanan">Total Tahap II</th><th></th></tr></thead><tbody>' +
     d.riwayat.map(function (s) {
-      var batal = s.status !== 'Aktif';
-      return '<tr' + (batal ? ' class="bl-batal"' : '') + '><td><b>Tahap ' + s.tahap + '</b>' + (batal ? '<br><span class="badge">Dibatalkan</span>' : '') + '</td><td>' + h(s.nomor) + '<br><span class="muted">' + h(s.tanggal) + ' · dibuat ' + h(s.dibuat) + '</span></td>' +
+      var batal = s.status === 'Dibatalkan', isDraf = s.status === 'Draf';
+      return '<tr' + (batal ? ' class="bl-batal"' : isDraf ? ' class="bl-draf"' : '') + '><td><b>Tahap ' + (isDraf ? d.tahapBerikut : s.tahap) + '</b><br><span class="badge ' + (isDraf ? 'bl-b-draf' : 'bl-b-terbit') + '">' + (isDraf ? 'Draf' : 'Terbit') + '</span></td><td>' + h(s.nomor) + '<br><span class="muted">' + h(s.tanggal) + ' · ' + (isDraf ? 'disimpan ' : 'dibuat ') + h(s.dibuat) + '</span></td>' +
         '<td><details><summary>' + s.jumlah + ' penelitian</summary>' + s.nama.map(function (n) { return '<div class="bl-kecil">' + h(n.nama) + ' <span class="muted">(' + h(n.reg) + ')</span></div>'; }).join('') + '</details></td><td class="kanan">' + rp(s.t2) + '</td>' +
-        '<td class="bl-aksi">' + (batal ? '' : '<button class="btn pdf" onclick="unduhBlokir(\'' + s.id + '\',this)">Unduh PDF</button>') + (s.bisaBatal ? '<button class="btn bahaya" onclick="batalBlokir(\'' + s.id + '\',' + s.tahap + ')">Batalkan</button>' : '') + '</td></tr>';
+        '<td class="bl-aksi">' + (isDraf ? '<button class="btn" onclick="document.getElementById(\'blForm\').scrollIntoView({behavior:\'smooth\'})">✏ Edit draf</button><button class="btn" onclick="pratinjauDrafUI(\'' + s.id + '\',this)">👁 Pratinjau</button><button class="btn aksen" onclick="terbitBlokir(\'' + s.id + '\',' + d.tahapBerikut + ',this)">Terbitkan</button><button class="btn bahaya" onclick="hapusDrafBlokirUI(\'' + s.id + '\')">Hapus draf</button>'
+          : (batal ? '' : '<button class="btn pdf" onclick="unduhBlokir(\'' + s.id + '\',this)">Unduh PDF</button>') + (s.bisaBatal ? '<button class="btn bahaya" onclick="batalBlokir(\'' + s.id + '\',' + s.tahap + ')">Batalkan</button>' : '')) + '</td></tr>';
     }).join('') + '</tbody></table><p class="muted bl-kecil">Hanya tahap terakhir yang bisa dibatalkan. Nama dari tahap yang dibatalkan kembali ke daftar.</p></div>' : '';
   $('sisi').innerHTML = '<div class="bl-kepala"><div><h2>Surat Pembukaan Blokir</h2><p class="muted">Penelitian DIPA UIN Ar-Raniry dengan Output lengkap. Centang <b>BAST diterima</b> bila BAST fisik sudah diserahkan ke kantor Puslitpen. Yang sudah masuk surat tahap sebelumnya tidak tampil lagi.</p></div><div>Tahun Anggaran ' + thn + '</div></div>' +
     tpl + '<div class="card"><div class="bl-info">' + d.rows.length + ' penelitian · <b>' + nB + '</b> BAST diterima</div>' + tabel + '</div>' + (nB ? form : '') + rw;
@@ -1732,6 +1741,7 @@ function ringkasBlokir() {
   bisa.forEach(function (r) { t2 += r.t2; });
   el.innerHTML = '<b>' + bisa.length + '</b> penelitian masuk surat · Total Tahap II <b>Rp ' + rp(t2) + '</b>' + (salah ? '<div class="bl-salah">' + salah + ' penelitian berdata merah belum bisa dimasukkan.</div>' : '');
   var b = $('blBuat'); if (b) b.disabled = !bisa.length || !S.blokir.template || !S.blokir.ttd;
+  var pv = $('blPrev'); if (pv) pv.disabled = !bisa.length || !S.blokir.template || !S.blokir.ttd;   // v1.48
 }
 function centangBast(pid, el) {
   el.disabled = true;
@@ -1739,6 +1749,42 @@ function centangBast(pid, el) {
     var r = S.blokir.rows.filter(function (z) { return z.pid === pid; })[0];
     r.bast = el.checked ? x : null; gambarBlokir();
   }).catch(function (e) { el.disabled = false; el.checked = !el.checked; gagal(e); });
+}
+/* v1.48: draf → pratinjau → terbitkan */
+function isianBlokir() {
+  var d = S.blokir, p = blPilihan().filter(function (r) { return !r.kurang.length; });
+  return { tahun: d.tahun, nomor: $('blNomor').value.trim(), tanggal: $('blTgl').value, pid: p.map(function (r) { return r.pid; }) };
+}
+function simpanDrafBlokirUI(btn) {
+  var o = isianBlokir(); if (!o.nomor) return toast('Isi Nomor Surat.', true);
+  var l = btn.textContent; btn.disabled = true; btn.textContent = 'Menyimpan…';
+  run('simpanDrafBlokir', o).then(function (r) { toast('Draf Surat Tahap ' + r.tahap + ' disimpan (' + r.jumlah + ' penelitian).'); S.blDrafMuat = r.id; muatBlokir(); })
+    .catch(function (e) { btn.disabled = false; btn.textContent = l; gagal(e); });
+}
+function pratinjauBlokirUI(btn) {
+  var o = isianBlokir(); if (!o.nomor) return toast('Isi Nomor Surat.', true);
+  var l = btn.textContent; btn.disabled = true; btn.textContent = 'Menyiapkan pratinjau… (±1 menit)';
+  run('pratinjauBlokir', o).then(function (r) { btn.disabled = false; btn.textContent = l; simpanKePerangkat(r); }).catch(function (e) { btn.disabled = false; btn.textContent = l; gagal(e); });
+}
+function pratinjauDrafUI(id, btn) {
+  var l = btn.textContent; btn.disabled = true; btn.textContent = 'Menyiapkan…';
+  run('pratinjauBlokir', { id: id }).then(function (r) { btn.disabled = false; btn.textContent = l; simpanKePerangkat(r); }).catch(function (e) { btn.disabled = false; btn.textContent = l; gagal(e); });
+}
+function terbitBlokir(id, tahap, btn) {
+  if (!confirm('Terbitkan Surat Pembukaan Blokir Tahap ' + tahap + ' dari draf yang tersimpan?\n\nPDF final disimpan ke arsip dan nama-namanya tidak tampil lagi di tahap berikutnya. Perubahan di form yang belum disimpan sebagai draf tidak ikut.')) return;
+  btn.disabled = true; btn.textContent = 'Menerbitkan… (±1 menit)';
+  run('terbitkanDrafBlokir', id).then(function (r) {
+    toast('Surat Tahap ' + r.tahap + ' terbit (' + r.jumlah + ' penelitian).'); S.blPilih = {}; S.blDrafMuat = null;
+    return run('unduhSuratBlokir', r.id).then(simpanKePerangkat);
+  }).then(muatBlokir).catch(function (e) { btn.disabled = false; btn.textContent = 'Terbitkan'; gagal(e); });
+}
+function hapusDrafBlokirUI(id) {
+  if (!confirm('Hapus draf ini? Nama-nama tetap di daftar.')) return;
+  run('hapusDrafBlokir', id).then(function () { toast('Draf dihapus.'); S.blPilih = {}; S.blDrafMuat = null; muatBlokir(); }).catch(gagal);
+}
+function hapusBatalBlokir(n) {
+  if (!confirm('Hapus permanen ' + n + ' riwayat surat yang dibatalkan (Tahun ' + S.blokir.tahun + ')?\n\nData ini tidak bisa dikembalikan. Surat yang terbit tidak tersentuh.')) return;
+  run('hapusRiwayatBatalBlokir', S.blokir.tahun).then(function (k) { toast(k + ' riwayat yang dibatalkan dihapus.'); muatBlokir(); }).catch(gagal);
 }
 function buatBlokir(btn) {
   var d = S.blokir, p = blPilihan().filter(function (r) { return !r.kurang.length; });
