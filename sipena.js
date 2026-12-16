@@ -1,4 +1,4 @@
-/* SIPENA v1.45 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.46 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -2004,6 +2004,27 @@ function nomorOtomatis() {
   run('isiNomorOtomatis', $('kt').value, a).then(function (n) { toast(n + ' penerima diberi nomor.'); muatKontrak(); }).catch(gagal);
 }
 /* =================== ADMIN: OUTPUT & OUTCOME =================== */
+/* v1.46: Periksa & pulihkan luaran yang hilang (sudah diterima, catatannya tidak ada) */
+function luaranHilangView() {
+  bukaModal('🔎 Periksa luaran hilang', '<div class="loading">Memeriksa semua butir yang sudah diterima…</div>');
+  run('periksaLuaranHilang').then(function (L) {
+    S.lh = L;
+    $('modal-body').innerHTML = '<p class="muted" style="margin-top:0">Butir Output/Outcome yang sudah <b>diterima</b> saat verifikasi tetapi catatannya tidak ada di data luaran (misalnya tertimpa proses lain). <b>Pulihkan</b> membuat ulang catatannya dari pengajuan aslinya, dengan berkas dan isian yang sama.</p>' +
+      (L.length ? '<table class="t"><thead><tr><th>Penelitian</th><th>Butir</th><th>Diajukan</th><th></th></tr></thead><tbody>' + L.map(function (x, i) {
+        return '<tr id="lh' + i + '"><td><b>' + h(x.ketua) + '</b><div class="muted kec">' + h(x.reg) + ' · ' + h(x.tahun) + ' · ' + h(x.judul) + '</div></td><td>' + h(x.kategori) + ': <b>' + h(x.butir) + '</b></td><td class="kec">' + h(x.waktu) + '</td>' +
+          '<td><button class="btn primer" onclick="pulihkanLH(' + i + ',this)">Pulihkan</button></td></tr>'; }).join('') + '</tbody></table>'
+       : '<div class="note ok">✓ Tidak ada luaran yang hilang. Semua butir yang diterima sudah tercatat.</div>');
+  }).catch(function (e) { $('modal-body').innerHTML = '<div class="note err">' + h(e.message || e) + '</div>'; });
+}
+function pulihkanLH(i, btn) {
+  var x = S.lh[i];
+  if (!confirm('Pulihkan "' + x.butir + '" milik ' + x.ketua + ' (' + x.reg + ') dari pengajuan aslinya?')) return;
+  btn.disabled = true; btn.textContent = 'Memulihkan…';
+  run('pulihkanLuaranHilang', x.id, x.butir).then(function () {
+    var r = $('lh' + i); if (r) r.lastChild.innerHTML = '<span class="st ok">✓ Dipulihkan</span>';
+    toast('"' + x.butir + '" dipulihkan.');
+  }).catch(function (e) { btn.disabled = false; btn.textContent = 'Pulihkan'; toast(e.message || e, true); });
+}
 /* v1.35: Unduh Berkas sekaligus (ZIP disiapkan di latar belakang) */
 function formUnduhBerkas() {
   var f = S.ub = S.ub || { tahun: (S.f.lr && S.f.lr.tahun) || String(S.init.tahunAktif || new Date().getFullYear()), kategori: (S.f.lr && S.f.lr.kategori) || 'Output', status: 'ok', susunan: 'jenis', jenis: null };
@@ -2101,7 +2122,7 @@ function gambarLuaran() {
   setMain('<div class="tabs">' + ['Output', 'Outcome'].map(function (k) { return '<button class="tab' + (f.kategori === k ? ' aktif' : '') + '" onclick="S.f.lr={kategori:\'' + k + '\',tahun:\'\',sar:S.f.lr.sar};S.lrBuka={};gambarLuaran()">' + k + ' (' + nPen(k) + ' penelitian)</button>'; }).join('') +
     '</div><div class="bar" style="justify-content:space-between"><div class="pills" style="margin:0">' +
     tahun.map(function (t) { return '<button class="pill' + (f.tahun === String(t) ? ' aktif' : '') + '" onclick="S.f.lr.tahun=\'' + t + '\';S.lrBuka={};gambarLuaran()">' + t + '</button>'; }).join('') +
-    '</div><div style="display:flex;gap:8px">' + tombolUnduh('luaran', 'S.f.lr') + '<button class="btn primer" onclick="formUnduhBerkas()">⬇ Unduh Berkas</button></div></div>' +
+    '</div><div style="display:flex;gap:8px">' + tombolUnduh('luaran', 'S.f.lr') + '<button class="btn" onclick="luaranHilangView()" title="Cari butir yang sudah diterima saat verifikasi tetapi catatannya tidak ada">🔎 Periksa luaran hilang</button><button class="btn primer" onclick="formUnduhBerkas()">⬇ Unduh Berkas</button></div></div>' +
     '<div class="card"><div class="lr-seg">' + [['semua', 'Semua', S.lrVer.length], ['verif', 'Terverifikasi', S.lrVer.length], ['tolak', 'Masih Perbaikan-Ditolak', S.lrTol.length]].map(function (x) {
       return '<button class="' + (f.sar === x[0] ? 'on' : '') + (x[0] === 'tolak' ? ' merah' : '') + '" onclick="S.f.lr.sar=\'' + x[0] + '\';S.lrBuka={};gambarLuaran()">' + x[1] + '<span class="n">' + x[2] + '</span></button>';
     }).join('') + '</div>' +
