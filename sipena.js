@@ -1,4 +1,4 @@
-/* SIPENA v1.49 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.50 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -28,6 +28,26 @@ function collect(root) {
     o[el.getAttribute('data-k')] = el.type === 'checkbox' ? (el.checked ? 'YA' : 'TIDAK') : el.value;
   });
   return o;
+}
+/* ===== v1.50: Fakultas & Program Studi dari daftar resmi (Pengaturan → Fakultas & Program Studi) ===== */
+function daftarFak() { return Object.keys((S.init && S.init.prodiFak) || {}); }
+function opsiFak(v) {
+  var L = daftarFak(), lama = v && L.indexOf(v) < 0;
+  return '<option value="">Pilih fakultas</option>' + L.map(function (f) { return '<option' + (f === v ? ' selected' : '') + '>' + h(f) + '</option>'; }).join('') +
+    (lama ? '<option value="' + h(v) + '" selected>' + h(v) + ' (belum sesuai daftar)</option>' : '');
+}
+function opsiProdi(f, v) {
+  var L = ((S.init && S.init.prodiFak) || {})[f] || [], lama = v && L.indexOf(v) < 0;
+  return '<option value="">' + (f ? 'Pilih program studi' : 'Pilih fakultas dulu') + '</option>' + L.map(function (p) { return '<option' + (p === v ? ' selected' : '') + '>' + h(p) + '</option>'; }).join('') +
+    (lama ? '<option value="' + h(v) + '" selected>' + h(v) + ' (belum sesuai daftar)</option>' : '');
+}
+function selFakProdi(jenis, lbl, fak, prodi) {
+  if (jenis === 'fak') return '<label class="f">' + lbl + '<select class="i" data-k="Fakultas" onchange="gantiFakSel(this)">' + opsiFak(fak) + '</select></label>';
+  return '<label class="f">' + lbl + '<select class="i" data-k="Program_Studi">' + opsiProdi(fak, prodi) + '</select></label>';
+}
+function gantiFakSel(el) {
+  var root = el.closest('.form-grid') || el.parentNode.parentNode, ps = root && root.querySelector('[data-k="Program_Studi"]');
+  if (ps && ps.tagName === 'SELECT') ps.innerHTML = opsiProdi(el.value, '');
 }
 function opsi(list, val, kosong) {
   return (kosong !== undefined ? '<option value="">' + h(kosong) + '</option>' : '') +
@@ -315,7 +335,7 @@ function keluarSipena() {
 /* ---------------- PROFIL PENELITI (dipakai di Lengkapi Profil dan menu Profil Saya) ---------------- */
 var FIELD_PROFIL = [
   ['Identitas', [['Nama', 'Nama (tanpa gelar)'], ['Nama_Gelar', 'Nama dengan gelar'], ['Jenis_Kelamin', 'Jenis kelamin', 'jk'], ['NIP', 'NIP'], ['NIPN', 'NIPN / ID Peneliti'],
-    ['No_HP', 'No. HP / WhatsApp'], ['Jabatan_Fungsional', 'Jabatan fungsional'], ['Golongan', 'Golongan'], ['Fakultas', 'Fakultas'], ['Program_Studi', 'Program studi']]],
+    ['No_HP', 'No. HP / WhatsApp'], ['Jabatan_Fungsional', 'Jabatan fungsional'], ['Golongan', 'Golongan'], ['Fakultas', 'Fakultas', 'fak'], ['Program_Studi', 'Program studi', 'prodi']]],
   ['Profil akademik', [['ID_SINTA', 'ID SINTA'], ['ID_Scopus', 'ID Scopus'], ['ID_WoS', 'ID Web of Science (ResearcherID)'], ['Google_Scholar', 'Tautan Google Scholar']]],
   ['Rekening dan pajak · hanya terlihat oleh Anda dan Tim Puslitpen', [['Nama_Bank', 'Nama bank'], ['No_Rekening', 'No. rekening'], ['Rek_Atas_Nama', 'Rekening atas nama'], ['NPWP', 'NPWP']]]
 ];
@@ -329,6 +349,7 @@ function formProfilHtml(m) {
         sec[1].map(function (f) {
           var lbl = f[1] + (wajib[f[0]] ? ' <span style="color:var(--err)">*</span>' : '');
           if (f[2] === 'jk') return '<label class="f">' + lbl + '<select class="i" data-k="' + f[0] + '">' + opsi(['Laki-Laki', 'Perempuan'], m[f[0]], 'Pilih') + '</select></label>';
+          if (f[2] === 'fak' || f[2] === 'prodi') return selFakProdi(f[2], lbl, m.Fakultas, m.Program_Studi);   // v1.50: pilihan dari daftar resmi
           return '<label class="f">' + lbl + '<input class="i" data-k="' + f[0] + '" value="' + h(m[f[0]]) + '"></label>';
         }).join('') + '</div>';
     }).join('') + '</div>' +
@@ -801,6 +822,8 @@ function siapkanTim(p, ang) {
   var rows = ang.slice().sort(function (a, b) { return (Number(a.Urutan) || 99) - (Number(b.Urutan) || 99); }).map(function (a) {
     var r = { ID: a.ID, NIDN_Tautan: String(a.NIDN_Tautan || '') };
     KOLOM_TIM.forEach(function (k) { r[k[0]] = a[k[0]] || ''; }); r.Jenis_Kelamin = a.Jenis_Kelamin || ''; r.Keterangan = a.Keterangan || ''; r.Universitas = a.Universitas || ''; r.No_HP = a.No_HP || '';
+    ['Status', 'NIDN', 'Jenis_Identitas', 'Asal_PT', 'Negara'].forEach(function (k) { r[k] = a[k] || ''; });   // v1.50
+    if (!r.Status) r.Status = statusBaris(r);
     return r;
   });
   var kn = String(p.NIDN_Ketua || ''), kk = kunciNm(p.Nama_Ketua);
@@ -808,24 +831,60 @@ function siapkanTim(p, ang) {
   if (ki >= 0) { var kr = rows.splice(ki, 1)[0]; kr.ketua = true; rows.unshift(kr); }
   return { rows: rows, hapus: [] };
 }
+function statusBaris(r) {   // v1.50: perkiraan status untuk baris lama
+  if (/^\d+$/.test(String(r.NIDN_Tautan || ''))) return 'Dosen UIN Ar-Raniry';
+  if (/mahasiswa/i.test(r.Keterangan) || /student/i.test(r.Email)) return 'Mahasiswa UIN Ar-Raniry';
+  var u = String(r.Universitas || '').toLowerCase();
+  if (u && !/ar-?raniry|ar raniry/.test(u)) return 'Dosen perguruan tinggi lain';
+  if (r.Fakultas && daftarFak().indexOf(r.Fakultas) < 0) return 'Dosen perguruan tinggi lain';
+  return 'Dosen UIN Ar-Raniry';
+}
+function selTim(i, k, list, v, kosong, ubah) { return '<select class="i" data-ti="' + i + '" data-tk="' + k + '"' + (ubah !== undefined ? ' onchange="ambilTim();' + ubah + 'gambarTim()"' : '') + '>' + opsi(list, v, kosong === null ? undefined : kosong) + '</select>'; }
+function inTim(i, k, v, ph, w) { return '<input class="i" style="min-width:' + (w || 110) + 'px" data-ti="' + i + '" data-tk="' + k + '" value="' + h(v) + '" placeholder="' + h(ph || '') + '">'; }
+function selFakTim(i, r) { return '<select class="i" data-ti="' + i + '" data-tk="Fakultas" onchange="ambilTim();S.tim.rows[' + i + '].Program_Studi=\'\';gambarTim()">' + opsiFak(r.Fakultas) + '</select>'; }
+function selProdiTim(i, r) { return '<select class="i" data-ti="' + i + '" data-tk="Program_Studi">' + opsiProdi(r.Fakultas, r.Program_Studi) + '</select>'; }
+/** v1.50: isian anggota sesuai status (identitas wajib; mahasiswa & dosen UIN memakai daftar resmi) */
+function selBarisTim(r, i) {
+  var st = r.Status || 'Dosen UIN Ar-Raniry', k = '';
+  var stSel = selTim(i, 'Status', S.init.statusPeneliti || ['Dosen UIN Ar-Raniry', 'Mahasiswa UIN Ar-Raniry', 'Dosen perguruan tinggi lain'], st, null, '');
+  if (st === 'Dosen UIN Ar-Raniry') k = '<div class="tim-id">' + inTim(i, 'NIP_NIM', r.NIP_NIM, 'NIP *', 150) + inTim(i, 'NIDN', r.NIDN, 'NIDN *', 110) + '</div>';
+  else if (st === 'Mahasiswa UIN Ar-Raniry') k = '<div class="tim-id">' + inTim(i, 'NIP_NIM', r.NIP_NIM, 'NIM *', 130) + '</div>';
+  else {
+    var ln = r.Asal_PT === 'Luar negeri';
+    k = '<div class="tim-id">' + selTim(i, 'Asal_PT', ['Dalam negeri (Indonesia)', 'Luar negeri'], r.Asal_PT || 'Dalam negeri (Indonesia)', null, 'S.tim.rows[' + i + '].Jenis_Identitas=\'\';') +
+      selTim(i, 'Jenis_Identitas', ln ? ['Nomor Paspor', 'National Identity Card'] : ['NIP', 'NIDN', 'NIK'], r.Jenis_Identitas, 'Jenis identitas *') + inTim(i, 'NIP_NIM', r.NIP_NIM, 'Nomor identitas *', 130) +
+      (ln ? selTim(i, 'Negara', S.init.negara || [], r.Negara, 'Negara *') : '') + '</div>';
+  }
+  var luar = st === 'Dosen perguruan tinggi lain';
+  return '<td style="min-width:170px">' + stSel + '</td><td>' + inTim(i, 'Nama', r.Nama, 'Nama lengkap *', 150) + '</td><td>' + k + '</td>' +
+    '<td>' + (luar ? inTim(i, 'Universitas', r.Universitas, 'Perguruan tinggi *', 140) + inTim(i, 'Fakultas', r.Fakultas, 'Fakultas', 120) : selFakTim(i, r)) + '</td>' +
+    '<td>' + (luar ? inTim(i, 'Program_Studi', r.Program_Studi, 'Program studi', 120) : selProdiTim(i, r)) + '</td><td>' + inTim(i, 'Email', r.Email, 'Email', 150) + '</td>';
+}
 function jenisOrang(r) {
   if (r.ketua) return '<span class="st ok">Ketua</span>';
+  if (r.Status) return r.Status === 'Dosen UIN Ar-Raniry' ? '<span class="st ok">Dosen UIN</span>' : r.Status === 'Mahasiswa UIN Ar-Raniry' ? '<span class="st info">Mahasiswa</span>' : '<span class="st abu">PT lain</span>';   // v1.50
   if (/^\d+$/.test(String(r.NIDN_Tautan || ''))) return '<span class="st ok">Dosen</span>';
   if (/mahasiswa/i.test(r.Keterangan) || /student/i.test(r.Email) || /^\d{8,12}$/.test(String(r.NIP_NIM || ''))) return '<span class="st info">Mahasiswa</span>';
   return '<span class="st abu">Lainnya</span>';
 }
 function ambilTim() {
   document.querySelectorAll('#tim-tb [data-ti]').forEach(function (el) { var r = S.tim.rows[Number(el.getAttribute('data-ti'))]; if (r && !r.ketua) r[el.getAttribute('data-tk')] = el.value; });
+  S.tim.rows.forEach(function (r) {   // v1.50: keterangan & universitas mengikuti status
+    if (r.ketua) return;
+    if (r.Status === 'Mahasiswa UIN Ar-Raniry') { r.Keterangan = 'Mahasiswa'; r.Universitas = 'UIN Ar-Raniry'; r.Asal_PT = ''; r.Negara = ''; r.Jenis_Identitas = ''; }
+    else if (r.Status === 'Dosen UIN Ar-Raniry') { if (/mahasiswa/i.test(r.Keterangan)) r.Keterangan = ''; r.Universitas = 'UIN Ar-Raniry'; r.Asal_PT = ''; r.Negara = ''; r.Jenis_Identitas = ''; }
+    else { if (/mahasiswa/i.test(r.Keterangan)) r.Keterangan = ''; if (/ar-?raniry/i.test(r.Universitas)) r.Universitas = ''; if (!r.Asal_PT) r.Asal_PT = 'Dalam negeri (Indonesia)'; if (r.Asal_PT !== 'Luar negeri') r.Negara = 'Indonesia'; }
+  });
 }
 function gambarTim() {
   if (!ada('tim-tb')) return;
   var R = S.tim.rows;
-  $('tim-tb').innerHTML = R.length ? '<div class="tbl-wrap" style="max-height:none"><table class="t tim-t" style="min-width:820px"><thead><tr><th>#</th><th>Status / aksi</th>' + KOLOM_TIM.map(function (k) { return '<th>' + k[1] + '</th>'; }).join('') + '</tr></thead><tbody>' + R.map(function (r, i) {
-    if (r.ketua) return '<tr><td>' + (i + 1) + '</td><td>' + jenisOrang(r) + '</td><td colspan="' + KOLOM_TIM.length + '"><b>' + h(r.Nama) + '</b> <span class="muted" style="font-size:12px">· mengikuti data ketua di atas</span></td></tr>';
+  $('tim-tb').innerHTML = R.length ? '<div class="tbl-wrap" style="max-height:none"><table class="t tim-t" style="min-width:1150px"><thead><tr><th>#</th><th>Aksi</th><th>Status</th><th>Nama</th><th>Identitas</th><th>Fakultas / Perguruan tinggi</th><th>Program studi</th><th>Email</th></tr></thead><tbody>' + R.map(function (r, i) {
+    if (r.ketua) return '<tr><td>' + (i + 1) + '</td><td>' + jenisOrang(r) + '</td><td colspan="6"><b>' + h(r.Nama) + '</b> <span class="muted" style="font-size:12px">· mengikuti data ketua di atas</span></td></tr>';
     return '<tr><td>' + (i + 1) + '</td><td style="min-width:150px">' + jenisOrang(r) + (r.ganti ? '<div class="tim-gt">menggantikan ' + h(r._lama.Nama) + '<br>' + h(r.ganti.alasan) + (r.ganti.tgl ? ' · ' + h(r.ganti.tgl) : '') + '</div>' : '') +
       '<div class="tim-ak"><button class="btn kecil" title="Naik" onclick="geserTim(' + i + ',-1)"' + (i === 0 || (R[i - 1] && R[i - 1].ketua) ? ' disabled' : '') + '>▲</button><button class="btn kecil" title="Turun" onclick="geserTim(' + i + ',1)"' + (i === R.length - 1 ? ' disabled' : '') + '>▼</button> ' +
       (r.ganti ? '<button class="btn kecil" onclick="batalGanti(' + i + ')">Batalkan ganti</button>' : (r.ID ? '<button class="btn kecil" onclick="bukaPilihOrang(\'ganti\',' + i + ')">Ganti</button> ' : '') + '<button class="btn kecil" style="color:var(--err)" onclick="hapusTim(' + i + ')">Hapus</button>') + '</div></td>' +
-      KOLOM_TIM.map(function (k) { return '<td><input class="i" style="min-width:' + k[2] + 'px" data-ti="' + i + '" data-tk="' + k[0] + '" value="' + h(r[k[0]]) + '"></td>'; }).join('') + '</tr>';
+      selBarisTim(r, i) + '</tr>';   // v1.50
   }).join('') + '</tbody></table></div>' : '<p class="muted" style="margin:8px 0 0">Belum ada anggota tim.</p>';
 }
 function geserTim(i, d) { ambilTim(); var R = S.tim.rows, j = i + d; if (j < 0 || j >= R.length || R[j].ketua) return; var t = R[i]; R[i] = R[j]; R[j] = t; gambarTim(); }
@@ -849,7 +908,7 @@ function bukaPilihOrang(mode, i) {
   var lama = mode === 'ganti' ? S.tim.rows[i] : null;
   $('tim-panel').innerHTML = '<div class="tim-panel"><div style="display:flex;justify-content:space-between;gap:8px"><b>' + (lama ? 'Ganti anggota: ' + h(lama.Nama) : 'Tambah anggota') + '</b><button class="btn kecil" onclick="$(\'tim-panel\').innerHTML=\'\'">✕</button></div>' +
     (lama ? '<div class="muted" style="font-size:12.5px;margin:2px 0 8px">Anggota lama tidak dihapus: dipindah ke riwayat, lalu tidak tampil lagi di portal, dokumen, dan dasbor.</div><div class="form-grid">' + pilihAlasanHtml('tg') + '</div>' : '') +
-    '<div class="form-grid"><label class="f">' + (lama ? 'Pengganti' : 'Jenis') + '<select class="i" id="po-jenis" onchange="gantiJenisOrang()"><option value="dosen">Dosen UIN Ar-Raniry (dari Data Peneliti)</option><option value="mhs">Mahasiswa</option><option value="luar">Pihak luar / lainnya</option></select></label>' +
+    '<div class="form-grid"><label class="f">' + (lama ? 'Pengganti' : 'Jenis') + '<select class="i" id="po-jenis" onchange="gantiJenisOrang()"><option value="dosen">Dosen UIN Ar-Raniry (dari Data Peneliti)</option><option value="mhs">Mahasiswa UIN Ar-Raniry</option><option value="luar">Dosen perguruan tinggi lain</option></select></label>' +
     '<label class="f" id="po-cari-w">Cari nama / NIDN dosen<input class="i" id="po-cari" placeholder="Ketik minimal 3 huruf…" oninput="cariOrang()"></label>' +
     '<label class="f" id="po-nama-w" style="display:none">Nama lengkap *<input class="i" id="po-nama"></label></div>' +
     '<div id="po-hasil"></div><div id="po-manual" style="display:none;margin-top:8px"><button class="btn primer kecil" onclick="pakaiOrangManual()">' + (lama ? 'Ganti' : 'Tambahkan') + '</button> <span class="muted" style="font-size:12px">Data lain (NIM, fakultas, email) bisa dilengkapi di tabel.</span></div></div>';
@@ -891,14 +950,14 @@ function masukkanOrang(r) {
 function pakaiDosen(nidn) {
   run('detailPeneliti', nidn).then(function (d) {
     var m = d.m;
-    masukkanOrang({ NIDN_Tautan: String(m.NIDN), Nama: m.Nama_Gelar || m.Nama, NIP_NIM: m.NIP || '', Jenis_Kelamin: m.Jenis_Kelamin || '', Fakultas: m.Fakultas || '', Program_Studi: m.Program_Studi || '', Universitas: 'UIN Ar-Raniry', Email: m.Email || '', No_HP: m.No_HP || '', Keterangan: '' });
+    masukkanOrang({ NIDN_Tautan: String(m.NIDN), Status: 'Dosen UIN Ar-Raniry', NIDN: /^\d+$/.test(String(m.NIDN)) ? String(m.NIDN) : '', Nama: m.Nama_Gelar || m.Nama, NIP_NIM: m.NIP || '', Jenis_Kelamin: m.Jenis_Kelamin || '', Fakultas: m.Fakultas || '', Program_Studi: m.Program_Studi || '', Universitas: 'UIN Ar-Raniry', Email: m.Email || '', No_HP: m.No_HP || '', Keterangan: '' });
   }).catch(gagal);
 }
 function pakaiOrangManual() {
   var nm = $('po-nama').value.trim();
   if (!nm) { toast('Isi nama lengkap.'); return; }
   var mhs = $('po-jenis').value === 'mhs';
-  masukkanOrang({ Nama: nm, NIP_NIM: '', Jenis_Kelamin: '', Fakultas: '', Program_Studi: '', Universitas: mhs ? 'UIN Ar-Raniry' : '', Email: '', No_HP: '', Keterangan: mhs ? 'Mahasiswa' : '' });
+  masukkanOrang({ Nama: nm, Status: mhs ? 'Mahasiswa UIN Ar-Raniry' : 'Dosen perguruan tinggi lain', NIP_NIM: '', NIDN: '', Jenis_Kelamin: '', Fakultas: '', Program_Studi: '', Universitas: mhs ? 'UIN Ar-Raniry' : '', Email: '', No_HP: '', Keterangan: mhs ? 'Mahasiswa' : '', Asal_PT: mhs ? '' : 'Dalam negeri (Indonesia)', Jenis_Identitas: '', Negara: mhs ? '' : 'Indonesia' });
 }
 function riwayatTimHtml(L) {
   if (!L.length) return '';
@@ -1050,18 +1109,50 @@ function muatPnl() {
   });
 }
 var FIELD_PNL = [['NIDN', 'NIDN'], ['NIP', 'NIP'], ['NIPN', 'NIPN'], ['Nama', 'Nama (tanpa gelar)'], ['Nama_Gelar', 'Nama dengan gelar'], ['Jenis_Kelamin', 'Jenis kelamin'], ['Email', 'Email kampus'],
-  ['No_HP', 'No. HP'], ['Jabatan_Fungsional', 'Jabatan fungsional'], ['Golongan', 'Golongan'], ['Fakultas', 'Fakultas'], ['Program_Studi', 'Program studi'], ['ID_SINTA', 'ID SINTA'],
+  ['No_HP', 'No. HP'], ['Jabatan_Fungsional', 'Jabatan fungsional'], ['Golongan', 'Golongan'], ['Fakultas', 'Fakultas', 'fak'], ['Program_Studi', 'Program studi', 'prodi'], ['ID_SINTA', 'ID SINTA'],
   ['ID_Scopus', 'ID Scopus'], ['ID_WoS', 'ID Web of Science'], ['Google_Scholar', 'Google Scholar'], ['Nama_Bank', 'Nama bank'], ['No_Rekening', 'No. rekening'], ['Rek_Atas_Nama', 'Atas nama'], ['NPWP', 'NPWP']];
+/* v1.50: status peneliti & identitas */
+function statusPnlDefault(m) {
+  var f = String(m.Fakultas || '').trim();
+  return !f || daftarFak().indexOf(f) >= 0 || /^(FTK|FSH|FDK|FAH|FUF|FISIP|FST|FEBI|FPsi|FK)$/i.test(f) ? 'Dosen UIN Ar-Raniry' : 'Dosen perguruan tinggi lain';
+}
+function isiFormPnl(m, st) {
+  var luar = st !== 'Dosen UIN Ar-Raniry';
+  var stSel = '<label class="f">Status peneliti<select class="i" data-k="Status_Peneliti" onchange="gantiStatusPnl(this.value)">' + opsi(S.init.statusPeneliti || ['Dosen UIN Ar-Raniry', 'Mahasiswa UIN Ar-Raniry', 'Dosen perguruan tinggi lain'], st) + '</select></label>';
+  var g = '<div class="form-grid">' + stSel + FIELD_PNL.map(function (f) {
+    if (f[2] === 'fak' || f[2] === 'prodi') return luar && st !== 'Mahasiswa UIN Ar-Raniry' ? '<label class="f">' + (f[2] === 'fak' ? 'Fakultas (kampus lain, ketik)' : 'Program studi (kampus lain, ketik)') + '<input class="i" data-k="' + f[0] + '" value="' + h(m[f[0]]) + '"></label>'
+      : selFakProdi(f[2], f[1], m.Fakultas, m.Program_Studi);
+    return inputField(f, m[f[0]]);
+  }).join('') + '</div>';
+  if (st === 'Dosen perguruan tinggi lain') {
+    var ln = m.Asal_PT === 'Luar negeri';
+    g += '<div style="font-weight:700;margin:6px 0 8px">Dosen perguruan tinggi lain · tidak tampil di Profil Dosen & tidak punya akun SIPENA</div><div class="form-grid">' +
+      '<label class="f">Perguruan tinggi *<input class="i" data-k="Perguruan_Tinggi" value="' + h(m.Perguruan_Tinggi) + '"></label>' +
+      '<label class="f">Asal perguruan tinggi *<select class="i" data-k="Asal_PT" onchange="S.pnlM=Object.assign(S.pnlM,collect($(\'fpnl\')));gantiStatusPnl(\'Dosen perguruan tinggi lain\')">' + opsi(['Dalam negeri (Indonesia)', 'Luar negeri'], m.Asal_PT || 'Dalam negeri (Indonesia)') + '</select></label>' +
+      '<label class="f">Jenis nomor identitas *<select class="i" data-k="Jenis_Identitas">' + opsi(ln ? ['Nomor Paspor', 'National Identity Card'] : ['NIP', 'NIDN', 'NIK'], m.Jenis_Identitas, 'Pilih') + '</select></label>' +
+      '<label class="f">Nomor identitas *<input class="i" data-k="No_Identitas" value="' + h(m.No_Identitas) + '"></label>' +
+      (ln ? '<label class="f">Negara *<select class="i" data-k="Negara">' + opsi(S.init.negara || [], m.Negara, 'Pilih negara') + '</select></label>' : '<input type="hidden" data-k="Negara" value="Indonesia">') + '</div>';
+  } else g += '<input type="hidden" data-k="Perguruan_Tinggi" value="' + (st === 'Mahasiswa UIN Ar-Raniry' ? 'UIN Ar-Raniry' : '') + '"><input type="hidden" data-k="Asal_PT" value=""><input type="hidden" data-k="Negara" value=""><input type="hidden" data-k="Jenis_Identitas" value=""><input type="hidden" data-k="No_Identitas" value="">';
+  if (st === 'Dosen perguruan tinggi lain') { } else if (st === 'Mahasiswa UIN Ar-Raniry') g += '<div class="note" style="margin:0 0 12px">Mahasiswa UIN Ar-Raniry: isi NIM di kolom NIP. Tidak tampil di Profil Dosen & tidak punya akun SIPENA, tetap dihitung sebagai peneliti.</div>';
+  else g += '<p class="muted" style="font-size:12.5px;margin:-4px 0 10px">Dosen UIN Ar-Raniry: NIP dan NIDN wajib. Fakultas & program studi dipilih dari daftar resmi.</p>';
+  return g;
+}
+function gantiStatusPnl(st) {
+  var cur = collect($('fpnl')); S.pnlM = Object.assign({}, S.pnlM, cur, { Status_Peneliti: st });
+  if (st !== 'Dosen perguruan tinggi lain') { S.pnlM.Asal_PT = ''; S.pnlM.Negara = ''; }
+  $('fpnl').innerHTML = isiFormPnl(S.pnlM, st);
+}
 function nidnTampil(k) { return /^P\d+$/.test(String(k || '')) ? '<span class="st warn">belum ada</span>' : h(k); }
 function formPeneliti(m) {
   S.nidnLama = m.NIDN || '';
   S.pnlIt = String(m.Interest || '').split(/\s*\|\s*/).filter(String);   // v1.49
-  bukaModal(m.NIDN ? 'Ubah Peneliti' : 'Tambah Peneliti', '<div class="form-grid" id="fpnl">' + FIELD_PNL.map(function (f) { return inputField(f, m[f[0]]); }).join('') + '</div>' +
+  S.pnlM = m;   // v1.50
+  bukaModal(m.NIDN ? 'Ubah Peneliti' : 'Tambah Peneliti', '<div id="fpnl">' + isiFormPnl(m, m.Status_Peneliti || statusPnlDefault(m)) + '</div>' +
     '<div class="f" style="margin:0 0 14px"><b>Interest</b> <span class="muted">(maksimal 5; tampil di Profil Dosen portal publik)</span>' + tagHtml('pnl-it', S.pnlIt, 5, 'Ketik satu bidang, lalu tekan Tab atau Enter') +
     '<div class="muted" style="font-size:12.5px;margin-top:4px">Program studi tanpa jenjang (mis. "Ilmu Politik") otomatis disimpan sebagai "S1 Ilmu Politik" untuk dosen fakultas UIN; Pascasarjana tidak diubah.</div></div>' +
     (m.Scan_Rekening || m.Scan_NPWP ? '<div>' + (m.Scan_Rekening ? '<a target="_blank" href="' + h(String(m.Scan_Rekening).split(' ')[0]) + '">Scan rekening</a> ' : '') + (m.Scan_NPWP ? '<a target="_blank" href="' + h(String(m.Scan_NPWP).split(' ')[0]) + '">Scan NPWP</a>' : '') + '</div>' : '') +
     (m.NIDN ? '<div class="card" style="background:var(--latar);padding:14px;margin:0"><label class="f">Terapkan perubahan nama, NIP, NIPN, jabatan, golongan, fakultas, prodi, bank, rekening, dan NPWP ke Data Penelitian' +
-      '<select class="i" id="pnl-terapkan"><option value="semua">Semua penelitian peneliti ini (semua tahun) — untuk membetulkan data yang salah</option>' +
+      '<select class="i" id="pnl-terapkan"><option value="semua">Semua penelitian peneliti ini (semua tahun) — untuk membetulkan data yang salah; fakultas & prodi hanya ke tahun terbaru</option>' +
       '<option value="terbaru">Penelitian tahun terbaru saja — misalnya rekening atau jabatan baru</option>' +
       '<option value="tidak">Data Peneliti saja (penelitian berikutnya)</option></select></label>' +
       '<p class="muted" style="margin:6px 0 0;font-size:13px">Perubahan NIDN selalu diterapkan ke semua tahun. PDF kontrak/BAST yang sudah pernah dibuat perlu dibuat ulang agar ikut berubah.</p></div>' : '') +
@@ -1073,7 +1164,7 @@ function formPeneliti(m) {
   }
 }
 function simpanPnl() {
-  var o = collect($('fpnl')); o.Interest = tagNilai('pnl-it').join(' | '); o.NIDN_Lama = S.nidnLama || '';   // v1.49 o.Terapkan = ada('pnl-terapkan') ? $('pnl-terapkan').value : 'tidak';
+  var o = collect($('fpnl')); o.Interest = tagNilai('pnl-it').join(' | '); o.NIDN_Lama = S.nidnLama || ''; o.Terapkan = ada('pnl-terapkan') ? $('pnl-terapkan').value : 'tidak';   // v1.49 · v1.50: perbaikan baris terpotong
   $('pnl-btn').disabled = true;
   // v1.26: peringatan bila NIDN baru kemungkinan milik peneliti yang sudah ada (email/NIP sama, atau beda 1 angka + nama mirip)
   var nidnBaru = String(o.NIDN || '').replace(/\D/g, ''), cek = nidnBaru && nidnBaru !== String(S.nidnLama || '') ? run('cekNidnPeneliti', o) : Promise.resolve([]);
@@ -2461,7 +2552,7 @@ var FIELD_TAHUN = [['Tahun', 'Tahun anggaran'], ['Aktif', 'Tahun aktif (untuk pe
   ['Dasar_Juknis_Penelitian', 'Dasar Juknis Penelitian (dipakai di Kontrak Penelitian)', 'ta'], ['Dasar_Juknis_Pengabdian', 'Dasar Juknis Pengabdian & Publikasi Ilmiah (dipakai di Kontrak Pengabdian dan Publikasi Ilmiah)', 'ta']];
 VIEWS.pengaturan = function () {
   S.f.set = S.f.set || 'tahun';
-  var tabs = [['tahun', 'Tahun Anggaran'], ['klaster', 'Klaster & Dana'], ['ref', 'Daftar Referensi'], ['ttd', 'Master Penandatangan'], ['akses', 'Akses & Folder'], ['unduhan', 'Unduhan Portal'], ['app', 'Aplikasi & Google Form'], ['prodi', 'Rapikan Program Studi']];   // v1.49
+  var tabs = [['tahun', 'Tahun Anggaran'], ['klaster', 'Klaster & Dana'], ['ref', 'Daftar Referensi'], ['ttd', 'Master Penandatangan'], ['akses', 'Akses & Folder'], ['unduhan', 'Unduhan Portal'], ['app', 'Aplikasi & Google Form'], ['prodi', 'Fakultas & Program Studi']];   // v1.49 · v1.50
   setMain('<div class="tabs">' + tabs.map(function (t) { return '<button class="tab' + (S.f.set === t[0] ? ' aktif' : '') + '" onclick="S.f.set=\'' + t[0] + '\';VIEWS.pengaturan()">' + t[1] + '</button>'; }).join('') + '</div><div id="setv" class="card"><div class="loading">Memuat…</div></div>');
   run('dataPengaturan').then(function (d) {
     S.set = d;
@@ -2606,7 +2697,7 @@ function infoFormKel() {
 }
 function buatFormKel(btn) {
   if (!confirm('Buat Form Konfirmasi Kelulusan? Bila sudah ada, form lama ditutup (isiannya tetap tersimpan).')) return;
-  btn.disabled = true; var l = btn.textContent; btn.textContent = 'Membuat form… (±1 menit)';
+  btn.disabled = true; var l = btn.textContent; btn.textContent = 'Membuat form… (±3 menit, jangan tutup halaman)';
   run('buatFormKelulusan').then(function (r) {
     btn.disabled = false; btn.textContent = l; infoFormKel();
     $('fkl-hasil').innerHTML = '<div class="note ok">Form tahun ' + h(r.tahun) + ' dibuat dengan ' + r.klaster + ' pilihan klaster. <a target="_blank" href="' + h(r.edit) + '">Buka form</a>, ubah 2 pertanyaan ⚠ ADMIN menjadi "Upload file" (maks. 10 MB), dan pasang header berlogo.</div>';
@@ -3585,29 +3676,92 @@ function tagKey(e, id) {
 function tagNilai(id) { var t = TAGS[id]; if (!t) return []; var el = ada(id), inp = el && el.querySelector('input'); if (inp && inp.value.trim()) tagTambah(id, 1); return t.v.slice(); }
 
 /* ===== v1.49: Pengaturan → Rapikan Program Studi ===== */
+/* ===== v1.50: Pengaturan → Fakultas & Program Studi ===== */
 function tabRapikanProdi() {
-  $('setv').innerHTML = '<div class="loading">Menyusun daftar sebelum → sesudah…</div>';
-  run('pratinjauRapikanProdi').then(function (r) {
-    var t = r.tidak || {};
-    $('setv').innerHTML = '<h3 style="margin-top:0">Rapikan Jenjang Program Studi</h3>' +
-      '<p class="muted" style="margin:0 0 12px;font-size:13px">Dosen fakultas UIN yang program studinya belum menulis jenjang diberi <b>S1</b>. Pascasarjana (S2/S3), Pendidikan Profesi Guru, prodi kosong, dan dosen kampus lain tidak diubah. Tidak ada yang berubah sebelum <b>Terapkan</b>; sebelum menulis, sistem membuat salinan cadangan sheet PENELITI. Data baru sesudah ini otomatis diberi S1.</p>' +
-      (r.total ? '' : '<div class="note ok" style="margin-bottom:12px">Semua program studi sudah rapi. Tidak ada yang perlu diubah.</div>') +
-      (r.khusus.length ? '<p><b>A. Perbaikan khusus (' + r.khusus.length + ' dosen)</b></p><div class="tbl-wrap"><table class="t"><thead><tr><th>Dosen</th><th>Sebelum</th><th>Sesudah</th></tr></thead><tbody>' +
-        r.khusus.map(function (k) { return '<tr><td>' + h(k.nama) + '</td><td>' + h(k.dari) + '</td><td><b>' + h(k.ke) + '</b></td></tr>'; }).join('') + '</tbody></table></div>' : '') +
-      (r.umum.length ? '<p style="margin-top:16px"><b>' + (r.khusus.length ? 'B. ' : '') + 'Tambah "S1" (' + (r.total - r.khusus.length) + ' dosen, ' + r.umum.length + ' program studi)</b></p><div class="tbl-wrap" style="max-height:380px;overflow:auto"><table class="t"><thead><tr><th>Fakultas</th><th>Sebelum</th><th>Sesudah</th><th style="text-align:right">Dosen</th></tr></thead><tbody>' +
-        r.umum.map(function (u) { return '<tr><td>' + h(u.fak) + '</td><td>' + h(u.dari) + '</td><td><b>' + h(u.ke) + '</b></td><td style="text-align:right">' + u.n + '</td></tr>'; }).join('') + '</tbody></table></div>' : '') +
-      '<p class="muted" style="font-size:13px;margin-top:14px"><b>Tidak diubah:</b> sudah berjenjang ' + (t.sudah || 0) + ' · Pendidikan Profesi Guru ' + (t.ppg || 0) + ' · prodi kosong ' + (t.kosong || 0) + ' · kampus lain/di luar aturan ' + (t.luar || 0) + '.</p>' +
-      (r.total ? '<button class="btn primer" id="rp-btn" onclick="terapkanProdi(' + r.total + ')">Terapkan (' + r.total + ' dosen)</button>' : '') + '<div id="rp-hasil" style="margin-top:12px"></div>';
-  }).catch(function (e) { $('setv').innerHTML = '<div class="note err">' + h(e.message || e) + '</div>'; });
+  S.fpTab = S.fpTab || 'daftar';
+  var sub = [['daftar', 'Daftar Program Studi & Bidang Ilmu'], ['rapikan', 'Rapikan nama di data'], ['akun', 'Akun bukan dosen UIN']];
+  $('setv').innerHTML = '<div class="seg" style="margin-bottom:14px">' + sub.map(function (x) { return '<button class="btn kecil' + (S.fpTab === x[0] ? ' primer' : '') + '" onclick="S.fpTab=\'' + x[0] + '\';tabRapikanProdi()">' + x[1] + '</button>'; }).join(' ') + '</div><div id="fpv"><div class="loading">Memuat…</div></div>';
+  if (S.fpTab === 'daftar') tabDaftarProdi(); else if (S.fpTab === 'rapikan') tabRapikanNama(); else tabAkunLuar();
 }
-function terapkanProdi(n) {
-  if (!confirm('Terapkan perubahan Program Studi untuk ' + n + ' dosen?\n\nSalinan cadangan sheet PENELITI dibuat otomatis sebelum data diubah.')) return;
-  var b = $('rp-btn'); b.disabled = true; b.textContent = 'Menerapkan…';
-  run('terapkanRapikanProdi').then(function (r) {
-    toast(r.diubah + ' data peneliti dirapikan.');
-    tabRapikanProdi();
-    setTimeout(function () { var x = ada('rp-hasil'); if (x) x.innerHTML = '<div class="note ok">✔ ' + r.diubah + ' data peneliti dirapikan. Cadangan: <b>' + h(r.cadangan) + '</b>. Riwayat tercatat di Log.</div>'; }, 1500);
-  }).catch(function (e) { b.disabled = false; b.textContent = 'Terapkan (' + n + ' dosen)'; gagal(e); });
+function tabDaftarProdi() {
+  run('daftarProdiAdmin').then(function (r) {
+    S.dp = { rows: r.rows.map(function (x) { return { f: x.f, p: x.p, b: x.b, lama: x.p }; }), bidang: r.bidang, fak: r.fakultas, f: (S.dp && S.dp.f) || r.fakultas[0] };
+    gambarDaftarProdi();
+  }).catch(function (e) { $('fpv').innerHTML = '<div class="note err">' + h(e.message || e) + '</div>'; });
+}
+function gambarDaftarProdi() {
+  var D = S.dp, L = D.rows.map(function (x, i) { return [x, i]; }).filter(function (x) { return x[0].f === D.f; });
+  $('fpv').innerHTML = '<p class="muted" style="margin:0 0 10px;font-size:13px">Daftar resmi yang dipakai di Profil Saya, Data Peneliti, anggota tim, dan Form Konfirmasi Kelulusan (urutan sesuai daftar). Bidang Ilmu dipakai grafik "Penelitian berdasarkan Bidang Ilmu" di portal. Tulis nama lengkap dengan jenjang (S1/S2/S3), tanpa singkatan.</p>' +
+    '<label class="f" style="max-width:360px">Fakultas<select class="i" onchange="S.dp.f=this.value;gambarDaftarProdi()">' + opsi(D.fak, D.f) + '</select></label>' +
+    '<div class="tbl-wrap"><table class="t"><thead><tr><th style="width:44%">Program Studi</th><th>Bidang Ilmu</th><th style="width:150px"></th></tr></thead><tbody>' +
+    L.map(function (x, k) {
+      var r = x[0], i = x[1];
+      return '<tr><td><input class="i" value="' + h(r.p) + '" onchange="S.dp.rows[' + i + '].p=this.value.trim()">' + (r.lama && r.lama !== r.p ? '<div class="muted" style="font-size:12px">sebelumnya: ' + h(r.lama) + '</div>' : '') + '</td>' +
+        '<td><select class="i" onchange="S.dp.rows[' + i + '].b=this.value">' + opsi(D.bidang, r.b, 'Pilih bidang ilmu') + '</select></td>' +
+        '<td style="white-space:nowrap"><button class="btn kecil" onclick="geserDp(' + i + ',-1)"' + (k === 0 ? ' disabled' : '') + '>▲</button> <button class="btn kecil" onclick="geserDp(' + i + ',1)"' + (k === L.length - 1 ? ' disabled' : '') + '>▼</button> <button class="btn kecil" style="color:var(--err)" onclick="hapusDp(' + i + ')">Hapus</button></td></tr>';
+    }).join('') + '</tbody></table></div>' +
+    '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><select class="i" id="dp-j" style="width:110px"><option>S1</option><option>S2</option><option>S3</option><option value="">Profesi / lainnya</option></select><input class="i" id="dp-n" style="flex:1;min-width:220px" placeholder="Nama program studi lengkap (tanpa singkatan)"><button class="btn kecil" onclick="tambahDp()">+ Tambah</button></div>' +
+    '<div style="margin-top:14px"><button class="btn primer" id="dp-btn" onclick="simpanDp()">Simpan Daftar</button> <span class="muted" style="font-size:12.5px">Mengganti nama prodi juga mengganti nama prodi dosen yang memakainya. Menghapus prodi dari daftar tidak mengubah data dosen.</span></div>';
+}
+function geserDp(i, d) { var R = S.dp.rows, j = i; do { j += d; } while (j >= 0 && j < R.length && R[j].f !== R[i].f); if (j < 0 || j >= R.length) return; var t = R[i]; R[i] = R[j]; R[j] = t; gambarDaftarProdi(); }
+function hapusDp(i) { var r = S.dp.rows[i]; if (!confirm('Hapus "' + r.p + '" dari daftar?\n\nData dosen yang sudah memakainya tidak berubah.')) return; S.dp.rows.splice(i, 1); gambarDaftarProdi(); }
+function tambahDp() {
+  var n = $('dp-n').value.replace(/\s+/g, ' ').trim(), j = $('dp-j').value;
+  if (!n) return;
+  if (/^[A-Z.]{2,6}$/.test(n)) { toast('Tulis nama lengkap, bukan singkatan.', true); return; }
+  var p = (j ? j + ' ' : '') + n.replace(/^S[123]\s+/i, ''), ada = S.dp.rows.some(function (r) { return r.f === S.dp.f && r.p.toLowerCase() === p.toLowerCase(); });
+  if (ada) { toast('Program studi itu sudah ada.', true); return; }
+  var last = -1; S.dp.rows.forEach(function (r, i) { if (r.f === S.dp.f) last = i; });
+  S.dp.rows.splice(last + 1, 0, { f: S.dp.f, p: p, b: '', lama: '' }); gambarDaftarProdi();
+}
+function simpanDp() {
+  var b = $('dp-btn'); b.disabled = true;
+  run('simpanDaftarProdi', S.dp.rows, true).then(function (c) {
+    if (c.ganti && !confirm(c.ganti + ' data dosen memakai nama prodi yang diganti dan akan ikut diganti. Lanjutkan?')) { b.disabled = false; return null; }
+    return run('simpanDaftarProdi', S.dp.rows, false);
+  }).then(function (r) {
+    if (!r) return;
+    toast('Daftar disimpan: ' + r.jumlah + ' program studi' + (r.ganti ? ', ' + r.ganti + ' data dosen diganti' : '') + '.');
+    if (r.form && r.form !== 'diperbarui') alert(r.form);
+    run('initApp').then(function (x) { S.init.prodiFak = x.prodiFak; }).catch(function () { });
+    tabDaftarProdi();
+  }).catch(function (e) { b.disabled = false; gagal(e); });
+}
+function tabRapikanNama() {
+  run('pratinjauRapikanNama').then(function (r) {
+    S.rn = r;
+    var lbl = { MASTER_PENELITI: 'Data Peneliti', PENELITIAN: 'Data Penelitian (ketua)', ANGGOTA_TIM: 'Anggota tim' };
+    $('fpv').innerHTML = '<p class="muted" style="margin:0 0 12px;font-size:13px">Hanya <b>penulisan nama</b> fakultas & program studi yang dibenarkan sesuai daftar resmi. Prodi & fakultas yang tercatat pada tahun itu <b>tidak diganti</b> dengan prodi dosen sekarang. Dosen perguruan tinggi lain tidak disentuh. Sebelum menulis, sistem membuat salinan cadangan sheet.</p>' +
+      (r.total || r.manual.length ? '' : '<div class="note ok">Semua nama fakultas & program studi sudah sesuai daftar resmi.</div>') +
+      (r.otomatis.length ? '<p><b>A. Otomatis</b></p><div class="tbl-wrap" style="max-height:360px;overflow:auto"><table class="t"><thead><tr><th>Data</th><th>Tercatat</th><th>Dibenarkan menjadi</th><th style="text-align:right">Baris</th></tr></thead><tbody>' +
+        r.otomatis.map(function (o) { return '<tr><td>' + h(lbl[o.tabel]) + '</td><td>' + h(o.dari) + '</td><td><b>' + h(o.ke) + '</b></td><td style="text-align:right">' + o.n + '</td></tr>'; }).join('') + '</tbody></table></div>' : '') +
+      (r.manual.length ? '<p style="margin-top:16px"><b>B. Perlu dipilih (' + r.manual.length + ')</b> <span class="muted" style="font-size:12.5px">— nama tidak ada di daftar resmi. Pilih prodi yang benar, atau biarkan.</span></p><div class="tbl-wrap" style="max-height:420px;overflow:auto"><table class="t"><thead><tr><th>Data</th><th>Tahun · Nama</th><th>Tercatat</th><th>Pilih</th></tr></thead><tbody>' +
+        r.manual.map(function (m, i) { return '<tr><td>' + h(lbl[m.tabel]) + '</td><td>' + h(m.tahun) + ' · <b>' + h(m.nama) + '</b>' + (m.judul ? '<div class="muted" style="font-size:12px">' + h(m.judul) + '</div>' : '') + '</td><td>' + h(m.f) + ' · ' + h(m.p) + '</td>' +
+          '<td><select class="i" data-rn="' + h(m.tabel + '|' + m.kunci) + '">' + opsi(m.opsi, m.opsi.indexOf(m.saran) >= 0 ? m.saran : '', '— biarkan —') + '</select></td></tr>'; }).join('') + '</tbody></table></div>' : '') +
+      (r.total || r.manual.length ? '<button class="btn primer" id="rn-btn" style="margin-top:14px" onclick="terapkanNama()">Terapkan</button>' : '') + '<div id="rn-hasil" style="margin-top:12px"></div>';
+  }).catch(function (e) { $('fpv').innerHTML = '<div class="note err">' + h(e.message || e) + '</div>'; });
+}
+function terapkanNama() {
+  var pil = {}, n = 0; document.querySelectorAll('[data-rn]').forEach(function (el) { if (el.value) { pil[el.getAttribute('data-rn')] = el.value; n++; } });
+  if (!confirm('Terapkan: ' + S.rn.total + ' baris otomatis' + (n ? ' + ' + n + ' baris pilihan' : '') + '?\n\nSalinan cadangan sheet dibuat otomatis sebelum data diubah.')) return;
+  var b = $('rn-btn'); b.disabled = true; b.textContent = 'Menerapkan…';
+  run('terapkanRapikanNama', pil).then(function (r) {
+    var h0 = r.hasil || {};
+    tabRapikanNama();
+    setTimeout(function () { var x = ada('rn-hasil'); if (x) x.innerHTML = '<div class="note ok">✔ Dirapikan: Data Peneliti ' + (h0.MASTER_PENELITI || 0) + ', Data Penelitian ' + (h0.PENELITIAN || 0) + ', anggota tim ' + (h0.ANGGOTA_TIM || 0) + '. Cadangan: <b>' + h((r.cadangan || []).join(', ') || '-') + '</b>. Tercatat di Log.</div>'; }, 1500);
+  }).catch(function (e) { b.disabled = false; b.textContent = 'Terapkan'; gagal(e); });
+}
+function tabAkunLuar() {
+  run('daftarAkunLuar').then(function (L) {
+    $('fpv').innerHTML = '<p class="muted" style="margin:0 0 12px;font-size:13px">SIPENA dan Profil Dosen hanya untuk dosen UIN Ar-Raniry. Akun milik mahasiswa dan dosen perguruan tinggi lain dihapus; <b>nama, penelitian, luaran, dan riwayatnya tetap utuh</b> dan tetap dihitung sebagai peneliti. Ke depan mereka tidak bisa masuk SIPENA.</p>' +
+      (L.length ? '<div class="tbl-wrap"><table class="t"><thead><tr><th>Email</th><th>Nama</th><th>Status</th><th>Login terakhir</th></tr></thead><tbody>' + L.map(function (x) { return '<tr><td>' + h(x.email) + '</td><td>' + h(x.nama) + '</td><td>' + h(x.status) + (x.pt ? ' · ' + h(x.pt) : '') + '</td><td>' + h(String(x.login || '-').substring(0, 10)) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+        '<button class="btn" style="margin-top:12px;color:var(--err)" id="al-btn" onclick="hapusAkunLuarUI(' + L.length + ')">🗑 Hapus ' + L.length + ' akun (data tetap ada)</button>' : '<div class="note ok">Tidak ada akun milik mahasiswa atau dosen perguruan tinggi lain.</div>');
+  }).catch(function (e) { $('fpv').innerHTML = '<div class="note err">' + h(e.message || e) + '</div>'; });
+}
+function hapusAkunLuarUI(n) {
+  if (!confirm('Hapus ' + n + ' akun ini?\n\nHanya akunnya yang dihapus; data peneliti dan penelitiannya tetap ada.')) return;
+  $('al-btn').disabled = true;
+  run('hapusAkunLuar').then(function (r) { toast(r.dihapus + ' akun dihapus. Data tetap ada.'); tabAkunLuar(); }).catch(gagal);
 }
 
 function kartuProfilPublik() {

@@ -1,4 +1,4 @@
-/* SIPENA v1.49 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.50 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
 :root{--hijau:#14532D;--hijau2:#0B3B1F;--emas:#F4C27A;--aksen:#B45309;--latar:#F4F6F2;--kartu:#FFFFFF;--garis:#E1E6DF;--garis2:#CBD5CE;
     --teks:#1A2E22;--teks2:#52615A;--teks3:#6A776F;--ok-bg:#DCFCE7;--ok:#166534;--warn-bg:#FEF3C7;--warn:#92400E;--err-bg:#FEE2E2;--err:#991B1B;--info-bg:#DBEAFE;--info:#1E40AF}
   *{box-sizing:border-box}
@@ -559,5 +559,6 @@ table.tpen{table-layout:fixed;width:100%;min-width:860px}table.tpen .chip{white-
 table.tpnl{table-layout:fixed;width:100%;min-width:860px}table.tpnl td{vertical-align:top;overflow-wrap:break-word}
 .grpk-dua{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grpk{border:1px solid var(--garis);border-radius:12px;padding:12px 14px}.grpk h4{margin:0 0 10px;font-size:11.5px;letter-spacing:.06em;color:var(--teks2);text-transform:uppercase}
 @media(max-width:1000px){.grpk-dua{grid-template-columns:1fr}}
+.tim-id{display:flex;gap:4px;flex-wrap:wrap}.tim-id .i{min-width:0!important}
 .tag-in{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px solid var(--garis2,#CBD5CE);border-radius:10px;padding:6px 8px;min-height:42px;cursor:text;background:#fff;margin-top:6px}.tag-in:focus-within{border-color:var(--hijau,#14532D);box-shadow:0 0 0 3px rgba(20,83,45,.13)}.tag-in input{border:0;outline:0;flex:1;min-width:180px;font:inherit;padding:4px;background:transparent}.tag-chip{display:inline-flex;align-items:center;gap:6px;background:#ECFDF3;color:#14532D;border:1px solid #BBE5CB;border-radius:999px;padding:3px 6px 3px 11px;font-size:13px}.tag-chip button{border:0;background:none;color:inherit;cursor:pointer;font-size:15px;line-height:1;padding:0 3px}
 .bl-b-draf{background:#E0F2FE;color:#075985}.bl-b-terbit{background:#DCFCE7;color:#166534}tr.bl-draf td{background:#F0F9FF}.bl-aksi{white-space:normal;text-align:right}.bl-aksi .btn{margin:2px 0 2px 4px}
