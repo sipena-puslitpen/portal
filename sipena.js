@@ -1,4 +1,4 @@
-/* SIPENA v1.48 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.49 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -1055,7 +1055,10 @@ var FIELD_PNL = [['NIDN', 'NIDN'], ['NIP', 'NIP'], ['NIPN', 'NIPN'], ['Nama', 'N
 function nidnTampil(k) { return /^P\d+$/.test(String(k || '')) ? '<span class="st warn">belum ada</span>' : h(k); }
 function formPeneliti(m) {
   S.nidnLama = m.NIDN || '';
+  S.pnlIt = String(m.Interest || '').split(/\s*\|\s*/).filter(String);   // v1.49
   bukaModal(m.NIDN ? 'Ubah Peneliti' : 'Tambah Peneliti', '<div class="form-grid" id="fpnl">' + FIELD_PNL.map(function (f) { return inputField(f, m[f[0]]); }).join('') + '</div>' +
+    '<div class="f" style="margin:0 0 14px"><b>Interest</b> <span class="muted">(maksimal 5; tampil di Profil Dosen portal publik)</span>' + tagHtml('pnl-it', S.pnlIt, 5, 'Ketik satu bidang, lalu tekan Tab atau Enter') +
+    '<div class="muted" style="font-size:12.5px;margin-top:4px">Program studi tanpa jenjang (mis. "Ilmu Politik") otomatis disimpan sebagai "S1 Ilmu Politik" untuk dosen fakultas UIN; Pascasarjana tidak diubah.</div></div>' +
     (m.Scan_Rekening || m.Scan_NPWP ? '<div>' + (m.Scan_Rekening ? '<a target="_blank" href="' + h(String(m.Scan_Rekening).split(' ')[0]) + '">Scan rekening</a> ' : '') + (m.Scan_NPWP ? '<a target="_blank" href="' + h(String(m.Scan_NPWP).split(' ')[0]) + '">Scan NPWP</a>' : '') + '</div>' : '') +
     (m.NIDN ? '<div class="card" style="background:var(--latar);padding:14px;margin:0"><label class="f">Terapkan perubahan nama, NIP, NIPN, jabatan, golongan, fakultas, prodi, bank, rekening, dan NPWP ke Data Penelitian' +
       '<select class="i" id="pnl-terapkan"><option value="semua">Semua penelitian peneliti ini (semua tahun) — untuk membetulkan data yang salah</option>' +
@@ -1070,7 +1073,7 @@ function formPeneliti(m) {
   }
 }
 function simpanPnl() {
-  var o = collect($('fpnl')); o.NIDN_Lama = S.nidnLama || ''; o.Terapkan = ada('pnl-terapkan') ? $('pnl-terapkan').value : 'tidak';
+  var o = collect($('fpnl')); o.Interest = tagNilai('pnl-it').join(' | '); o.NIDN_Lama = S.nidnLama || '';   // v1.49 o.Terapkan = ada('pnl-terapkan') ? $('pnl-terapkan').value : 'tidak';
   $('pnl-btn').disabled = true;
   // v1.26: peringatan bila NIDN baru kemungkinan milik peneliti yang sudah ada (email/NIP sama, atau beda 1 angka + nama mirip)
   var nidnBaru = String(o.NIDN || '').replace(/\D/g, ''), cek = nidnBaru && nidnBaru !== String(S.nidnLama || '') ? run('cekNidnPeneliti', o) : Promise.resolve([]);
@@ -2458,7 +2461,7 @@ var FIELD_TAHUN = [['Tahun', 'Tahun anggaran'], ['Aktif', 'Tahun aktif (untuk pe
   ['Dasar_Juknis_Penelitian', 'Dasar Juknis Penelitian (dipakai di Kontrak Penelitian)', 'ta'], ['Dasar_Juknis_Pengabdian', 'Dasar Juknis Pengabdian & Publikasi Ilmiah (dipakai di Kontrak Pengabdian dan Publikasi Ilmiah)', 'ta']];
 VIEWS.pengaturan = function () {
   S.f.set = S.f.set || 'tahun';
-  var tabs = [['tahun', 'Tahun Anggaran'], ['klaster', 'Klaster & Dana'], ['ref', 'Daftar Referensi'], ['ttd', 'Master Penandatangan'], ['akses', 'Akses & Folder'], ['unduhan', 'Unduhan Portal'], ['app', 'Aplikasi & Google Form']];
+  var tabs = [['tahun', 'Tahun Anggaran'], ['klaster', 'Klaster & Dana'], ['ref', 'Daftar Referensi'], ['ttd', 'Master Penandatangan'], ['akses', 'Akses & Folder'], ['unduhan', 'Unduhan Portal'], ['app', 'Aplikasi & Google Form'], ['prodi', 'Rapikan Program Studi']];   // v1.49
   setMain('<div class="tabs">' + tabs.map(function (t) { return '<button class="tab' + (S.f.set === t[0] ? ' aktif' : '') + '" onclick="S.f.set=\'' + t[0] + '\';VIEWS.pengaturan()">' + t[1] + '</button>'; }).join('') + '</div><div id="setv" class="card"><div class="loading">Memuat…</div></div>');
   run('dataPengaturan').then(function (d) {
     S.set = d;
@@ -2475,6 +2478,8 @@ VIEWS.pengaturan = function () {
       tabAkses();
     } else if (S.f.set === 'unduhan') {
       tabUnduhan();
+    } else if (S.f.set === 'prodi') {
+      tabRapikanProdi();   // v1.49
     } else if (S.f.set === 'ttd') {
       $('setv').innerHTML = '<p class="muted" style="margin-top:0">Hanya penandatangan aktif yang bisa dipilih saat membuat surat. PPK dipilih per tahun di Pengaturan Tahun.</p><div class="bar"><button class="btn primer" onclick="formTtd({})">+ Tambah Penandatangan</button></div><div class="tbl-wrap"><table class="t"><thead><tr><th>Nama</th><th>NIP</th><th>Pangkat/Gol.</th><th>Jabatan</th><th>Peran</th><th>Aktif</th><th></th></tr></thead><tbody>' +
         d.ttd.map(function (t, i) { return '<tr><td><b>' + h(t.Nama) + '</b></td><td>' + h(t.NIP) + '</td><td>' + h(t.Pangkat_Golongan) + '</td><td>' + h(t.Jabatan) + '</td><td>' + h(t.Peran) + '</td><td>' + (t.Aktif === 'YA' ? '<span class="st ok">Aktif</span>' : '<span class="st abu">Nonaktif</span>') + '</td><td><button class="btn kecil" onclick="formTtd(S.set.ttd[' + i + '])">Ubah</button></td></tr>'; }).join('') + '</tbody></table></div>';
@@ -3549,6 +3554,62 @@ function kirimBuku() {
     .catch(function (e) { $('bk-btn').disabled = false; err.textContent = (e && e.message) || String(e); err.style.display = 'block'; });
 }
 /* v1.44: Profil Publik di menu Profil Saya */
+/* ===== v1.49: isian label (Interest). Tab / Enter / klik di luar / koma → satu label ===== */
+var TAGS = {};
+function tagHtml(id, arr, maks, ph) { TAGS[id] = { v: arr, maks: maks || 5, ph: ph || '' }; return '<div class="tag-in" id="' + id + '" onclick="tagFokus(\'' + id + '\')">' + tagIsi(id) + '</div>'; }
+function tagIsi(id) {
+  var t = TAGS[id];
+  return t.v.map(function (x, i) { return '<span class="tag-chip">' + h(x) + '<button type="button" title="Hapus" onmousedown="event.preventDefault()" onclick="event.stopPropagation();TAGS[\'' + id + '\'].v.splice(' + i + ',1);tagGambar(\'' + id + '\',1)">×</button></span>'; }).join('') +
+    '<input type="text" placeholder="' + h(t.v.length >= t.maks ? 'Maksimal ' + t.maks + ' Interest' : t.ph) + '" onkeydown="tagKey(event,\'' + id + '\')" oninput="if(/[,;|]/.test(this.value))tagTambah(\'' + id + '\')" onblur="if(this.value.trim())tagTambah(\'' + id + '\',1)">';
+}
+function tagGambar(id, fokus) { var el = ada(id); if (!el) return; el.innerHTML = tagIsi(id); if (fokus) tagFokus(id); }
+function tagFokus(id) { var i = document.querySelector('#' + id + ' input'); if (i) i.focus(); }
+function tagTambah(id, diam) {
+  var t = TAGS[id], el = ada(id), inp = el && el.querySelector('input'); if (!t || !inp) return;
+  var v = inp.value.split(/[,;|]/).map(function (x) { return x.replace(/\s+/g, ' ').trim().substring(0, 60); }).filter(String), penuh = false, ganda = false;
+  inp.value = '';
+  v.forEach(function (x) {
+    if (t.v.some(function (y) { return y.toLowerCase() === x.toLowerCase(); })) { ganda = true; return; }
+    if (t.v.length >= t.maks) { penuh = true; return; }
+    t.v.push(x);
+  });
+  if (penuh) toast('Maksimal ' + t.maks + ' Interest.', true); else if (ganda) toast('Interest itu sudah ada.', true);
+  tagGambar(id, !diam);
+}
+function tagKey(e, id) {
+  var inp = e.target, t = TAGS[id];
+  if ((e.key === 'Tab' || e.key === 'Enter') && inp.value.trim()) { e.preventDefault(); tagTambah(id); }
+  else if (e.key === 'Enter') e.preventDefault();
+  else if (e.key === 'Backspace' && !inp.value && t.v.length) { t.v.pop(); tagGambar(id, 1); }
+}
+function tagNilai(id) { var t = TAGS[id]; if (!t) return []; var el = ada(id), inp = el && el.querySelector('input'); if (inp && inp.value.trim()) tagTambah(id, 1); return t.v.slice(); }
+
+/* ===== v1.49: Pengaturan → Rapikan Program Studi ===== */
+function tabRapikanProdi() {
+  $('setv').innerHTML = '<div class="loading">Menyusun daftar sebelum → sesudah…</div>';
+  run('pratinjauRapikanProdi').then(function (r) {
+    var t = r.tidak || {};
+    $('setv').innerHTML = '<h3 style="margin-top:0">Rapikan Jenjang Program Studi</h3>' +
+      '<p class="muted" style="margin:0 0 12px;font-size:13px">Dosen fakultas UIN yang program studinya belum menulis jenjang diberi <b>S1</b>. Pascasarjana (S2/S3), Pendidikan Profesi Guru, prodi kosong, dan dosen kampus lain tidak diubah. Tidak ada yang berubah sebelum <b>Terapkan</b>; sebelum menulis, sistem membuat salinan cadangan sheet PENELITI. Data baru sesudah ini otomatis diberi S1.</p>' +
+      (r.total ? '' : '<div class="note ok" style="margin-bottom:12px">Semua program studi sudah rapi. Tidak ada yang perlu diubah.</div>') +
+      (r.khusus.length ? '<p><b>A. Perbaikan khusus (' + r.khusus.length + ' dosen)</b></p><div class="tbl-wrap"><table class="t"><thead><tr><th>Dosen</th><th>Sebelum</th><th>Sesudah</th></tr></thead><tbody>' +
+        r.khusus.map(function (k) { return '<tr><td>' + h(k.nama) + '</td><td>' + h(k.dari) + '</td><td><b>' + h(k.ke) + '</b></td></tr>'; }).join('') + '</tbody></table></div>' : '') +
+      (r.umum.length ? '<p style="margin-top:16px"><b>' + (r.khusus.length ? 'B. ' : '') + 'Tambah "S1" (' + (r.total - r.khusus.length) + ' dosen, ' + r.umum.length + ' program studi)</b></p><div class="tbl-wrap" style="max-height:380px;overflow:auto"><table class="t"><thead><tr><th>Fakultas</th><th>Sebelum</th><th>Sesudah</th><th style="text-align:right">Dosen</th></tr></thead><tbody>' +
+        r.umum.map(function (u) { return '<tr><td>' + h(u.fak) + '</td><td>' + h(u.dari) + '</td><td><b>' + h(u.ke) + '</b></td><td style="text-align:right">' + u.n + '</td></tr>'; }).join('') + '</tbody></table></div>' : '') +
+      '<p class="muted" style="font-size:13px;margin-top:14px"><b>Tidak diubah:</b> sudah berjenjang ' + (t.sudah || 0) + ' · Pendidikan Profesi Guru ' + (t.ppg || 0) + ' · prodi kosong ' + (t.kosong || 0) + ' · kampus lain/di luar aturan ' + (t.luar || 0) + '.</p>' +
+      (r.total ? '<button class="btn primer" id="rp-btn" onclick="terapkanProdi(' + r.total + ')">Terapkan (' + r.total + ' dosen)</button>' : '') + '<div id="rp-hasil" style="margin-top:12px"></div>';
+  }).catch(function (e) { $('setv').innerHTML = '<div class="note err">' + h(e.message || e) + '</div>'; });
+}
+function terapkanProdi(n) {
+  if (!confirm('Terapkan perubahan Program Studi untuk ' + n + ' dosen?\n\nSalinan cadangan sheet PENELITI dibuat otomatis sebelum data diubah.')) return;
+  var b = $('rp-btn'); b.disabled = true; b.textContent = 'Menerapkan…';
+  run('terapkanRapikanProdi').then(function (r) {
+    toast(r.diubah + ' data peneliti dirapikan.');
+    tabRapikanProdi();
+    setTimeout(function () { var x = ada('rp-hasil'); if (x) x.innerHTML = '<div class="note ok">✔ ' + r.diubah + ' data peneliti dirapikan. Cadangan: <b>' + h(r.cadangan) + '</b>. Riwayat tercatat di Log.</div>'; }, 1500);
+  }).catch(function (e) { b.disabled = false; b.textContent = 'Terapkan (' + n + ' dosen)'; gagal(e); });
+}
+
 function kartuProfilPublik() {
   return '<div class="card" style="max-width:900px;display:block" id="pp-kartu"><div class="loading">Memuat profil publik…</div></div>';
 }
@@ -3559,6 +3620,7 @@ function gambarProfilPublik() {
   var p = S.pp, k = $('pp-kartu'); if (!k) return;
   var w0 = ada('pp-web'), b0 = ada('pp-brief');   // ketikan yang belum disimpan tetap ada saat baris Experience ditambah/dihapus
   if (w0 && b0 && !S.ppSegar) { p.web = w0.value; p.brief = b0.value; }
+  if (S.ppSegar || !S.ppIt) S.ppIt = (p.it || []).slice();   // v1.49
   S.ppSegar = false;
   var url = 'https://sipena-puslitpen.github.io/portal/' + (p.slug || '');
   var kat = p.kategori || [];
@@ -3567,7 +3629,9 @@ function gambarProfilPublik() {
     '<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><div class="pp-foto">' + (p.foto ? '<img src="' + h(p.foto) + '" alt="">' : '<span>Belum ada foto</span>') + '</div>' +
     '<div><label class="btn primer" style="cursor:pointer">Unggah foto<input type="file" accept="image/jpeg,image/png" style="display:none" onchange="unggahFotoPP(this)"></label> ' + (p.foto ? '<button class="btn" onclick="hapusFotoPP()">Hapus foto</button>' : '') +
     '<div class="muted" style="font-size:12.5px;margin-top:6px">JPG/PNG, wajah terlihat jelas. Foto otomatis dikecilkan sebelum diunggah.</div></div></div>' +
-    '<label class="f" style="margin-top:14px">Personal Website <span class="muted">(opsional)</span><input class="i" id="pp-web" value="' + h(p.web) + '" placeholder="https://…"></label>' +
+    '<div class="f" style="margin-top:14px"><b>Interest</b> <span class="muted">(bidang keilmuan atau minat penelitian, maksimal ' + (p.maksIt || 5) + ')</span>' + tagHtml('pp-it', S.ppIt, p.maksIt || 5, 'Ketik satu bidang, lalu tekan Tab atau Enter') +
+    '<div class="muted" style="font-size:12.5px;margin-top:4px">Contoh: ketik <i>Pendidikan Islam</i> → Tab → <i>Metodologi Penelitian</i> → Tab. Tidak perlu koma. Hapus dengan ×. Tampil di Profil Dosen portal publik; bila kosong tampil "-".</div></div>' +
+    '<label class="f" style="margin-top:10px">Personal Website <span class="muted">(opsional)</span><input class="i" id="pp-web" value="' + h(p.web) + '" placeholder="https://…"></label>' +
     '<label class="f" style="margin-top:10px">Brief Profile <span class="muted">(riwayat singkat, maksimal ' + p.maksKata + ' kata)</span><textarea class="i" id="pp-brief" rows="8" oninput="hitungBrief()">' + h(p.brief) + '</textarea></label><div class="pp-hit" id="pp-hit"></div>' +
     '<div style="font-weight:700;margin:16px 0 6px;padding-top:12px;border-top:1px solid var(--garis)">Experience</div><div class="muted" style="font-size:13px;margin-bottom:8px">Pilih kategori, tahun mulai, tahun selesai (kosongkan bila masih berjalan → "sekarang"), dan keterangan. Di portal dikelompokkan per kategori, yang terbaru di atas.</div>' +
     '<div id="pp-exp">' + S.ppExp.map(function (e, i) {
@@ -3586,7 +3650,7 @@ function hitungBrief() {
 }
 function simpanPP() {
   var err = $('pp-err'); err.style.display = 'none';
-  var o = { web: $('pp-web').value, brief: $('pp-brief').value, exp: S.ppExp };
+  var o = { web: $('pp-web').value, brief: $('pp-brief').value, exp: S.ppExp, it: tagNilai('pp-it') };   // v1.49: Interest
   var n = (o.brief.trim().match(/\S+/g) || []).length;
   if (n > S.pp.maksKata) { err.textContent = 'Brief Profile maksimal ' + S.pp.maksKata + ' kata (sekarang ' + n + ').'; err.style.display = 'block'; return; }
   $('pp-btn').disabled = true;
