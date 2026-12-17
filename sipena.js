@@ -1,4 +1,4 @@
-/* SIPENA v1.50.1 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.51 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -1022,7 +1022,7 @@ function detailPen(id) {
       (d.anggota.length ? '<div><b>Anggota tim</b><table class="t"><tbody>' + d.anggota.slice().sort(function (a, b) { return (Number(a.Urutan) || 99) - (Number(b.Urutan) || 99); }).map(function (a) { return '<tr><td>' + h(a.Urutan) + '</td><td>' + h(a.Nama) + '</td><td>' + h(a.Fakultas || a.Universitas) + '</td><td>' + h(a.Email) + '</td>' + (admin && d.akunTim ? '<td>' + tombolLihat(d.akunTim.anggota[a.ID]) + '</td>' : '') + '</tr>'; }).join('') + '</tbody></table></div>' : '') + (admin ? riwayatTimHtml(d.riwayatTim || []) : '') +
       '<div class="card" style="padding:14px"><b>Dokumen kontrak</b><div class="kv" style="margin-top:8px"><div><span>No. Kontrak</span>' + h(dk.No_Kontrak || '-') + ' ' + h(dk.Tgl_Kontrak || '') + '</div><div><span>No. BAPP</span>' + h(dk.No_BAPP || '-') + '</div><div><span>No. BAP</span>' + h(dk.No_BAP || '-') + (dk.No_BAP_Tahap2 ? ' / ' + h(dk.No_BAP_Tahap2) : '') + '</div><div><span>No. BAST</span>' + h(dk.No_BAST || '-') + '</div></div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' + (d.pdf.kontrak ? '<a class="btn kecil" target="_blank" href="' + d.pdf.kontrak + '">Lihat PDF Kontrak</a>' : '') + (d.pdf.bast ? '<a class="btn kecil" target="_blank" href="' + d.pdf.bast + '">Lihat PDF BAST</a>' : '') + (d.pdf.lembar && !d.dokLuaran ? '<a class="btn kecil" target="_blank" href="' + d.pdf.lembar + '">Lembar Penyerahan Output</a>' : '') +
-      (admin ? '<button class="btn kecil" onclick="formDokumen(\'' + p.ID + '\')">Ubah nomor & tanggal</button><button class="btn kecil aksen" onclick="pdfDok(\'' + p.ID + '\',\'kontrak\')">Buat PDF Kontrak</button><button class="btn kecil aksen" onclick="pdfDok(\'' + p.ID + '\',\'bast\')">Buat PDF BAST</button>' : '') + '</div>' + blokDokLuaran(d.dokLuaran, p.ID) + '</div>' +
+      (admin ? '<button class="btn kecil" onclick="formDokumen(\'' + p.ID + '\')">Ubah nomor & tanggal</button><button class="btn kecil aksen" onclick="pdfDok(\'' + p.ID + '\',\'kontrak\')">Buat PDF Kontrak</button><button class="btn kecil aksen" onclick="pdfDok(\'' + p.ID + '\',\'bast\')">Buat PDF BAST</button>' : '') + '</div>' + blokDokLuaran(d.dokLuaran, p.ID) + blokKesediaan(d.kesediaan, p.ID) + '</div>' +
       (admin && d.SL ? blokStatusLuaran(d.SL, p) : '') +
       (admin && d.SL && (d.SL.outLengkap || d.SL.ocLengkap) ? '<div class="note ok" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between"><span>' + (d.SL.outLengkap ? '✓ Output lengkap' : '') + (d.SL.outLengkap && d.SL.ocLengkap ? ' · ' : '') + (d.SL.ocLengkap ? '✓ Outcome lengkap' : '') + '</span><span style="display:flex;gap:6px;flex-wrap:wrap">' +
         (d.SL.outLengkap ? '<button class="btn kecil" onclick="kirimEmailLengkapUI(\'' + p.ID + '\',\'output\',this)">✉ Kirim email Output lengkap</button>' : '') +
@@ -2689,7 +2689,7 @@ function infoFormKel() {
   run('infoFormKelulusan').then(function (i) {
     if (!ada('fkl-info')) return;
     $('fkl-info').innerHTML = (i.ada ? 'Form tahun <b>' + h(i.tahun) + '</b> (judul berganti otomatis tiap 1 Januari) · <a target="_blank" href="' + h(i.edit) + '">edit form</a> · ' + i.jumlahPilihan + ' klaster di pilihan Klaster.' +
-      '<br>Pilihan Klaster diambil dari tab <b>Klaster & Dana</b> dan diperbarui otomatis saat klaster disimpan. Klaster dengan Aktif = TIDAK tidak ditampilkan. Ubah 2 pertanyaan bertanda ⚠ ADMIN menjadi "Upload file", lalu klik Periksa kolom unggah.'
+      '<br>Pilihan Klaster diambil dari tab <b>Klaster & Dana</b> dan diperbarui otomatis saat klaster disimpan. Klaster dengan Aktif = TIDAK tidak ditampilkan. Ubah 4 pertanyaan bertanda ⚠ ADMIN menjadi "Upload file", lalu klik Periksa kolom unggah.' + blokKesediaanForm(i.kesediaan)
       : 'Form belum dibuat. Klik tombol di bawah (cukup sekali; form yang sama dipakai setiap tahun).') +
       (i.klasterTahunIni ? '' : '<div class="note warn" style="margin-top:8px">Klaster tahun ' + h(i.tahunIni) + ' belum diisi di tab Klaster & Dana.</div>');
     if (i.ada && ada('fkl-btn')) $('fkl-btn').textContent = 'Buat ulang form';
@@ -2709,9 +2709,23 @@ function tampilBangunKel(b) {
     $('fkl-hasil').innerHTML = '<div class="note err">Pembuatan form terhenti: ' + h(b.galat) + '. Form lama tetap aktif. Coba klik "Buat ulang form" lagi.</div>';
     if (ada('fkl-btn')) $('fkl-btn').disabled = false;
   } else if (b.selesai) {
-    $('fkl-hasil').innerHTML = '<div class="note ok">✔ Form tahun ' + h(b.tahun) + ' selesai dibuat (' + h(String(b.selesai).substring(0, 16)) + '). <a target="_blank" href="' + h(b.edit) + '">Buka form</a>, ubah 2 pertanyaan ⚠ ADMIN menjadi "Upload file" (maks. 10 MB), dan pasang header berlogo. Form lama sudah ditutup (isiannya tetap tersimpan).</div>';
+    $('fkl-hasil').innerHTML = '<div class="note ok">✔ Form tahun ' + h(b.tahun) + ' selesai dibuat (' + h(String(b.selesai).substring(0, 16)) + '). <a target="_blank" href="' + h(b.edit) + '">Buka form</a>, ubah 4 pertanyaan ⚠ ADMIN menjadi "Upload file" (maks. 10 MB), dan pasang header berlogo. Form lama sudah ditutup (isiannya tetap tersimpan).</div>';
     if (ada('fkl-btn')) $('fkl-btn').disabled = false;
   }
+}
+/* v1.51: Proposal, RAB & Pernyataan Kesediaan di form yang sedang aktif */
+function blokKesediaanForm(k) {
+  if (!k || k.galat) return '';
+  if (k.proposal && k.rab && k.setuju) return '<div class="note ' + (k.unggahOk ? 'ok' : 'warn') + '" style="margin-top:8px">' + (k.unggahOk ? '✔ Proposal, RAB & Pernyataan Kesediaan sudah ada di form.' : '⚠ Proposal & RAB sudah ditambahkan, tetapi masih perlu diubah menjadi "Upload file" (Proposal: PDF · RAB: PDF dan Spreadsheet · maks. 10 MB).') + '</div>';
+  return '<div class="note warn" style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between"><span>Form ini belum memiliki unggahan <b>Proposal yang Telah Disetujui</b>, <b>RAB</b>, dan <b>Pernyataan Kesediaan</b> (v1.51).</span><button class="btn primer kecil" onclick="tambahKesediaanUI(this)">Tambahkan ke form</button></div>';
+}
+function tambahKesediaanUI(btn) {
+  if (!confirm('Tambahkan Proposal, RAB, dan Pernyataan Kesediaan ke Form Konfirmasi Kelulusan yang sedang aktif?\n\nForm tidak dibuat ulang; isian lama tetap aman.')) return;
+  var l = btn.textContent; btn.disabled = true; btn.textContent = 'Menambahkan…';
+  run('tambahKesediaanForm').then(function (r) {
+    btn.textContent = l; infoFormKel();
+    $('fkl-hasil').innerHTML = '<div class="note ok">✔ Ditambahkan: ' + h(r.ditambah.join(' · ') || 'sudah ada sebelumnya') + '. <a target="_blank" href="' + h(r.edit) + '">Buka form</a>, ubah 2 pertanyaan baru bertanda ⚠ ADMIN menjadi "Upload file" (Proposal: PDF · RAB: PDF dan Spreadsheet · maks. 10 MB), lalu klik Periksa kolom unggah.</div>';
+  }).catch(function (e) { btn.disabled = false; btn.textContent = l; gagal(e); });
 }
 function buatFormKel(btn) {
   if (!confirm('Buat Form Konfirmasi Kelulusan baru?\n\nForm dibuat bertahap (±10 menit). Form lama tetap aktif sampai form baru selesai utuh, lalu ditutup (isiannya tetap tersimpan).')) return;
@@ -2720,7 +2734,7 @@ function buatFormKel(btn) {
     btn.textContent = l;
     if (r && r.bertahap) { infoFormKel(); return; }   // v1.50.1: dilanjutkan otomatis, kemajuan tampil di bawah
     btn.disabled = false; infoFormKel();
-    $('fkl-hasil').innerHTML = '<div class="note ok">Form tahun ' + h(r.tahun) + ' dibuat dengan ' + r.klaster + ' pilihan klaster. <a target="_blank" href="' + h(r.edit) + '">Buka form</a>, ubah 2 pertanyaan ⚠ ADMIN menjadi "Upload file" (maks. 10 MB), dan pasang header berlogo.</div>';
+    $('fkl-hasil').innerHTML = '<div class="note ok">Form tahun ' + h(r.tahun) + ' dibuat dengan ' + r.klaster + ' pilihan klaster. <a target="_blank" href="' + h(r.edit) + '">Buka form</a>, ubah 4 pertanyaan ⚠ ADMIN menjadi "Upload file" (maks. 10 MB), dan pasang header berlogo.</div>';
   }).catch(function (e) { btn.disabled = false; btn.textContent = l; gagal(e); });
 }
 function infoFormLu() {
@@ -3483,6 +3497,19 @@ function blokDokLuaran(x, pid) {
   var b = function (jenis, label) { return '<button class="btn kecil" onclick="unduhDok(this,\'' + jenis + '\',\'' + h(pid) + '\')">📄 ' + label + '</button>'; };
   return '<div class="dok-luaran">' + (x.lembar ? b('lembar', 'Lembar Penyerahan Output') : '') + (x.suratket ? b('suratket', 'Surat Keterangan Penyelesaian Output') : '') +
     (x.suratoc ? b('suratoc', 'Surat Keterangan Penyelesaian Outcome') : '') + '</div>';
+}
+/* v1.51: Detail Penelitian → Surat Pernyataan Kesediaan, Proposal & RAB (Tim Puslitpen) */
+function blokKesediaan(x, pid) {
+  if (!x) return '';
+  var b = function (jenis, label) { return '<button class="btn kecil" onclick="unduhDok(this,\'' + jenis + '\',\'' + h(pid) + '\')">📄 ' + label + '</button>'; };
+  return '<div class="dok-luaran"><span class="muted" style="font-size:12.5px;width:100%">Konfirmasi Kelulusan' + (x.waktu ? ' · disetujui ' + h(x.waktu) : '') + '</span>' +
+    (x.surat ? b('kesediaan', 'Surat Pernyataan Kesediaan') : '') + (x.proposal ? b('proposal', 'Proposal disetujui') : '') + (x.rab ? b('rab', 'RAB') : '') +
+    (x.setuju ? '<button class="btn kecil aksen" onclick="buatUlangKsUI(this,\'' + h(pid) + '\')">↻ Buat ulang surat</button>' : '') + '</div>';
+}
+function buatUlangKsUI(btn, pid) {
+  var l = btn.textContent; btn.disabled = true; btn.textContent = 'Membuat…';
+  run('buatUlangKesediaan', pid).then(function () { btn.disabled = false; btn.textContent = l; toast('Surat Pernyataan Kesediaan dibuat ulang.'); S.pd = null; })
+    .catch(function (e) { btn.disabled = false; btn.textContent = l; gagal(e); });
 }
 function unduhDok(btn, jenis, id) {
   var l = btn.textContent; btn.disabled = true; btn.textContent = 'Menyiapkan…';

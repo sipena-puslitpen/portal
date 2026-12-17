@@ -144,6 +144,7 @@ nav .dd.on .ddm{display:block;animation:mun .18s ease}@keyframes mun{from{opacit
 .dp-cari{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}.dp-cari input,.dp-cari select{font:inherit;border:1px solid #CBD5CE;border-radius:10px;padding:0 12px;min-height:44px;background:#fff;width:100%;min-width:0}
 .dp-huruf{display:flex;flex-wrap:wrap;gap:4px}.dp-huruf a{width:30px;height:30px;display:grid;place-items:center;border-radius:8px;background:#F4F6F2;color:#14532D;font-weight:700;text-decoration:none;font-size:13px;cursor:pointer}.dp-huruf a.mati{color:#C5CCC5;pointer-events:none}
 .dp-grp h3{margin:10px 0 4px;font-size:20px;color:#B45309;border-bottom:2px solid #F3E8D2;padding-bottom:4px;scroll-margin-top:90px}
+.dp-nm{display:flex;align-items:center;gap:12px;min-width:0}.dp-nm>div{min-width:0}.dp-mini{width:40px;height:40px;border-radius:50%;flex:none;overflow:hidden;background:#E7F0EA;border:2px solid #fff;box-shadow:0 0 0 1px #D5E2D9}.dp-mini img,.dp-mini svg{width:100%;height:100%;display:block;object-fit:cover}.dp-av svg{width:100%;height:100%;display:block}.dp-avs{background:#E3EEE6}
 .dp-row,.dp-rh{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:12px;padding:11px 12px;align-items:center}
 .dp-row{border-bottom:1px solid #EEF1EC;cursor:pointer;border-radius:10px;transition:transform .18s,box-shadow .18s,background .18s;color:inherit;text-decoration:none}
 .dp-row:hover{transform:translateY(-3px);box-shadow:0 8px 18px rgba(20,83,45,.14);background:#F7FAF5}.dp-row:hover b{color:#14532D;text-decoration:underline}.dp-row span{color:#52615A;font-size:13px}
@@ -176,7 +177,7 @@ nav .dd.on .ddm{display:block;animation:mun .18s ease}@keyframes mun{from{opacit
 .dp-gp{margin:14px 0 4px;font-size:16px;color:#0F2A1C;border-bottom:2px solid #E1E6DF;padding-bottom:6px}.dp-gp small{font-size:12px;color:#52615A;font-weight:600;margin-left:6px}
 .dp-cat{font-size:12.5px;color:#52615A;background:#F7FAF5;border:1px dashed #C9D6C4;border-radius:10px;padding:10px 12px;margin:0}
 a.np{color:inherit;text-decoration:underline dotted #14532D;text-underline-offset:3px;cursor:pointer}a.np:hover{color:#14532D;text-decoration-style:solid}
-@media(max-width:760px){.dp-cari,.dp-row{grid-template-columns:1fr}.dp-rh{display:none}.dp-kt{grid-template-columns:1fr 1fr}.dp-ph{flex-direction:column;align-items:flex-start}.dp-it{grid-template-columns:52px 1fr}.dp-it .ke{display:none}.dp-ex .e{grid-template-columns:1fr;gap:2px}}
+@media(max-width:760px){.dp-cari,.dp-row{grid-template-columns:1fr}.dp-row{row-gap:3px}.dp-row>span{padding-left:52px;font-size:12.5px}.dp-rh{display:none}.dp-kt{grid-template-columns:1fr 1fr}.dp-ph{flex-direction:column;align-items:flex-start}.dp-it{grid-template-columns:52px 1fr}.dp-it .ke{display:none}.dp-ex .e{grid-template-columns:1fr;gap:2px}}
 @media (prefers-reduced-motion:reduce){.dp-row,.dp-it,.dp-kt button{transition:none}.dp-row:hover,.dp-it:hover,.dp-kt button:hover{transform:none}}
 .tag.out{background:#E0F2FE;color:#075985;text-decoration:none;cursor:pointer;transition:transform .15s,box-shadow .15s}.tag.out:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(3,105,161,.25);background:#0369A1;color:#fff}.tag.out.mati{cursor:default;opacity:.7}.tag.out.mati:hover{transform:none;box-shadow:none;background:#E0F2FE;color:#075985}
 </style>
@@ -204,7 +205,7 @@ a.np{color:inherit;text-decoration:underline dotted #14532D;text-underline-offse
   <p class="fket">SIPENA merupakan sistem pendukung administrasi dan arsip penelitian Puslitpen LP2M UIN Ar-Raniry. Pengajuan, penilaian, dan pelaporan utama tetap melalui <a href="https://litapdimas.kemenag.go.id/" target="_blank" rel="noopener">Litapdimas Kemenag RI</a>.</p>
   <div class="fbawah"><span>© <span id="thn">2026</span> Pusat Penelitian dan Penerbitan LP2M UIN Ar-Raniry</span><span id="upd"></span></div>
 </footer>
-<script src="config.js?v=1.50.1"></script>
+<script src="config.js?v=1.51"></script>
 <script>
 var D = null, K = 'home', SJF = '', Y = '', Q = '', SD = '', JP = '', OPEN = {}, HAL = 1, PER = 15;
 var LBL = { penelitian: 'Penelitian', hki: 'HKI', artikel: 'Artikel Jurnal', pb: 'Policy Brief & Artikel Populer' };
@@ -736,6 +737,13 @@ function slugPath() { var s = location.pathname.substring(BASE.length); return s
 function dosenDari(s) { return (D.ds || []).filter(function (x) { return x.s === s; })[0]; }
 function keDosen(s) { if (!s) return; K = 'dosen'; DS = s; DT = ''; DDON = ''; pergi(); }
 function namaLink(nm, s) { return s ? '<a class="np" href="' + h(BASE + s) + '" onclick="keDosen(\'' + h(s) + '\');return false" title="Lihat profil dosen">' + h(nm) + '</a>' : h(nm); }
+/* v1.51: foto kecil / avatar (laki-laki · perempuan berjilbab · inisial) */
+function avL() { return '<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#E3EEE6"/><path d="M10 64c1-12 10-19 22-19s21 7 22 19z" fill="#1F3A5F"/><path d="M26 45l6 9 6-9z" fill="#fff"/><path d="M30.5 47h3l-.6 12h-1.8z" fill="#14532D"/><rect x="27" y="37" width="10" height="9" rx="3" fill="#E9B98F"/><ellipse cx="32" cy="27" rx="11" ry="12.5" fill="#F1C7A0"/><path d="M21 25c0-9 5-13.5 11-13.5S43 16 43 25c-2-4-5-6.5-11-6.5S23 21 21 25z" fill="#2B2B2B"/><circle cx="28" cy="28" r="1.2" fill="#3a2a20"/><circle cx="36" cy="28" r="1.2" fill="#3a2a20"/><path d="M29 33.5q3 2 6 0" stroke="#a5654a" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>'; }
+function avP() { return '<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#E3EEE6"/><path d="M9 64c1-13 10-20 23-20s22 7 23 20z" fill="#5B6B8C"/><path d="M32 10c-11 0-17 8-17 18 0 7 3 12 6 15l-3 7c5 3 9 4 14 4s9-1 14-4l-3-7c3-3 6-8 6-15 0-10-6-18-17-18z" fill="#2F7D6B"/><ellipse cx="32" cy="29" rx="9.5" ry="11" fill="#F1C7A0"/><path d="M22.5 25c1-7 5-9.5 9.5-9.5s8.5 2.5 9.5 9.5c-3-2.5-6-3.2-9.5-3.2s-6.5.7-9.5 3.2z" fill="#2F7D6B"/><circle cx="28.5" cy="29.5" r="1.2" fill="#3a2a20"/><circle cx="35.5" cy="29.5" r="1.2" fill="#3a2a20"/><path d="M29.3 34.5q2.7 1.8 5.4 0" stroke="#b5654a" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>'; }
+function avI(n) { return '<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#DCE7DF"/><text x="32" y="39" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="20" fill="#14532D">' + h(inisial(n)) + '</text></svg>'; }
+function avatarDs(p) { return p.jk === 'P' ? avP() : p.jk === 'L' ? avL() : avI(p.n); }
+function avGagal(img) { var p = dosenDari(img.getAttribute('data-s')); img.parentNode.innerHTML = p ? avatarDs(p) : ''; }
+function fotoDs(p) { return p.ft ? '<img src="' + h(p.ft) + '" alt="" loading="lazy" data-s="' + h(p.s) + '" onerror="avGagal(this)">' : avatarDs(p); }
 function inisial(n) { return String(n || '').split(/\s+/).filter(String).slice(0, 2).map(function (x) { return x[0]; }).join('').toUpperCase(); }
 function renderPeneliti() {
   var L0 = (D.ds || []).filter(function (p) { return !p.x; });
@@ -756,7 +764,7 @@ function renderPeneliti() {
     '<div class="dp-huruf">' + hf + '</div></div>' +
     '<div class="card"><div class="mut" style="font-size:13px">' + L.length.toLocaleString('id-ID') + ' dosen</div>' + (L.length ? '<div class="dp-rh"><span>Nama</span><span>Program Studi</span><span>Fakultas</span></div>' +
     Object.keys(gr).sort().map(function (c) { return '<div class="dp-grp"><h3 id="dg' + c + '">' + c + '</h3>' + gr[c].map(function (p) {
-      return '<a class="dp-row" href="' + h(BASE + p.s) + '" onclick="keDosen(\'' + h(p.s) + '\');return false"><div><b>' + h(p.n) + '</b>' + ((p.it || []).length ? '<div class="dp-cs">' + p.it.map(function (t) { return chipInt(t, 1); }).join('') + '</div>' : '') + '</div><span>' + d(p.ps) + '</span><span>' + d(p.f) + '</span></a>'; }).join('') + '</div>'; }).join('') :
+      return '<a class="dp-row" href="' + h(BASE + p.s) + '" onclick="keDosen(\'' + h(p.s) + '\');return false"><div class="dp-nm"><span class="dp-mini">' + fotoDs(p) + '</span><div><b>' + h(p.n) + '</b>' + ((p.it || []).length ? '<div class="dp-cs">' + p.it.map(function (t) { return chipInt(t, 1); }).join('') + '</div>' : '') + '</div></div><span>' + d(p.ps) + '</span><span>' + d(p.f) + '</span></a>'; }).join('') + '</div>'; }).join('') :
     '<div class="kosong">Tidak ada dosen untuk pencarian ini.</div>') + '</div>';
 }
 function renderDsInti() {   // ketik pencarian: fokus tetap di kotak cari
@@ -785,7 +793,7 @@ function renderDosen() {
     ['hki', 'HKI (' + hk.length + ')', hk.length > 0], ['web', 'Personal Website', !!p.web], ['exp', 'Experience', (p.ex || []).length > 0 || (p.pr && !p.ld)]].filter(function (t) { return t[2]; });
   if (!DT || !tabs.some(function (t) { return t[0] === DT; })) DT = tabs[0][0];
   var kartu = function (cls, n, lbl, tab) { return '<button class="' + cls + '" title="Lihat daftar ' + lbl.toLowerCase() + '" onclick="keTabDs(\'' + tab + '\')"><b>' + n + '</b><span>' + lbl + '</span></button>'; };
-  var head = '<div class="card"><a class="dp-back" href="#peneliti" onclick="pilih(\'peneliti\');return false">← Semua dosen</a><div class="dp-ph"><div class="dp-av">' + (p.ft ? '<img src="' + h(p.ft) + '" alt="Foto ' + h(p.n) + '" onerror="this.parentNode.textContent=\'' + h(inisial(p.n)) + '\'">' : h(inisial(p.n))) + '</div>' +
+  var head = '<div class="card"><a class="dp-back" href="#peneliti" onclick="pilih(\'peneliti\');return false">← Semua dosen</a><div class="dp-ph"><div class="dp-av' + (p.ft ? '' : ' dp-avs') + '">' + fotoDs(p) + '</div>' +
     '<div><h2>' + h(p.ng) + '</h2>' + (p.jab ? '<p class="sub">' + h(p.jab) + '</p>' : '') + (p.ps ? '<p class="sub">Program Studi ' + h(p.ps) + '</p>' : '') + (p.f ? '<p class="sub">' + (/^(Pascasarjana|Fakultas)/i.test(p.f) ? '' : 'Fakultas ') + h(p.f) + '</p>' : '') +
     '<div class="dp-int"><span class="lb">Interest:</span>' + ((p.it || []).length ? p.it.map(function (t) { return chipInt(t); }).join('') : ' -') + '</div>' +   // v1.49
     (p.e ? '<a class="mail" href="mailto:' + h(p.e) + '">✉ ' + h(p.e) + '</a>' : '') +
