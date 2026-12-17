@@ -1,4 +1,4 @@
-/* SIPENA v1.50 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.50.1 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -2693,13 +2693,33 @@ function infoFormKel() {
       : 'Form belum dibuat. Klik tombol di bawah (cukup sekali; form yang sama dipakai setiap tahun).') +
       (i.klasterTahunIni ? '' : '<div class="note warn" style="margin-top:8px">Klaster tahun ' + h(i.tahunIni) + ' belum diisi di tab Klaster & Dana.</div>');
     if (i.ada && ada('fkl-btn')) $('fkl-btn').textContent = 'Buat ulang form';
+    tampilBangunKel(i.bangun);   // v1.50.1
   }).catch(function () { });
 }
+/* v1.50.1: kemajuan pembuatan form bertahap */
+function tampilBangunKel(b) {
+  if (!ada('fkl-hasil') || !b) return;
+  clearTimeout(S.fklT);
+  if (b.aktif) {
+    var tahap = Math.min(b.a, b.n + 1), tot = b.n + 2;
+    $('fkl-hasil').innerHTML = '<div class="note">⏳ Form sedang dibuat bertahap: tahap <b>' + tahap + ' dari ' + tot + '</b> (bagian ketua selesai · anggota ' + Math.min(b.a - 1, b.n) + ' dari ' + b.n + '). Halaman ini boleh ditutup; prosesnya berjalan sendiri. Form lama tetap aktif sampai form baru selesai.</div>';
+    if (ada('fkl-btn')) $('fkl-btn').disabled = true;
+    S.fklT = setTimeout(infoFormKel, 15000);
+  } else if (b.galat) {
+    $('fkl-hasil').innerHTML = '<div class="note err">Pembuatan form terhenti: ' + h(b.galat) + '. Form lama tetap aktif. Coba klik "Buat ulang form" lagi.</div>';
+    if (ada('fkl-btn')) $('fkl-btn').disabled = false;
+  } else if (b.selesai) {
+    $('fkl-hasil').innerHTML = '<div class="note ok">✔ Form tahun ' + h(b.tahun) + ' selesai dibuat (' + h(String(b.selesai).substring(0, 16)) + '). <a target="_blank" href="' + h(b.edit) + '">Buka form</a>, ubah 2 pertanyaan ⚠ ADMIN menjadi "Upload file" (maks. 10 MB), dan pasang header berlogo. Form lama sudah ditutup (isiannya tetap tersimpan).</div>';
+    if (ada('fkl-btn')) $('fkl-btn').disabled = false;
+  }
+}
 function buatFormKel(btn) {
-  if (!confirm('Buat Form Konfirmasi Kelulusan? Bila sudah ada, form lama ditutup (isiannya tetap tersimpan).')) return;
-  btn.disabled = true; var l = btn.textContent; btn.textContent = 'Membuat form… (±3 menit, jangan tutup halaman)';
+  if (!confirm('Buat Form Konfirmasi Kelulusan baru?\n\nForm dibuat bertahap (±10 menit). Form lama tetap aktif sampai form baru selesai utuh, lalu ditutup (isiannya tetap tersimpan).')) return;
+  btn.disabled = true; var l = btn.textContent; btn.textContent = 'Memulai… (±1 menit)';
   run('buatFormKelulusan').then(function (r) {
-    btn.disabled = false; btn.textContent = l; infoFormKel();
+    btn.textContent = l;
+    if (r && r.bertahap) { infoFormKel(); return; }   // v1.50.1: dilanjutkan otomatis, kemajuan tampil di bawah
+    btn.disabled = false; infoFormKel();
     $('fkl-hasil').innerHTML = '<div class="note ok">Form tahun ' + h(r.tahun) + ' dibuat dengan ' + r.klaster + ' pilihan klaster. <a target="_blank" href="' + h(r.edit) + '">Buka form</a>, ubah 2 pertanyaan ⚠ ADMIN menjadi "Upload file" (maks. 10 MB), dan pasang header berlogo.</div>';
   }).catch(function (e) { btn.disabled = false; btn.textContent = l; gagal(e); });
 }
