@@ -1,4 +1,4 @@
-/* SIPENA v1.51.2 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.51.3 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -4259,7 +4259,10 @@ function gambarPimpinan(rows) {
   $('pimbox').innerHTML = '<b>Pimpinan di beranda portal</b><div class="muted" style="font-size:13px;margin:3px 0 12px">Rektor tampil di samping judul portal (foto besar); Ketua LP2M dan Koordinator Puslitpen di bawahnya. Slot tampil bila <b>nama</b> diisi; slot kosong tidak tampil, dan bila ketiganya kosong portal tampil seperti biasa. Foto JPG/PNG maks. 1,5 MB (dipotong bulat otomatis).</div>' +
     '<div class="pim-grid">' + rows.map(function (r, i) {
       return '<div class="pim-slot"><div style="font-weight:700;font-size:13.5px;margin-bottom:8px">' + h(r.label) + '</div>' +
-        '<div class="pim-ft">' + (r.foto ? '<img src="' + h(r.foto) + '" alt="">' : av) + '</div>' +
+        '<div class="pim-ft">' + (r.foto ? '<img id="pim-img' + i + '" src="' + h(r.foto) + '" alt="" style="' + gayaFotoPim(r.geser, r.zoom) + '">' : av) + '</div>' +
+        (r.foto ? '<div class="pim-atur"><label>Atur posisi foto — Naik ↕ Turun<input type="range" id="pim-y' + i + '" min="-30" max="30" value="' + r.geser + '" oninput="aturFotoPim(' + i + ')"></label>' +
+          '<label>Perkecil ↔ Perbesar<input type="range" id="pim-z' + i + '" min="80" max="160" value="' + r.zoom + '" oninput="aturFotoPim(' + i + ')"></label>' +
+          '<div style="text-align:center"><button class="btn kecil" onclick="$(\'pim-y' + i + '\').value=4;$(\'pim-z' + i + '\').value=108;aturFotoPim(' + i + ')">Kembalikan bawaan</button></div></div>' : '') +
         '<div style="text-align:center;margin:6px 0 4px"><label class="btn kecil" style="cursor:pointer">Unggah foto<input type="file" accept="image/jpeg,image/png" style="display:none" onchange="unggahFotoPim(this,\'' + r.posisi + '\')"></label>' + (r.foto ? '<button class="btn kecil" onclick="hapusFotoPim(\'' + r.posisi + '\')">Hapus foto</button>' : '') + '</div>' +
         '<label class="f">Nama (dengan gelar)<input class="i" id="pim-n' + i + '" value="' + h(r.nama) + '"></label>' +
         '<label class="f">Jabatan<input class="i" id="pim-j' + i + '" value="' + h(r.jabatan) + '"></label>' +
@@ -4267,8 +4270,12 @@ function gambarPimpinan(rows) {
         '<label class="f">Sumber (boleh kosong)<input class="i" id="pim-s' + i + '" value="' + h(r.sumber) + '" placeholder="mis. QS. Al-Mujadilah: 11"></label></div>';
     }).join('') + '</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn primer" id="pim-btn" onclick="simpanPim(this)">Simpan</button><a class="btn" target="_blank" rel="noopener" href="' + h(S.init.portalUrl || './') + '">Lihat di portal ↗</a></div>';
 }
+/* v1.51.3: pengatur posisi & ukuran foto (pratinjau langsung, sama dengan portal) */
+function gayaFotoPim(y, z) { y = isFinite(+y) && y !== '' && y != null ? +y : 4; z = isFinite(+z) && z !== '' && z != null ? +z : 108; return 'object-position:50% 0;transform:translateY(' + y + '%) scale(' + (z / 100) + ')'; }
+function aturFotoPim(i) { var im = $('pim-img' + i); if (im) im.setAttribute('style', gayaFotoPim($('pim-y' + i).value, $('pim-z' + i).value)); }
 function simpanPim(btn) {
-  var rows = S.pim.map(function (r, i) { return { posisi: r.posisi, nama: $('pim-n' + i).value, jabatan: $('pim-j' + i).value, kata: $('pim-q' + i).value, sumber: $('pim-s' + i).value }; });
+  var rows = S.pim.map(function (r, i) { return { posisi: r.posisi, nama: $('pim-n' + i).value, jabatan: $('pim-j' + i).value, kata: $('pim-q' + i).value, sumber: $('pim-s' + i).value,
+    geser: ada('pim-y' + i) ? $('pim-y' + i).value : r.geser, zoom: ada('pim-z' + i) ? $('pim-z' + i).value : r.zoom }; });   // v1.51.3
   btn.disabled = true;
   run('simpanPimpinanPortal', rows).then(function (r) { gambarPimpinan(r); toast('Pimpinan di portal tersimpan.'); }).catch(function (e) { btn.disabled = false; gagal(e); });
 }
