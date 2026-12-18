@@ -1,4 +1,4 @@
-/* SIPENA v1.51.1 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.51.2 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
 :root{--hijau:#14532D;--hijau2:#0B3B1F;--emas:#F4C27A;--aksen:#B45309;--latar:#F4F6F2;--kartu:#FFFFFF;--garis:#E1E6DF;--garis2:#CBD5CE;
     --teks:#1A2E22;--teks2:#52615A;--teks3:#6A776F;--ok-bg:#DCFCE7;--ok:#166534;--warn-bg:#FEF3C7;--warn:#92400E;--err-bg:#FEE2E2;--err:#991B1B;--info-bg:#DBEAFE;--info:#1E40AF}
   *{box-sizing:border-box}
@@ -559,6 +559,9 @@ table.tpen{table-layout:fixed;width:100%;min-width:860px}table.tpen .chip{white-
 table.tpnl{table-layout:fixed;width:100%;min-width:860px}table.tpnl td{vertical-align:top;overflow-wrap:break-word}
 .grpk-dua{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grpk{border:1px solid var(--garis);border-radius:12px;padding:12px 14px}.grpk h4{margin:0 0 10px;font-size:11.5px;letter-spacing:.06em;color:var(--teks2);text-transform:uppercase}
 @media(max-width:1000px){.grpk-dua{grid-template-columns:1fr}}
+/* v1.51.2 penampil PDF pratinjau */
+.pdfv{position:fixed;inset:0;background:rgba(10,30,18,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px}.pdfv-k{background:#fff;border-radius:14px;width:min(980px,100%);height:min(92vh,1200px);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.35)}.pdfv-bar{display:flex;gap:6px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--garis);flex-wrap:wrap}.pdfv-bar b{font-size:13.5px;word-break:break-all}.pdfv iframe{flex:1;border:0;width:100%}.pdfv-hp{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--teks)}
+@media(max-width:600px){.pdfv{padding:0}.pdfv-k{border-radius:0;height:100%}}
 /* v1.51.1 pimpinan portal */
 .pim-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.pim-slot{background:#fff;border:1px solid var(--garis);border-radius:12px;padding:12px}.pim-ft{width:84px;height:84px;border-radius:50%;overflow:hidden;border:3px solid #F4C27A;margin:0 auto;background:#E3EEE6}.pim-ft img{width:100%;height:100%;object-fit:cover;display:block}.pim-slot .f{display:block;margin-top:8px}.pim-slot .i{width:100%;max-width:none;box-sizing:border-box}.pim-slot textarea.i{resize:vertical}
 @media(max-width:760px){.pim-grid{grid-template-columns:1fr}}

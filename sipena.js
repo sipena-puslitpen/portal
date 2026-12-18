@@ -1,4 +1,4 @@
-/* SIPENA v1.51.1 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.51.2 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -74,6 +74,28 @@ function simpanKePerangkat(r) {
     setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 4000);
   } else if (r && r.url) window.open(r.url, '_blank');
   toast('File tersimpan: ' + (r && r.nama || ''));
+}
+/* v1.51.2: Pratinjau PDF langsung TAMPIL (tidak terunduh); tombol Unduh tetap tersedia */
+function tampilPdf(r) {
+  if (!r || !r.b64) return;
+  var bin = atob(r.b64), arr = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  var url = URL.createObjectURL(new Blob([arr], { type: 'application/pdf' }));
+  var lama = document.getElementById('pdfv'); if (lama) lama.remove();
+  var bisa = navigator.pdfViewerEnabled !== false;
+  var d = document.createElement('div'); d.id = 'pdfv'; d.className = 'pdfv';
+  d.innerHTML = '<div class="pdfv-k"><div class="pdfv-bar"><b>' + h(r.nama || 'Pratinjau') + '</b><span style="flex:1"></span>' +
+    '<a class="btn kecil" href="' + url + '" target="_blank" rel="noopener">Buka di tab baru</a>' +
+    '<a class="btn kecil" href="' + url + '" download="' + h(r.nama || 'pratinjau.pdf') + '">Unduh</a>' +
+    '<button class="btn kecil primer" id="pdfv-x">Tutup ✕</button></div>' +
+    (bisa ? '<iframe src="' + url + '#toolbar=1&view=FitH" title="Pratinjau PDF"></iframe>'
+      : '<div class="pdfv-hp">Peramban ini tidak dapat menampilkan PDF di dalam halaman.<br>Klik <b>Buka di tab baru</b> untuk melihatnya.</div>') + '</div>';
+  document.body.appendChild(d);
+  var tutup = function () { d.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 60000); document.removeEventListener('keydown', esc); };
+  var esc = function (e) { if (e.key === 'Escape') tutup(); };
+  document.getElementById('pdfv-x').onclick = tutup;
+  d.addEventListener('click', function (e) { if (e.target === d) tutup(); });
+  document.addEventListener('keydown', esc);
 }
 function tombolUnduh(jenis, filterExpr) {
   return '<button class="btn xls" onclick="unduh(\'' + jenis + '\',\'xlsx\',' + filterExpr + ')">Unduh Excel</button>' +
@@ -1858,11 +1880,11 @@ function simpanDrafBlokirUI(btn) {
 function pratinjauBlokirUI(btn) {
   var o = isianBlokir(); if (!o.nomor) return toast('Isi Nomor Surat.', true);
   var l = btn.textContent; btn.disabled = true; btn.textContent = 'Menyiapkan pratinjau… (±1 menit)';
-  run('pratinjauBlokir', o).then(function (r) { btn.disabled = false; btn.textContent = l; simpanKePerangkat(r); }).catch(function (e) { btn.disabled = false; btn.textContent = l; gagal(e); });
+  run('pratinjauBlokir', o).then(function (r) { btn.disabled = false; btn.textContent = l; tampilPdf(r); }).catch(function (e) { btn.disabled = false; btn.textContent = l; gagal(e); });
 }
 function pratinjauDrafUI(id, btn) {
   var l = btn.textContent; btn.disabled = true; btn.textContent = 'Menyiapkan…';
-  run('pratinjauBlokir', { id: id }).then(function (r) { btn.disabled = false; btn.textContent = l; simpanKePerangkat(r); }).catch(function (e) { btn.disabled = false; btn.textContent = l; gagal(e); });
+  run('pratinjauBlokir', { id: id }).then(function (r) { btn.disabled = false; btn.textContent = l; tampilPdf(r); }).catch(function (e) { btn.disabled = false; btn.textContent = l; gagal(e); });
 }
 function terbitBlokir(id, tahap, btn) {
   if (!confirm('Terbitkan Surat Pembukaan Blokir Tahap ' + tahap + ' dari draf yang tersimpan?\n\nPDF final disimpan ke arsip dan nama-namanya tidak tampil lagi di tahap berikutnya. Perubahan di form yang belum disimpan sebagai draf tidak ikut.')) return;
@@ -3509,7 +3531,7 @@ function blokKesediaan(x, pid, admin) {
 }
 function pratinjauKsUI(btn, pid) {   // v1.51.1: tidak menyimpan apa pun
   var l = btn.textContent; btn.disabled = true; btn.textContent = 'Membuat pratinjau…';
-  run('pratinjauKesediaan', pid).then(function (r) { btn.disabled = false; btn.textContent = l; simpanKePerangkat(r); toast('Pratinjau diunduh. Tidak ada data yang disimpan.'); })
+  run('pratinjauKesediaan', pid).then(function (r) { btn.disabled = false; btn.textContent = l; tampilPdf(r); })
     .catch(function (e) { btn.disabled = false; btn.textContent = l; gagal(e); });
 }
 function buatUlangKsUI(btn, pid) {
