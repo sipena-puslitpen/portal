@@ -21,7 +21,7 @@
   *{box-sizing:border-box}body{margin:0;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#1A2E22;background:#F4F6F2;font-size:14px}
   a{color:#14532D}button,input{font-family:inherit;font-size:14px}
   header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid #E1E6DF;padding:10px 28px;display:flex;flex-wrap:nowrap;gap:16px;align-items:center;justify-content:space-between}
-  .brand{display:flex;align-items:center;gap:12px}.brand img{width:44px;height:44px;object-fit:contain}.brand strong{display:block;font-size:15px}.brand span{font-size:12px;color:#52615A}
+  .brand{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none;cursor:pointer}.brand img{width:44px;height:44px;object-fit:contain}.brand strong{display:block;font-size:15px}.brand span{font-size:12px;color:#52615A}
   nav{display:flex;flex-wrap:nowrap;gap:2px;align-items:center}nav button,nav a{min-height:44px;padding:0 13px;white-space:nowrap;border:0;border-radius:10px;background:transparent;color:#52615A;font-weight:600;cursor:pointer;display:flex;align-items:center;text-decoration:none}
   nav .aktif{background:#E7F0EA;color:#14532D}nav .masuk{background:#14532D;color:#fff;margin-left:8px}
   .hero.pendek{padding:24px 24px 60px}.hero.pendek h1{font-size:24px;margin-bottom:6px}
@@ -202,7 +202,7 @@ a.np{color:inherit;text-decoration:underline dotted #14532D;text-underline-offse
 </head>
 <body>
 <header>
-  <div class="brand"><img id="logo" src="logo.png" alt="Logo UIN Ar-Raniry"><div><strong>SIPENA - PUSLITPEN</strong><span>LP2M UIN AR-RANIRY · Repositori Penelitian</span></div></div>
+  <a class="brand" href="./" title="Kembali ke halaman utama portal" onclick="if (window.D) { pilih('home'); return false; }"><img id="logo" src="logo.png" alt="Logo UIN Ar-Raniry"><div><strong>SIPENA - PUSLITPEN</strong><span>LP2M UIN AR-RANIRY · Repositori Penelitian</span></div></a>
   <nav id="nav"><a class="masuk" href="masuk.html">Masuk</a></nav>
 </header>
 <section class="hero"><div class="wrap"><div class="hrow" id="hrow"><div><h1>PORTAL SISTEM INFORMASI PENELITIAN</h1>
@@ -223,7 +223,7 @@ a.np{color:inherit;text-decoration:underline dotted #14532D;text-underline-offse
   <p class="fket">SIPENA merupakan sistem pendukung administrasi dan arsip penelitian Puslitpen LP2M UIN Ar-Raniry.<br>Pengajuan, penilaian, dan pelaporan utama tetap melalui <a href="https://litapdimas.kemenag.go.id/" target="_blank" rel="noopener">Litapdimas Kemenag RI</a>.</p>
   <div class="fbawah"><span>© <span id="thn">2026</span> Pusat Penelitian dan Penerbitan LP2M UIN Ar-Raniry</span><span id="upd"></span></div>
 </footer>
-<script src="config.js?v=1.52"></script>
+<script src="config.js?v=1.52.1"></script>
 <script>
 var D = null, K = 'home', SJF = '', Y = '', Q = '', SD = '', JP = '', OPEN = {}, HAL = 1, PER = 15;
 var LBL = { penelitian: 'Penelitian', hki: 'HKI', artikel: 'Artikel Jurnal', pb: 'Policy Brief & Artikel Populer' };
