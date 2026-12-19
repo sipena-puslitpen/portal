@@ -152,6 +152,7 @@ nav .dd.on .ddm{display:block;animation:mun .18s ease}@keyframes mun{from{opacit
 .pdua{display:grid;gap:14px;margin-top:22px}.pdua.n2{grid-template-columns:1fr 1fr}.pdua.n1{grid-template-columns:1fr}
 .pkc{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(244,194,122,.2);border-radius:14px;padding:12px 14px}.pkc .pft{border-width:3px}.pkc .pq{font-size:13px}.pkc .ps{margin-bottom:4px}
 @media(max-width:760px){.hrow.ada{grid-template-columns:1fr;gap:18px}.prek{flex-direction:column;text-align:center}.prek .pft{width:124px;height:124px}.pdua.n2{grid-template-columns:1fr;gap:10px}.hero .hsub{font-size:14px}}
+.dp-lb{display:none;font-style:normal;font-weight:700;color:#7A867F}.dp-lk{color:#1A2E22;font-weight:700}
 .dp-nm{display:flex;align-items:center;gap:12px;min-width:0}.dp-nm>div{min-width:0}.dp-mini{width:40px;height:40px;border-radius:50%;flex:none;overflow:hidden;background:#E7F0EA;border:2px solid #fff;box-shadow:0 0 0 1px #D5E2D9}.dp-mini img,.dp-mini svg{width:100%;height:100%;display:block;object-fit:cover}.dp-av svg{width:100%;height:100%;display:block}.dp-avs{background:#E3EEE6}
 .dp-row,.dp-rh{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:12px;padding:11px 12px;align-items:center}
 .dp-row{border-bottom:1px solid #EEF1EC;cursor:pointer;border-radius:10px;transition:transform .18s,box-shadow .18s,background .18s;color:inherit;text-decoration:none}
@@ -163,7 +164,7 @@ nav .dd.on .ddm{display:block;animation:mun .18s ease}@keyframes mun{from{opacit
 .dp-int{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0 4px;color:#52615A;font-size:14px}.dp-int .lb{margin-right:2px}
 .dp-chip{display:inline-flex;align-items:center;background:#ECFDF3;color:#14532D;border:1px solid #BBE5CB;border-radius:99px;padding:3px 11px;font-size:12.5px;font-weight:600;text-decoration:none;cursor:pointer;transition:background .15s,color .15s}.dp-chip:hover,.dp-chip.on{background:#14532D;color:#fff}
 .dp-row .dp-cs{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}.dp-row .dp-cs .dp-chip{font-size:11.5px;padding:1px 8px;font-weight:600;color:#14532D}.dp-row .dp-cs .dp-chip:hover,.dp-row .dp-cs .dp-chip.on{color:#fff}.dp-fi{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:13px;color:#52615A}.dp-fi button{border:0;background:none;color:#991B1B;font-weight:700;cursor:pointer;font-family:inherit}
-.dp-rh{padding:8px 12px;font-size:12px;color:#52615A;font-weight:700;background:#F4F6F2;border-radius:8px}
+.dp-rh{padding:8px 12px;font-size:12px;color:#52615A;font-weight:700;background:#F4F6F2;border-radius:8px;position:sticky;top:var(--hh,64px);z-index:5;box-shadow:0 -6px 0 #fff,0 2px 6px rgba(0,0,0,.06)}   /* v1.51.4: judul kolom menempel */
 .dp-back{display:inline-flex;gap:6px;align-items:center;color:#14532D;font-weight:700;text-decoration:none;cursor:pointer;align-self:flex-start}
 .dp-av{width:132px;height:132px;border-radius:50%;flex:none;display:grid;place-items:center;overflow:hidden;border:5px solid #fff;box-shadow:0 8px 24px rgba(0,0,0,.15);background:linear-gradient(135deg,#1F7A47,#14532D);color:#fff;font-size:40px;font-weight:800}.dp-av img{width:100%;height:100%;object-fit:cover}
 .dp-ph{display:flex;gap:24px;align-items:center;flex-wrap:wrap}.dp-ph h2{margin:0 0 6px;font-size:23px;font-weight:800}.dp-ph .sub{color:#52615A;margin:0 0 4px}.dp-ph a.mail{color:#14532D;font-weight:600;text-decoration:none}
@@ -185,7 +186,7 @@ nav .dd.on .ddm{display:block;animation:mun .18s ease}@keyframes mun{from{opacit
 .dp-gp{margin:14px 0 4px;font-size:16px;color:#0F2A1C;border-bottom:2px solid #E1E6DF;padding-bottom:6px}.dp-gp small{font-size:12px;color:#52615A;font-weight:600;margin-left:6px}
 .dp-cat{font-size:12.5px;color:#52615A;background:#F7FAF5;border:1px dashed #C9D6C4;border-radius:10px;padding:10px 12px;margin:0}
 a.np{color:inherit;text-decoration:underline dotted #14532D;text-underline-offset:3px;cursor:pointer}a.np:hover{color:#14532D;text-decoration-style:solid}
-@media(max-width:760px){.dp-cari,.dp-row{grid-template-columns:1fr}.dp-row{row-gap:3px}.dp-row>span{padding-left:52px;font-size:12.5px}.dp-rh{display:none}.dp-kt{grid-template-columns:1fr 1fr}.dp-ph{flex-direction:column;align-items:flex-start}.dp-it{grid-template-columns:52px 1fr}.dp-it .ke{display:none}.dp-ex .e{grid-template-columns:1fr;gap:2px}}
+@media(max-width:760px){.dp-cari,.dp-row{grid-template-columns:1fr}.dp-row{row-gap:3px}.dp-row>span{padding-left:52px;font-size:12.5px}.dp-lb{display:inline}.dp-rh{display:none}.dp-kt{grid-template-columns:1fr 1fr}.dp-ph{flex-direction:column;align-items:flex-start}.dp-it{grid-template-columns:52px 1fr}.dp-it .ke{display:none}.dp-ex .e{grid-template-columns:1fr;gap:2px}}
 @media (prefers-reduced-motion:reduce){.dp-row,.dp-it,.dp-kt button{transition:none}.dp-row:hover,.dp-it:hover,.dp-kt button:hover{transform:none}}
 .tag.out{background:#E0F2FE;color:#075985;text-decoration:none;cursor:pointer;transition:transform .15s,box-shadow .15s}.tag.out:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(3,105,161,.25);background:#0369A1;color:#fff}.tag.out.mati{cursor:default;opacity:.7}.tag.out.mati:hover{transform:none;box-shadow:none;background:#E0F2FE;color:#075985}
 </style>
@@ -213,7 +214,7 @@ a.np{color:inherit;text-decoration:underline dotted #14532D;text-underline-offse
   <p class="fket">SIPENA merupakan sistem pendukung administrasi dan arsip penelitian Puslitpen LP2M UIN Ar-Raniry.<br>Pengajuan, penilaian, dan pelaporan utama tetap melalui <a href="https://litapdimas.kemenag.go.id/" target="_blank" rel="noopener">Litapdimas Kemenag RI</a>.</p>
   <div class="fbawah"><span>© <span id="thn">2026</span> Pusat Penelitian dan Penerbitan LP2M UIN Ar-Raniry</span><span id="upd"></span></div>
 </footer>
-<script src="config.js?v=1.51.3"></script>
+<script src="config.js?v=1.51.4"></script>
 <script>
 var D = null, K = 'home', SJF = '', Y = '', Q = '', SD = '', JP = '', OPEN = {}, HAL = 1, PER = 15;
 var LBL = { penelitian: 'Penelitian', hki: 'HKI', artikel: 'Artikel Jurnal', pb: 'Policy Brief & Artikel Populer' };
@@ -247,6 +248,8 @@ function render() { renderInti(); ganti(); }   // v1.42: setiap tampilan tercata
 var AV_PIM = '<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#DCE7DF"/><circle cx="32" cy="25" r="11" fill="#9FB3A7"/><path d="M11 64c1-13 10-20 21-20s20 7 21 20z" fill="#9FB3A7"/></svg>';
 /* v1.51.3: posisi (y, % naik-/turun+) & ukuran (z, %) foto; bawaan sedikit turun agar ada ruang di atas kepala */
 function gayaFotoPim(y, z) { y = isFinite(+y) && y !== '' && y != null ? +y : 4; z = isFinite(+z) && z !== '' && z != null ? +z : 108; return 'object-position:50% 0;transform:translateY(' + y + '%) scale(' + (z / 100) + ')'; }
+/* v1.51.4: tinggi menu portal untuk judul kolom yang menempel */
+(function () { var f = function () { var hd = document.querySelector('header'); if (hd) document.documentElement.style.setProperty('--hh', hd.offsetHeight + 'px'); }; window.addEventListener('resize', f); window.addEventListener('load', f); setTimeout(f, 0); })();
 function heroPimpinan(on) {
   var r = document.getElementById('hrow'), a = document.getElementById('hrek'), b = document.getElementById('hdua');
   if (!r || !a || !b) return;
@@ -317,7 +320,7 @@ function drawInti() {
     if (K === 'penelitian') return '<div class="card" id="pn_' + h(r.id || '') + '" style="margin-bottom:14px"><div class="tags"><span class="tag">' + h(r.t) + '</span>' + (r.k ? '<span class="tag b">' + h(r.k) + '</span>' : '') +
       '<span class="tag y">Sumber Kegiatan: ' + d(r.sd) + '</span><span class="tag g">Terverifikasi</span>' + (r.th ? '<span class="tag ' + (r.th === 'Selesai' ? 'g selesai' : 'y') + '">' + h(r.th) + '</span>' : '') + '</div><h2>' + h(r.j) + '</h2>' +
       '<div class="meta2">' + (r.reg ? '<span><b>Nomor Registrasi:</b> ' + h(r.reg) + '</span>' : '') + '<span><b>Ketua:</b> ' + (r.n ? namaLink(r.n, r.ks) : '-') + '</span><span><b>Anggota:</b> ' + ((r.ag || []).length ? r.ag.map(function (a, j) { var x = (r.ax || [])[j]; return namaLink(a, (r.as || [])[j]) + (x ? ' <span class="axl">' + h(x) + '</span>' : ''); }).join(', ') : '-') + '</span>' +
-      '<span><b>Fakultas:</b> ' + d(r.f) + ' · <b>Program Studi:</b> ' + d(r.ps) + '</span></div>' + tombolAbs(id, r.a, r.kw, r) + '</div>';
+      '<span><b>Program Studi:</b> ' + d(r.ps) + ' · <b>Fakultas:</b> ' + d(r.f) + '</span></div>' + tombolAbs(id, r.a, r.kw, r) + '</div>';
     if (K === 'hki') return '<div class="card" id="it_' + h(r.id || '') + '" style="margin-bottom:14px"><div class="tags"><span class="tag o">' + h(r.jh) + '</span><span class="tag">' + h(r.t) + '</span>' + labelOc(r.oc, r.ot, r.oj) + '</div><h2>' + h(r.j) + '</h2>' +
       '<div class="meta2"><span><b>Pencipta / Inventor:</b> ' + d(r.pc) + '</span><span><b>Pemegang hak:</b> UIN Ar-Raniry Banda Aceh</span><span><b>Nomor:</b> ' + d(r.no) + (r.tg ? ' · <b>Tanggal:</b> ' + h(r.tg) : '') + '</span></div>' +
       (r.fl.length ? '<div class="aksi">' + r.fl.map(function (u, j) { return '<a class="btnk" target="_blank" rel="noopener" href="' + h(u) + '">Lihat Sertifikat' + (r.fl.length > 1 ? ' ' + (j + 1) : '') + '</a>'; }).join('') + '</div>' : '') +
@@ -790,7 +793,7 @@ function renderPeneliti() {
     '<div class="dp-huruf">' + hf + '</div></div>' +
     '<div class="card"><div class="mut" style="font-size:13px">' + L.length.toLocaleString('id-ID') + ' dosen</div>' + (L.length ? '<div class="dp-rh"><span>Nama</span><span>Program Studi</span><span>Fakultas</span></div>' +
     Object.keys(gr).sort().map(function (c) { return '<div class="dp-grp"><h3 id="dg' + c + '">' + c + '</h3>' + gr[c].map(function (p) {
-      return '<a class="dp-row" href="' + h(BASE + p.s) + '" onclick="keDosen(\'' + h(p.s) + '\');return false"><div class="dp-nm"><span class="dp-mini">' + fotoDs(p) + '</span><div><b>' + h(p.n) + '</b>' + ((p.it || []).length ? '<div class="dp-cs">' + p.it.map(function (t) { return chipInt(t, 1); }).join('') + '</div>' : '') + '</div></div><span>' + d(p.ps) + '</span><span>' + d(p.f) + '</span></a>'; }).join('') + '</div>'; }).join('') :
+      return '<a class="dp-row" href="' + h(BASE + p.s) + '" onclick="keDosen(\'' + h(p.s) + '\');return false"><div class="dp-nm"><span class="dp-mini">' + fotoDs(p) + '</span><div><b>' + h(p.n) + '</b>' + ((p.it || []).length ? '<div class="dp-cs">' + p.it.map(function (t) { return chipInt(t, 1); }).join('') + '</div>' : '') + '</div></div><span><i class="dp-lb">Program Studi: </i>' + d(p.ps) + '</span><span><i class="dp-lb">Fakultas: </i>' + d(p.f) + '</span></a>'; }).join('') + '</div>'; }).join('') :
     '<div class="kosong">Tidak ada dosen untuk pencarian ini.</div>') + '</div>';
 }
 function renderDsInti() {   // ketik pencarian: fokus tetap di kotak cari
@@ -820,7 +823,7 @@ function renderDosen() {
   if (!DT || !tabs.some(function (t) { return t[0] === DT; })) DT = tabs[0][0];
   var kartu = function (cls, n, lbl, tab) { return '<button class="' + cls + '" title="Lihat daftar ' + lbl.toLowerCase() + '" onclick="keTabDs(\'' + tab + '\')"><b>' + n + '</b><span>' + lbl + '</span></button>'; };
   var head = '<div class="card"><a class="dp-back" href="#peneliti" onclick="pilih(\'peneliti\');return false">← Semua dosen</a><div class="dp-ph"><div class="dp-av' + (p.ft ? '' : ' dp-avs') + '">' + fotoDs(p) + '</div>' +
-    '<div><h2>' + h(p.ng) + '</h2>' + (p.jab ? '<p class="sub">' + h(p.jab) + '</p>' : '') + (p.ps ? '<p class="sub">Program Studi ' + h(p.ps) + '</p>' : '') + (p.f ? '<p class="sub">' + (/^(Pascasarjana|Fakultas)/i.test(p.f) ? '' : 'Fakultas ') + h(p.f) + '</p>' : '') +
+    '<div><h2>' + h(p.ng) + '</h2>' + (p.jab ? '<p class="sub">' + h(p.jab) + '</p>' : '') + (p.ps ? '<p class="sub"><b class="dp-lk">Program Studi:</b> ' + h(p.ps) + '</p>' : '') + (p.f ? '<p class="sub"><b class="dp-lk">Fakultas:</b> ' + h(String(p.f).replace(/^Fakultas\s+/i, '')) + '</p>' : '') +
     '<div class="dp-int"><span class="lb">Interest:</span>' + ((p.it || []).length ? p.it.map(function (t) { return chipInt(t); }).join('') : ' -') + '</div>' +   // v1.49
     (p.e ? '<a class="mail" href="mailto:' + h(p.e) + '">✉ ' + h(p.e) + '</a>' : '') +
     (ids.length ? '<div class="dp-idb">' + ids.map(function (x) { return '<a class="' + x[0] + '" href="' + h(x[2]) + '" target="_blank" rel="noopener">' + x[1] + ' ↗</a>'; }).join('') + '</div>' : '') + '</div></div>' +
