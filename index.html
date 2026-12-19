@@ -3,8 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Portal Penelitian, Pengabdian dan Publikasi Ilmiah Dosen UIN Ar-Raniry · SIPENA</title>
-<meta name="description" content="Portal penelitian, pengabdian dan publikasi ilmiah dosen UIN Ar-Raniry Banda Aceh yang sudah diverifikasi Pusat Penelitian dan Penerbitan LP2M.">
+<!--KARTU--><title>Portal Sistem Informasi Penelitian · SIPENA</title>
+<meta name="description" content="Pusat informasi penelitian, pengabdian kepada masyarakat, dan publikasi ilmiah dosen UIN Ar-Raniry.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SIPENA · Puslitpen LP2M UIN Ar-Raniry">
+<meta property="og:title" content="Portal Sistem Informasi Penelitian · SIPENA">
+<meta property="og:description" content="Pusat informasi penelitian, pengabdian kepada masyarakat, dan publikasi ilmiah dosen UIN Ar-Raniry.">
+<meta property="og:url" content="https://sipena-puslitpen.github.io/portal/">
+<meta property="og:image" content="https://sipena-puslitpen.github.io/portal/logo.png">
+<meta name="twitter:card" content="summary"><!--/KARTU-->
 <link rel="icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
@@ -214,7 +221,7 @@ a.np{color:inherit;text-decoration:underline dotted #14532D;text-underline-offse
   <p class="fket">SIPENA merupakan sistem pendukung administrasi dan arsip penelitian Puslitpen LP2M UIN Ar-Raniry.<br>Pengajuan, penilaian, dan pelaporan utama tetap melalui <a href="https://litapdimas.kemenag.go.id/" target="_blank" rel="noopener">Litapdimas Kemenag RI</a>.</p>
   <div class="fbawah"><span>© <span id="thn">2026</span> Pusat Penelitian dan Penerbitan LP2M UIN Ar-Raniry</span><span id="upd"></span></div>
 </footer>
-<script src="config.js?v=1.51.4"></script>
+<script src="config.js?v=1.52"></script>
 <script>
 var D = null, K = 'home', SJF = '', Y = '', Q = '', SD = '', JP = '', OPEN = {}, HAL = 1, PER = 15;
 var LBL = { penelitian: 'Penelitian', hki: 'HKI', artikel: 'Artikel Jurnal', pb: 'Policy Brief & Artikel Populer' };
@@ -759,10 +766,10 @@ function keInterest(t) { K = 'peneliti'; DS = ''; DT = ''; PQ = ''; PF = ''; PP 
 function chipInt(t, sp) {   // sp: di dalam baris tautan → <span> (tautan tidak boleh bersarang)
   var c = 'dp-chip' + (PI && t.toLowerCase() === PI.toLowerCase() ? ' on' : ''), k = ' title="Lihat dosen dengan Interest ini" onclick="event.stopPropagation();event.preventDefault();keInterest(this.textContent)"';
   return sp ? '<span class="' + c + '" role="link" tabindex="0"' + k + ' onkeydown="if(event.key===\'Enter\'){event.preventDefault();event.stopPropagation();keInterest(this.textContent)}">' + h(t) + '</span>' : '<a class="' + c + '" href="#peneliti?i=' + encodeURIComponent(t) + '"' + k + '>' + h(t) + '</a>'; }
-var BASE = location.pathname.replace(/[^\/]*$/, '');
+var BASE = document.querySelector('base') ? new URL(document.baseURI).pathname : location.pathname.replace(/[^\/]*$/, '');   // v1.52: halaman kartu /portal/nama/ memakai <base href="/portal/">
 var EXK = ['Pengalaman Kerja', 'Pengalaman Organisasi', 'Editorial Member', 'Reviewer', 'Lainnya'];
-var JUDUL0 = document.title;
-function slugPath() { var s = location.pathname.substring(BASE.length); return s && !/\.html?$/i.test(s) && s.indexOf('/') < 0 ? decodeURIComponent(s).toLowerCase() : ''; }
+var JUDUL0 = 'Portal Sistem Informasi Penelitian · SIPENA';   // v1.52
+function slugPath() { var s = location.pathname.substring(BASE.length).replace(/\/(index\.html)?$/, ''); return s && !/\.html?$/i.test(s) && s.indexOf('/') < 0 ? decodeURIComponent(s).toLowerCase() : ''; }
 function dosenDari(s) { return (D.ds || []).filter(function (x) { return x.s === s; })[0]; }
 function keDosen(s) { if (!s) return; K = 'dosen'; DS = s; DT = ''; DDON = ''; pergi(); }
 function namaLink(nm, s) { return s ? '<a class="np" href="' + h(BASE + s) + '" onclick="keDosen(\'' + h(s) + '\');return false" title="Lihat profil dosen">' + h(nm) + '</a>' : h(nm); }
