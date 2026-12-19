@@ -1,8 +1,16 @@
-/* SIPENA v1.53 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.53.1 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
 var S = { init: null, view: '', f: {}, cache: {} };
+/* v1.53.1: tautan dari email SIPENA (dasbor.html#ke=output-<No.Reg>) langsung membuka penelitian itu setelah masuk */
+S.ke = (function () {
+  try {
+    var m = String(location.hash || '').match(/ke=(output|outcome|perbaikan|antara)-(\d{6,20})/);
+    if (m) { sessionStorage.setItem('sipenaKe', m[1] + '-' + m[2]); return m[1] + '-' + m[2]; }
+    return sessionStorage.getItem('sipenaKe') || '';
+  } catch (e) { return ''; }
+})();
 
 function run(fn) {
   var args = Array.prototype.slice.call(arguments, 1);
@@ -109,7 +117,7 @@ function mulai(lanjut) {
     var p = d.user.peran;
     S.mode = '';
     if (p === 'Super Admin' || p === 'Admin') { tataLetak(MENU_ADMIN, 'MENU ADMIN'); buka('beranda'); layarSambutan(); }
-    else if (p === 'Peneliti') { tataLetak(MENU_PENELITI, 'MENU PENELITI'); buka('pberanda'); layarSambutan(); }
+    else if (p === 'Peneliti') { tataLetak(MENU_PENELITI, 'MENU PENELITI'); if (!keTujuanEmail()) { buka('pberanda'); layarSambutan(); } }
     else if (p === 'Lengkapi') halamanLengkapi(d);
     else halamanTamu(d);
   }).catch(function (e) { $('app').innerHTML = '<div class="center-page"><div class="card"><h2>SIPENA</h2><div class="note err">' + h(e.message || e) + '</div></div></div>'; });
@@ -2611,6 +2619,9 @@ VIEWS.pengaturan = function () {
         '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primer" id="f132-btn" onclick="perbaruiF132(this)">Tambahkan isian v1.32 ke form</button><button class="btn" id="f132-tpl" onclick="pasangTplOc(this)">Pasang template Surat Keterangan Outcome</button></div><div id="f132-hasil" style="margin-top:10px"></div></div>' +
         '<div class="card" style="margin-bottom:14px;border-left:4px solid var(--err)"><b>Bersihkan Data Uji Coba</b><div class="muted" style="margin:4px 0 10px;font-size:13px">Untuk SATU Nomor Registrasi: menghapus kiriman Output/Outcome/Perbaikan uji coba, status terima/tolak per file, butir perbaikan, dan tanggapan Google Form ujinya, lalu mengembalikan tahap ke <b>Pelaksanaan</b>. Data penelitian, Kontrak, BAST, dan penelitian lain tidak berubah. File di Drive hanya dipindah ke Sampah bila dicentang.</div>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input class="i" id="bu-reg" inputmode="numeric" placeholder="Nomor Registrasi" style="max-width:240px"><button class="btn" onclick="pratinjauUji(this)">Periksa</button></div><div id="bu-hasil" style="margin-top:10px"></div></div>' +
+        '<div class="card" style="margin-bottom:14px;background:#FFF8E6;border-left:4px solid #D97706"><b>Kode Akses form</b> <span class="st info">v1.53.1</span><div class="muted" style="margin:4px 0 8px;font-size:13px">Form Output, Outcome, Perbaikan, dan Laporan Antara hanya sah bila dibuka dari tombol di SIPENA (kode berlaku 24 jam untuk akun yang mengklik). Tautan yang disalin/dikirim ke orang lain ditolak otomatis. Email SIPENA berisi tautan ke SIPENA, bukan ke form.</div><div id="ka-info" style="margin-bottom:8px">Memuat…</div>' +
+        '<button class="btn primer" onclick="pasangKaUI(this)">Pasang Kode Akses ke semua form</button></div>' +
+        '<div class="card" style="margin-bottom:14px" id="hg"><b>HKI tercatat dua kali</b> <span class="st info">v1.53.1</span><div id="hg-isi" style="margin-top:8px"><div class="muted">Memuat…</div></div></div>' +
         '<div class="card" style="margin-bottom:14px;background:#F6FAF6" id="fla"><b>Google Form Laporan Antara</b> <span class="st info">v1.53</span><div class="muted" id="fla-info" style="margin:4px 0 10px;font-size:13px">Memuat…</div>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primer" id="fla-btn" onclick="buatFormLaUI(this)">Buat Form Laporan Antara</button><button class="btn" onclick="infoFla(this)">Periksa kolom unggah</button></div><div id="fla-hasil" style="margin-top:10px"></div></div>' +
         '<div class="card" style="margin-bottom:14px;background:#F6FAF6"><b>Google Form Konfirmasi Kelulusan</b><div class="muted" id="fkl-info" style="margin:4px 0 10px;font-size:13px">Memuat…</div>' +
@@ -2630,7 +2641,7 @@ VIEWS.pengaturan = function () {
       }).join('') + '<tr><td><b>KOP_ALAMAT</b><br><span class="muted">Alamat di kop surat (opsional)</span></td><td><input class="i" id="apk" style="min-width:320px"></td><td><button class="btn kecil" onclick="run(\'simpanPengaturanApp\',\'KOP_ALAMAT\',$(\'apk\').value).then(function(){toast(\'Tersimpan.\')}).catch(gagal)">Simpan</button></td></tr></tbody></table></div>' +
         '<div class="note" style="margin-top:14px"><b>Pertanyaan upload yang perlu ditambahkan manual di setiap Google Form</b> (buka link FORM_..._EDIT, tambah pertanyaan tipe "Upload file" dengan judul persis):<br>' +
         Object.keys(d.upload).filter(function (k) { return d.upload[k].length; }).map(function (k) { return '<b>' + h(d.formJenis[k]) + ':</b> ' + d.upload[k].map(h).join(' · '); }).join('<br>') + '</div>';
-      infoFormLu(); infoFormKel(); infoFla(); infoPso(); infoCdg(); infoArsip(); muatInfoV118(); muatInfoV119(); muatInfoV132();
+      infoFormLu(); infoFormKel(); infoFla(); infoKa(); muatHkiGanda(); infoPso(); infoCdg(); infoArsip(); muatInfoV118(); muatInfoV119(); muatInfoV132();
       var ka = d.app.filter(function (a) { return a.Kunci === 'KOP_ALAMAT'; })[0];
       if (ka) { $('apk').closest('tr').remove(); }
     }
@@ -4703,4 +4714,62 @@ function kartuLapAntara(d) {
         : x.belumBuka ? '<div class="note">Form Laporan Antara dibuka ' + (x.buka ? 'pada <b>' + h(x.buka) + '</b>' : 'setelah tanggalnya ditetapkan Tim Puslitpen') + '.</div>'
         : '<div class="note">Form Laporan Antara belum tersedia. Silakan hubungi Tim Puslitpen.</div>') + '</div>';
   }).join('');
+}
+
+/* =================== v1.53.1: TAUTAN EMAIL → SIPENA, KODE AKSES, HKI GANDA =================== */
+function keTujuanEmail() {
+  var k = S.ke;
+  if (!k) return false;
+  S.ke = ''; try { sessionStorage.removeItem('sipenaKe'); } catch (e) { }
+  var m = k.match(/^(\w+)-(\d+)$/); if (!m) return false;
+  var jenis = m[1], reg = m[2];
+  S.sudahSambut = 1;
+  buka(jenis === 'antara' ? 'pberanda' : 'ppenelitian');
+  var n = 0;
+  (function cari() {
+    var el = null;
+    if (jenis === 'antara') el = [].filter.call(document.querySelectorAll('.la-kartu'), function (x) { return x.textContent.indexOf(reg) >= 0; })[0];
+    else if (jenis === 'perbaikan') el = [].filter.call(document.querySelectorAll('#view .card'), function (x) { return /perbaik/i.test(x.textContent) && x.textContent.indexOf(reg) >= 0; })[0] || [].filter.call(document.querySelectorAll('.pp-kartu'), function (x) { return x.textContent.indexOf(reg) >= 0; })[0];
+    else el = [].filter.call(document.querySelectorAll('.pp-kartu'), function (x) { return x.textContent.indexOf(reg) >= 0; })[0];
+    if (!el) { if (++n < 40) setTimeout(cari, 250); return; }
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.classList.add('sorot-ke'); setTimeout(function () { el.classList.remove('sorot-ke'); }, 4000);
+    toast(jenis === 'perbaikan' ? 'Klik "Unggah perbaikan" pada penelitian ini.' : jenis === 'antara' ? 'Klik "Kirim / Lengkapi Laporan Antara".' : 'Klik tombol "' + (jenis === 'output' ? 'Serahkan Output' : 'Serahkan Outcome') + '" pada penelitian ini.');
+  })();
+  return true;
+}
+function infoKa(btn) {
+  if (btn) btn.disabled = true;
+  run('infoKodeAkses').then(function (L) {
+    if (btn) btn.disabled = false;
+    if (!ada('ka-info')) return;
+    $('ka-info').innerHTML = L.map(function (x) { return '<span class="la-chip ' + (x.aktif ? 'ok' : '') + '">' + (x.aktif ? '✓ ' : x.ada ? '– ' : '· ') + h(x.nama) + (x.ada ? (x.aktif ? ' (aktif)' : ' (belum)') : ' (form belum dibuat)') + '</span>'; }).join(' ');
+  }).catch(function (e) { if (btn) btn.disabled = false; if (ada('ka-info')) $('ka-info').textContent = e.message || e; });
+}
+function pasangKaUI(btn) {
+  if (!confirm('Pasang Kode Akses di Form Output, Outcome, Perbaikan, dan Laporan Antara? Setelah ini isian yang tidak dibuka dari tombol di SIPENA ditolak otomatis.')) return;
+  btn.disabled = true; btn.textContent = 'Memasang…';
+  run('pasangKodeAkses').then(function () { btn.disabled = false; btn.textContent = 'Pasang Kode Akses ke semua form'; toast('Kode Akses terpasang.'); infoKa(); }).catch(function (e) { btn.disabled = false; btn.textContent = 'Pasang Kode Akses ke semua form'; gagal(e); });
+}
+function muatHkiGanda(btn) {
+  if (btn) btn.disabled = true;
+  run('daftarHkiGanda').then(function (L) {
+    if (btn) btn.disabled = false;
+    S.hkiG = L;
+    if (!ada('hg-isi')) return;
+    $('hg-isi').innerHTML = !L.length ? '<div class="note ok">✓ Tidak ada HKI yang tercatat dua kali.</div>' :
+      '<p class="muted" style="font-size:12.5px;margin:0 0 8px">' + L.length + ' penelitian. Pilih baris yang <b>disimpan</b> (usulan sudah dipilih: nomor pencatatan, sudah diverifikasi, terbaru). Baris lain disalin ke cadangan LUARAN_DUPLIKAT, dihapus dari Output &amp; Outcome, dan berkasnya dipindah ke "Arsip ditolak".</p>' +
+      L.map(function (g, i) {
+        return '<div class="hg-grp"><b>' + h(g.ketua) + '</b> · ' + h(g.reg) + ' · ' + h(g.tahun) + '<table class="t" style="margin-top:4px"><tbody>' + g.rows.map(function (r) {
+          return '<tr><td style="width:30px"><input type="radio" name="hg' + i + '" value="' + h(r.id) + '"' + (r.id === g.saran ? ' checked' : '') + '></td><td>' + h(r.jenis) + ' · <b>' + h(r.no || '-') + '</b>' + (r.tgl ? ' · ' + h(r.tgl) : '') + '<br><span class="muted" style="font-size:12px">' + h(r.sumber) + ' · ' + h(r.dibuat) + ' · ' + r.files + ' berkas · ' + (r.verif ? 'diverifikasi' : 'menunggu') + (r.publik ? ' · publik' : '') + '</span></td></tr>';
+        }).join('') + '</tbody></table></div>';
+      }).join('') + '<button class="btn primer" style="margin-top:8px" onclick="rapikanHkiUI(this)">Rapikan ' + L.length + ' penelitian</button>';
+  }).catch(function (e) { if (btn) btn.disabled = false; if (ada('hg-isi')) $('hg-isi').textContent = e.message || e; });
+}
+function rapikanHkiUI(btn) {
+  var pil = {};
+  (S.hkiG || []).forEach(function (g, i) { var r = document.querySelector('input[name=hg' + i + ']:checked'); if (r) pil[g.pid] = r.value; });
+  if (!confirm('Rapikan HKI ganda pada ' + Object.keys(pil).length + ' penelitian? Baris yang tidak dipilih dipindah ke cadangan (bisa dipulihkan Tim Puslitpen).')) return;
+  btn.disabled = true; btn.textContent = 'Merapikan…';
+  run('rapikanHkiGanda', pil).then(function (r) { toast(r.dirapikan + ' baris HKI ganda dirapikan; ' + r.berkas + ' berkas ke Arsip ditolak.' + (r.sisa ? ' Sisa ' + r.sisa + '.' : '')); muatHkiGanda(); }).catch(function (e) { btn.disabled = false; btn.textContent = 'Rapikan'; gagal(e); });
 }
