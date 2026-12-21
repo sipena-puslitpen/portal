@@ -202,6 +202,7 @@ a.np{color:inherit;text-decoration:underline dotted #14532D;text-underline-offse
 @media (prefers-reduced-motion:reduce){.dp-row,.dp-it,.dp-kt button{transition:none}.dp-row:hover,.dp-it:hover,.dp-kt button:hover{transform:none}}
 .tag.out{background:#E0F2FE;color:#075985;text-decoration:none;cursor:pointer;transition:transform .15s,box-shadow .15s}.tag.out:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(3,105,161,.25);background:#0369A1;color:#fff}.tag.out.mati{cursor:default;opacity:.7}.tag.out.mati:hover{transform:none;box-shadow:none;background:#E0F2FE;color:#075985}
 .dp-pdf{margin-left:auto;border:1px solid #14532D !important;color:#14532D !important;font-weight:700}.dp-pdf:hover{background:#14532D !important;color:#fff !important}.dp-pdf:disabled{opacity:.6}.dp-sd{font-weight:600;color:#92400E}
+.dp-tg.ap{background:#F3E8FF;color:#6B21A8}
 </style>
 </head>
 <body>
@@ -227,7 +228,7 @@ a.np{color:inherit;text-decoration:underline dotted #14532D;text-underline-offse
   <p class="fket">SIPENA merupakan sistem pendukung administrasi dan arsip penelitian Puslitpen LP2M UIN Ar-Raniry.<br>Pengajuan, penilaian, dan pelaporan utama tetap melalui <a href="https://litapdimas.kemenag.go.id/" target="_blank" rel="noopener">Litapdimas Kemenag RI</a>.</p>
   <div class="fbawah"><span>© <span id="thn">2026</span> Pusat Penelitian dan Penerbitan LP2M UIN Ar-Raniry</span><span id="upd"></span></div>
 </footer>
-<script src="config.js?v=1.54"></script>
+<script src="config.js?v=1.55"></script>
 <script>
 var D = null, K = 'home', SJF = '', Y = '', Q = '', SD = '', JP = '', OPEN = {}, HAL = 1, PER = 15;
 var LBL = { penelitian: 'Penelitian', hki: 'HKI', artikel: 'Artikel Jurnal', pb: 'Policy Brief & Artikel Populer' };
@@ -806,7 +807,7 @@ function chipInt(t, sp) {   // sp: di dalam baris tautan → <span> (tautan tida
   var c = 'dp-chip' + (PI && t.toLowerCase() === PI.toLowerCase() ? ' on' : ''), k = ' title="Lihat dosen dengan Interest ini" onclick="event.stopPropagation();event.preventDefault();keInterest(this.textContent)"';
   return sp ? '<span class="' + c + '" role="link" tabindex="0"' + k + ' onkeydown="if(event.key===\'Enter\'){event.preventDefault();event.stopPropagation();keInterest(this.textContent)}">' + h(t) + '</span>' : '<a class="' + c + '" href="#peneliti?i=' + encodeURIComponent(t) + '"' + k + '>' + h(t) + '</a>'; }
 var BASE = document.querySelector('base') ? new URL(document.baseURI).pathname : location.pathname.replace(/[^\/]*$/, '');   // v1.52: halaman kartu /portal/nama/ memakai <base href="/portal/">
-var EXK = ['Pengalaman Kerja', 'Pengalaman Organisasi', 'Editorial Member', 'Reviewer', 'Lainnya'];
+var EXK = ['Pengalaman Kerja', 'Pengalaman Organisasi', 'Editorial Member', 'Reviewer', 'Narasumber / Pembicara', 'Lainnya'];   // v1.55
 var JUDUL0 = 'Portal Sistem Informasi Penelitian · SIPENA';   // v1.52
 function slugPath() { var s = location.pathname.substring(BASE.length).replace(/\/(index\.html)?$/, ''); return s && !/\.html?$/i.test(s) && s.indexOf('/') < 0 ? decodeURIComponent(s).toLowerCase() : ''; }
 function dosenDari(s) { return (D.ds || []).filter(function (x) { return x.s === s; })[0]; }
@@ -864,7 +865,7 @@ function renderDosen() {
   var ids = [['sc', 'Scopus', 'https://www.scopus.com/authid/detail.uri?authorId=', p.sc], ['wos', 'Web of Science', 'https://www.webofscience.com/wos/author/record/', p.wos],
     ['st', 'SINTA', 'https://sinta.kemdiktisaintek.go.id/authors/profile/', p.st], ['gs', 'Google Scholar', 'https://scholar.google.com/citations?user=', p.gs]].filter(function (x) { return x[3]; })
     .map(function (x) { return [x[0], x[1], /^https?:\/\//i.test(x[3]) ? x[3] : x[2] + encodeURIComponent(x[3])]; });
-  var tabs = [['brief', 'Brief Profile', !!p.br || (p.pr && !p.ld)], ['pen', 'Penelitian (' + pen.length + ')', true], ['pgb', 'Pengabdian (' + pgb.length + ')', true], ['pub', 'Publikasi (' + (art.length + bk.length) + ')', true],
+  var tabs = [['brief', 'Brief Profile', !!p.br || (p.pr && !p.ld)], ['pen', 'Penelitian (' + pen.length + ')', true], ['pgb', 'Pengabdian (' + pgb.length + ')', true], ['pub', 'Publikasi (' + (art.length + bk.length + (p.kp || []).length + (p.mk || []).length) + ')', true],
     ['hki', 'HKI (' + hk.length + ')', hk.length > 0], ['web', 'Personal Website', !!p.web], ['exp', 'Experience', (p.ex || []).length > 0 || (p.pr && !p.ld)]].filter(function (t) { return t[2]; });
   if (!DT || !tabs.some(function (t) { return t[0] === DT; })) DT = tabs[0][0];
   var kartu = function (cls, n, lbl, tab) { return '<button class="' + cls + '" title="Lihat daftar ' + lbl.toLowerCase() + '" onclick="keTabDs(\'' + tab + '\')"><b>' + n + '</b><span>' + lbl + '</span></button>'; };
@@ -884,11 +885,16 @@ function renderDosen() {
       return '<a class="dp-it" href="#penelitian?i=' + encodeURIComponent(r.id) + '" onclick="keItem(\'penelitian\',\'' + h(r.id) + '\');return false">' + tahun(r.t) + '<div><b>' + h(r.j) + '</b><small><span class="dp-tg' + (x[1] === 'Ketua' ? ' k' : '') + '">' + x[1] + '</span>' + h(r.jn || 'Penelitian') + (r.sg ? ' · ' + h(r.sg) : '') + (r.k ? ' · ' + h(r.k) : '') + (r.sd ? ' · <b class="dp-sd">Sumber Dana: ' + h(r.sd) + '</b>' : '') + '</small></div><span class="ke">Lihat →</span></a>'; }).join('') : kosong;   // v1.54
   } else if (DT === 'pub') {
     var artR = function (r) { var u = r.lj || r.doi || r.ljr || '';
-      return (u ? '<a class="dp-it" href="' + h(u) + '" target="_blank" rel="noopener">' : '<div class="dp-it diam">') + tahun(r.t) + '<div><b>' + h(r.j) + '</b><small>' + (r.oc || r.ot ? '<span class="dp-tg oc">★ Outcome</span>' : '') + (r.sk && !/^Belum/.test(r.sk) ? '<span class="dp-tg sj">' + h(r.sk) + '</span>' : '') + (r.w && r.sk !== 'Web of Science' ? '<span class="dp-tg sj">WoS</span>' : '') + h(r.nj || '') + (r.pn ? (r.nj ? ' · ' : '') + h(r.pn) : '') + '</small></div>' + (u ? '<span class="ke">Buka jurnal ↗</span></a>' : '</div>'); };
-    var bukuR = function (b) { return (b[4] ? '<a class="dp-it" href="' + h(b[4]) + '" target="_blank" rel="noopener">' : '<div class="dp-it diam">') + tahun(b[0]) + '<div><b>' + h(b[1]) + '</b><small>' + (b[5] ? '<span class="dp-tg oc">★ Outcome</span>' : '') + '<span class="dp-tg">Buku</span>' + h(b[2] || '') + (b[3] ? ' · ISBN ' + h(b[3]) : '') + '</small></div>' + (b[4] ? '<span class="ke">Lihat ↗</span></a>' : '</div>'); };
-    var L1 = art.filter(function (r) { return r.oc || r.ot; }).map(artR).concat(bk.filter(function (b) { return b[5]; }).map(bukuR));
-    var L2 = art.filter(function (r) { return !(r.oc || r.ot); }).map(artR).concat(bk.filter(function (b) { return !b[5]; }).map(bukuR));
-    isi = (L1.length ? '<h3 class="dp-gp">Luaran Penelitian <small>terverifikasi Tim Puslitpen</small></h3>' + L1.join('') : '') + (L2.length ? '<h3 class="dp-gp">Publikasi Lainnya</h3>' + L2.join('') : '') || kosong;
+      return (u ? '<a class="dp-it" href="' + h(u) + '" target="_blank" rel="noopener">' : '<div class="dp-it diam">') + tahun(r.t) + '<div><b>' + h(r.j) + '</b><small>' + (r.oc || r.ot ? '<span class="dp-tg oc">★ Luaran Penelitian</span>' : '') + (r.sk && !/^Belum/.test(r.sk) ? '<span class="dp-tg sj">' + h(r.sk) + '</span>' : '') + (r.w && r.sk !== 'Web of Science' ? '<span class="dp-tg sj">WoS</span>' : '') + h(r.nj || '') + (r.pn ? (r.nj ? ' · ' : '') + h(r.pn) : '') + '</small></div>' + (u ? '<span class="ke">Buka jurnal ↗</span></a>' : '</div>'); };
+    var bukuR = function (b) { return (b[4] ? '<a class="dp-it" href="' + h(b[4]) + '" target="_blank" rel="noopener">' : '<div class="dp-it diam">') + tahun(b[0]) + '<div><b>' + h(b[1]) + '</b><small>' + (b[5] ? '<span class="dp-tg oc">★ Luaran Penelitian</span>' : '') + h(b[2] || '') + (b[3] ? ' · ISBN ' + h(b[3]) : '') + '</small></div>' + (b[4] ? '<span class="ke">Lihat ↗</span></a>' : '</div>'); };
+    // v1.55: Artikel Jurnal · Buku · Artikel Populer & Opini · Makalah Konferensi/Seminar
+    var tglK = function (d) { var m = String(d || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? Number(m[3]) + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'][Number(m[2]) - 1] + ' ' + m[1] : String(d || ''); };
+    var buka = function (u) { return u ? '<a class="dp-it" href="' + h(u) + '" target="_blank" rel="noopener">' : '<div class="dp-it diam">'; };
+    var tutup = function (u, t) { return u ? '<span class="ke">' + t + ' ↗</span></a>' : '</div>'; };
+    var kpR = function (k) { return buka(k[3]) + tahun(String(k[0]).substring(0, 4)) + '<div><b>' + h(k[1]) + '</b><small>' + (k[5] ? '<span class="dp-tg oc">★ Luaran Penelitian</span>' : '') + '<span class="dp-tg ap">' + h(k[4]) + '</span>' + h([k[2], /-/.test(k[0]) ? tglK(k[0]) : ''].filter(String).join(' · ')) + '</small></div>' + tutup(k[3], 'Baca'); };
+    var mkR = function (k) { return buka(k[7]) + tahun(String(k[0]).substring(0, 4)) + '<div><b>' + h(k[1]) + '</b><small><span class="dp-tg ap">' + h(k[5] || 'Makalah') + '</span>' + (k[9] ? '<span class="dp-tg sj">Prosiding ' + h(k[9]) + '</span>' : '') + h([k[2], k[3], k[4], tglK(k[0]), k[6]].filter(String).join(' · ')) + (k[8] ? ' · ' + h(k[8]) : '') + '</small></div>' + tutup(k[7], 'Lihat'); };
+    var grup = function (t, L) { return L.length ? '<h3 class="dp-gp">' + t + '</h3>' + L.join('') : ''; };
+    isi = grup('Artikel Jurnal', art.map(artR)) + grup('Buku', bk.map(bukuR)) + grup('Artikel Populer &amp; Opini', (p.kp || []).map(kpR)) + grup('Makalah Konferensi / Seminar', (p.mk || []).map(mkR)) || kosong;
   } else if (DT === 'hki') {
     isi = hk.map(function (r) { var f = (r.fl || [])[0];
       return '<div class="dp-it" onclick="keItem(\'hki\',\'' + h(r.id) + '\')">' + tahun(r.t) + '<div><b>' + h(r.j) + '</b><small><span class="dp-tg">' + h(r.jh || 'HKI') + '</span>' + (r.no ? 'Nomor ' + h(r.no) : '') + '</small></div>' +
