@@ -1,4 +1,4 @@
-/* SIPENA v1.54 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.55 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
 :root{--hijau:#14532D;--hijau2:#0B3B1F;--emas:#F4C27A;--aksen:#B45309;--latar:#F4F6F2;--kartu:#FFFFFF;--garis:#E1E6DF;--garis2:#CBD5CE;
     --teks:#1A2E22;--teks2:#52615A;--teks3:#6A776F;--ok-bg:#DCFCE7;--ok:#166534;--warn-bg:#FEF3C7;--warn:#92400E;--err-bg:#FEE2E2;--err:#991B1B;--info-bg:#DBEAFE;--info:#1E40AF}
   *{box-sizing:border-box}
@@ -592,3 +592,5 @@ table.tpnl{table-layout:fixed;width:100%;min-width:860px}table.tpnl td{vertical-
   .sj-wos{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;margin-top:6px}.sj-wos input{width:auto}
   .doi-cari{display:flex;gap:6px}.doi-cari .i{flex:1;min-width:0}.doi-cari .btn{white-space:nowrap}
   .terisi-auto{background:#F0FDF4 !important}
+  /* v1.55 */
+  .pub-seg{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.pub-seg button{border:1px solid var(--garis,#D1D5DB);background:#fff;border-radius:8px;padding:8px 11px;font-weight:600;cursor:pointer;font:inherit;font-weight:600}.pub-seg button.on{border-color:#14532D;background:#ECFDF3;color:#14532D}
