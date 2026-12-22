@@ -1,4 +1,4 @@
-/* SIPENA v1.55 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.56 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
 :root{--hijau:#14532D;--hijau2:#0B3B1F;--emas:#F4C27A;--aksen:#B45309;--latar:#F4F6F2;--kartu:#FFFFFF;--garis:#E1E6DF;--garis2:#CBD5CE;
     --teks:#1A2E22;--teks2:#52615A;--teks3:#6A776F;--ok-bg:#DCFCE7;--ok:#166534;--warn-bg:#FEF3C7;--warn:#92400E;--err-bg:#FEE2E2;--err:#991B1B;--info-bg:#DBEAFE;--info:#1E40AF}
   *{box-sizing:border-box}
@@ -594,3 +594,7 @@ table.tpnl{table-layout:fixed;width:100%;min-width:860px}table.tpnl td{vertical-
   .terisi-auto{background:#F0FDF4 !important}
   /* v1.55 */
   .pub-seg{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.pub-seg button{border:1px solid var(--garis,#D1D5DB);background:#fff;border-radius:8px;padding:8px 11px;font-weight:600;cursor:pointer;font:inherit;font-weight:600}.pub-seg button.on{border-color:#14532D;background:#ECFDF3;color:#14532D}
+  /* v1.56 */
+  .hki-drop{display:block;border:2px dashed #86A98F;border-radius:10px;padding:14px;text-align:center;background:#F7FBF8;color:#14532D;cursor:pointer;margin-bottom:10px}.hki-drop input{display:none}.hki-drop:hover{background:#EEF7F0}
+  .usulan56{margin-top:8px;background:#F9FAFB;border:1px solid var(--garis,#E5E7EB);border-radius:8px;padding:10px;max-width:640px}
+  .st.oc56{background:#FEF3C7;color:#92400E}
