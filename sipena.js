@@ -1,4 +1,4 @@
-/* SIPENA v1.56 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.56.1 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -1069,7 +1069,7 @@ function detailPen(id) {
       (admin ? '<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primer" onclick="formPenelitian(S.detail.p)">Ubah data penelitian</button>' +
         (p.Tahap === 'Kontrak' ? '<button class="btn aksen" onclick="if(confirm(\'Ubah tahap penelitian ini ke Pelaksanaan? Pastikan kontrak bertanda tangan sudah diserahkan.\'))simpanPelaksanaan([S.detail.p.ID])">Ubah ke Pelaksanaan</button>' : '') + '</div>' : '');
     if (admin) muatLaDetail(p.ID);   // v1.53
-    if (admin) blokOutcomeLama(d);   // v1.56: Outcome 2022–2024
+    if (admin) blokOutcomeLama(d);   // v1.56: Outcome 2020–2024
   }).catch(gagal);
 }
 function samakanKetua(btn, id) {   // v1.29.1
@@ -2298,7 +2298,7 @@ function gambarLuaran() {
   S.lrVer = kelompok(ver, 'v:'); S.lrTol = kelompok(tol, 't:');
   var nPen = function (kat, tolak) { var o = {}; (tolak ? (S.lrTolak || []) : S.lrAll.filter(function (l) { return l.Terverifikasi === 'YA'; })).forEach(function (l) { if (l.Kategori === kat) o[l.Penelitian_ID || l.reg || l.ID] = 1; }); return Object.keys(o).length; };
   setMain('<div class="tabs">' + ['Output', 'Outcome'].map(function (k) { return '<button class="tab' + (f.kategori === k ? ' aktif' : '') + '" onclick="S.f.lr={kategori:\'' + k + '\',tahun:\'\',sar:S.f.lr.sar};S.lrBuka={};gambarLuaran()">' + k + ' (' + nPen(k) + ' penelitian)</button>'; }).join('') +
-    '<button class="tab" onclick="S.f.lr={kategori:\'Lengkapi\',tahun:\'\',sar:S.f.lr.sar};gambarLuaran()">Lengkapi Outcome 2022–2024</button>' +   // v1.56
+    '<button class="tab" onclick="S.f.lr={kategori:\'Lengkapi\',tahun:\'\',sar:S.f.lr.sar};gambarLuaran()">Lengkapi Outcome 2020–2024</button>' +   // v1.56
     '</div><div class="bar" style="justify-content:space-between"><div class="pills" style="margin:0">' +
     tahun.map(function (t) { return '<button class="pill' + (f.tahun === String(t) ? ' aktif' : '') + '" onclick="S.f.lr.tahun=\'' + t + '\';S.lrBuka={};gambarLuaran()">' + t + '</button>'; }).join('') +
     '</div><div style="display:flex;gap:8px">' + tombolUnduh('luaran', 'S.f.lr') + '<button class="btn" onclick="luaranHilangView()" title="Cari butir yang sudah diterima saat verifikasi tetapi catatannya tidak ada">🔎 Periksa luaran hilang</button><button class="btn primer" onclick="formUnduhBerkas()">⬇ Unduh Berkas</button></div></div>' +
@@ -3694,7 +3694,7 @@ function kirimPenelitianLain(jenis) {
 
 /* ---- PENELITI: Artikel Saya ---- */
 function pilihPenelitianArtikel(a, pen) {
-  pen = pen.filter(function (p) { return ['2022', '2023', '2024'].indexOf(String(p.Tahun)) < 0 || p.ID === a.Penelitian_ID; });   // v1.56: 2022–2024 lewat usulan
+  pen = pen.filter(function (p) { return TAHUN_LAMA_UI.indexOf(String(p.Tahun)) < 0 || p.ID === a.Penelitian_ID; });   // v1.56: 2020–2024 lewat usulan
   if (!pen.length) return '';
   return '<label class="f" style="max-width:560px;margin-top:6px">Luaran (Outcome Artikel Jurnal) dari penelitian<select class="i" onchange="tautkanArtikel(\'' + a.ID + '\', this)">' +
     '<option value="">— bukan luaran Litapdimas —</option>' + pen.map(function (p) { return '<option value="' + h(p.ID) + '"' + (p.ID === a.Penelitian_ID ? ' selected' : '') + '>' + h(p.Tahun + ' · ' + (p.Revisi_Judul || p.Judul).substring(0, 80)) + '</option>'; }).join('') + '</select></label>';
@@ -3707,13 +3707,13 @@ VIEWS.partikel = function () {
   loading();
   run('artikelSayaLengkap').then(function (hasil) {
     var rows = hasil.rows, pen = hasil.penelitian || [];
-    S.usul = { pen: hasil.usulPen || [], list: hasil.usulan || [] };   // v1.56
+    S.usul = { pen: hasil.usulPen || [], list: hasil.usulan || [], tautan: hasil.tautan || {} };   // v1.56 · v1.56.1
     setMain('<div class="stack"><p class="muted" style="margin:0">Artikel ber-DOI yang terhubung dengan nama Anda, dari OpenAlex, SINTA, atau yang Anda tambahkan sendiri. Artikel ber-DOI yang nama Anda tercantum sebagai penulis <b>langsung tampil</b> di portal dan di Profil Dosen Peneliti Anda; buku ber-ISBN juga langsung tampil. Selain itu tampil setelah dicek Tim Puslitpen.</p>' +
       '<div class="card"><h2 class="sec">Artikel/Publikasi saya (' + rows.length + ')</h2>' + saringArtikel(rows) + (rows.length ? rows.map(function (a) {
         return '<div class="art-baris" data-st="' + (a.Status === 'Tampil' ? 'tampil' : a.Status === 'Ditolak' ? 'tolak' : 'tunggu') + '" style="padding:10px 0;border-top:1px solid var(--garis)"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px"><span class="st abu">' + h(a.Tahun) + '</span><span class="st info">' + h(a.Sumber) + '</span>' +
           (a.Status === 'Tampil' ? '<span class="st ok">Tampil di portal</span>' : a.Status === 'Ditolak' ? '<span class="st err">Ditolak</span>' : '<span class="st warn">Menunggu verifikasi</span>') + (a.Jenis === 'Buku' ? '<span class="st abu">📖 Buku' + (a.ISBN_Buku ? ' · ISBN ' + h(a.ISBN_Buku) : '') + '</span>' : '') + (a.Status_Jurnal ? '<span class="st abu">' + h(String(a.Status_Jurnal).replace(/\s*;\s*/g, ' · ')) + '</span>' : '') + '</div><b>' + h(a.Judul) + '</b><br><span class="muted" style="font-size:13px">' + h(a.Penulis) + (a.Jurnal ? ' · ' + h(a.Jurnal) : '') +
           (a.Link_Jurnal ? ' · <a target="_blank" rel="noopener" href="' + h(a.Link_Jurnal) + '">Link jurnal ↗</a>' : '') + (a.DOI ? ' · DOI ' + h(a.DOI) : '') + '</span>' +
-          (a.Alasan ? '<div class="note err" style="margin-top:6px">Alasan: ' + h(a.Alasan) + '</div>' : '') + (a.Status !== 'Ditolak' && a.Jenis !== 'Buku' ? pilihPenelitianArtikel(a, pen) : '') + usulanArtikelHtml(a) + '</div>';
+          (a.Alasan ? '<div class="note err" style="margin-top:6px">Alasan: ' + h(a.Alasan) + '</div>' : '') + (a.Status !== 'Ditolak' && a.Jenis !== 'Buku' ? kontrolOutcome(a, pen) : '') + '</div>';   // v1.56.1: satu pilihan
       }).join('') : '<p class="muted">Belum ada artikel yang terhubung.</p>') + '</div>' +
       kartuHkiSaya(hasil.karya || [], hasil.hkiLuaran || []) + kartuKaryaSaya((hasil.karya || []).filter(function (k) { return k.Kelompok !== 'hki'; })) +   // v1.55 · v1.56: HKI Saya
       '<div class="card" id="pub-kartu"><h2 class="sec" style="margin:0">+ Tambah Publikasi</h2><div class="muted" style="font-size:13px;margin-top:4px">Pilih jenisnya. Artikel Populer/Opini dan Makalah wajib memakai tautan yang bisa dibuka publik, dan langsung tampil di Profil Dosen Anda.</div>' +
@@ -3726,7 +3726,7 @@ VIEWS.partikel = function () {
       '<label class="f">Nama jurnal<input class="i" data-k="Jurnal"></label><label class="f">Link jurnal<input class="i" data-k="Link_Jurnal" placeholder="https://… (halaman jurnal)"></label>' +
       '<label class="f">Status jurnal' + wajib() + '<select class="i" data-k="Status_Jurnal" onchange="$(\'sj-lain\').style.display=this.value===\'Lainnya\'?\'block\':\'none\'">' + opsiStatusJurnal('', 'Pilih status jurnal') + '</select><span class="sj-wos"><input type="checkbox" id="art-wos"> Juga terindeks Web of Science</span></label>' +
       '<label class="f" id="sj-lain" style="display:none">Tulis status lainnya<input class="i" id="sj-lain-i" placeholder="misalnya DOAJ, Copernicus"></label>' +
-      (penPilih(pen).length ? '<label class="f" style="grid-column:1/-1">Luaran dari penelitian (bila artikel ini Outcome penelitian Anda)<select class="i" data-k="Penelitian_ID"><option value="">— bukan luaran Litapdimas —</option>' + penPilih(pen).map(function (p) { return '<option value="' + h(p.ID) + '">' + h(p.Tahun + ' · ' + (p.Revisi_Judul || p.Judul || '').substring(0, 80) + (p.usul ? ' (usulan, ditetapkan Tim Puslitpen)' : '')) + '</option>'; }).join('') + '</select></label>' : '') + '</div>' +
+      (penPilih(pen).length ? '<label class="f" style="grid-column:1/-1">Luaran dari penelitian (bila artikel ini Outcome penelitian Anda)<select class="i" data-k="Penelitian_ID"><option value="">— bukan luaran Litapdimas —</option>' + opsiPenOutcome(pen, '') + '</select></label>' : '') + '</div>' +
       '<div id="art-err" class="note err" style="display:none;margin-top:12px"></div><div style="margin-top:14px"><button class="btn primer" id="art-btn" onclick="kirimArtikel()">Kirim untuk diverifikasi</button> <button class="btn" onclick="bukaFormArtikel(false)">Batal</button></div></div>' + kartuBukuSaya() + formKaryaSaya() + formHkiSaya() + '</div></div>');
   }).catch(gagal);
 };
@@ -4973,8 +4973,8 @@ function bacaHkiDariHalaman(pages) {
   return hasil;
 }
 
-/* =================== v1.56: PERAN, HKI, OUTCOME 2022–2024, KARYA DOSEN =================== */
-var TAHUN_LAMA_UI = ['2022', '2023', '2024'];
+/* =================== v1.56: PERAN, HKI, OUTCOME 2020–2024, KARYA DOSEN =================== */
+var TAHUN_LAMA_UI = ['2020', '2021', '2022', '2023', '2024'];   // v1.56.1
 function isPetugasUI(p) { return ['Super Admin', 'Admin', 'Verifikator', 'Operator'].indexOf(p) >= 0; }
 function bolehPengaturanUI() { var p = S.init && S.init.user && S.init.user.peran; return p === 'Admin' || p === 'Super Admin'; }
 function chipCek(c) {
@@ -5123,17 +5123,17 @@ function simpanTetapkanArtikel() {
     if (S.taKembali === 'detail') detailPen(S.taPid); else { tutupModal(); if (S.view === 'luaran') lengkapiView(); }
   }).catch(function (e) { b.disabled = false; err.textContent = e.message || e; err.style.display = 'block'; });
 }
-/** Detail Penelitian (admin): tombol Outcome untuk penelitian 2022–2024 */
+/** Detail Penelitian (admin): tombol Outcome untuk penelitian 2020–2024 */
 function blokOutcomeLama(d) {
   var p = d.p; if (TAHUN_LAMA_UI.indexOf(String(p.Tahun)) < 0 || !ada('modal-body')) return;
   var div = document.createElement('div'); div.className = 'card'; div.style.padding = '14px';
-  div.innerHTML = '<b>Lengkapi Outcome penelitian ' + h(p.Tahun) + '</b><div class="muted" style="font-size:12.5px;margin:4px 0 8px">Penelitian 2022–2024: Outcome ditambahkan atau ditetapkan Tim Puslitpen.</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn kecil primer" onclick="formOutcomeHki(\'' + h(p.ID) + '\',\'detail\')">+ Tambah Outcome HKI</button><button class="btn kecil primer" onclick="formTetapkanArtikel(\'' + h(p.ID) + '\',\'detail\')">+ Tetapkan Outcome Artikel</button></div>';
+  div.innerHTML = '<b>Lengkapi Outcome penelitian ' + h(p.Tahun) + '</b><div class="muted" style="font-size:12.5px;margin:4px 0 8px">Penelitian 2020–2024: Outcome ditambahkan atau ditetapkan Tim Puslitpen.</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn kecil primer" onclick="formOutcomeHki(\'' + h(p.ID) + '\',\'detail\')">+ Tambah Outcome HKI</button><button class="btn kecil primer" onclick="formTetapkanArtikel(\'' + h(p.ID) + '\',\'detail\')">+ Tetapkan Outcome Artikel</button></div>';
   $('modal-body').appendChild(div);
 }
 
-/* ---------- Tim Puslitpen: Output & Outcome → Lengkapi Outcome 2022–2024 ---------- */
+/* ---------- Tim Puslitpen: Output & Outcome → Lengkapi Outcome 2020–2024 ---------- */
 function tabLuaranHtml(aktif) {
-  return '<div class="tabs">' + [['Output', 'Output'], ['Outcome', 'Outcome'], ['Lengkapi', 'Lengkapi Outcome 2022–2024']].map(function (k) { return '<button class="tab' + (aktif === k[0] ? ' aktif' : '') + '" onclick="S.f.lr={kategori:\'' + k[0] + '\',tahun:\'\',sar:(S.f.lr||{}).sar};S.lrBuka={};gambarLuaran()">' + k[1] + '</button>'; }).join('') + '</div>';
+  return '<div class="tabs">' + [['Output', 'Output'], ['Outcome', 'Outcome'], ['Lengkapi', 'Lengkapi Outcome 2020–2024']].map(function (k) { return '<button class="tab' + (aktif === k[0] ? ' aktif' : '') + '" onclick="S.f.lr={kategori:\'' + k[0] + '\',tahun:\'\',sar:(S.f.lr||{}).sar};S.lrBuka={};gambarLuaran()">' + k[1] + '</button>'; }).join('') + '</div>';
 }
 function lengkapiView() {
   S.f.lk = S.f.lk || { seg: 'usulan', tahun: '', jenis: '' };
@@ -5187,14 +5187,14 @@ function unduhLengkapi() {
   var L = (S.lk && S.lk.rows) || [], q = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
   var csv = '\ufeff' + [['Tahun', 'No. Registrasi', 'Klaster', 'Judul', 'Ketua', 'Outcome HKI', 'Outcome Artikel', 'Usulan menunggu']].concat(L.map(function (r) { return [r.Tahun, r.No_Registrasi, r.Klaster, r.Judul, r.Ketua, r.hki ? 'Ada' : 'Belum', r.art ? 'Ada' : 'Belum', r.usulan || '']; }))
     .map(function (r) { return r.map(q).join(','); }).join('\r\n');
-  var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'Penelitian 2022-2024 belum lengkap Outcome.csv'; document.body.appendChild(a); a.click(); a.remove();
+  var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'Penelitian 2020-2024 belum lengkap Outcome.csv'; document.body.appendChild(a); a.click(); a.remove();
 }
 function muatUsulanBeranda() {
   if (!ada('rk-usulan')) return;
   run('daftarUsulanOutcome', 'Menunggu').then(function (L) {
     if (!ada('rk-usulan') || !L.length) return;
     $('rk-usulan').innerHTML = '<div class="card"><div class="bar" style="justify-content:space-between;margin:0"><h2 class="sec" style="margin:0">Usulan Outcome Artikel menunggu</h2><span class="st warn">' + L.length + ' usulan</span></div>' +
-      '<p class="muted" style="margin:6px 0 8px;font-size:13px">Usulan peneliti untuk penelitian 2022–2024.</p><button class="btn kecil primer" onclick="S.f.lr={kategori:\'Lengkapi\'};S.f.lk={seg:\'usulan\',tahun:\'\',jenis:\'\'};buka(\'luaran\')">Periksa →</button></div>';
+      '<p class="muted" style="margin:6px 0 8px;font-size:13px">Usulan peneliti untuk penelitian 2020–2024.</p><button class="btn kecil primer" onclick="S.f.lr={kategori:\'Lengkapi\'};S.f.lk={seg:\'usulan\',tahun:\'\',jenis:\'\'};buka(\'luaran\')">Periksa →</button></div>';
   }).catch(function () { });
 }
 
@@ -5290,7 +5290,7 @@ function bukaUsulan(aid) {
   var el = $('us-' + aid);
   if (el.style.display === 'block') { el.style.display = 'none'; return; }
   el.style.display = 'block';
-  el.innerHTML = '<b>📌 Usulkan sebagai Outcome penelitian</b><div class="muted" style="font-size:12.5px;margin:2px 0 6px">Penelitian 2022–2024 tempat Anda menjadi ketua/anggota dan belum punya Outcome Artikel. Tim Puslitpen yang menetapkan.</div>' +
+  el.innerHTML = '<b>📌 Usulkan sebagai Outcome penelitian</b><div class="muted" style="font-size:12.5px;margin:2px 0 6px">Penelitian 2020–2024 tempat Anda menjadi ketua/anggota dan belum punya Outcome Artikel. Tim Puslitpen yang menetapkan.</div>' +
     '<label class="f">Penelitian<select class="i" id="us-p-' + h(aid) + '" onchange="cekUsulan(\'' + h(aid) + '\')"><option value="">Pilih penelitian</option>' + S.usul.pen.map(function (p) { return '<option value="' + h(p.ID) + '">' + h(p.Tahun + ' · ' + (p.Klaster || '') + ' · ' + String(p.Judul || '').substring(0, 70) + ' (' + p.Peran + ')') + '</option>'; }).join('') + '</select></label>' +
     '<div id="us-c-' + h(aid) + '" style="margin:6px 0"></div><button class="btn kecil primer" id="us-b-' + h(aid) + '" onclick="kirimUsulan(\'' + h(aid) + '\')">Kirim usulan</button> <button class="btn kecil" onclick="bukaUsulan(\'' + h(aid) + '\')">Batal</button>';
 }
@@ -5310,7 +5310,7 @@ function batalUsulan(id, el) {
   run('batalkanUsulanOutcome', id).then(function () { toast('Usulan dibatalkan.'); VIEWS.partikel(); }).catch(gagal);
 }
 
-function penPilih(pen) {   // v1.56: penelitian ketua (selain 2022–2024) + penelitian 2022–2024 yang bisa diusulkan
+function penPilihLama_(pen) {   // v1.56 (tidak dipakai lagi sejak v1.56.1)
   var L = (pen || []).filter(function (p) { return TAHUN_LAMA_UI.indexOf(String(p.Tahun)) < 0; });
   return L.concat(((S.usul || {}).pen || []).map(function (p) { return { ID: p.ID, Tahun: p.Tahun, Judul: p.Judul, usul: 1 }; }));
 }
@@ -5321,4 +5321,47 @@ function peranBolehUI() {
 function ketPeranUI() {
   var p = S.init.user.peran;
   return 'Verifikator dan Operator memiliki kewenangan sama dengan Admin, kecuali menu Pengaturan. ' + (p === 'Super Admin' ? 'Super Admin dapat menambah semua peran.' : p === 'Admin' ? 'Admin dapat menambah Verifikator, Operator, dan Peneliti.' : 'Anda dapat menambah akun Peneliti.');
+}
+
+/* ---------- v1.56.1: satu pilihan "Luaran dari penelitian" (usulan 2020–2024 digabung) ---------- */
+function opsiPenOutcome(pen, pilih) {
+  var biasa = (pen || []).filter(function (p) { return TAHUN_LAMA_UI.indexOf(String(p.Tahun)) < 0 || p.ID === pilih; }), U = (S.usul || {}).pen || [];
+  return biasa.map(function (p) { return '<option value="' + h(p.ID) + '"' + (p.ID === pilih ? ' selected' : '') + '>' + h(p.Tahun + ' · ' + String(p.Revisi_Judul || p.Judul || '').substring(0, 80)) + '</option>'; }).join('') +
+    (U.length ? '<optgroup label="Penelitian 2020–2024 · usulan, ditetapkan Tim Puslitpen">' + U.map(function (p) { return '<option value="' + h(p.ID) + '" data-usul="1">' + h(p.Tahun + ' · ' + String(p.Judul || '').substring(0, 70) + ' (' + String(p.Peran || '').toLowerCase() + ')') + '</option>'; }).join('') + '</optgroup>' : '');
+}
+function penPilih(pen) { return ((pen || []).filter(function (p) { return TAHUN_LAMA_UI.indexOf(String(p.Tahun)) < 0; })).concat((S.usul || {}).pen || []); }
+function kontrolOutcome(a, pen) {
+  var U = S.usul || { pen: [], list: [], tautan: {} }, milik = (U.list || []).filter(function (x) { return x.Artikel_ID === a.ID; });
+  var tunggu = milik.filter(function (x) { return x.Status === 'Menunggu'; })[0];
+  if (tunggu) return '<div style="margin-top:6px"><span class="st warn">Usulan Outcome penelitian ' + h(tunggu.Tahun_Penelitian) + ' · menunggu penetapan Tim Puslitpen</span>' + (tunggu.Saya ? ' <a href="#" onclick="batalUsulan(\'' + h(tunggu.ID) + '\',this);return false">Batalkan usulan</a>' : '') + '</div>';
+  var t = a.Penelitian_ID && (U.tautan || {})[a.Penelitian_ID];
+  if (t && t.lama) return '<div style="margin-top:6px"><span class="st oc56">★ Outcome penelitian ' + h(t.Tahun) + ' · ditetapkan Tim Puslitpen</span></div>';
+  var tolak = !a.Penelitian_ID && milik.filter(function (x) { return x.Status === 'Ditolak'; }).slice(-1)[0];
+  var biasa = (pen || []).filter(function (p) { return TAHUN_LAMA_UI.indexOf(String(p.Tahun)) < 0 || p.ID === a.Penelitian_ID; });
+  if (!biasa.length && !(U.pen || []).length && !a.Penelitian_ID) return tolak ? '<div class="note err" style="margin-top:6px">Usulan Outcome tidak dapat ditetapkan: ' + h(tolak.Alasan) + '</div>' : '';
+  return (tolak ? '<div class="note err" style="margin-top:6px">Usulan Outcome sebelumnya tidak dapat ditetapkan: ' + h(tolak.Alasan) + '</div>' : '') +
+    '<label class="f" style="max-width:560px;margin-top:6px">Luaran (Outcome Artikel Jurnal) dari penelitian<select class="i" data-lama="' + h(a.Penelitian_ID || '') + '" onchange="ubahOutcome(\'' + h(a.ID) + '\', this)">' +
+    '<option value="">— bukan luaran Litapdimas —</option>' + opsiPenOutcome(pen, a.Penelitian_ID) + '</select></label><div id="us-' + h(a.ID) + '" class="usulan56" style="display:none"></div>';
+}
+function ubahOutcome(aid, el) {
+  var opt = el.options[el.selectedIndex], box = $('us-' + aid);
+  if (opt && opt.getAttribute('data-usul')) {
+    box.style.display = 'block';
+    box.innerHTML = '<b>Usulkan sebagai Outcome penelitian ' + h(opt.textContent.split(' · ')[0]) + '?</b><div id="us-c-' + h(aid) + '" style="margin:6px 0"><span class="muted">Memeriksa…</span></div><div class="muted" style="font-size:12.5px">Tim Puslitpen yang menetapkan; Anda menerima email.</div>' +
+      '<div style="margin-top:8px"><button class="btn kecil primer" id="us-b-' + h(aid) + '" onclick="kirimUsulanPilih(\'' + h(aid) + '\')">Kirim usulan</button> <button class="btn kecil" onclick="batalPilihUsulan(\'' + h(aid) + '\')">Batal</button></div>';
+    run('cekUsulanOutcome', aid, el.value).then(function (r) { if (ada('us-c-' + aid)) $('us-c-' + aid).innerHTML = '<span class="muted" style="font-size:12.5px">Cek otomatis:</span> ' + chipCek(r); }).catch(function () { if (ada('us-c-' + aid)) $('us-c-' + aid).innerHTML = ''; });
+    return;
+  }
+  box.style.display = 'none'; box.innerHTML = '';
+  el.setAttribute('data-lama', el.value);
+  tautkanArtikel(aid, el);
+}
+function batalPilihUsulan(aid) {
+  var el = document.querySelector('select[onchange*="\'' + aid + '\'"]'); if (el) el.value = el.getAttribute('data-lama') || '';
+  $('us-' + aid).style.display = 'none'; $('us-' + aid).innerHTML = '';
+}
+function kirimUsulanPilih(aid) {
+  var el = document.querySelector('select[onchange*="\'' + aid + '\'"]'); if (!el || !el.value) return;
+  $('us-b-' + aid).disabled = true;
+  run('usulkanOutcomeArtikel', aid, el.value).then(function () { toast('Usulan terkirim. Tim Puslitpen akan menetapkan, dan Anda menerima email.'); VIEWS.partikel(); }).catch(function (e) { $('us-b-' + aid).disabled = false; gagal(e); });
 }
