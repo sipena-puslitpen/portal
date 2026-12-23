@@ -202,6 +202,8 @@ a.np{color:inherit;text-decoration:underline dotted #14532D;text-underline-offse
 .tag.out{background:#E0F2FE;color:#075985;text-decoration:none;cursor:pointer;transition:transform .15s,box-shadow .15s}.tag.out:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(3,105,161,.25);background:#0369A1;color:#fff}.tag.out.mati{cursor:default;opacity:.7}.tag.out.mati:hover{transform:none;box-shadow:none;background:#E0F2FE;color:#075985}
 .dp-pdf{margin-left:auto;border:1px solid #14532D !important;color:#14532D !important;font-weight:700}.dp-pdf:hover{background:#14532D !important;color:#fff !important}.dp-pdf:disabled{opacity:.6}.dp-sd{font-weight:600;color:#92400E}
 .dp-tg.ap{background:#F3E8FF;color:#6B21A8}
+/* v1.58: dosen non aktif */
+.dp-na{display:inline-block;margin:6px 0 2px;background:#E5E7EB;color:#374151;border-radius:8px;padding:4px 12px;font-weight:700;font-size:13px}.dp-na.kecil{margin:0 0 0 6px;padding:1px 8px;font-size:11px;vertical-align:middle}
 /* v1.57: Pengumuman */
 .pg-lamp{position:fixed;inset:0;z-index:9999;background:#111a15;display:flex;flex-direction:column}
 .pg-lamp-k{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;color:#fff}.pg-lamp-k b{font-size:14.5px;word-break:break-word}.pg-lamp-k span{display:flex;gap:8px}
@@ -243,7 +245,7 @@ a.np{color:inherit;text-decoration:underline dotted #14532D;text-underline-offse
   <p class="fket">SIPENA merupakan sistem pendukung administrasi dan arsip penelitian Puslitpen LP2M UIN Ar-Raniry.<br>Pengajuan, penilaian, dan pelaporan utama tetap melalui <a href="https://litapdimas.kemenag.go.id/" target="_blank" rel="noopener">Litapdimas Kemenag RI</a>.</p>
   <div class="fbawah"><span>© <span id="thn">2026</span> Pusat Penelitian dan Penerbitan LP2M UIN Ar-Raniry</span><span id="upd"></span></div>
 </footer>
-<script src="config.js?v=1.57.6"></script>
+<script src="config.js?v=1.58"></script>
 <script>
 var D = null, K = 'home', SJF = '', Y = '', Q = '', SD = '', JP = '', OPEN = {}, HAL = 1, PER = 15;
 var LBL = { penelitian: 'Penelitian', hki: 'HKI', artikel: 'Artikel Jurnal', pb: 'Policy Brief & Artikel Populer' };
@@ -903,6 +905,7 @@ function avatarDs(p) { return p.jk === 'P' ? avP() : p.jk === 'L' ? avL() : avI(
 function avGagal(img) { var p = dosenDari(img.getAttribute('data-s')); img.parentNode.innerHTML = p ? avatarDs(p) : ''; }
 function fotoDs(p) { return p.ft ? '<img src="' + h(p.ft) + '" alt="" loading="lazy" data-s="' + h(p.s) + '" onerror="avGagal(this)">' : avatarDs(p); }
 function inisial(n) { return String(n || '').split(/\s+/).filter(String).slice(0, 2).map(function (x) { return x[0]; }).join('').toUpperCase(); }
+var LABEL_NA = 'Pensiun/Meninggal Dunia/Non Aktif';   // v1.58
 function renderPeneliti() {
   var L0 = (D.ds || []).filter(function (p) { return !p.x; });
   var fk = {}, pr = {}; L0.forEach(function (p) { if (p.f) fk[p.f] = 1; if (p.ps && (!PF || p.f === PF)) pr[p.ps] = 1; });
@@ -922,7 +925,7 @@ function renderPeneliti() {
     '<div class="dp-huruf">' + hf + '</div></div>' +
     '<div class="card"><div class="mut" style="font-size:13px">' + L.length.toLocaleString('id-ID') + ' dosen</div>' + (L.length ? '<div class="dp-rh"><span>Nama</span><span>Program Studi</span><span>Fakultas</span></div>' +
     Object.keys(gr).sort().map(function (c) { return '<div class="dp-grp"><h3 id="dg' + c + '">' + c + '</h3>' + gr[c].map(function (p) {
-      return '<a class="dp-row" href="' + h(BASE + p.s) + '" onclick="keDosen(\'' + h(p.s) + '\');return false"><div class="dp-nm"><span class="dp-mini">' + fotoDs(p) + '</span><div><b>' + h(p.n) + '</b>' + ((p.it || []).length ? '<div class="dp-cs">' + p.it.map(function (t) { return chipInt(t, 1); }).join('') + '</div>' : '') + '</div></div><span><i class="dp-lb">Program Studi: </i>' + d(p.ps) + '</span><span><i class="dp-lb">Fakultas: </i>' + d(p.f) + '</span></a>'; }).join('') + '</div>'; }).join('') :
+      return '<a class="dp-row" href="' + h(BASE + p.s) + '" onclick="keDosen(\'' + h(p.s) + '\');return false"><div class="dp-nm"><span class="dp-mini">' + fotoDs(p) + '</span><div><b>' + h(p.n) + '</b>' + (p.na ? ' <span class="dp-na kecil">' + LABEL_NA + '</span>' : '') + ((p.it || []).length ? '<div class="dp-cs">' + p.it.map(function (t) { return chipInt(t, 1); }).join('') + '</div>' : '') + '</div></div><span><i class="dp-lb">Program Studi: </i>' + d(p.ps) + '</span><span><i class="dp-lb">Fakultas: </i>' + d(p.f) + '</span></a>'; }).join('') + '</div>'; }).join('') :
     '<div class="kosong">Tidak ada dosen untuk pencarian ini.</div>') + '</div>';
 }
 function renderDsInti() {   // ketik pencarian: fokus tetap di kotak cari
@@ -952,7 +955,7 @@ function renderDosen() {
   if (!DT || !tabs.some(function (t) { return t[0] === DT; })) DT = tabs[0][0];
   var kartu = function (cls, n, lbl, tab) { return '<button class="' + cls + '" title="Lihat daftar ' + lbl.toLowerCase() + '" onclick="keTabDs(\'' + tab + '\')"><b>' + n + '</b><span>' + lbl + '</span></button>'; };
   var head = '<div class="card"><a class="dp-back" href="#peneliti" onclick="pilih(\'peneliti\');return false">← Semua dosen</a><div class="dp-ph"><div class="dp-av' + (p.ft ? '' : ' dp-avs') + '">' + fotoDs(p) + '</div>' +
-    '<div><h2>' + h(p.ng) + '</h2>' + (p.jab ? '<p class="sub">' + h(p.jab) + '</p>' : '') + (p.ps ? '<p class="sub"><b class="dp-lk">Program Studi:</b> ' + h(p.ps) + '</p>' : '') + (p.f ? '<p class="sub"><b class="dp-lk">Fakultas:</b> ' + h(String(p.f).replace(/^Fakultas\s+/i, '')) + '</p>' : '') +
+    '<div><h2>' + h(p.ng) + '</h2>' + (p.na ? '<p class="dp-na">' + LABEL_NA + '</p>' : '') + (p.jab ? '<p class="sub">' + h(p.jab) + '</p>' : '') + (p.ps ? '<p class="sub"><b class="dp-lk">Program Studi:</b> ' + h(p.ps) + '</p>' : '') + (p.f ? '<p class="sub"><b class="dp-lk">Fakultas:</b> ' + h(String(p.f).replace(/^Fakultas\s+/i, '')) + '</p>' : '') +
     '<div class="dp-int"><span class="lb">Interest:</span>' + ((p.it || []).length ? p.it.map(function (t) { return chipInt(t); }).join('') : ' -') + '</div>' +   // v1.49
     (p.e ? '<a class="mail" href="mailto:' + h(p.e) + '">✉ ' + h(p.e) + '</a>' : '') +
     (ids.length ? '<div class="dp-idb">' + ids.map(function (x) { return '<a class="' + x[0] + '" href="' + h(x[2]) + '" target="_blank" rel="noopener">' + x[1] + ' ↗</a>'; }).join('') + '</div>' : '') + '</div></div>' +

@@ -1,4 +1,4 @@
-/* SIPENA v1.57.6 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.58 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
 :root{--hijau:#14532D;--hijau2:#0B3B1F;--emas:#F4C27A;--aksen:#B45309;--latar:#F4F6F2;--kartu:#FFFFFF;--garis:#E1E6DF;--garis2:#CBD5CE;
     --teks:#1A2E22;--teks2:#52615A;--teks3:#6A776F;--ok-bg:#DCFCE7;--ok:#166534;--warn-bg:#FEF3C7;--warn:#92400E;--err-bg:#FEE2E2;--err:#991B1B;--info-bg:#DBEAFE;--info:#1E40AF}
   *{box-sizing:border-box}
@@ -636,3 +636,6 @@ table.tpnl{table-layout:fixed;width:100%;min-width:860px}table.tpnl td{vertical-
   .cd57-z{margin-left:auto;color:#fff;font-weight:700;border:1px solid rgba(255,255,255,.6);border-radius:9px;padding:6px 12px;text-decoration:none}.cd57-z:hover{background:rgba(255,255,255,.15)}
   @media(max-width:560px){.cd57-k{margin-left:0}.cd57-k div{min-width:48px}.cd57-k b{font-size:19px}}
   .kotak57{background:#FAFBF9;border:1px solid var(--garis);border-radius:12px;padding:16px 18px}.kotak57+.kotak57{margin-top:22px}
+  /* v1.58: dosen Pensiun/Meninggal Dunia/Non Aktif */
+  tr.na158 td{background:#F3F4F6!important;color:#9CA3AF}tr.na158 td b{color:#6B7280}.st.na158{background:#E5E7EB;color:#4B5563;white-space:normal;border-radius:8px;font-size:11px;line-height:1.35;display:inline-block;max-width:100%;box-sizing:border-box}
+  .na-kotak{background:#F9FAFB;border:1px solid var(--garis);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:13.5px}.na-kotak.na{background:#F3F4F6;border-color:#D1D5DB}.na-kotak summary{cursor:pointer}
