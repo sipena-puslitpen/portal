@@ -1,4 +1,4 @@
-/* SIPENA v1.57.4 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.57.5 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -182,7 +182,7 @@ function ringkasAdmin(d) {
 }
 
 var MENU_ADMIN = [['beranda', 'Beranda'], ['penelitian', 'Data Penelitian'], ['peneliti', 'Data Peneliti'], ['riwayat', 'Riwayat Peneliti'], ['pengajuan', 'Pengajuan Masuk'],
-  ['surat', 'Surat, SK & Kontrak'], ['antara', 'Laporan Antara & Seminar'], ['seminar', 'Seminar & Reviewer'], ['luaran', 'Output & Outcome'], ['artikel', 'Artikel Jurnal'], ['pengumuman', 'Pengumuman'], ['impor', 'Impor Data Lama'], ['pengguna', 'Pengguna & Log'], ['pengaturan', 'Pengaturan']];
+  ['surat', 'Surat, SK & Kontrak'], ['antara', 'Laporan Antara'], ['seminar', 'Seminar & Reviewer'], ['luaran', 'Output & Outcome'], ['artikel', 'Artikel Jurnal'], ['pengumuman', 'Pengumuman'], ['impor', 'Impor Data Lama'], ['pengguna', 'Pengguna & Log'], ['pengaturan', 'Pengaturan']];
 var MENU_PENELITI = [['pberanda', 'Beranda'], ['ppenelitian', 'Penelitian Litapdimas'], ['pmandiri', 'Penelitian Mandiri'], ['plain', 'Penelitian Lainnya'],
   ['partikel', 'Artikel/Publikasi Saya'], ['pajukan', 'Ajukan Surat'], ['priwayatpen', 'Riwayat Penelitian Saya'], ['priwayat', 'Dokumen Saya'], ['pformat', 'Unduh Format Laporan'], ['pprofil', 'Profil Saya']];
 
@@ -4481,9 +4481,9 @@ function laSel(b) {
 VIEWS.antara = function () {
   S.f.la = S.f.la || { tab: 'la', tahun: '', kel: 'semua', klaster: '', jenis: 'SA', tahunU: '' };
   var f = S.f.la;
-  setMain('<div class="tabs"><button class="tab' + (f.tab === 'la' ? ' aktif' : '') + '" onclick="S.f.la.tab=\'la\';VIEWS.antara()">Laporan Antara</button>' +
-    '<button class="tab' + (f.tab === 'und' ? ' aktif' : '') + '" onclick="S.f.la.tab=\'und\';VIEWS.antara()">Undangan Seminar</button></div><div id="la-isi"><div class="loading">Memuat…</div></div>');
-  if (f.tab === 'und') muatUndangan(); else muatLa();
+  f.tab = 'la';   // v1.57.5: Laporan Antara berdiri sendiri; Undangan Seminar pindah ke Seminar & Reviewer
+  setMain('<div id="la-isi"><div class="loading">Memuat…</div></div>');
+  muatLa();
 };
 function muatLa() {
   var f = S.f.la;
@@ -4690,7 +4690,7 @@ function muatLaBeranda() {
       '<p class="muted" style="margin:0 0 4px;font-size:12.5px">Urutan: <b>terlama di atas</b>' + (a.n > 10 ? ' · tampil 10 dari ' + a.n : '') + '.</p>' +
       a.list.map(function (g, i) { return '<div class="antre"><div style="display:flex;align-items:flex-start;gap:8px"><span class="antre-no">' + (i + 1) + '</span><div><b>' + h(g.ketua) + '</b> · ' + h(g.reg) + '<br><span class="muted">' + h(g.bahan.join(', ')) + ' · dikirim ' + h(g.waktu) + '</span></div></div>' +
         '<button class="btn kecil primer" onclick="S.f.la=Object.assign(S.f.la||{},{tab:\'la\',tahun:\'' + h(g.tahun) + '\',kel:\'menunggu\'});buka(\'antara\');periksaLa(\'' + h(g.id) + '\')">Periksa →</button></div>'; }).join('') +
-      '<div style="margin-top:10px"><button class="btn kecil" onclick="buka(\'antara\')">Buka menu Laporan Antara &amp; Seminar →</button></div></div>';
+      '<div style="margin-top:10px"><button class="btn kecil" onclick="buka(\'antara\')">Buka menu Laporan Antara →</button></div></div>';
   }).catch(function () { });
 }
 /* --- Pengaturan → Aplikasi & Google Form --- */
@@ -5377,8 +5377,9 @@ VIEWS.seminar = function () {
   S.f.sem = S.f.sem || { tab: 'nom', tahun: '', seminar: 'SP', q: '', jenis: '', klaster: '', fj: '', fk: '', fla: '', paket: 'G' };
   var f = S.f.sem;
   var tb = function (k, l) { return '<button class="tab' + (f.tab === k ? ' aktif' : '') + '" onclick="if(!cekTinggalJd())return;S.f.sem.tab=\'' + k + '\';VIEWS.seminar()">' + l + '</button>'; };
-  setMain('<div class="tabs">' + tb('nom', 'Nomine Proposal') + tb('rev', 'Reviewer') + tb('jad', 'Jadwal Seminar') + '</div><div id="sem-isi"><div class="loading">Memuat…</div></div>');
-  if (f.tab === 'rev') muatReviewer(); else if (f.tab === 'jad') muatJadwal(); else muatNomine();
+  setMain('<div class="tabs">' + tb('nom', 'Nomine Proposal') + tb('rev', 'Reviewer') + tb('jad', 'Jadwal Seminar') + tb('und', 'Undangan Seminar') + '</div><div id="sem-isi"><div class="loading">Memuat…</div></div>');
+  if (f.tab === 'und') { S.f.la = S.f.la || { tab: 'la', tahun: '', kel: 'semua', klaster: '', jenis: 'SA', tahunU: '' }; $('sem-isi').innerHTML = '<div id="la-isi"><div class="loading">Memuat…</div></div>'; muatUndangan(); }   // v1.57.5: pindahan dari Laporan Antara
+  else if (f.tab === 'rev') muatReviewer(); else if (f.tab === 'jad') muatJadwal(); else muatNomine();
 };
 function cekTinggalJd() { if (S.jdUbah && !confirm('Perubahan jadwal belum disimpan. Tinggalkan tanpa menyimpan?')) return false; S.jdUbah = false; return true; }
 window.addEventListener('beforeunload', function (e) { if (S && S.jdUbah) { e.preventDefault(); e.returnValue = ''; } });
