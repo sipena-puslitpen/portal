@@ -1,4 +1,4 @@
-/* SIPENA v1.57.5 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.57.6 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -5735,7 +5735,7 @@ function gambarEditorPg() {
     '<div id="pg-kirim"></div>' +
     (r.kirim.length ? '<div class="pg-riw57"><b>Riwayat kirim email</b>' + r.kirim.map(function (k) { return '<div>' + h(String(k.waktu).substring(0, 16)) + ' · ' + h(labelKelPg(k.kelompok, k.tahun)) + ' · <b>' + k.jumlah + '</b> email' + (k.perbaikan ? ' · <span class="st warn">[Perbaikan]</span>' : '') + ' <span class="muted">oleh ' + h(k.oleh) + '</span></div>'; }).join('') + '</div>' : '') + '</div>';
 }
-function labelKelPg(k, t) { return k === 'semua' ? 'Semua pengguna SIPENA aktif' : k === 'tim' ? 'Tim Puslitpen' : k === 'ketua' ? 'Ketua penelitian ' + t : 'Peneliti ' + t + ' (ketua & anggota dosen)'; }
+function labelKelPg(k, t) { return k === 'dosen' ? 'Semua dosen UIN Ar-Raniry di SIPENA' : k === 'semua' ? 'Semua pengguna SIPENA aktif' : k === 'tim' ? 'Tim Puslitpen' : k === 'ketua' ? 'Ketua penelitian ' + t : 'Peneliti ' + t + ' (ketua & anggota dosen)'; }
 function perintahPg(c) {
   var e = $('pg-isi-ed'); if (!e) return; e.focus();
   if (c === 'link') { var u = prompt('Alamat tautan (diawali https://):', 'https://'); if (!u || !/^https?:\/\/\S+$/i.test(u)) { if (u) toast('Tautan harus diawali https://', true); return; } document.execCommand('createLink', false, u); return; }
@@ -5781,14 +5781,14 @@ function bukaKirimPg() {
   var r = S.pgd.rows.filter(function (x) { return x.id === S.pgSel; })[0]; if (!r) return;
   if (r.status !== 'Terbit') return toast('Terbitkan pengumuman dulu (status sekarang: ' + r.status + ').', true);
   var th = S.pgd.kelompok, t0 = th.filter(function (t) { return Number(t) <= new Date().getFullYear(); })[0] || th[0];
-  var rad = function (v, l, tahun) { return '<label class="cek57"><input type="radio" name="pg-kel" value="' + v + '"' + (v === 'semua' ? ' checked' : '') + ' onchange="hitungKirimPg()"> ' + l + (tahun ? ' <select class="i kecil57" id="pg-t-' + v + '" onchange="hitungKirimPg()">' + opsi(th, t0) + '</select>' : '') + ' <b id="pg-n-' + v + '"></b></label>'; };
-  $('pg-kirim').innerHTML = '<div class="kirim57"><b>✉ Kirim email pengumuman</b>' + rad('semua', 'Semua pengguna SIPENA yang aktif') + rad('peneliti', 'Peneliti tahun anggaran', 1) + rad('ketua', 'Ketua penelitian tahun', 1) + rad('tim', 'Tim Puslitpen saja (uji coba)') +
+  var rad = function (v, l, tahun) { return '<label class="cek57"><input type="radio" name="pg-kel" value="' + v + '"' + (v === 'dosen' ? ' checked' : '') + ' onchange="hitungKirimPg()"> ' + l + (tahun ? ' <select class="i kecil57" id="pg-t-' + v + '" onchange="hitungKirimPg()">' + opsi(th, t0) + '</select>' : '') + ' <b id="pg-n-' + v + '"></b></label>'; };
+  $('pg-kirim').innerHTML = '<div class="kirim57"><b>✉ Kirim email pengumuman</b>' + rad('dosen', 'Semua dosen UIN Ar-Raniry di SIPENA <span class="muted">(punya akun maupun belum; tanpa mahasiswa &amp; peneliti luar)</span>') + rad('semua', 'Semua pengguna SIPENA yang aktif') + rad('peneliti', 'Peneliti tahun anggaran', 1) + rad('ketua', 'Ketua penelitian tahun', 1) + rad('tim', 'Tim Puslitpen saja (uji coba)') +
     '<div class="muted" style="font-size:12.5px;margin:6px 0">Dikirim bertahap dengan BCC (alamat penerima tidak saling terlihat). Isi email: judul, flyer, isi, lampiran, dan tautan ke portal.</div>' +
     (r.kirim.length ? '<div class="note warn" style="font-size:13px">Pengumuman ini sudah pernah dikirim (' + h(String(r.kirim[0].waktu).substring(0, 16)) + ', ' + r.kirim[0].jumlah + ' email). <label class="cek57" style="display:inline-flex"><input type="checkbox" id="pg-pb"> Kirim lagi dengan label <b>[Perbaikan]</b></label></div>' : '') +
     '<div id="pg-kuota" class="muted" style="font-size:12.5px"></div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn primer" id="pg-kb" onclick="kirimPgUI(this)">Kirim</button><button class="btn" onclick="$(\'pg-kirim\').innerHTML=\'\'">Batal</button></div></div>';
   hitungKirimPg();
 }
-function kelKirimPg() { var el = document.querySelector('input[name=pg-kel]:checked'), k = el ? el.value : 'semua'; return { k: k, t: ada('pg-t-' + k) ? $('pg-t-' + k).value : '' }; }
+function kelKirimPg() { var el = document.querySelector('input[name=pg-kel]:checked'), k = el ? el.value : 'dosen'; return { k: k, t: ada('pg-t-' + k) ? $('pg-t-' + k).value : '' }; }
 function hitungKirimPg() {
   var x = kelKirimPg(), b = $('pg-kb'); if (b) { b.disabled = true; b.textContent = 'Menghitung…'; }
   run('hitungPenerimaPengumuman', x.k, x.t).then(function (r) {

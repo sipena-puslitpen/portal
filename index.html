@@ -202,6 +202,12 @@ a.np{color:inherit;text-decoration:underline dotted #14532D;text-underline-offse
 .dp-pdf{margin-left:auto;border:1px solid #14532D !important;color:#14532D !important;font-weight:700}.dp-pdf:hover{background:#14532D !important;color:#fff !important}.dp-pdf:disabled{opacity:.6}.dp-sd{font-weight:600;color:#92400E}
 .dp-tg.ap{background:#F3E8FF;color:#6B21A8}
 /* v1.57: Pengumuman */
+.pg-lamp{position:fixed;inset:0;z-index:9999;background:#111a15;display:flex;flex-direction:column}
+.pg-lamp-k{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;color:#fff}.pg-lamp-k b{font-size:14.5px;word-break:break-word}.pg-lamp-k span{display:flex;gap:8px}
+.pg-lamp-k .ud{background:transparent;color:#fff;border-color:rgba(255,255,255,.7)}.pg-lamp-k .ud:hover{background:rgba(255,255,255,.15)}
+.pg-lamp-isi{flex:1;position:relative;margin:0 10px}.pg-lamp-isi iframe{width:100%;height:100%;border:0;border-radius:10px;background:#fff}.pg-lamp-muat{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff}
+.pg-lamp-b{color:#d1d5db;font-size:12.5px;text-align:center;padding:8px}.pg-lamp-b a{color:#fff}
+
 .pg-titik{display:inline-block;width:7px;height:7px;border-radius:50%;background:#F59E0B;margin-left:5px;vertical-align:top}
 .pg-home{display:grid;gap:10px;margin-bottom:16px}.pg-hit{display:flex;gap:14px;align-items:center;background:#FFFBEB;border:1px solid #FDE68A;border-radius:14px;padding:12px 14px;color:inherit;text-decoration:none;transition:transform .15s,box-shadow .15s}.pg-hit:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(146,64,14,.15)}
 .pg-hit img,.pg-hit .pg-ik{width:56px;height:70px;object-fit:cover;border-radius:8px;flex:none;background:#FEF3C7;display:flex;align-items:center;justify-content:center;font-size:24px}.pg-hit>span:nth-child(2){display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}.pg-hit small{color:#92400E;font-weight:700;font-size:12px}.pg-hit b{font-size:15px}.pg-hit i{font-style:normal;color:#57534E;font-size:13px}.pg-ke{font-weight:700;color:#92400E;white-space:nowrap}
@@ -236,7 +242,7 @@ a.np{color:inherit;text-decoration:underline dotted #14532D;text-underline-offse
   <p class="fket">SIPENA merupakan sistem pendukung administrasi dan arsip penelitian Puslitpen LP2M UIN Ar-Raniry.<br>Pengajuan, penilaian, dan pelaporan utama tetap melalui <a href="https://litapdimas.kemenag.go.id/" target="_blank" rel="noopener">Litapdimas Kemenag RI</a>.</p>
   <div class="fbawah"><span>© <span id="thn">2026</span> Pusat Penelitian dan Penerbitan LP2M UIN Ar-Raniry</span><span id="upd"></span></div>
 </footer>
-<script src="config.js?v=1.57.5"></script>
+<script src="config.js?v=1.57.6"></script>
 <script>
 var D = null, K = 'home', SJF = '', Y = '', Q = '', SD = '', JP = '', OPEN = {}, HAL = 1, PER = 15;
 var LBL = { penelitian: 'Penelitian', hki: 'HKI', artikel: 'Artikel Jurnal', pb: 'Policy Brief & Artikel Populer' };
@@ -409,7 +415,7 @@ function navHal(hal) {
 /* ======================= v1.57: PENGUMUMAN ======================= */
 var BLN_PG = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 function tglPg(s) { var m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? Number(m[3]) + ' ' + BLN_PG[Number(m[2]) - 1] + ' ' + m[1] : h(s); }
-function bukaPg(id) { K = 'pengumuman'; PGI = id; pergi(); }
+function bukaPg(id) { tutupLampPg(); K = 'pengumuman'; PGI = id; pergi(); }
 function teksPg(x) { var d = document.createElement('div'); d.innerHTML = String(x.isi || '').replace(/(<\/(p|li|div|ul|ol)>|<br\s*\/?>)/gi, '$1 '); return (d.textContent || '').replace(/\s+/g, ' ').trim(); }
 function kotakPgHome() {
   var L = (D.pg || []).filter(function (x) { return x.pin; }).slice(0, 2);
@@ -419,6 +425,19 @@ function kotakPgHome() {
       '<span><small>📌 Pengumuman · ' + tglPg(x.t) + '</small><b>' + h(x.j) + '</b><i>' + h(teksPg(x).slice(0, 140)) + (teksPg(x).length > 140 ? '…' : '') + '</i></span><span class="pg-ke">Baca →</span></a>';
   }).join('') + '</div>';
 }
+/* v1.57.6: lampiran PDF dibaca dulu (pratinjau layar penuh), unduh hanya bila diminta */
+function lihatLampPg(id) {
+  var x = (D.pg || []).filter(function (y) { return y.id === id; })[0]; if (!x || !x.lp) return;
+  tutupLampPg();
+  var el = document.createElement('div'); el.id = 'pg-lamp'; el.className = 'pg-lamp'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Pratinjau lampiran');
+  el.innerHTML = '<div class="pg-lamp-k"><b>📎 ' + h(x.ln || 'Lampiran PDF') + '</b><span><a class="ud" href="' + h(x.lp) + '" rel="noopener">⬇ Unduh</a><button class="ud" onclick="tutupLampPg()">✕ Tutup</button></span></div>' +
+    '<div class="pg-lamp-isi"><div class="pg-lamp-muat">Memuat pratinjau…</div><iframe src="' + h(x.lv || x.lb || x.lp) + '" title="Pratinjau ' + h(x.ln || 'lampiran') + '" allow="autoplay" onload="var m=this.previousSibling;if(m)m.remove()"></iframe></div>' +
+    (x.lb ? '<div class="pg-lamp-b">Pratinjau tidak tampil? <a href="' + h(x.lb) + '" target="_blank" rel="noopener">Buka di tab baru ↗</a></div>' : '');
+  document.body.appendChild(el); document.body.style.overflow = 'hidden';
+  document.addEventListener('keydown', escLampPg);
+}
+function tutupLampPg() { var el = document.getElementById('pg-lamp'); if (el) el.remove(); document.body.style.overflow = ''; document.removeEventListener('keydown', escLampPg); }
+function escLampPg(e) { if (e.key === 'Escape') tutupLampPg(); }
 function bagikanPg(id, judul) {
   var u = location.origin + BASE + '#pengumuman?i=' + encodeURIComponent(id);
   if (navigator.share) { navigator.share({ title: judul, url: u }).catch(function () { }); return; }
@@ -435,7 +454,8 @@ function renderPengumuman() {
       '<div class="pg-tag">' + (x.pin ? '<span class="tag pin">📌 Disematkan</span>' : '') + (x.ar ? '<span class="tag">Arsip</span>' : '') + '<span class="tag">' + h(x.k) + '</span></div>' +
       '<h2>' + h(x.j) + '</h2><div class="mut">' + tglPg(x.t) + ' · Puslitpen LP2M UIN Ar-Raniry</div>' +
       '<div class="pg-isi-baca">' + (x.ft ? '<a href="' + h(x.fb || x.ft) + '" target="_blank" rel="noopener" class="pg-fl"><img src="' + h(x.fb || x.ft) + '" alt="Flyer ' + h(x.j) + '"></a>' : '') + '<div class="pg-teks">' + (x.isi || '') + '</div></div>' +
-      '<div class="aksi">' + (x.lp ? '<a class="ud" href="' + h(x.lp) + '" rel="noopener">📎 ' + h(x.ln || 'Lampiran PDF') + '</a>' : '') + '<button class="ud" onclick="bagikanPg(' + js(x.id) + ',' + js(x.j) + ')">🔗 Bagikan</button></div></div>';
+      '<div class="aksi">' + (x.lp ? '<button class="ud" onclick="lihatLampPg(' + js(x.id) + ')">📎 ' + h(x.ln || 'Lampiran PDF') + ' · Lihat</button>' : '') + '<button class="ud" onclick="bagikanPg(' + js(x.id) + ',' + js(x.j) + ')">🔗 Bagikan</button></div>' +
+      (x.lp ? '<div class="mut" style="margin-top:6px;font-size:13px">Klik tombol lampiran untuk membaca PDF tanpa mengunduh.</div>' : '') + '</div>';
     window.scrollTo({ top: 0, behavior: 'auto' });
     return;
   }
@@ -445,7 +465,7 @@ function renderPengumuman() {
     return '<div class="pg-it">' + (y.ft ? '<a class="pg-fl" href="#pengumuman?i=' + encodeURIComponent(y.id) + '" onclick="bukaPg(' + js(y.id) + ');return false"><img src="' + h(y.ft) + '" alt="Flyer" loading="lazy"></a>' : '<div class="pg-fl kosong-fl">📣</div>') +
       '<div><div class="pg-tag">' + (y.pin ? '<span class="tag pin">📌 Disematkan</span>' : '') + '<span class="tag">' + h(y.k) + '</span></div><h3><a href="#pengumuman?i=' + encodeURIComponent(y.id) + '" onclick="bukaPg(' + js(y.id) + ');return false">' + h(y.j) + '</a></h3>' +
       '<div class="mut">' + tglPg(y.t) + '</div><p>' + h(teksPg(y).slice(0, 220)) + (teksPg(y).length > 220 ? '…' : '') + '</p>' +
-      '<div class="aksi"><button class="ud" onclick="bukaPg(' + js(y.id) + ')">Baca selengkapnya →</button>' + (y.lp ? '<a class="ud" href="' + h(y.lp) + '" rel="noopener">📎 Lampiran</a>' : '') + '<button class="ud" onclick="bagikanPg(' + js(y.id) + ',' + js(y.j) + ')">🔗 Bagikan</button></div></div></div>';
+      '<div class="aksi"><button class="ud" onclick="bukaPg(' + js(y.id) + ')">Baca selengkapnya →</button>' + (y.lp ? '<button class="ud" onclick="lihatLampPg(' + js(y.id) + ')">📎 Lihat lampiran</button>' : '') + '<button class="ud" onclick="bagikanPg(' + js(y.id) + ',' + js(y.j) + ')">🔗 Bagikan</button></div></div></div>';
   };
   var A = aktif.filter(cocok), R = arsip.filter(cocok);
   el.innerHTML = '<div class="card"><h2>Pengumuman</h2><div class="mut" style="margin-top:4px">Informasi dari Pusat Penelitian dan Penerbitan LP2M UIN Ar-Raniry.</div>' +
