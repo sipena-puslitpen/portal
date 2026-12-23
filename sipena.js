@@ -1,4 +1,4 @@
-/* SIPENA v1.57 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.57.4 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -3223,7 +3223,7 @@ function kartuBerjalan(d, p0) {
   if (!rows.length) return p0 ? '<div class="card"><h2 class="sec">Penelitian terbaru</h2><b>' + h(p0.Revisi_Judul || p0.Judul) + '</b><p class="muted">' + h(p0.Tahun) + ' · ' + h(p0.Klaster) + ' · Rp ' + h(p0.Jumlah_Biaya) + '</p>' + track(p0.Tahap) + '<div class="note ok" style="margin-top:10px">Output dan Outcome seluruh penelitian Anda sudah lengkap.</div></div>'
     : '<div class="kosong">Belum ada penelitian yang tercatat atas NIDN Anda.</div>';
   return '<div class="card"><h2 class="sec">Penelitian berjalan (' + rows.length + ')</h2>' + rows.map(function (r, i) {
-    return '<div class="berjalan"' + (i ? ' style="border-top:1px solid var(--garis);padding-top:14px;margin-top:14px"' : '') + '><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px"><span class="st abu">' + h(r.Tahun) + '</span><span class="st ' + (r.Peran === 'Ketua' ? 'ok' : 'info') + '">' + h(r.Peran) + '</span>' + pilKeadaan(keadaan_(r, true), 'Output') + pilKeadaan(keadaan_(r, false), 'Outcome') + '</div>' +
+    return '<div class="berjalan kotak57"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px"><span class="st abu">' + h(r.Tahun) + '</span><span class="st ' + (r.Peran === 'Ketua' ? 'ok' : 'info') + '">' + h(r.Peran) + '</span>' + pilKeadaan(keadaan_(r, true), 'Output') + pilKeadaan(keadaan_(r, false), 'Outcome') + '</div>' +
       '<b>' + h(r.Judul) + '</b><p class="muted">' + h(r.Klaster) + (r.Dana ? ' · Rp ' + h(r.Dana) : '') + (r.Peran !== 'Ketua' ? ' · Ketua: ' + h(r.Ketua) : '') + (r.batasOutcome && !r.ocLengkap ? ' · Batas Outcome: <b>' + h(r.batasOutcome) + '</b>' : '') + '</p>' + (r.tahapInfo ? trackV2(r.tahapInfo) : track(r.Tahap)) +
       kotakSuratOc(r) + kotakSiapOutput(r) + '<div class="serah-baris">' + tombolBerjalan(r) + '</div></div>';
   }).join('') + '</div>';
@@ -3467,7 +3467,7 @@ VIEWS.priwayat = function () {
   dataPeneliti(true).then(function (d) {
     setMain('<div class="stack"><div class="card"><h2 class="sec">Dokumen saya</h2><p class="muted" style="margin:0 0 6px;font-size:13px">Kontrak, BAST, Surat Izin/Tugas, Lembar Penyerahan Output, dan Surat Pernyataan Penyelesaian Outcome untuk penelitian Anda sebagai ketua maupun anggota. File langsung tersimpan di perangkat Anda. Surat berwarna oranye perlu dicetak dan ditandatangani.</p>' +
       (d.dokumen.length ? dokPerTahun(d.dokumen) : '<p class="muted">Belum ada dokumen terbit.</p>') + '</div>' +
-      kartuSkRektor(d.sk || []) + tombolRiwayatPg(d.riwayatPg || []) + '</div>');
+      kartuArsipJadwal(d) + kartuSkRektor(d.sk || []) + tombolRiwayatPg(d.riwayatPg || []) + '</div>');
   }).catch(gagal);
 };
 /* v1.36.1: Dokumen Saya per tahun; keterangan menyambung; surat yang perlu dicetak berwarna oranye sampai diunduh */
@@ -5544,7 +5544,7 @@ function kodeLa57(la) { return la === 'Lengkap' ? '<span class="st ok">Lengkap</
 function kartuKelasJd(k, i) {
   var d = S.jd, sudahRev = {}; k.rev.forEach(function (r) { sudahRev[r] = 1; });
   var inp = function (f, l, tipe, w, ph) { return '<label class="f' + (w ? ' ' + w : '') + '">' + l + '<input class="i" ' + (tipe ? 'type="' + tipe + '" ' : '') + (ph ? 'placeholder="' + ph + '" ' : '') + 'value="' + h(k[f] || '') + '" oninput="S.jdK[' + i + '].' + f + '=this.value;ubahJd()"></label>'; };
-  return '<div class="card kelas57"><div class="bar" style="justify-content:space-between;align-items:center"><label class="f" style="flex-direction:row;align-items:center;gap:6px"><span style="font-size:15px">Kelas</span><input class="i" style="width:80px;font-weight:700" value="' + h(k.kelas) + '" onchange="gantiNamaKelasJd(' + i + ',this.value)"></label><span class="muted">' + k.peserta.length + ' peserta</span>' +
+  return '<div class="card kelas57"><div class="bar" style="justify-content:space-between;align-items:center"><label class="f" style="flex-direction:row;align-items:center;gap:6px"><span style="font-size:15px">Kelas</span><input class="i" style="width:80px;font-weight:700" value="' + h(k.kelas) + '" onchange="gantiNamaKelasJd(' + i + ',this.value)"></label>' + tandaKelasJd(k) + '<span class="muted">' + k.peserta.length + ' peserta</span>' +
     '<button class="btn kecil bahaya" onclick="hapusKelasJd(' + i + ')" title="Hapus kelas (peserta kembali ke daftar belum masuk kelas)">Hapus kelas</button></div>' +
     '<div class="grid57" style="margin-top:8px">' + inp('tanggal', 'Hari/Tanggal', 'date') + inp('waktu', 'Waktu', '', '', '08.30 WIB s.d Selesai') + inp('ruang', 'Ruang', '', '', 'A') + inp('mid', 'Meeting ID') + inp('zoom', 'Link Zoom', 'url', 'g3', 'https://…zoom.us/j/…') +
     '<label class="f g3">Narasumber (reviewer ' + h(d.tahun) + ')<div class="chips57">' + k.rev.map(function (id, j) { var r = S.jdRev[id]; return '<span class="chip57">' + h(r ? r.nama : '(reviewer dihapus)') + ' <button title="Keluarkan" onclick="S.jdK[' + i + '].rev.splice(' + j + ',1);ubahJd();gambarJadwal()">✕</button></span>'; }).join('') +
@@ -5554,6 +5554,14 @@ function kartuKelasJd(k, i) {
         return '<tr><td>' + (j + 1) + '</td><td class="nowrap">' + h(reg) + '</td><td>' + h(c.nama) + '<br><span class="muted" style="font-size:12px">' + h(c.klaster || '-') + (c.jenis ? ' · ' + h(JENIS_UI[c.jenis]) : '') + '</span></td>' + (d.seminar !== 'SP' ? '<td>' + kodeLa57(c.la) + '</td>' : '') +
           '<td class="nowrap"><button class="btn kecil" title="Naik" onclick="geserJd(' + i + ',' + j + ',-1)"' + (j ? '' : ' disabled') + '>↑</button><button class="btn kecil" title="Turun" onclick="geserJd(' + i + ',' + j + ',1)"' + (j < k.peserta.length - 1 ? '' : ' disabled') + '>↓</button><button class="btn kecil bahaya" title="Keluarkan dari kelas" onclick="S.jdK[' + i + '].peserta.splice(' + j + ',1);ubahJd();gambarJadwal()">✕</button></td></tr>'; }).join('') + '</tbody></table></div>'
       : '<div class="kosong" style="padding:12px">Belum ada peserta. Pilih dari daftar "Belum masuk kelas".</div>') + '</div>';
+}
+function tandaKelasJd(k) {   // v1.57.4
+  var t = String(k.tanggal || ''), ini = S.jd.hariIni || new Date().toISOString().slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(t)) return '';
+  if (t < ini) return '<span class="st abu">✓ Selesai · arsip</span>';
+  if (t === ini) return '<span class="st warn">Hari ini</span>';
+  var n = Math.round((Date.UTC(+t.slice(0, 4), +t.slice(5, 7) - 1, +t.slice(8, 10)) - Date.UTC(+ini.slice(0, 4), +ini.slice(5, 7) - 1, +ini.slice(8, 10))) / 86400000);
+  return '<span class="st info">Akan datang · ' + n + ' hari lagi</span>';
 }
 function tambahKelasJd() {
   var ada0 = {}; S.jdK.forEach(function (k) { ada0[String(k.kelas).toUpperCase()] = 1; });
@@ -5807,16 +5815,50 @@ function kartuPengumumanSaya(d) {
 }
 function tglPendek57(s) { var m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})/); if (!m) return s || ''; return Number(m[3]) + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'][Number(m[2]) - 1] + ' ' + m[1]; }
 function kartuJadwalSaya(d) {
-  var L = d.jadwalSeminar || []; if (!L.length) return '';
+  var L0 = d.jadwalSeminar || [], L = L0.filter(function (j) { return !j.lewat; }), nArsip = L0.length - L.length;   // v1.57.4: yang sudah lewat → Arsip
+  if (!L.length) return '';
+  S.selisihJam = (d.serverMs || Date.now()) - (d._diterima || Date.now());
+  setTimeout(detakSeminar, 0);
   return '<div class="card jds57"><h2 class="sec" style="margin:0 0 6px">📅 Jadwal Seminar Anda</h2>' + L.map(function (j) {
     var kepala = '<div class="jds57-k"><b>' + h(j.nama) + ' ' + h(j.tahun) + '</b><span class="muted">No. Reg ' + h(j.reg) + (j.peran === 'Anggota' ? ' · Anda anggota' : '') + '</span></div>';
     if (j.belum) return '<div class="jds57-it">' + kepala + '<div class="muted">Belum dijadwalkan.</div></div>';
-    return '<div class="jds57-it">' + kepala + '<div class="jds57-g"><div><span class="l">Hari/Tanggal</span>' + h(j.hari || 'Tanggal menyusul') + (j.waktu ? '<br>' + h(j.waktu) : '') + '</div>' +
+    return '<div class="jds57-it">' + kepala + (j.mulaiMs ? '<div class="cd57" data-mulai="' + Number(j.mulaiMs) + '" data-tgl="' + h(j.tanggal) + '" data-jam="' + h(jamDari57(j.waktu)) + '" data-kelas="' + h(j.kelas) + '" data-zoom="' + h(j.zoom || '') + '"></div>' : '') +
+      '<div class="jds57-g"><div><span class="l">Hari/Tanggal</span>' + h(j.hari || 'Tanggal menyusul') + (j.waktu ? '<br>' + h(j.waktu) : '') + '</div>' +
       '<div><span class="l">Kelas</span><b>Kelas ' + h(j.kelas) + '</b>' + (j.ruang && j.ruang !== j.kelas ? ' · Ruang ' + h(j.ruang) : '') + (j.zoom ? '<br><a href="' + h(j.zoom) + '" target="_blank" rel="noopener">Buka Zoom ↗</a>' : '') + (j.mid ? ' <span class="muted">Meeting ID ' + h(j.mid) + '</span>' : '') + '</div>' +
       '<div><span class="l">Narasumber</span>' + (j.nara.length ? j.nara.map(h).join('<br>') : '—') + '</div></div>' +
       (j.laBelum ? '<div class="note warn" style="margin:8px 0 0;font-size:13px">Laporan Antara Anda <b>belum lengkap</b>. Mohon dilengkapi sebelum Seminar Antara.</div>' : '') +
       '<button class="btn kecil pdf" style="margin-top:8px" onclick="unduhJadwalSayaUI(this,' + js57(j.kelasId) + ')">⬇ Jadwal lengkap Kelas ' + h(j.kelas) + '</button></div>';
-  }).join('') + '<div class="muted" style="font-size:12.5px;margin-top:6px">Jadwal seminar hanya terlihat di akun Anda (tidak tampil di portal publik).</div></div>';
+  }).join('') + '<div class="muted" style="font-size:12.5px;margin-top:6px">Jadwal seminar hanya terlihat di akun Anda (tidak tampil di portal publik).' +
+    (nArsip ? ' Jadwal yang sudah lewat ada di <a href="#" onclick="buka(\'priwayat\');return false">Dokumen Saya → Arsip Jadwal Seminar</a>.' : '') + '</div></div>';
+}
+function jamDari57(w) { var m = String(w || '').match(/(\d{1,2})\s*[.:]\s*(\d{2})/); return m ? ('0' + m[1]).slice(-2) + '.' + m[2] : '08.00'; }
+/* v1.57.4: hitung mundur seminar (jam server WIB) · Hari ini · Sedang berlangsung */
+function detakSeminar() {
+  var el = document.querySelectorAll('.cd57');
+  if (!el.length) { clearInterval(S.tikSem); S.tikSem = null; return; }
+  if (!S.tikSem) S.tikSem = setInterval(detakSeminar, 1000);
+  var kini = Date.now() + (S.selisihJam || 0), hariWib = new Date(kini + 7 * 3600000).toISOString().slice(0, 10), p = function (n) { return (n < 10 ? '0' : '') + n; };
+  el.forEach(function (x) {
+    var ms = Number(x.getAttribute('data-mulai')) - kini, tgl = x.getAttribute('data-tgl'), jam = x.getAttribute('data-jam'), kl = x.getAttribute('data-kelas'), zoom = x.getAttribute('data-zoom');
+    var kotak = function (v) { return '<div class="cd57-k">' + v.map(function (a) { return '<div><b>' + a[0] + '</b><span>' + a[1] + '</span></div>'; }).join('') + '</div>'; };
+    var s = Math.max(0, Math.floor(ms / 1000)), isi, kelas;
+    if (ms > 0 && tgl !== hariWib) { kelas = ''; isi = '<div><div class="t">Seminar dimulai dalam</div><div class="b">' + h(hariTglUI57(tgl)) + ' · ' + h(jam) + ' WIB</div></div>' + kotak([[Math.floor(s / 86400), 'hari'], [p(Math.floor(s % 86400 / 3600)), 'jam'], [p(Math.floor(s % 3600 / 60)), 'menit'], [p(s % 60), 'detik']]); }
+    else if (ms > 0) { kelas = 'hari'; isi = '<div><div class="t">Hari ini</div><div class="b">Seminar dimulai pukul ' + h(jam) + ' WIB · Kelas ' + h(kl) + '</div></div>' + kotak([[p(Math.floor(s / 3600)), 'jam'], [p(Math.floor(s % 3600 / 60)), 'menit'], [p(s % 60), 'detik']]); }
+    else if (tgl >= hariWib) { kelas = 'jalan'; isi = '<div><div class="t">Sedang berlangsung</div><div class="b">Silakan masuk kelas' + (zoom ? ' melalui Zoom' : '') + ' · Kelas ' + h(kl) + '</div></div>' + (zoom ? '<a class="cd57-z" href="' + h(zoom) + '" target="_blank" rel="noopener">Buka Zoom ↗</a>' : ''); }
+    else { kelas = 'usai'; isi = '<div><div class="t">Seminar telah selesai</div><div class="b">Jadwal ini pindah ke Arsip Jadwal Seminar.</div></div>'; }
+    var kunci = kelas + '|' + (kelas === 'jalan' || kelas === 'usai' ? '' : s);
+    if (x._k === kunci) return;
+    x._k = kunci; x.className = 'cd57' + (kelas ? ' ' + kelas : ''); x.innerHTML = isi;
+  });
+}
+function hariTglUI57(iso) { var m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/); if (!m) return iso || ''; var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])); return ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'][d.getUTCDay()] + ', ' + (+m[3]) + ' ' + ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'][+m[2] - 1] + ' ' + m[1]; }
+/* v1.57.4: Arsip Jadwal Seminar di Dokumen Saya */
+function kartuArsipJadwal(d) {
+  var L = (d.jadwalSeminar || []).filter(function (j) { return j.lewat; }).sort(function (a, b) { return String(b.tanggal).localeCompare(String(a.tanggal)); });
+  if (!L.length) return '';
+  return '<div class="card"><h2 class="sec">🗂 Arsip Jadwal Seminar</h2><p class="muted" style="margin:0 0 8px;font-size:13px">Seminar yang sudah lewat, terbaru di atas. PDF jadwal kelas tetap bisa diunduh.</p><div class="tbl-wrap"><table class="t"><thead><tr><th>Seminar</th><th>Hari/Tanggal</th><th>Kelas</th><th>Narasumber</th><th></th></tr></thead><tbody>' +
+    L.map(function (j) { return '<tr><td><b>' + h(j.nama) + ' ' + h(j.tahun) + '</b><br><span class="muted" style="font-size:12px">' + h(j.reg) + (j.peran === 'Anggota' ? ' · anggota' : '') + '</span></td><td>' + h(j.hari) + '</td><td>Kelas ' + h(j.kelas) + '</td><td>' + (j.nara.length ? j.nara.map(h).join('<br>') : '—') + '</td>' +
+      '<td><button class="btn kecil pdf" onclick="unduhJadwalSayaUI(this,' + js57(j.kelasId) + ')">⬇ PDF Kelas ' + h(j.kelas) + '</button></td></tr>'; }).join('') + '</tbody></table></div></div>';
 }
 function unduhJadwalSayaUI(btn, id) {
   var l = btn.textContent; btn.disabled = true; btn.textContent = 'Menyiapkan…';

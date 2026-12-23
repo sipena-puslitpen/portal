@@ -1,4 +1,4 @@
-/* SIPENA v1.57 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.57.4 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
 :root{--hijau:#14532D;--hijau2:#0B3B1F;--emas:#F4C27A;--aksen:#B45309;--latar:#F4F6F2;--kartu:#FFFFFF;--garis:#E1E6DF;--garis2:#CBD5CE;
     --teks:#1A2E22;--teks2:#52615A;--teks3:#6A776F;--ok-bg:#DCFCE7;--ok:#166534;--warn-bg:#FEF3C7;--warn:#92400E;--err-bg:#FEE2E2;--err:#991B1B;--info-bg:#DBEAFE;--info:#1E40AF}
   *{box-sizing:border-box}
@@ -629,3 +629,10 @@ table.tpnl{table-layout:fixed;width:100%;min-width:860px}table.tpnl td{vertical-
   .pg-ed57{border:1px solid var(--garis2);border-radius:8px;overflow:hidden}.pg-ed57 .su-ed{min-height:140px;padding:10px;outline:none;font-weight:400;border:0;margin:0;border-radius:0}.pg-ed57 .su-tb{border:0;border-bottom:1px solid var(--garis);margin:0;border-radius:0}
   .pg-riw57{margin-top:12px;font-size:13px;border-top:1px solid var(--garis);padding-top:8px}.pg-riw57>div{margin-top:3px}
   .pgs57-it{display:flex;gap:6px;flex-wrap:wrap;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--garis);color:inherit;text-decoration:none}.pgs57-it:last-child{border-bottom:0}.pgs57-it:hover b{text-decoration:underline}
+  /* v1.57.4: hitung mundur seminar, kotak penelitian berjalan */
+  .cd57{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:linear-gradient(135deg,#14532D,#1F7A45);color:#fff;border-radius:12px;padding:12px 16px;margin:8px 0}
+  .cd57 .t{font-size:12.5px;opacity:.9}.cd57 .b{font-weight:700}.cd57-k{display:flex;gap:8px;margin-left:auto}.cd57-k div{background:rgba(255,255,255,.15);border-radius:10px;min-width:56px;text-align:center;padding:6px 4px}.cd57-k b{display:block;font-size:22px;line-height:1.2;font-variant-numeric:tabular-nums}.cd57-k span{font-size:11px;opacity:.85}
+  .cd57.hari{background:linear-gradient(135deg,#B45309,#F59E0B)}.cd57.jalan{background:linear-gradient(135deg,#1E40AF,#3B82F6)}.cd57.usai{background:#EEF1EC;color:var(--teks2)}
+  .cd57-z{margin-left:auto;color:#fff;font-weight:700;border:1px solid rgba(255,255,255,.6);border-radius:9px;padding:6px 12px;text-decoration:none}.cd57-z:hover{background:rgba(255,255,255,.15)}
+  @media(max-width:560px){.cd57-k{margin-left:0}.cd57-k div{min-width:48px}.cd57-k b{font-size:19px}}
+  .kotak57{background:#FAFBF9;border:1px solid var(--garis);border-radius:12px;padding:16px 18px}.kotak57+.kotak57{margin-top:22px}
