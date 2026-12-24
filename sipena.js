@@ -1,4 +1,4 @@
-/* SIPENA v1.58 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.59 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -182,7 +182,7 @@ function ringkasAdmin(d) {
 }
 
 var MENU_ADMIN = [['beranda', 'Beranda'], ['penelitian', 'Data Penelitian'], ['peneliti', 'Data Peneliti'], ['riwayat', 'Riwayat Peneliti'], ['pengajuan', 'Pengajuan Masuk'],
-  ['surat', 'Surat, SK & Kontrak'], ['antara', 'Laporan Antara'], ['seminar', 'Seminar & Reviewer'], ['luaran', 'Output & Outcome'], ['artikel', 'Artikel Jurnal'], ['pengumuman', 'Pengumuman'], ['impor', 'Impor Data Lama'], ['pengguna', 'Pengguna & Log'], ['pengaturan', 'Pengaturan']];
+  ['surat', 'Surat, SK & Kontrak'], ['antara', 'Laporan Antara'], ['seminar', 'Seminar & Reviewer'], ['jadwaltahapan', 'Jadwal Tahapan'], ['luaran', 'Output & Outcome'], ['artikel', 'Artikel Jurnal'], ['pengumuman', 'Pengumuman'], ['impor', 'Impor Data Lama'], ['pengguna', 'Pengguna & Log'], ['pengaturan', 'Pengaturan']];
 var MENU_PENELITI = [['pberanda', 'Beranda'], ['ppenelitian', 'Penelitian Litapdimas'], ['pmandiri', 'Penelitian Mandiri'], ['plain', 'Penelitian Lainnya'],
   ['partikel', 'Artikel/Publikasi Saya'], ['pajukan', 'Ajukan Surat'], ['priwayatpen', 'Riwayat Penelitian Saya'], ['priwayat', 'Dokumen Saya'], ['pformat', 'Unduh Format Laporan'], ['pprofil', 'Profil Saya']];
 
@@ -2689,10 +2689,11 @@ function infoPso() {
     var tbl = function (m, t) { return '<button class="btn' + (i.mode === m ? ' primer' : '') + '" onclick="modePso(\'' + m + '\',this)">' + t + '</button>'; };
     $('pso').innerHTML = '<b>Penyerahan Output ' + h(i.tahun) + '</b>' +
       '<div class="pso-baris"><div><b>Status saat ini: <span style="color:' + (i.dibuka ? 'var(--ok,#1E7B45)' : 'var(--err,#B3261E)') + '">' + (i.dibuka ? 'DIBUKA' : 'DITUTUP') + '</span></b><div class="muted" style="font-size:12.5px">' + h(i.alasan) + '<br>Bila ditutup, form Output tidak menerima isian dan tombol Serahkan Output di Dasbor peneliti disembunyikan.</div></div></div>' +
-      '<div class="pso-baris"><div><b>Cara buka/tutup</b><div class="muted" style="font-size:12.5px"><b>Otomatis</b>: dibuka 3 hari setelah Tanggal Seminar Hasil ' + h(i.tahun) + ' (bila belum diisi: mulai Batas Revisi Laporan Hasil)' + (i.tglBuka ? ', yaitu <b>' + h(i.tglBuka) + '</b>' : ' (tanggal belum diisi di Pengaturan Tahun)') + '. <b>Buka sekarang</b> / <b>Tutup sekarang</b>: langsung, tanpa menunggu tanggal.</div></div>' +
+      '<div class="pso-baris"><div><b>Cara buka/tutup</b><div class="muted" style="font-size:12.5px"><b>Otomatis</b>: ' + (i.jadwal && i.jadwal.buka ? 'dibuka pada tanggal buka di Jadwal Tahapan ' + h(i.tahun) : 'dibuka 3 hari setelah Tanggal Seminar Hasil ' + h(i.tahun) + ' (bila belum diisi: mulai Batas Revisi Laporan Hasil)') + (i.tglBuka ? ', yaitu <b>' + h(i.tglBuka) + '</b>' : ' (tanggal belum diisi di Pengaturan Tahun)') + '. <b>Buka sekarang</b> / <b>Tutup sekarang</b>: langsung, tanpa menunggu tanggal.</div></div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap">' + tbl('OTOMATIS', 'Otomatis (ikut tanggal)') + tbl('BUKA', 'Buka sekarang') + tbl('TUTUP', 'Tutup sekarang') + '</div></div>' +
       '<div class="pso-baris"><div><b>Batas / tanggal tutup</b><div class="muted" style="font-size:12.5px">Bila "Tutup otomatis" aktif, penyerahan ditutup tepat pada tanggal dan jam ini (WIB). Bila "Ditampilkan", batas ini tampil di Dasbor Peneliti (dengan jam mundur), Form Output, dan email pengingat.</div></div>' +
-      '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><input class="i" type="date" id="pso-batas" style="max-width:170px" value="' + h(i.batas) + '">' +
+      (i.jadwal ? '<div class="note ok" style="font-size:12.5px;margin:6px 0">🔗 Tanggal buka &amp; batas Output ' + h(i.tahun) + ' diambil dari <b>Jadwal Tahapan</b>: ' + h(i.jadwal.teks) + '. Ubah di sana; jam, tutup otomatis, dan tampil tetap diatur di sini.</div>' : '') +
+      '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><input class="i" type="date" id="pso-batas" style="max-width:170px" value="' + h(i.jadwal ? i.jadwal.batas : i.batas) + '"' + (i.jadwal ? ' readonly title="Diubah di Jadwal Tahapan"' : '') + '>' +
       '<input class="i" type="time" id="pso-jam" style="max-width:130px" value="' + h(i.jam || '23:59') + '" aria-label="Jam batas (WIB)"><span class="muted" style="font-size:12px">WIB</span>' +   // v1.34
       '<label class="saklar"><input type="checkbox" id="pso-oto"' + (i.tutupOto ? ' checked' : '') + '><i></i><span>' + (i.tutupOto ? 'Tutup otomatis' : 'Tidak tutup otomatis') + '</span></label>' +
       '<label class="saklar"><input type="checkbox" id="pso-tampil"' + (i.tampil ? ' checked' : '') + '><i></i><span>' + (i.tampil ? 'Ditampilkan' : 'Disembunyikan') + '</span></label></div></div>' +
@@ -2983,16 +2984,7 @@ function bersihkanUji(btn, reg) {
     toast('Data uji coba dibersihkan.');
   }).catch(function (e) { btn.disabled = false; btn.textContent = 'Bersihkan data uji coba'; gagal(e); });
 }
-function formTahun(t) {
-  var o = S.set.tahun.filter(function (x) { return String(x.Tahun) === String(t); })[0] || { Persen_Tahap1: 70, Persen_Tahap2: 30, Jumlah_Tahap_BAP: 1, Aktif: 'TIDAK', Format_No_Kontrak: '/PPK-UIN/PUSLIT/V/', Format_No_BAPP: '/PPK-UIN/PUSLIT/BAPP/V/', Format_No_BAP: '/PPK-UIN/PUSLIT/BAP/V/', Format_No_BAST: '/PPK-UIN/PUSLIT/BAST/XI/' };
-  var ppk = S.set.ttd.filter(function (x) { return x.Peran === 'PPK'; }), jb = S.set.juknisBawaan || {};
-  o = Object.assign({}, o);
-  if (!o.Dasar_Juknis_Penelitian) o.Dasar_Juknis_Penelitian = jb.Penelitian || '';   // v1.18: kalimat juknis bawaan, bisa diganti bila aturan baru terbit
-  if (!o.Dasar_Juknis_Pengabdian) o.Dasar_Juknis_Pengabdian = jb.Pengabdian || '';
-  $('fth').innerHTML = '<div class="form-grid" id="ftahun">' + FIELD_TAHUN.map(function (f) { return inputField(f, o[f[0]]); }).join('') +
-    '<label class="f">PPK tahun ini<select class="i" data-k="PPK_ID"><option value="">Pilih PPK</option>' + ppk.map(function (p) { return '<option value="' + p.ID + '"' + (p.ID === o.PPK_ID ? ' selected' : '') + '>' + h(p.Nama) + '</option>'; }).join('') + '</select></label></div>' +
-    '<div style="margin-top:14px"><button class="btn primer" onclick="run(\'simpanPengaturanTahun\',collect($(\'ftahun\'))).then(function(){toast(\'Tersimpan.\');VIEWS.pengaturan()}).catch(gagal)">Simpan Pengaturan Tahun</button></div>';
-}
+/* v1.59: formTahun dipindah ke bagian v1.59 (urut sesuai alur, tanggal 🔗 terkunci) */
 function formKlaster(k) {
   bukaModal(k.ID ? 'Ubah Klaster' : 'Tambah Klaster', '<div class="form-grid" id="fkl">' + [['Tahun', 'Tahun'], ['Nama_Klaster', 'Nama klaster (persis seperti di SK)'], ['Kelompok', 'Kelompok baku untuk rekap'], ['Jenis', 'Jenis (Penelitian/Pengabdian/Publikasi)'], ['Dana', 'Dana (Rp)'], ['Masa_Outcome', 'Masa Outcome', 'masa'], ['Aktif', 'Aktif', 'yn']].map(function (f) { return inputField(f, k[f[0]]); }).join('') +
     '</div><p class="muted" style="font-size:12.5px;margin:8px 0 12px">Masa Outcome: batas penyelesaian = 31 Desember (tahun anggaran + masa). Pengingat kuning mulai 1 Juli tahun berikutnya; merah mulai 3/6/12 bulan sebelum batas (masa 1/2/3 tahun). Klaster tanpa Masa Outcome tidak diberi pengingat.</p><button class="btn primer" onclick="var o=collect($(\'fkl\'));o.ID=\'' + (k.ID || '') + '\';run(\'simpanKlaster\',o).then(function(){toast(\'Tersimpan.\');tutupModal();VIEWS.pengaturan()}).catch(gagal)">Simpan</button>');
@@ -3341,7 +3333,7 @@ VIEWS.pberanda = function () {
   dataPeneliti(true).then(function (d) {
     var p = d.penelitian[0];
     var tolak = d.pengajuan.filter(function (g) { return g.Status === 'Ditolak' && g.perlu !== false; });   // v1.47: yang sudah selesai tidak ditampilkan
-    setMain('<div class="stack">' + kotakSambutan(ringkasPeneliti(d)) + kartuPengumumanSaya(d) + bannerBatas(d) + kartuKelulusan(d) + kartuJadwalSaya(d) + kartuLapAntara(d) + kartuLewat(d) + kartuPerbaikan(d) + kartuPeringatan(d) + kartuAbstrak(d) + kartuRingkasan(d) + kartuTanggalPenting(d) + '<div class="grid">' +
+    setMain('<div class="stack">' + kotakSambutan(ringkasPeneliti(d)) + kartuPengumumanSaya(d) + bannerBatas(d) + kartuKelulusan(d) + kartuProposalSaya(d) + kartuJadwalSaya(d) + kartuJadwalTahapan(d) + kartuLapAntara(d) + kartuLewat(d) + kartuPerbaikan(d) + kartuPeringatan(d) + kartuAbstrak(d) + kartuRingkasan(d) + kartuTanggalPenting(d) + '<div class="grid">' +
       statCard('Penelitian saya', (d.riwayatSemua || []).length, (d.riwayatSemua || []).filter(function (r) { return r.Peran === 'Ketua'; }).length + ' ketua · ' + (d.riwayatSemua || []).filter(function (r) { return r.Peran !== 'Ketua'; }).length + ' anggota', "buka('priwayatpen')") +
       statCard('Pengajuan diproses', d.pengajuan.filter(function (g) { return g.Status === 'Menunggu'; }).length, 'menunggu verifikasi', "buka('priwayat')") +
       statCard('Dokumen terbit', d.dokumen.length, 'siap diunduh PDF', "buka('priwayat')") +
@@ -3397,7 +3389,7 @@ function kartuTanggalPenting(d) {
       '<p class="muted" style="margin:0 0 2px">' + h(k.judul) + ' · ' + h(k.reg) + '</p>' + (k.masa ? '<p style="margin:0 0 8px;font-size:14px"><b>Masa pelaksanaan:</b> ' + h(k.masa) + (k.lama ? ' · ' + h(k.lama) + ' bulan' : '') + '</p>' : '') +
       k.rows.map(function (r) {
         return '<div class="tp-baris ' + (r.st || '') + '"><span>' + (r.st === 'ok' ? '✓' : r.st === 'kini' ? '▶' : '○') + ' <b>' + h(r.n) + '</b></span><span>' + h(r.tgl) + (r.st === 'kini' ? ' <span class="chip wt">' + (r.sisa ? r.sisa + ' hari lagi' : 'hari ini') + '</span>' : '') + '</span></div>';
-      }).join('') + '<p class="muted" style="font-size:12px;margin:8px 0 0">Bila Tim Puslitpen mengubah tanggal di Pengaturan Tahun, kartu ini ikut berubah.</p></div>';
+      }).join('') + '<p class="muted" style="font-size:12px;margin:8px 0 0">Bila Tim Puslitpen mengubah Jadwal Tahapan, kartu ini ikut berubah.</p></div>';
   }).join('');
 }
 /* v1.35: tombol ke-3 "Luaran Diserahkan" */
@@ -5412,29 +5404,29 @@ window.addEventListener('beforeunload', function (e) { if (S && S.jdUbah) { e.pr
 function pilihTahun57(list, val, fn) { return '<label class="f">Tahun Anggaran<select class="i" onchange="' + fn + '(this.value)">' + opsi(list, val) + '</select></label>'; }
 
 /* ---------- Nomine ---------- */
-function muatNomine(t) {
-  if (t) S.f.sem.tahun = t;
-  run('daftarNomine', S.f.sem.tahun).then(function (d) { S.nom = d; S.f.sem.tahun = d.tahun; gambarNomine(); }).catch(gagal);
-}
+/* v1.59: muatNomine dipindah ke bagian v1.59 (ikut memuat Penyerahan Proposal & PPT) */
 function gambarNomine(hasil) {
   var d = S.nom, f = S.f.sem;
   if (!d || !ada('sem-isi')) return;
   var q = String(f.q || '').toLowerCase();
   var rows = d.rows.filter(function (r) { return (!f.jenis || (f.jenis === '-' ? !r.jenis : r.jenis === f.jenis)) && (!f.klaster || r.klaster === f.klaster) && (!q || (r.reg + ' ' + r.pengusul + ' ' + r.judul).toLowerCase().indexOf(q) >= 0); });
+  if (f.fs && S.nomP) rows = rows.filter(function (r) { var x = selSerahNom(r); return f.fs === 'koreksi' ? x.menunggu : x.st === f.fs; });   // v1.59
   $('sem-isi').innerHTML = '<div class="note" style="font-size:13px">Nomine diunggah dari Excel Litapdimas (kolom: No, No. Register, Pengusul, Institusi, Judul, Klaster). Nomine <b>belum tentu penerima</b>; dipakai untuk jadwal Seminar Proposal dan tidak tampil di portal publik. <b>Jenis kegiatan</b> ditentukan dari nama <b>klaster</b> menurut daftar klaster di Pengaturan.</div>' +
     '<div class="card"><div class="bar" style="justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap">' + pilihTahun57(d.tahunList, d.tahun, 'muatNomine') +
     '<div class="muted" style="font-size:13px"><b>' + d.rows.length + '</b> nomine · ' + d.hit.Penelitian + ' Penelitian · ' + d.hit.Pengabdian + ' Pengabdian · ' + d.hit.Publikasi + ' Publikasi Ilmiah' + (d.hit.kosong ? ' · <b style="color:var(--warn)">' + d.hit.kosong + ' jenis belum dipilih</b>' : '') + '</div></div>' +
     '<div class="drop57"><b>⬆ Unggah Excel nomine dari Litapdimas</b> (.xlsx) untuk Tahun Anggaran ' + h(d.tahun) + '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px"><input type="file" id="nom-f" accept=".xlsx,.xls" class="i" style="max-width:300px"><button class="btn primer" onclick="unggahNomine(this)">Unggah</button></div>' +
     '<div class="muted" style="font-size:12.5px;margin-top:4px">Kolom dikenali dari judulnya. No. Register yang sudah ada diperbarui, tidak dobel.</div></div>' + (hasil || '') + '</div>' +
+    kartuSerahNom() +
     '<div class="card"><div class="bar" style="gap:8px;flex-wrap:wrap;align-items:end"><label class="f" style="flex:1;min-width:200px">Cari<input class="i" id="nom-q" placeholder="No. Register / pengusul / judul" value="' + h(f.q) + '" oninput="S.f.sem.q=this.value;gambarNomine();var i=$(\'nom-q\');i.focus();i.setSelectionRange(i.value.length,i.value.length)"></label>' +
     '<label class="f">Jenis kegiatan<select class="i" onchange="S.f.sem.jenis=this.value;gambarNomine()"><option value="">Semua jenis kegiatan</option>' + ['Penelitian', 'Pengabdian', 'Publikasi'].map(function (j) { return '<option value="' + j + '"' + (f.jenis === j ? ' selected' : '') + '>' + JENIS_UI[j] + '</option>'; }).join('') + '<option value="-"' + (f.jenis === '-' ? ' selected' : '') + '>Belum dipilih</option></select></label>' +
     '<label class="f">Klaster<select class="i" onchange="S.f.sem.klaster=this.value;gambarNomine()">' + opsi(d.klaster, f.klaster, 'Semua klaster') + '</select></label>' +
     '<button class="btn xls" onclick="unduh(\'nomine\',\'xlsx\',{tahun:S.nom.tahun,jenis:S.f.sem.jenis===\'-\'?\'\':S.f.sem.jenis,klaster:S.f.sem.klaster})">⬇ Unduh Excel</button></div>' +
     (!d.rows.length ? '<div class="kosong">Belum ada nomine ' + h(d.tahun) + '. Unggah Excel dari Litapdimas.</div>' : !rows.length ? '<div class="kosong">Tidak ada nomine pada pilihan ini.</div>' :
-      '<div class="tbl-wrap"><table class="t nom57"><thead><tr><th>No</th><th>No. Register</th><th>Pengusul</th><th>Institusi</th><th>Judul</th><th>Klaster</th><th>Jenis kegiatan</th><th></th></tr></thead><tbody>' +
+      '<div class="tbl-wrap"><table class="t nom57' + (S.nomP ? ' serah159' : '') + '"><thead><tr><th>No</th><th>No. Register</th><th>Pengusul</th><th>Institusi</th><th>Judul</th><th>Klaster</th><th>Jenis kegiatan</th>' + (S.nomP ? '<th>Proposal (PDF)</th><th>PPT</th><th>Catatan koreksi</th><th>Izin</th>' : '') + '<th></th></tr></thead><tbody>' +
       rows.map(function (r) {
         return '<tr' + (r.jenis ? '' : ' class="kuning57"') + '><td>' + h(r.no) + '</td><td class="nowrap">' + h(r.reg) + '</td><td>' + h(r.pengusul) + (r.akun ? ' <span class="st ok" title="' + h(r.namaAkun) + '">✓ akun</span>' : ' <span class="st abu">belum ada akun</span>') + '</td><td>' + h(r.institusi) + '</td><td>' + h(r.judul) + '</td><td>' + h(r.klaster) + '</td>' +
           '<td>' + (r.jenis && !r.manual ? chipJenis(r.jenis) : '<select class="i kecil57" onchange="aturJenisNomUI(' + js57(r.id) + ',this)"><option value="">Pilih…</option>' + ['Penelitian', 'Pengabdian', 'Publikasi'].map(function (j) { return '<option value="' + j + '"' + (r.jenis === j ? ' selected' : '') + '>' + JENIS_UI[j] + '</option>'; }).join('') + '</select>' + (r.manual ? '<div class="muted" style="font-size:11px">dipilih manual</div>' : '')) + '</td>' +
+          (S.nomP ? (function () { var x = selSerahNom(r); return '<td>' + x.prop + '</td><td>' + x.ppt + '</td><td>' + x.kor + '</td><td>' + x.aksi + '</td>'; })() : '') +
           '<td><button class="btn kecil bahaya" title="Hapus nomine" onclick="hapusNomUI(' + js57(r.id) + ',' + js57(r.reg) + ')">✕</button></td></tr>';
       }).join('') + '</tbody></table></div>') + '</div>';
 }
@@ -5891,3 +5883,336 @@ function unduhJadwalSayaUI(btn, id) {
   var l = btn.textContent; btn.disabled = true; btn.textContent = 'Menyiapkan…';
   run('unduhJadwalKelasSaya', id).then(function (r) { btn.disabled = false; btn.textContent = l; simpanKePerangkat(r); }).catch(function (e) { btn.disabled = false; btn.textContent = l; gagal(e); });
 }
+/* =====================================================================================================
+ * v1.59 · Jadwal Tahapan PPIPKM (Admin) · Pengaturan Tahun terkunci · Penyerahan Proposal & PPT (Nomine)
+ * ===================================================================================================== */
+var BLN159 = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+function tgl159(iso) { var m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? Number(m[3]) + ' ' + BLN159[Number(m[2]) - 1] + ' ' + m[1] : String(iso || ''); }
+function rentang159(a, b) {
+  var x = String(a || '').match(/^(\d{4})-(\d{2})-(\d{2})/), y = String(b || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!x) return ''; if (!y || a === b) return tgl159(a);
+  if (x[1] === y[1] && x[2] === y[2]) return Number(x[3]) + '–' + tgl159(b);
+  if (x[1] === y[1]) return Number(x[3]) + ' ' + BLN159[Number(x[2]) - 1] + ' s.d ' + tgl159(b);
+  return tgl159(a) + ' s.d ' + tgl159(b);
+}
+function tglTampil159(r) { return r.teks ? r.teks : (r.awalan ? r.awalan + ' ' : '') + rentang159(r.mulai, r.selesai); }
+function hariIniWib159() { return new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10); }
+
+/* ---------- Admin: menu Jadwal Tahapan ---------- */
+VIEWS.jadwaltahapan = function () {
+  S.f.jt = S.f.jt || { tahun: '' };
+  setMain('<div id="jt-isi"><div class="loading">Memuat…</div></div>');
+  muatJT();
+};
+function muatJT(t) {
+  if (t) S.f.jt.tahun = t;
+  run('dataJadwalTahapan', S.f.jt.tahun).then(function (d) { S.jt = d; S.f.jt.tahun = d.tahun; gambarJT(); }).catch(gagal);
+}
+function jtTerima(d, pesan) { S.jt = d; gambarJT(); if (pesan) toast(pesan); if (d.efek && d.efek.length) setTimeout(function () { toast(d.efek.join(' ')); }, pesan ? 2600 : 0); }
+function gambarJT() {
+  var d = S.jt; if (!d || !ada('jt-isi')) return;
+  var ub = d.bisaUbah, st = d.set || {};
+  var kepala = '<div class="bar" style="justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap"><div style="display:flex;gap:10px;align-items:end;flex-wrap:wrap">' + pilihTahun57(d.tahunList, d.tahun, 'muatJT') +
+    (d.ada ? '<span class="st ' + (st.status === 'Terbit' ? 'ok' : 'warn') + '" style="margin-bottom:8px">' + (st.status === 'Terbit' ? '👁 Terbit · tampil di peneliti' : 'Draf · belum tampil di peneliti') + '</span>' : '') + '</div>' +
+    (d.ada && d.rows.length ? '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (ub ? '<button class="btn' + (st.status === 'Terbit' ? '' : ' primer') + '" onclick="terbitJT(this)">' + (st.status === 'Terbit' ? '🙈 Sembunyikan dari Peneliti' : '👁 Tampilkan Jadwal ke Peneliti') + '</button><button class="btn" onclick="formJT()">+ Tambah baris</button>' : '') +
+      '<button class="btn pdf" onclick="pdfJT(this,\'lengkap\')">⬇ PDF Lengkap</button><button class="btn pdf" onclick="pdfJT(this,\'peneliti\')">⬇ PDF untuk Peneliti</button>' + (ub ? '<button class="btn" onclick="lampiranJT()">📎 Jadikan lampiran Pengumuman</button>' : '') + '</div>' : '') + '</div>';
+  if (!d.ada) {
+    $('jt-isi').innerHTML = '<div class="card">' + kepala + '<div class="note" style="margin-top:10px">Belum ada Jadwal Tahapan ' + h(d.tahun) + '.</div>' +
+      (ub ? '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">' + (d.adaTahunLalu ? '<button class="btn primer" onclick="mulaiJT(this,\'salin\')">⤵ Salin dari Jadwal ' + (Number(d.tahun) - 1) + ' (tanggal digeser 1 tahun)</button>' : '') +
+        '<button class="btn' + (d.adaTahunLalu ? '' : ' primer') + '" onclick="mulaiJT(this,\'baku\')">📄 Isi dari format Jadwal Tahapan TA 2026</button><button class="btn" onclick="mulaiJT(this,\'kosong\')">+ Mulai kosong</button></div>' +
+        '<p class="muted" style="font-size:12.5px;margin:10px 0 0">Format TA 2026 = baris dari file Word Jadwal Tahapan PPIPKM 2026 (tanggal digeser ke ' + h(d.tahun) + '). Tanggal yang tersambung ke SIPENA (🔗) diambil dari <b>Pengaturan Tahun</b> bila sudah terisi. Setelah dibuat, periksa semua tanggal 🔗.</p>'
+        : '<p class="muted">Hanya Admin dan Super Admin yang dapat membuat Jadwal Tahapan.</p>') + '</div>';
+    return;
+  }
+  var kunci = d.dok.kontrak || d.dok.bast ? '<div class="note ' + (st.kunciBuka ? 'err' : 'ok') + '" style="margin-top:10px;font-size:13px">' +
+    (st.kunciBuka ? '🔓 Kunci tanggal kontrak/BAST <b>dibuka</b> (alasan: ' + h(st.alasan) + '). Kontrak yang sudah ditandatangani &amp; diunggah <b>tidak diubah</b>; PDF kontrak yang belum ditandatangani bisa dibuat ulang dari menu Surat, SK &amp; Kontrak.' + (ub ? ' <button class="btn kecil" onclick="kunciLagiJT(this)">🔒 Kunci lagi</button>' : '')
+      : '🔒 ' + (d.dok.kontrak ? d.dok.kontrak + ' kontrak ' + h(d.tahun) + ' sudah dibuat, jadi tanggal yang terkait kontrak <b>terkunci</b>.' : '') + (d.dok.bast ? ' Tanggal BAST terkunci tersendiri karena ' + d.dok.bast + ' BAST sudah dibuat.' : '') + (ub ? ' <button class="btn kecil" onclick="bukaKunciJT()">Buka kunci…</button>' : '')) + '</div>' : '';
+  var w = d.peringatan.length ? '<div class="note" style="margin-top:10px;font-size:13px">⚠ <b>Periksa urutan tanggal</b> (boleh tetap disimpan):<br>' + d.peringatan.map(h).join('<br>') + '</div>' : '';
+  var pg = st.status === 'Terbit' && st.ubahPg.length && ub ? '<div class="note" style="margin-top:10px;font-size:13px">✏ ' + st.ubahPg.length + ' tanggal yang tampil di peneliti berubah setelah terbit. <button class="btn kecil primer" onclick="drafPgJT()">Buat draf Pengumuman "Perubahan Jadwal"</button></div>' : '';
+  var ttd = '<div class="bar" style="gap:8px;align-items:end;flex-wrap:wrap;margin-top:8px"><label class="f">Penandatangan PDF (Master Penandatangan)<select class="i" ' + (ub ? 'onchange="run(\'aturTtdJadwalTahapan\',S.jt.tahun,this.value).then(function(d){jtTerima(d,\'Penandatangan disimpan.\')}).catch(gagal)"' : 'disabled') + '>' +
+    d.ttdList.map(function (x) { return '<option value="' + h(x.id) + '"' + (x.id === st.ttd ? ' selected' : '') + '>' + h(x.label) + '</option>'; }).join('') + '</select></label></div>';
+  var no = 0;
+  var tabel = '<div class="tbl-wrap"><table class="t jt159"><thead><tr><th>No</th><th>Tahapan kegiatan</th><th>Tanggal pelaksanaan</th><th>Durasi</th><th>Tanggal perubahan</th><th>Ket.</th><th title="Tampil ke peneliti">👁</th>' + (ub ? '<th></th>' : '') + '</tr></thead><tbody>' +
+    d.rows.map(function (r, i) {
+      var nm = ub ? '<span class="nm159" contenteditable="true" spellcheck="false" title="Klik untuk mengubah nama tahapan" data-id="' + h(r.id) + '" onkeydown="kunciNamaJT(event,this)" onblur="simpanNamaJT(this)">' + h(r.tahap) + '</span>' : h(r.tahap);
+      var lk = r.link ? '<span class="lk159" title="' + h(jtLink(r.link).efek) + '">🔗 ' + h(jtLink(r.link).label) + '</span>' : '';
+      return '<tr class="' + (r.tampil ? '' : 'int159 ') + (r.tebal ? 'tb159 ' : '') + (r.sub ? 'sub159' : '') + '"><td class="c159">' + h(r.no) + '</td><td>' + (r.sub ? '• ' : '') + nm + lk + (r.terkunci ? '<span class="kc159">🔒 terkunci</span>' : '') + (!r.tampil ? '<span class="muted" style="font-size:11.5px"> · internal</span>' : '') + '</td>' +
+        '<td class="nowrap">' + h(r.tgl) + '</td><td class="nowrap">' + h(r.durasi) + '</td><td class="ub159">' + (r.ubah ? '<b>' + h(r.ubah.baru) + '</b><br><s>semula ' + h(r.ubah.lama) + '</s><br><span class="muted">diubah ' + h(tgl159(r.ubah.tgl)) + '</span>' : '') + '</td><td>' + h(r.ket) + '</td>' +
+        '<td class="c159"><button class="eye159' + (r.tampil ? '' : ' off') + '" title="' + (r.tampil ? 'Tampil di peneliti — klik untuk jadikan internal' : 'Internal Tim Puslitpen — klik untuk tampilkan ke peneliti') + '" ' + (ub ? 'onclick="tampilJT(' + js57(r.id) + ',' + (r.tampil ? 0 : 1) + ')"' : 'disabled') + '>👁</button></td>' +
+        (ub ? '<td class="nowrap"><button class="btn kecil" title="Naik" onclick="geserJT(' + js57(r.id) + ',-1)"' + (i ? '' : ' disabled') + '>↑</button><button class="btn kecil" title="Turun" onclick="geserJT(' + js57(r.id) + ',1)"' + (i < d.rows.length - 1 ? '' : ' disabled') + '>↓</button><button class="btn kecil" title="Ubah" onclick="formJT(' + js57(r.id) + ')">✏</button></td>' : '') + '</tr>';
+    }).join('') + '</tbody></table></div>';
+  $('jt-isi').innerHTML = '<div class="card">' + kepala + (!ub ? '<div class="note" style="margin-top:10px;font-size:13px">Anda masuk sebagai <b>' + h(d.peran) + '</b>: hanya melihat dan mengunduh. Mengubah jadwal hanya Admin &amp; Super Admin.</div>' : '') + kunci + w + pg + ttd +
+    '<p class="muted" style="font-size:12.5px;margin:8px 0">' + (ub ? '✎ Klik nama tahapan untuk langsung mengubahnya (Enter = simpan, Esc = batal) · ' : '') + '🔗 = tanggal dipakai SIPENA (diubah hanya di sini) · 🔒 = terkunci · 👁 = tampil di peneliti, baris abu-abu = internal Tim Puslitpen · Durasi dihitung otomatis.</p>' +
+    (d.rows.length ? tabel : '<div class="kosong">Belum ada baris. ' + (ub ? 'Klik <b>+ Tambah baris</b>.' : '') + '</div>') + (ub ? '<div style="margin-top:10px"><button class="btn" onclick="formJT()">+ Tambah baris</button></div>' : '') + '</div>';
+}
+function jtLink(k) { return (S.jt.link || []).filter(function (x) { return x.k === k; })[0] || { label: k, efek: '' }; }
+function mulaiJT(btn, cara) {
+  var pesan = { baku: 'Isi Jadwal Tahapan ' + S.jt.tahun + ' dari format TA 2026?', salin: 'Salin Jadwal Tahapan ' + (Number(S.jt.tahun) - 1) + ' ke ' + S.jt.tahun + '? Semua tanggal dan tulisan tahun digeser 1 tahun.', kosong: 'Mulai Jadwal Tahapan ' + S.jt.tahun + ' kosong?' }[cara];
+  if (!confirm(pesan + '\n\nTanggal yang tersambung (🔗) akan dipakai SIPENA (Pengaturan Tahun). Status awal: Draf.')) return;
+  btn.disabled = true; run('mulaiJadwalTahapan', S.jt.tahun, cara).then(function (d) { jtTerima(d, 'Jadwal Tahapan ' + d.tahun + ' dibuat (' + d.rows.length + ' baris). Periksa tanggal 🔗.'); }).catch(function (e) { btn.disabled = false; gagal(e); });
+}
+function kunciNamaJT(ev, el) {
+  if (ev.key === 'Enter') { ev.preventDefault(); el.blur(); }
+  if (ev.key === 'Escape') { var r = S.jt.rows.filter(function (x) { return x.id === el.getAttribute('data-id'); })[0]; el.textContent = r ? r.tahap : el.textContent; el.blur(); }
+}
+function simpanNamaJT(el) {
+  var id = el.getAttribute('data-id'), r = S.jt.rows.filter(function (x) { return x.id === id; })[0], t = el.textContent.replace(/\s+/g, ' ').trim();
+  if (!r) return;
+  if (!t) { el.textContent = r.tahap; return toast('Nama tahapan tidak boleh kosong.', true); }
+  if (t === r.tahap) return;
+  run('ubahNamaTahapan', id, t).then(function (x) { r.tahap = x.tahap; toast('Nama tahapan disimpan.'); }).catch(function (e) { el.textContent = r.tahap; gagal(e); });
+}
+function tampilJT(id, v) { run('aturTampilTahapan', id, !!v).then(function () { toast(v ? 'Ditampilkan ke peneliti.' : 'Dijadikan internal Tim Puslitpen.'); muatJT(); }).catch(gagal); }
+function geserJT(id, a) { run('geserTahapan', id, a).then(function (d) { jtTerima(d); }).catch(gagal); }
+function terbitJT(btn) {
+  var t = S.jt.set.status !== 'Terbit';
+  if (t && !confirm('Tampilkan Jadwal Tahapan ' + S.jt.tahun + ' ke peneliti?\n\nHanya baris 👁 yang terlihat oleh peneliti. Setelah terbit, setiap perubahan tanggal dicatat di kolom Tanggal Perubahan.')) return;
+  if (!t && !confirm('Sembunyikan Jadwal Tahapan ' + S.jt.tahun + ' dari peneliti? Data dan riwayat tetap ada.')) return;
+  btn.disabled = true; run('terbitkanJadwalTahapan', S.jt.tahun, t).then(function (d) { jtTerima(d, t ? 'Jadwal tampil di Dasbor Peneliti.' : 'Jadwal disembunyikan dari peneliti.'); }).catch(function (e) { btn.disabled = false; gagal(e); });
+}
+function formJT(id) {
+  var d = S.jt, r = id ? d.rows.filter(function (x) { return x.id === id; })[0] : { tahap: '', awalan: '', mulai: '', selesai: '', teks: '', durTeks: '', ket: '', tebal: false, sub: false, tampil: false, link: '' };
+  var kunci = id && r.terkunci, L = r.link ? jtLink(r.link) : null;
+  var linkBaru = d.link.filter(function (x) { return !x.dipakai; });
+  bukaModal(id ? '✏ Ubah baris' : '+ Tambah baris',
+    (kunci ? '<div class="note err" style="font-size:13px">🔒 Tanggal ini terkunci karena ' + (L.bast ? 'BAST' : 'kontrak') + ' ' + h(d.tahun) + ' sudah dibuat. Buka kunci dulu (Admin, wajib alasan). Nama, keterangan, dan tampilan tetap bisa diubah.</div>' : '') +
+    (L ? '<div class="note ok" style="font-size:13px;margin-top:6px">🔗 Tersambung ke <b>' + h(L.label) + '</b>: tanggal ini dipakai SIPENA (' + h(L.efek) + ').</div>' : '') +
+    '<div class="form-grid" id="fjt" style="margin-top:8px"><label class="f" style="grid-column:1/-1">Tahapan kegiatan<input class="i" id="jt-t" value="' + h(r.tahap) + '"></label>' +
+    '<label class="f">Awalan (opsional)<select class="i" id="jt-a"><option value="">—</option>' + ['Maksimal', 'Paling Lambat', 'Mulai'].map(function (a) { return '<option' + (r.awalan === a ? ' selected' : '') + '>' + a + '</option>'; }).join('') + '</select></label>' +
+    '<label class="f">Tanggal mulai<input class="i" type="date" id="jt-m" value="' + h(r.mulai) + '"' + (kunci ? ' disabled' : '') + '></label>' +
+    '<label class="f">Tanggal selesai (kosong = 1 hari)<input class="i" type="date" id="jt-s" value="' + h(r.selesai) + '"' + (kunci ? ' disabled' : '') + '></label>' +
+    (r.link ? '' : '<label class="f" style="grid-column:1/-1">Atau teks bebas (contoh "Selama proses pelaksanaan kegiatan")<input class="i" id="jt-x" value="' + h(r.teks) + '"></label><label class="f">Durasi untuk teks bebas<input class="i" id="jt-dx" value="' + h(r.durTeks) + '" placeholder="Menyesuaikan"></label>') +
+    '<label class="f" style="grid-column:1/-1">Keterangan<input class="i" id="jt-k" value="' + h(r.ket) + '"></label>' +
+    (id ? '' : '<label class="f" style="grid-column:1/-1">Sambungkan ke tanggal SIPENA (opsional)<select class="i" id="jt-l"><option value="">— tidak tersambung —</option>' + linkBaru.map(function (x) { return '<option value="' + x.k + '">' + h(x.label) + '</option>'; }).join('') + '</select></label>') + '</div>' +
+    '<label class="cek57" style="display:flex;gap:8px;margin-top:10px"><input type="checkbox" id="jt-b"' + (r.tebal ? ' checked' : '') + '> Cetak tebal (tahapan utama)</label>' +
+    '<label class="cek57" style="display:flex;gap:8px;margin-top:6px"><input type="checkbox" id="jt-u"' + (r.sub ? ' checked' : '') + '> Butir anak (menjorok, tanpa nomor)</label>' +
+    '<label class="cek57" style="display:flex;gap:8px;margin-top:6px"><input type="checkbox" id="jt-v"' + (r.tampil ? ' checked' : '') + '> 👁 Tampilkan ke peneliti</label>' +
+    '<p class="muted" style="font-size:12.5px">Durasi dihitung otomatis. ' + (d.set.status === 'Terbit' ? 'Jadwal sudah terbit: perubahan tanggal dicatat di kolom Tanggal Perubahan.' : 'Jadwal masih Draf: perubahan tidak dicatat sebagai "perubahan".') + '</p>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn primer" onclick="simpanJT(this,' + js57(id || '') + ')">Simpan</button><button class="btn" onclick="tutupModal()">Batal</button>' +
+    (id && !r.link ? '<button class="btn bahaya" style="margin-left:auto" onclick="hapusJT(' + js57(id) + ')">Hapus baris</button>' : '') + '</div>');
+}
+function simpanJT(btn, id) {
+  var d = S.jt, r = id ? d.rows.filter(function (x) { return x.id === id; })[0] : null, v = function (k) { return ada(k) ? ada(k).value : ''; };
+  var o = { id: id, tahap: v('jt-t'), awalan: v('jt-a'), mulai: v('jt-m'), selesai: v('jt-s'), teks: v('jt-x'), durTeks: v('jt-dx'), ket: v('jt-k'), tebal: $('jt-b').checked, sub: $('jt-u').checked, tampil: $('jt-v').checked, link: v('jt-l') };
+  if (!o.tahap.trim()) return toast('Isi nama tahapan.', true);
+  if (!o.teks && !o.mulai) return toast('Isi tanggal mulai, atau teks bebas.', true);
+  if (o.selesai && o.selesai < o.mulai) return toast('Tanggal selesai tidak boleh sebelum tanggal mulai.', true);
+  if (r) {
+    var lama = tglTampil159(r), baru = tglTampil159(o), kini = hariIniWib159();
+    if (lama !== baru && (r.link || (r.selesai || r.mulai) < kini)) {
+      var L = r.link ? jtLink(r.link) : null, ef = '';
+      if (r.link === 'Batas_LA') ef = (o.mulai >= kini ? 'penyerahan Laporan Antara TERBUKA KEMBALI sampai ' + tgl159(o.mulai) + ' bagi yang belum menyerahkan' : 'penyerahan Laporan Antara ditutup pada tanggal baru');
+      else if (r.link === 'Output') ef = ((o.selesai || o.mulai) >= kini ? 'Penyerahan Output TERBUKA KEMBALI sampai ' + tgl159(o.selesai || o.mulai) + ' (bila mode Otomatis)' : 'Penyerahan Output ditutup pada tanggal baru');
+      else if (r.link === 'PPT_Proposal') ef = ((o.selesai || o.mulai) >= kini ? 'form Penyerahan Proposal & PPT terbuka sampai ' + tgl159(o.selesai || o.mulai) : 'form Penyerahan Proposal & PPT ditutup pada tanggal baru');
+      else if (r.link === 'Tgl_Seminar_Antara' || r.link === 'Tgl_Seminar_Hasil') ef = 'tahapan & hitung mundur menyesuaikan. Undangan yang sudah terkirim TIDAK dikirim ulang otomatis (kirim ulang dari Undangan Seminar bila perlu)';
+      else if (L && (L.kontrak || L.bast)) ef = 'dokumen yang dibuat sesudah ini memakai tanggal baru. Kontrak/BAST yang sudah ditandatangani tidak berubah';
+      else if (L) ef = L.efek + ' memakai tanggal baru';
+      else ef = 'tanggal di jadwal berubah';
+      if (!confirm(((r.selesai || r.mulai) < kini ? 'Tanggal ini sudah lewat (' + lama + ').\n' : '') + 'Ubah menjadi ' + baru + '?\n\nAkibat: ' + ef + '.' + (d.set.status === 'Terbit' ? '\nTanggal lama tetap tercatat di kolom Tanggal Perubahan.' : ''))) return;
+    }
+  }
+  btn.disabled = true;
+  run('simpanBarisTahapan', S.jt.tahun, o).then(function (x) { tutupModal(); jtTerima(x, 'Tersimpan.'); }).catch(function (e) { btn.disabled = false; gagal(e); });
+}
+function hapusJT(id) { if (!confirm('Hapus baris ini dari Jadwal Tahapan?')) return; run('hapusTahapan', id).then(function (d) { tutupModal(); jtTerima(d, 'Baris dihapus.'); }).catch(gagal); }
+function bukaKunciJT() {
+  bukaModal('🔓 Buka kunci tanggal kontrak/BAST ' + S.jt.tahun, '<div class="note" style="font-size:13px">' + (S.jt.dok.kontrak ? S.jt.dok.kontrak + ' kontrak' : '') + (S.jt.dok.bast ? (S.jt.dok.kontrak ? ' dan ' : '') + S.jt.dok.bast + ' BAST' : '') + ' sudah dibuat dengan tanggal saat ini. Bila tanggal diubah:<br>• Kontrak/BAST yang <b>sudah ditandatangani &amp; diunggah tidak diubah</b> (dokumen sah).<br>• PDF yang <b>belum ditandatangani</b> bisa dibuat ulang dengan tanggal baru.<br>• Tercatat di Log.</div>' +
+    '<label class="f" style="margin-top:10px">Alasan (wajib)<textarea class="i" id="jt-al" rows="2"></textarea></label><div style="display:flex;gap:8px;margin-top:10px"><button class="btn bahaya" onclick="bukaKunciOk(this)">Buka kunci</button><button class="btn" onclick="tutupModal()">Batal</button></div>');
+}
+function bukaKunciOk(btn) { var a = $('jt-al').value.trim(); if (!a) return toast('Isi alasan.', true); btn.disabled = true; run('bukaKunciJadwal', S.jt.tahun, a).then(function (d) { tutupModal(); jtTerima(d, 'Kunci dibuka.'); }).catch(function (e) { btn.disabled = false; gagal(e); }); }
+function kunciLagiJT(btn) { btn.disabled = true; run('kunciLagiJadwal', S.jt.tahun).then(function (d) { jtTerima(d, 'Dikunci lagi.'); }).catch(function (e) { btn.disabled = false; gagal(e); }); }
+function pdfJT(btn, jenis) {
+  var l = btn.textContent; btn.disabled = true; btn.textContent = 'Menyiapkan PDF…';
+  run('unduhJadwalTahapanPdf', S.jt.tahun, jenis).then(function (r) { btn.disabled = false; btn.textContent = l; tampilPdf(r); }).catch(function (e) { btn.disabled = false; btn.textContent = l; gagal(e); });
+}
+function drafPgJT() {
+  var L = S.jt.set.ubahPg;
+  bukaModal('📣 Draf Pengumuman: Perubahan Jadwal', '<p class="muted" style="margin-top:0;font-size:13px">Draf masuk ke menu <b>Pengumuman</b>. Tidak ada yang terbit atau terkirim sebelum Bapak/Ibu memeriksa dan menerbitkannya.</p>' +
+    '<label class="f">Judul<input class="i" id="jt-pj" value="Perubahan Jadwal Tahapan PPIPKM Tahun Anggaran ' + h(S.jt.tahun) + '"></label><div class="card" style="margin-top:10px;font-size:13.5px">Diberitahukan kepada seluruh peneliti PPIPKM TA ' + h(S.jt.tahun) + ' bahwa terdapat perubahan jadwal sebagai berikut:<ol>' +
+    L.map(function (x) { return '<li><b>' + h(x.tahap) + '</b>: <s>' + h(x.lama) + '</s> → <b>' + h(x.baru) + '</b></li>'; }).join('') + '</ol>Jadwal lengkap terbaru dapat dilihat di Dasbor Peneliti SIPENA.</div>' +
+    '<label class="cek57" style="display:flex;gap:8px;margin-top:10px"><input type="checkbox" id="jt-pl" checked> Lampirkan PDF Jadwal untuk Peneliti (terbaru, bertanda tangan QR)</label>' +
+    '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn primer" onclick="drafPgOk(this)">Simpan sebagai Draf Pengumuman</button><button class="btn" onclick="tutupModal()">Batal</button></div>');
+}
+function drafPgOk(btn) {
+  btn.disabled = true; btn.textContent = 'Menyiapkan…';
+  run('drafPgPerubahanJadwal', S.jt.tahun, { judul: $('jt-pj').value, tanpaLampiran: !$('jt-pl').checked }).then(function () { tutupModal(); toast('Draf Pengumuman dibuat. Buka menu Pengumuman untuk memeriksa & menerbitkan.'); muatJT(); }).catch(function (e) { btn.disabled = false; btn.textContent = 'Simpan sebagai Draf Pengumuman'; gagal(e); });
+}
+function lampiranJT() {
+  var d = S.jt;
+  bukaModal('📎 Jadikan lampiran Pengumuman', '<p class="muted" style="margin-top:0;font-size:13px">Pilih baris yang masuk ke PDF lampiran. Awalnya tercentang: baris 👁 yang tampil di peneliti.</p>' +
+    '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><button class="btn kecil" onclick="pilihLpJT(\'p\')">Hanya baris peneliti</button><button class="btn kecil" onclick="pilihLpJT(\'s\')">Semua</button><button class="btn kecil" onclick="pilihLpJT(\'k\')">Kosongkan</button></div>' +
+    '<div style="max-height:46vh;overflow:auto;border:1px solid #E5E7EB;border-radius:10px;padding:6px 10px">' + d.rows.map(function (r) {
+      return '<label style="display:flex;gap:8px;align-items:flex-start;margin:5px 0;font-size:13px' + (r.sub ? ';padding-left:20px' : '') + '"><input type="checkbox" class="lp159" data-id="' + h(r.id) + '" data-t="' + (r.tampil ? 1 : 0) + '"' + (r.tampil ? ' checked' : '') + '><span>' + h(r.tahap) + ' <span class="muted">' + h(r.tgl) + '</span>' + (r.tampil ? '' : ' <span class="st abu">internal</span>') + '</span></label>';
+    }).join('') + '</div><label class="f" style="margin-top:10px">Judul pengumuman<input class="i" id="jt-lj" value="Jadwal Tahapan PPIPKM Tahun Anggaran ' + h(d.tahun) + '"></label>' +
+    '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn primer" onclick="lampiranOk(this)">Buat PDF &amp; draf Pengumuman</button><button class="btn" onclick="tutupModal()">Batal</button></div>');
+}
+function pilihLpJT(m) { document.querySelectorAll('.lp159').forEach(function (c) { c.checked = m === 's' ? true : m === 'k' ? false : c.getAttribute('data-t') === '1'; }); }
+function lampiranOk(btn) {
+  var c = [].slice.call(document.querySelectorAll('.lp159:checked')), intl = c.filter(function (x) { return x.getAttribute('data-t') !== '1'; }).length;
+  if (!c.length) return toast('Centang minimal satu baris.', true);
+  if (intl && !confirm(intl + ' baris INTERNAL Tim Puslitpen ikut dicentang dan akan terlihat oleh pembaca pengumuman. Lanjutkan?')) return;
+  btn.disabled = true; btn.textContent = 'Menyiapkan PDF…';
+  run('lampiranPgJadwal', S.jt.tahun, c.map(function (x) { return x.getAttribute('data-id'); }), $('jt-lj').value).then(function () { tutupModal(); toast('PDF ' + c.length + ' baris dibuat & dilampirkan ke draf Pengumuman.'); }).catch(function (e) { btn.disabled = false; btn.textContent = 'Buat PDF & draf Pengumuman'; gagal(e); });
+}
+
+/* ---------- Pengaturan Tahun: urut sesuai alur, tanggal 🔗 terkunci ---------- */
+var GRUP_TAHUN159 = [
+  ['Data Umum', ['Tahun', 'Aktif', 'Nomor_DIPA', 'Tanggal_DIPA', 'No_SK_Rektor', 'Tanggal_SK', 'No_SK_Rektor_Pengabdian', 'Tanggal_SK_Pengabdian', 'No_SK_Rektor_Publikasi', 'Tanggal_SK_Publikasi',
+    'Format_No_Kontrak', 'Format_No_BAPP', 'Format_No_BAP', 'Format_No_BAST', 'Format_No_Surat_Seminar', 'Persen_Tahap1', 'Persen_Tahap2', 'Jumlah_Tahap_BAP', 'Dasar_Juknis_Penelitian', 'Dasar_Juknis_Pengabdian']],
+  ['A. Tahap Proposal', ['Batas_Proposal_PPT']],
+  ['B. Tahap Kontrak', ['Tgl_Kontrak', 'Tgl_Pernyataan', 'Tgl_BAPP', 'Tgl_BAP', 'Tgl_SPTJB', 'Tgl_SPTJM', 'Tanggal_Pelaksanaan', 'Lama_Waktu_Pelaksanaan', 'PPK_ID']],
+  ['C. Tahap Pelaksanaan & Seminar Antara', ['Tgl_Buka_Lap_Antara', 'Unggah_Lap_Antara', 'Tgl_Seminar_Antara', 'Jam_Seminar_Antara', 'Tempat_Seminar_Antara']],
+  ['D. Tahap Akhir', ['Unggah_Lap_Hasil', 'Tgl_Seminar_Hasil', 'Jam_Seminar_Hasil', 'Tempat_Seminar_Hasil', 'Tgl_Buka_Output', 'Batas_Output', 'Unggah_Revisi_Lap_Hasil', 'Penyerahan_Lap_Hasil_Cetak', 'Tgl_BAST']]
+];
+var LABEL_KUNCI159 = { Batas_Proposal_PPT: 'Penyerahan Proposal & PPT (batas)', Buka_Proposal_PPT: 'Buka Penyerahan Proposal & PPT', Tgl_Buka_Output: 'Tanggal Buka Penyerahan Output', Batas_Output: 'Batas Penyerahan Output' };
+function nilaiKunci159(o, k) { var v = o[k]; if (/^\d{4}-\d{2}-\d{2}/.test(String(v || ''))) v = tgl159(v); return v || '—'; }
+function formTahun(t) {
+  var o = S.set.tahun.filter(function (x) { return String(x.Tahun) === String(t); })[0] || { Persen_Tahap1: 70, Persen_Tahap2: 30, Jumlah_Tahap_BAP: 1, Aktif: 'TIDAK', Format_No_Kontrak: '/PPK-UIN/PUSLIT/V/', Format_No_BAPP: '/PPK-UIN/PUSLIT/BAPP/V/', Format_No_BAP: '/PPK-UIN/PUSLIT/BAP/V/', Format_No_BAST: '/PPK-UIN/PUSLIT/BAST/XI/' };
+  var ppk = S.set.ttd.filter(function (x) { return x.Peran === 'PPK'; }), jb = S.set.juknisBawaan || {};
+  o = Object.assign({}, o);
+  if (!o.Dasar_Juknis_Penelitian) o.Dasar_Juknis_Penelitian = jb.Penelitian || '';
+  if (!o.Dasar_Juknis_Pengabdian) o.Dasar_Juknis_Pengabdian = jb.Pengabdian || '';
+  var kunci = (S.set.kunciJadwal || {})[String(t)] || {}, F = {};
+  FIELD_TAHUN.forEach(function (f) { F[f[0]] = f; });
+  var sel = function (k) {
+    if (k === 'PPK_ID') return '<label class="f">PPK tahun ini<select class="i" data-k="PPK_ID"><option value="">Pilih PPK</option>' + ppk.map(function (p) { return '<option value="' + p.ID + '"' + (p.ID === o.PPK_ID ? ' selected' : '') + '>' + h(p.Nama) + '</option>'; }).join('') + '</select></label>';
+    var f = F[k] || [k, LABEL_KUNCI159[k] || k];
+    if (kunci.hasOwnProperty(k)) return '<label class="f">' + h(f[1].replace(/\s*\(.*$/, '')) + '<input class="i kunci159" readonly value="' + h(nilaiKunci159(o, k)) + '"><span class="kunci159-k"><span class="lk159">🔗 dari Jadwal Tahapan</span> <button type="button" class="btn kecil" onclick="S.f.jt={tahun:\'' + h(t) + '\'};buka(\'jadwaltahapan\')">Ubah di sana →</button></span></label>';
+    if (!F[k]) return '';   // kolom khusus Jadwal Tahapan yang belum tersambung tidak ditampilkan
+    return inputField(f, o[f[0]]);
+  };
+  $('fth').innerHTML = '<p class="muted" style="font-size:12.5px;margin:0 0 6px">Urutan mengikuti alur kegiatan: proposal → kontrak → pelaksanaan &amp; seminar antara → tahap akhir. Tanggal bertanda 🔗 diubah hanya di <b>Jadwal Tahapan</b> (sumber tunggal).</p><div id="ftahun">' +
+    GRUP_TAHUN159.map(function (g) {
+      var isi = g[1].map(sel).join('');
+      if (g[0] === 'A. Tahap Proposal' && !isi) isi = '<p class="muted" style="font-size:12.5px;margin:4px 0">Batas Penyerahan Proposal &amp; PPT diatur di <b>Jadwal Tahapan</b> (baris 🔗 Penyerahan Proposal &amp; PPT).</p>';
+      return '<div class="grup159"><div class="grup159-j">' + h(g[0]) + '</div><div class="form-grid">' + isi + '</div></div>';
+    }).join('') + '</div>' +
+    '<div style="margin-top:14px"><button class="btn primer" onclick="run(\'simpanPengaturanTahun\',collect($(\'ftahun\'))).then(function(){toast(\'Tersimpan.\');VIEWS.pengaturan()}).catch(gagal)">Simpan Pengaturan Tahun</button></div>';
+}
+
+/* ---------- Nomine: Penyerahan Proposal & PPT ---------- */
+function muatNomine(t) {
+  if (t) S.f.sem.tahun = t;
+  run('daftarNomine', S.f.sem.tahun).then(function (d) {
+    S.nom = d; S.f.sem.tahun = d.tahun;
+    return run('penyerahanProposalAdmin', d.tahun).then(function (p) { S.nomP = p; }).catch(function () { S.nomP = null; });
+  }).then(function () { gambarNomine(); }).catch(gagal);
+}
+function kartuSerahNom() {
+  var p = S.nomP; if (!p) return '';
+  var hit = p.hit, ub = p.bisaUbah, k = p.ketentuan, f = S.f.sem;
+  var st = !p.batas ? '<span class="st abu">Batas belum diatur di Jadwal Tahapan</span>' : p.terbuka ? '<span class="st ok">● Terbuka</span> <span class="muted" style="font-size:12.5px">batas ' + h(p.batas.teks) + ' pukul 23.59 WIB</span>' :
+    '<span class="st err">' + (p.belumBuka ? 'Belum dibuka (mulai ' + h(tgl159(p.batas.buka)) + ')' : 'Ditutup sejak ' + h(tgl159(p.batas.batas)) + ' 23.59 WIB') + '</span>';
+  return '<div class="card"><div class="bar" style="justify-content:space-between;gap:10px;flex-wrap:wrap"><div><b>📤 Penyerahan Proposal &amp; PPT ' + h(p.tahun) + '</b> ' + st + '</div><div style="display:flex;gap:8px;flex-wrap:wrap">' +
+    (p.folderUrl ? '<a class="btn" target="_blank" rel="noopener" href="' + h(p.folderUrl) + '">📂 Buka folder berkas (Drive)</a>' : '') + (ub ? '<button class="btn primer" onclick="pengingatNom()">✉ Kirim pengingat ke yang belum</button>' : '') + '</div></div>' +
+    '<p class="muted" style="font-size:12.5px;margin:6px 0">Data utama tetap <b>Nomine dari Excel Litapdimas</b>. Ketua (pengusul yang punya akun SIPENA) menempelkan file Proposal &amp; PPT ke baris Nomine miliknya dari Dasbor Peneliti. Judul, jenis kegiatan, dan klaster tidak bisa diubah dosen; dosen hanya bisa mengirim catatan koreksi. Batas diambil dari baris 🔗 di <a href="#" onclick="S.f.jt={tahun:S.nomP.tahun};buka(\'jadwaltahapan\');return false">Jadwal Tahapan</a>.</p>' +
+    '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="st ok">✅ Lengkap ' + hit.lengkap + '</span><span class="st warn">◐ Sebagian ' + hit.sebagian + '</span><span class="st err">✗ Belum ' + hit.belum + '</span>' + (hit.koreksi ? '<span class="st info">✎ Koreksi menunggu ' + hit.koreksi + '</span>' : '') +
+    '<label class="f" style="margin-left:auto">Status penyerahan<select class="i" onchange="S.f.sem.fs=this.value;gambarNomine()">' + [['', 'Semua'], ['lengkap', 'Lengkap'], ['sebagian', 'Sebagian'], ['belum', 'Belum'], ['koreksi', 'Ada koreksi menunggu']].map(function (o) { return '<option value="' + o[0] + '"' + ((f.fs || '') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label></div>' +
+    '<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">⚙ Ketentuan penyerahan ' + h(p.tahun) + '</summary><div class="form-grid" style="margin-top:8px">' +
+    '<label class="f">Ukuran maks. Proposal PDF (MB)<input class="i" type="number" min="1" max="25" id="kt-pm" value="' + k.propMB + '"' + (ub ? '' : ' disabled') + '></label>' +
+    '<label class="f">Format PPT<select class="i" id="kt-pf"' + (ub ? '' : ' disabled') + '><option value="1"' + (k.pptPdf ? ' selected' : '') + '>.pptx atau .pdf</option><option value="0"' + (k.pptPdf ? '' : ' selected') + '>Hanya .pptx</option></select></label>' +
+    '<label class="f">Ukuran maks. PPT (MB)<input class="i" type="number" min="1" max="25" id="kt-tm" value="' + k.pptMB + '"' + (ub ? '' : ' disabled') + '></label></div>' +
+    '<label style="display:flex;gap:8px;margin-top:8px"><input type="checkbox" id="kt-g"' + (k.ganti ? ' checked' : '') + (ub ? '' : ' disabled') + '> Dosen boleh <b>mengganti file</b> selama belum lewat batas (file lama tetap disimpan dengan awalan LAMA_)</label>' +
+    '<p class="muted" style="font-size:12.5px;margin:6px 0">Setelah batas, form tertutup otomatis. Admin/Super Admin bisa membuka untuk dosen tertentu dengan tombol <b>Izinkan terlambat</b>.</p>' +
+    (ub ? '<button class="btn" onclick="simpanKetNom(this)">Simpan ketentuan</button>' : '') + '</details></div>';
+}
+function simpanKetNom(btn) {
+  btn.disabled = true;
+  run('aturKetentuanProposal', S.nomP.tahun, { propMB: Number($('kt-pm').value), pptPdf: $('kt-pf').value === '1', pptMB: Number($('kt-tm').value), ganti: $('kt-g').checked })
+    .then(function (k) { btn.disabled = false; S.nomP.ketentuan = k; toast('Ketentuan disimpan.'); }).catch(function (e) { btn.disabled = false; gagal(e); });
+}
+function selSerahNom(r) {
+  var p = S.nomP && S.nomP.rows[r.id]; if (!p) return { prop: '', ppt: '', kor: '', aksi: '', st: '' };
+  var f = function (x, k) { return x ? '<div class="nowrap">✅ <a href="#" onclick="lihatBerkasNom(' + js57(r.id) + ',\'' + k + '\');return false">' + h(x.nama) + '</a></div><div class="muted" style="font-size:11.5px">' + x.mb + ' MB · ' + h(x.waktu) + (x.ganti ? ' · diganti ' + x.ganti + '×' : '') + '</div>' : '<span style="color:var(--err);font-weight:700">✗ Belum</span>'; };
+  var ub = S.nomP.bisaUbah;
+  var kor = p.koreksi.length ? p.koreksi.map(function (k) {
+    return '<div style="margin-bottom:6px;font-size:12.5px">' + (k.usul ? 'Judul yang benar: “' + h(k.usul) + '”. ' : '') + h(k.catatan || '') + '<div class="muted">' + h(tgl159(k.tgl)) + ' · ' + ({ Menunggu: '<b style="color:var(--warn)">menunggu</b>', Diterapkan: '<b style="color:var(--ok)">diterapkan</b>', Ditolak: 'ditolak' }[k.st] || h(k.st)) + '</div>' +
+      (ub && k.st === 'Menunggu' ? '<button class="btn kecil primer" onclick="terapKorNom(' + js57(k.id) + ',' + js57(k.usul || r.judul) + ')">Terapkan…</button> <button class="btn kecil" onclick="tolakKorNom(' + js57(k.id) + ')">Tolak</button>' : '') + '</div>';
+  }).join('') : '<span class="muted">—</span>';
+  var aksi = !ub ? '' : p.izin ? '<div class="st ok" style="margin-bottom:4px">Izin s.d ' + h(tgl159(p.izin.sampai)) + '</div><button class="btn kecil" onclick="cabutIzinNom(' + js57(r.id) + ')">Cabut izin</button>' : (p.st !== 'lengkap' && r.akun ? '<button class="btn kecil" onclick="izinNom(' + js57(r.id) + ',' + js57(r.pengusul) + ')">Izinkan terlambat…</button>' : '');
+  return { prop: f(p.prop, 'prop'), ppt: f(p.ppt, 'ppt'), kor: kor, aksi: aksi, st: p.st, menunggu: p.koreksi.some(function (k) { return k.st === 'Menunggu'; }) };
+}
+function lihatBerkasNom(id, k) { toast('Menyiapkan file…'); run('unduhBerkasProposal', id, k).then(function (r) { if (/pdf/.test(r.mime)) tampilPdf(r); else simpanKePerangkat(r); }).catch(gagal); }
+function izinNom(id, nama) {
+  var b = S.nomP.batas, d0 = b && b.batas > hariIniWib159() ? b.batas : hariIniWib159(), x = new Date(d0 + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + 2);
+  bukaModal('⏱ Izinkan penyerahan terlambat', '<div><b>' + h(nama) + '</b></div><p class="muted" style="font-size:13px">Hanya dosen ini yang bisa mengunggah setelah batas. Tercatat di Log.</p>' +
+    '<label class="f">Terbuka sampai<input class="i" type="date" id="iz-t" value="' + x.toISOString().slice(0, 10) + '"></label><label class="f" style="margin-top:8px">Alasan (wajib)<input class="i" id="iz-a" placeholder="contoh: kendala jaringan saat batas"></label>' +
+    '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn primer" onclick="izinNomOk(this,' + js57(id) + ')">Simpan izin</button><button class="btn" onclick="tutupModal()">Batal</button></div>');
+}
+function izinNomOk(btn, id) { btn.disabled = true; run('izinProposalTerlambat', id, $('iz-t').value, $('iz-a').value).then(function (p) { S.nomP = p; tutupModal(); toast('Izin terlambat disimpan.'); gambarNomine(); }).catch(function (e) { btn.disabled = false; gagal(e); }); }
+function cabutIzinNom(id) { if (!confirm('Cabut izin terlambat dosen ini?')) return; run('cabutIzinProposal', id).then(function (p) { S.nomP = p; toast('Izin dicabut.'); gambarNomine(); }).catch(gagal); }
+function terapKorNom(kid, usul) {
+  bukaModal('✎ Terapkan koreksi', '<p class="muted" style="font-size:13px;margin-top:0">Judul lama tetap tercatat. Dosen diberi tahu lewat email bahwa koreksinya diterapkan.</p><label class="f">Judul di data Nomine<textarea class="i" id="kj-j" rows="3">' + h(usul) + '</textarea></label>' +
+    '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn primer" onclick="putusKorOk(this,' + js57(kid) + ',true)">Simpan</button><button class="btn" onclick="tutupModal()">Batal</button></div>');
+}
+function tolakKorNom(kid) {
+  bukaModal('Tolak catatan koreksi', '<label class="f">Alasan (dikirim ke dosen)<input class="i" id="kj-a" value="Judul mengikuti data resmi Litapdimas."></label><div style="display:flex;gap:8px;margin-top:12px"><button class="btn bahaya" onclick="putusKorOk(this,' + js57(kid) + ',false)">Tolak</button><button class="btn" onclick="tutupModal()">Batal</button></div>');
+}
+function putusKorOk(btn, kid, terap) {
+  btn.disabled = true;
+  run('putusKoreksiNomine', kid, terap, terap ? $('kj-j').value : '', terap ? '' : $('kj-a').value).then(function (p) { S.nomP = p; tutupModal(); toast(terap ? 'Judul Nomine diperbarui.' : 'Koreksi ditolak.'); muatNomine(); }).catch(function (e) { btn.disabled = false; gagal(e); });
+}
+function pengingatNom() {
+  var b = (S.nom.rows || []).filter(function (r) { var p = S.nomP.rows[r.id]; return p && p.st !== 'lengkap'; });
+  if (!b.length) return toast('Semua nomine sudah lengkap.');
+  var bt = S.nomP.batas;
+  bukaModal('✉ Pengingat Penyerahan Proposal & PPT', '<p class="muted" style="margin-top:0;font-size:13px">Dikirim ke <b>ketua</b> yang belum lengkap (' + b.length + ' nomine), masing-masing dengan daftar file yang kurang. Pengusul tanpa akun/email dan dosen berstatus Pensiun/Meninggal Dunia/Non Aktif tidak dikirimi.</p>' +
+    '<label class="f">Isi email<textarea class="i" id="pg-isi159" rows="4">Mohon segera mengunggah file yang belum lengkap (Proposal/PPT) untuk Seminar Proposal PPIPKM ' + h(S.nomP.tahun) + ' melalui Dasbor SIPENA.' + (bt ? ' Batas: ' + h(bt.teks) + ' pukul 23.59 WIB.' : '') + '</textarea></label>' +
+    '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn primer" onclick="pengingatOk(this)">Kirim sekarang</button><button class="btn" onclick="tutupModal()">Batal</button></div>');
+}
+function pengingatOk(btn) {
+  btn.disabled = true; btn.textContent = 'Mengirim…';
+  run('kirimPengingatProposal', S.nomP.tahun, $('pg-isi159').value).then(function (r) { tutupModal(); toast('Pengingat terkirim ke ' + r.terkirim + ' ketua.' + (r.tanpa.length ? ' Tidak terkirim (tanpa email/akun): ' + r.tanpa.join(', ') : '')); }).catch(function (e) { btn.disabled = false; btn.textContent = 'Kirim sekarang'; gagal(e); });
+}
+
+/* ---------- Dasbor Peneliti ---------- */
+function kartuProposalSaya(d) {
+  S.propList = d.proposalSaya || [];
+  return (d.proposalSaya || []).map(function (n) {
+    var k = n.ketentuan, lengkap = n.prop && n.ppt;
+    var slot = function (key, lbl, acc, mb) {
+      var f = n[key];
+      return '<div class="slot159' + (f ? ' ada' : '') + '"><b>' + lbl + '</b><div class="muted" style="font-size:12px">' + acc + ' · maks. ' + mb + ' MB</div>' +
+        (f ? '<div style="margin-top:4px">✅ <b>' + h(f.nama) + '</b><div class="muted" style="font-size:12px">' + f.mb + ' MB · diunggah ' + h(f.waktu) + '</div></div>' : '<div style="color:var(--err);font-weight:700;margin-top:4px">Belum diunggah</div>') +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">' + (f ? '<button class="btn kecil" onclick="lihatPropSaya(' + js57(n.id) + ',\'' + key + '\')">Lihat</button>' : '') +
+        (n.terbuka && (!f || k.ganti) ? '<label class="btn kecil' + (f ? '' : ' primer') + '">' + (f ? 'Ganti file' : 'Pilih file') + '<input type="file" class="hidden" accept="' + acc + '" onchange="unggahPropSaya(this,' + js57(n.id) + ',\'' + key + '\',' + mb + ')"></label>' : '') + '</div></div>';
+    };
+    var bts = n.batas ? '<b>' + h(n.batas) + ' pukul 23.59 WIB</b> ' + (n.terbuka ? (n.izin ? '<span class="st ok">dibuka khusus untuk Anda s.d ' + h(tgl159(n.izin)) + '</span>' : '<span class="st ok">' + (n.sisa === 0 ? 'hari ini batasnya' : n.sisa + ' hari lagi') + '</span>') : '<span class="st err">' + (n.belum ? 'belum dibuka' : 'sudah ditutup') + '</span>') : '-';
+    var kor = n.koreksi.map(function (x) { return '<div class="note ' + (x.st === 'Menunggu' ? '' : x.st === 'Diterapkan' ? 'ok' : 'err') + '" style="font-size:12.5px;margin-top:6px">✎ Catatan koreksi Anda (' + h(tgl159(x.tgl)) + '): ' + (x.usul ? 'judul yang benar “' + h(x.usul) + '”. ' : '') + h(x.catatan || '') + ' — <b>' + ({ Menunggu: 'menunggu Tim Puslitpen', Diterapkan: 'sudah diterapkan', Ditolak: 'tidak diterapkan' + (x.alasan ? ': ' + h(x.alasan) : '') }[x.st] || h(x.st)) + '</b></div>'; }).join('');
+    return '<div class="card prop159' + (lengkap ? ' ok' : '') + '"><div class="bar" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><h2 class="sec" style="margin:0">📤 Penyerahan Proposal &amp; PPT · Seminar Proposal ' + h(n.tahun) + '</h2>' + (lengkap ? '<span class="st ok">✅ Lengkap</span>' : '<span class="st warn">Belum lengkap</span>') + '</div>' +
+      '<table class="pt159"><tr><td>No. Registrasi</td><td>' + h(n.reg) + '</td></tr><tr><td>Judul</td><td><b>' + h(n.judul) + '</b></td></tr><tr><td>Jenis kegiatan</td><td>' + h(n.jenis || '-') + '</td></tr><tr><td>Klaster</td><td>' + h(n.klaster) + '</td></tr><tr><td>Batas</td><td>' + bts + '</td></tr></table>' +
+      '<p class="muted" style="font-size:12px;margin:4px 0 8px">Judul, jenis kegiatan, dan klaster diambil dari data Nomine Tim Puslitpen.</p>' +
+      '<div class="grid159">' + slot('prop', '📄 File Proposal', '.pdf', k.propMB) + slot('ppt', '📊 File PPT Seminar Proposal', k.pptPdf ? '.pptx,.pdf' : '.pptx', k.pptMB) + '</div>' +
+      (!n.terbuka && !lengkap && n.alasan ? '<div class="note err" style="margin-top:8px;font-size:13px">' + h(n.alasan) + '</div>' : '') + kor +
+      (n.koreksi.some(function (x) { return x.st === 'Menunggu'; }) ? '' : '<div style="margin-top:8px"><button class="btn kecil" onclick="korPropSaya(' + js57(n.id) + ')">✎ Ada yang keliru pada judul/data? Kirim catatan koreksi</button></div>') + '</div>';
+  }).join('');
+}
+function bacaB64_159(f) { return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res({ nama: f.name, mime: f.type || '', b64: String(r.result).split(',')[1] }); }; r.onerror = function () { rej(new Error('Berkas ' + f.name + ' tidak dapat dibaca.')); }; r.readAsDataURL(f); }); }
+function unggahPropSaya(el, id, key, mb) {
+  var f = el.files && el.files[0]; if (!f) return;
+  var ext = (f.name.split('.').pop() || '').toLowerCase(), boleh = el.getAttribute('accept').split(',').map(function (x) { return x.replace('.', ''); });
+  if (boleh.indexOf(ext) < 0) { el.value = ''; return toast('Format tidak sesuai. Yang diterima: ' + el.getAttribute('accept'), true); }
+  if (f.size > mb * 1048576) { el.value = ''; return toast('Ukuran ' + f.name + ' melebihi ' + mb + ' MB.', true); }
+  toast('Mengunggah ' + f.name + '…');
+  bacaB64_159(f).then(function (b) { return run('unggahBerkasProposal', id, key, b); }).then(function () { toast('File tersimpan. Tim Puslitpen langsung melihat statusnya.'); VIEWS.pberanda(); }).catch(function (e) { el.value = ''; gagal(e); });
+}
+function lihatPropSaya(id, k) { toast('Menyiapkan file…'); run('unduhBerkasProposalSaya', id, k).then(function (r) { if (/pdf/.test(r.mime)) tampilPdf(r); else simpanKePerangkat(r); }).catch(gagal); }
+function korPropSaya(id) {
+  var n = (S.propList || []).filter(function (x) { return x.id === id; })[0] || {};
+  bukaModal('✎ Catatan koreksi data Nomine', '<p class="muted" style="margin-top:0;font-size:13px">Data tidak langsung berubah. Tim Puslitpen memeriksa lalu menerapkan atau menolak.</p><label class="f">Judul yang benar (bila judul keliru)<textarea class="i" id="kr-j" rows="2">' + h(n.judul || '') + '</textarea></label>' +
+    '<label class="f" style="margin-top:8px">Catatan<textarea class="i" id="kr-c" rows="3" placeholder="contoh: ada salah ketik pada judul"></textarea></label><div style="display:flex;gap:8px;margin-top:12px"><button class="btn primer" onclick="korPropOk(this,' + js57(id) + ')">Kirim</button><button class="btn" onclick="tutupModal()">Batal</button></div>');
+}
+function korPropOk(btn, id) { btn.disabled = true; run('kirimKoreksiNomine', id, $('kr-j').value, $('kr-c').value).then(function () { tutupModal(); toast('Catatan terkirim ke Tim Puslitpen.'); VIEWS.pberanda(); }).catch(function (e) { btn.disabled = false; gagal(e); }); }
+function kartuJadwalTahapan(d) {
+  var j = d.jadwalTahapan; if (!j || !j.rows.length) return '';
+  S.jtPen = j;
+  var buka = !!S.jtPenBuka, rows = buka ? j.rows : j.rows.filter(function (r) { return r.st !== 'lewat'; }).slice(0, 4);
+  return '<div class="card jtp159"><div class="bar" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><h2 class="sec" style="margin:0">📅 Jadwal Tahapan PPIPKM ' + h(j.tahun) + '</h2><button class="btn kecil pdf" onclick="unduhJTSaya(this,' + js57(j.tahun) + ')">⬇ Unduh Jadwal Tahapan (PDF)</button></div>' +
+    '<p class="muted" style="font-size:12.5px;margin:4px 0 8px">Hari ini ' + h(tgl159(hariIniWib159())) + ' · ' + j.akan + ' tahapan belum lewat' + (buka ? '' : ' · tampil 4 tahapan terdekat') + '</p><div class="grid159 jt">' +
+    (rows.length ? rows.map(function (r) {
+      return '<div class="jt159i ' + r.st + '"><span class="pl159">' + ({ lewat: '✓ Sudah lewat', jalan: '● Sedang berlangsung', akan: 'Akan datang' }[r.st]) + '</span><div class="t"' + (r.tebal ? ' style="font-weight:800"' : '') + '>' + h(r.tahap) + '</div><div>' + h(r.tgl) + '</div>' +
+        (r.lama ? '<div class="ub159">Diubah · <s>' + h(r.lama) + '</s></div>' : '') + (r.ket ? '<div class="muted" style="font-size:12px">' + h(r.ket) + '</div>' : '') + '</div>';
+    }).join('') : '<div class="muted">Semua tahapan sudah lewat.</div>') + '</div>' +
+    '<div style="margin-top:8px"><button class="btn kecil" onclick="S.jtPenBuka=!S.jtPenBuka;VIEWS.pberanda()">' + (buka ? 'Tampilkan tahapan terdekat saja' : 'Lihat semua tahapan (' + j.rows.length + ')') + '</button></div></div>';
+}
+function unduhJTSaya(btn, t) { var l = btn.textContent; btn.disabled = true; btn.textContent = 'Menyiapkan…'; run('unduhJadwalTahapanSaya', t).then(function (r) { btn.disabled = false; btn.textContent = l; tampilPdf(r); }).catch(function (e) { btn.disabled = false; btn.textContent = l; gagal(e); }); }
