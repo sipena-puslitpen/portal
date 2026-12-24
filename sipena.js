@@ -1,4 +1,4 @@
-/* SIPENA v1.59.3 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.59.4 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -910,10 +910,10 @@ function ambilTim() {
 function gambarTim() {
   if (!ada('tim-tb')) return;
   var R = S.tim.rows;
-  $('tim-tb').innerHTML = R.length ? '<div class="tbl-wrap" style="max-height:none"><table class="t tim-t" style="min-width:1150px"><thead><tr><th>#</th><th>Aksi</th><th>Status</th><th>Nama</th><th>Identitas</th><th>Fakultas / Perguruan tinggi</th><th>Program studi</th><th>Email</th></tr></thead><tbody>' + R.map(function (r, i) {
-    if (r.ketua) return '<tr><td>' + (i + 1) + '</td><td>' + jenisOrang(r) + '</td><td colspan="6"><b>' + h(r.Nama) + '</b> <span class="muted" style="font-size:12px">· mengikuti data ketua di atas</span></td></tr>';
-    return '<tr><td>' + (i + 1) + '</td><td style="min-width:150px">' + jenisOrang(r) + (r.ganti ? '<div class="tim-gt">menggantikan ' + h(r._lama.Nama) + '<br>' + h(r.ganti.alasan) + (r.ganti.tgl ? ' · ' + h(r.ganti.tgl) : '') + '</div>' : '') +
-      '<div class="tim-ak"><button class="btn kecil" title="Naik" onclick="geserTim(' + i + ',-1)"' + (i === 0 || (R[i - 1] && R[i - 1].ketua) ? ' disabled' : '') + '>▲</button><button class="btn kecil" title="Turun" onclick="geserTim(' + i + ',1)"' + (i === R.length - 1 ? ' disabled' : '') + '>▼</button> ' +
+  $('tim-tb').innerHTML = R.length ? '<div class="tbl-wrap" style="max-height:none"><table class="t tim-t" style="min-width:1150px"><thead><tr><th>#</th><th>Aksi</th><th>Status</th><th>Nama</th><th>Identitas</th><th>Fakultas / Perguruan tinggi</th><th>Program studi</th><th>Email</th></tr></thead><tbody data-urut="tim">' + R.map(function (r, i) {
+    if (r.ketua) return '<tr data-u><td>' + (i + 1) + '</td><td>' + jenisOrang(r) + '</td><td colspan="6"><b>' + h(r.Nama) + '</b> <span class="muted" style="font-size:12px">· mengikuti data ketua di atas</span></td></tr>';
+    return '<tr data-u><td class="nou1594">' + pg1594() + no1594(i + 1) + '</td><td style="min-width:150px">' + jenisOrang(r) + (r.ganti ? '<div class="tim-gt">menggantikan ' + h(r._lama.Nama) + '<br>' + h(r.ganti.alasan) + (r.ganti.tgl ? ' · ' + h(r.ganti.tgl) : '') + '</div>' : '') +
+      '<div class="tim-ak"><button class="btn kecil" title="Naik" onclick="geser1594(this,-1)"' + (i === 0 || (R[i - 1] && R[i - 1].ketua) ? ' disabled' : '') + '>↑</button><button class="btn kecil" title="Turun" onclick="geser1594(this,1)"' + (i === R.length - 1 ? ' disabled' : '') + '>↓</button> ' +
       (r.ganti ? '<button class="btn kecil" onclick="batalGanti(' + i + ')">Batalkan ganti</button>' : (r.ID ? '<button class="btn kecil" onclick="bukaPilihOrang(\'ganti\',' + i + ')">Ganti</button> ' : '') + '<button class="btn kecil" style="color:var(--err)" onclick="hapusTim(' + i + ')">Hapus</button>') + '</div></td>' +
       selBarisTim(r, i) + '</tr>';   // v1.50
   }).join('') + '</tbody></table></div>' : '<p class="muted" style="margin:8px 0 0">Belum ada anggota tim.</p>';
@@ -3818,12 +3818,12 @@ function gambarDaftarProdi() {
   var D = S.dp, L = D.rows.map(function (x, i) { return [x, i]; }).filter(function (x) { return x[0].f === D.f; });
   $('fpv').innerHTML = '<p class="muted" style="margin:0 0 10px;font-size:13px">Daftar resmi yang dipakai di Profil Saya, Data Peneliti, anggota tim, dan Form Konfirmasi Kelulusan (urutan sesuai daftar). Bidang Ilmu dipakai grafik "Penelitian berdasarkan Bidang Ilmu" di portal. Tulis nama lengkap dengan jenjang (S1/S2/S3), tanpa singkatan.</p>' +
     '<label class="f" style="max-width:360px">Fakultas<select class="i" onchange="S.dp.f=this.value;gambarDaftarProdi()">' + opsi(D.fak, D.f) + '</select></label>' +
-    '<div class="tbl-wrap"><table class="t"><thead><tr><th style="width:44%">Program Studi</th><th>Bidang Ilmu</th><th style="width:150px"></th></tr></thead><tbody>' +
+    '<div class="tbl-wrap"><table class="t"><thead><tr><th style="width:44%">Program Studi</th><th>Bidang Ilmu</th><th style="width:150px"></th></tr></thead><tbody data-urut="dp">' +
     L.map(function (x, k) {
       var r = x[0], i = x[1];
-      return '<tr><td><input class="i" value="' + h(r.p) + '" onchange="S.dp.rows[' + i + '].p=this.value.trim()">' + (r.lama && r.lama !== r.p ? '<div class="muted" style="font-size:12px">sebelumnya: ' + h(r.lama) + '</div>' : '') + '</td>' +
+      return '<tr data-u><td><div style="display:flex;gap:6px;align-items:center"><span class="nou1594">' + pg1594() + no1594(k + 1) + '</span><input class="i" value="' + h(r.p) + '" onchange="S.dp.rows[' + i + '].p=this.value.trim()"></div>' + (r.lama && r.lama !== r.p ? '<div class="muted" style="font-size:12px">sebelumnya: ' + h(r.lama) + '</div>' : '') + '</td>' +
         '<td><select class="i" onchange="S.dp.rows[' + i + '].b=this.value">' + opsi(D.bidang, r.b, 'Pilih bidang ilmu') + '</select></td>' +
-        '<td style="white-space:nowrap"><button class="btn kecil" onclick="geserDp(' + i + ',-1)"' + (k === 0 ? ' disabled' : '') + '>▲</button> <button class="btn kecil" onclick="geserDp(' + i + ',1)"' + (k === L.length - 1 ? ' disabled' : '') + '>▼</button> <button class="btn kecil" style="color:var(--err)" onclick="hapusDp(' + i + ')">Hapus</button></td></tr>';
+        '<td style="white-space:nowrap">' + tbUrut1594('dp', k, L.length) + ' <button class="btn kecil" style="color:var(--err)" onclick="hapusDp(' + i + ')">Hapus</button></td></tr>';
     }).join('') + '</tbody></table></div>' +
     '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><select class="i" id="dp-j" style="width:110px"><option>S1</option><option>S2</option><option>S3</option><option value="">Profesi / lainnya</option></select><input class="i" id="dp-n" style="flex:1;min-width:220px" placeholder="Nama program studi lengkap (tanpa singkatan)"><button class="btn kecil" onclick="tambahDp()">+ Tambah</button></div>' +
     '<div style="margin-top:14px"><button class="btn primer" id="dp-btn" onclick="simpanDp()">Simpan Daftar</button> <span class="muted" style="font-size:12.5px">Mengganti nama prodi juga mengganti nama prodi dosen yang memakainya. Menghapus prodi dari daftar tidak mengubah data dosen.</span></div>';
@@ -4364,18 +4364,18 @@ function tabUnduhan() {
       'Saat diklik di portal, file <b>langsung terunduh</b> (Google Docs/Sheets otomatis menjadi Word/Excel). SIPENA mengatur akses file menjadi "Siapa saja yang memiliki link".</div></div>' +
       '<div class="tabs" style="margin:0"><button class="tab' + (sk ? ' aktif' : '') + '" onclick="S.f.unTab=\'SK\';tabUnduhan()">SK Rektor (' + nSk + ')</button><button class="tab' + (!sk ? ' aktif' : '') + '" onclick="S.f.unTab=\'FORMAT\';tabUnduhan()">Format Laporan (' + nFm + ')</button></div>' +
       '<div class="bar" style="margin:0"><button class="btn primer" onclick="formUnduhan(-1)">+ Tambah ' + (sk ? 'SK Rektor' : 'Format Laporan') + '</button></div>' +
-      (L.length ? '<div class="tbl-wrap"><table class="t" style="min-width:820px"><thead><tr>' + (sk ? '<th>Tahun</th><th>Judul SK</th>' : '<th>No.</th><th>Nama format</th><th>Keterangan</th>') + '<th>File</th><th>Tampil di portal</th><th></th></tr></thead><tbody>' +
+      (L.length ? '<div class="tbl-wrap"><table class="t" style="min-width:820px"><thead><tr>' + (sk ? '<th>Tahun</th><th>Judul SK</th>' : '<th>No.</th><th>Nama format</th><th>Keterangan</th>') + '<th>File</th><th>Tampil di portal</th><th></th></tr></thead><tbody' + (sk ? '' : ' data-urut="un"') + '>' +
         L.map(function (r, i) {
           var idx = rows.indexOf(r);
-          return '<tr>' + (sk ? '<td><b>' + h(r.Tahun) + '</b></td><td>' + h(r.Judul) + '</td>' : '<td>' + (i + 1) + '.</td><td><b>' + h(r.Judul) + '</b></td><td class="muted">' + h(r.Keterangan) + '</td>') +
+          return '<tr' + (sk ? '' : ' data-u data-id="' + h(r.ID) + '"') + '>' + (sk ? '<td><b>' + h(r.Tahun) + '</b></td><td>' + h(r.Judul) + '</td>' : '<td class="nou1594">' + pg1594() + no1594((i + 1) + '.') + '</td><td><b>' + h(r.Judul) + '</b></td><td class="muted">' + h(r.Keterangan) + '</td>') +
             '<td>' + (r.Jenis_File === 'folder' ? '<div style="font-size:12.5px;margin-bottom:4px">🗂 <b>Folder</b> · ' + (r.zip.galat ? '<span style="color:var(--err)">' + h(r.zip.galat) + '</span>' : 'ZIP ' + (r.zip.n || 0) + ' file' + (r.zip.ukuran ? ' · ' + ukuranMb(r.zip.ukuran) : '') + (r.zip.waktu ? '<br><span class="muted">dikemas ' + h(String(r.zip.waktu).substring(0, 16)) + '</span>' : '')) + '</div>' : '') +
               (r.url ? '<button class="btn kecil" onclick="unduhUrl(\'' + r.url + '\')">⬇ Uji unduh</button>' : '<span class="muted">–</span>') +
               (r.Jenis_File === 'folder' ? ' <button class="btn kecil" onclick="perbaruiZip(this,\'' + h(r.ID) + '\')">↻ Perbarui zip sekarang</button>' : '') + '</td>' +   // v1.31
             '<td><button class="up-tg' + (r.Tampil !== 'TIDAK' ? ' on' : '') + '" onclick="tampilUnduhan(' + idx + ')"><i></i>' + (r.Tampil !== 'TIDAK' ? 'Ya' : 'Tidak') + '</button></td>' +
-            '<td style="white-space:nowrap">' + (!sk ? '<button class="btn kecil" title="Naik" onclick="geserUnduhan(' + idx + ',-1)"' + (i === 0 ? ' disabled' : '') + '>↑</button> <button class="btn kecil" title="Turun" onclick="geserUnduhan(' + idx + ',1)"' + (i === L.length - 1 ? ' disabled' : '') + '>↓</button> ' : '') +
+            '<td style="white-space:nowrap">' + (!sk ? tbUrut1594('un', i, L.length) + ' ' : '') +
             '<button class="btn kecil" onclick="formUnduhan(' + idx + ')">Ubah</button> <button class="btn kecil bahaya" onclick="hapusUnduhan(' + idx + ')">Hapus</button></td></tr>';
         }).join('') + '</tbody></table></div>' : '<div class="kosong">Belum ada ' + (sk ? 'SK Rektor' : 'Format Laporan') + '. Klik + Tambah.</div>') +
-      '<p class="muted" style="margin:0;font-size:12.5px">' + (sk ? 'Di portal, SK diurutkan otomatis dari tahun terbaru.' : 'Urutan di portal mengikuti urutan tabel ini (↑ ↓).') + ' Hapus hanya mengeluarkan dari daftar portal; file di Google Drive tidak dihapus.</p></div>';
+      '<p class="muted" style="margin:0;font-size:12.5px">' + (sk ? 'Di portal, SK diurutkan otomatis dari tahun terbaru.' : 'Urutan di portal mengikuti urutan tabel ini. Pindahkan baris: klik ↑/↓ berkali-kali, seret ⠿, atau klik nomor lalu ketik nomor tujuan; urutan disimpan sekali setelah Anda berhenti.') + ' Hapus hanya mengeluarkan dari daftar portal; file di Google Drive tidak dihapus.</p></div>';
   }).catch(gagal);
 }
 function formUnduhan(idx) {
@@ -5572,10 +5572,10 @@ function kartuKelasJd(k, i) {
     '<div class="grid57" style="margin-top:8px">' + inp('tanggal', 'Hari/Tanggal', 'date') + inp('waktu', 'Waktu', '', '', '08.30 WIB s.d Selesai') + inp('ruang', 'Ruang', '', '', 'A') + inp('mid', 'Meeting ID') + inp('zoom', 'Link Zoom', 'url', 'g3', 'https://…zoom.us/j/…') +
     '<label class="f g3">Narasumber (reviewer ' + h(d.tahun) + ')<div class="chips57">' + k.rev.map(function (id, j) { var r = S.jdRev[id]; return '<span class="chip57">' + h(r ? r.nama : '(reviewer dihapus)') + ' <button title="Keluarkan" onclick="S.jdK[' + i + '].rev.splice(' + j + ',1);ubahJd();gambarJadwal()">✕</button></span>'; }).join('') +
     '<select class="i kecil57" onchange="if(this.value){S.jdK[' + i + '].rev.push(this.value);ubahJd();gambarJadwal()}"><option value="">' + (d.reviewer.length ? '+ pilih reviewer' : 'Belum ada reviewer ' + h(d.tahun) + ' (tab Reviewer)') + '</option>' + d.reviewer.filter(function (r) { return !sudahRev[r.id]; }).map(function (r) { return '<option value="' + h(r.id) + '">' + h(r.nama) + (r.bidang ? ' · ' + h(r.bidang) : '') + '</option>'; }).join('') + '</select></div></label></div>' +
-    (k.peserta.length ? '<div class="tbl-wrap" style="margin-top:8px"><table class="t"><thead><tr><th>No</th><th>No. Registrasi</th><th>Ketua · Klaster</th>' + (d.seminar !== 'SP' ? '<th>Lap. Antara</th>' : '') + '<th></th></tr></thead><tbody>' +
+    (k.peserta.length ? '<div class="tbl-wrap" style="margin-top:8px"><table class="t"><thead><tr><th>No</th><th>No. Registrasi</th><th>Ketua · Klaster</th>' + (d.seminar !== 'SP' ? '<th>Lap. Antara</th>' : '') + '<th></th></tr></thead><tbody data-urut="jd:' + i + '">' +
       k.peserta.map(function (reg, j) { var c = S.jdCalon[reg] || { nama: '(tidak lagi menjadi calon)', klaster: '' };
-        return '<tr><td>' + (j + 1) + '</td><td class="nowrap">' + h(reg) + '</td><td>' + h(c.nama) + '<br><span class="muted" style="font-size:12px">' + h(c.klaster || '-') + (c.jenis ? ' · ' + h(JENIS_UI[c.jenis]) : '') + '</span></td>' + (d.seminar !== 'SP' ? '<td>' + kodeLa57(c.la) + '</td>' : '') +
-          '<td class="nowrap"><button class="btn kecil" title="Naik" onclick="geserJd(' + i + ',' + j + ',-1)"' + (j ? '' : ' disabled') + '>↑</button><button class="btn kecil" title="Turun" onclick="geserJd(' + i + ',' + j + ',1)"' + (j < k.peserta.length - 1 ? '' : ' disabled') + '>↓</button><button class="btn kecil bahaya" title="Keluarkan dari kelas" onclick="S.jdK[' + i + '].peserta.splice(' + j + ',1);ubahJd();gambarJadwal()">✕</button></td></tr>'; }).join('') + '</tbody></table></div>'
+        return '<tr data-u><td class="nou1594">' + pg1594() + no1594(j + 1) + '</td><td class="nowrap">' + h(reg) + '</td><td>' + h(c.nama) + '<br><span class="muted" style="font-size:12px">' + h(c.klaster || '-') + (c.jenis ? ' · ' + h(JENIS_UI[c.jenis]) : '') + '</span></td>' + (d.seminar !== 'SP' ? '<td>' + kodeLa57(c.la) + '</td>' : '') +
+          '<td class="nowrap">' + tbUrut1594('jd', j, k.peserta.length) + '<button class="btn kecil bahaya" title="Keluarkan dari kelas" onclick="S.jdK[' + i + '].peserta.splice(' + j + ',1);ubahJd();gambarJadwal()">✕</button></td></tr>'; }).join('') + '</tbody></table></div>'
       : '<div class="kosong" style="padding:12px">Belum ada peserta. Pilih dari daftar "Belum masuk kelas".</div>') + '</div>';
 }
 function tandaKelasJd(k) {   // v1.57.4
@@ -5936,17 +5936,17 @@ function gambarJT() {
   var ttd = '<div class="bar" style="gap:8px;align-items:end;flex-wrap:wrap;margin-top:8px"><label class="f">Penandatangan PDF (Master Penandatangan)<select class="i" ' + (ub ? 'onchange="run(\'aturTtdJadwalTahapan\',S.jt.tahun,this.value).then(function(d){jtTerima(d,\'Penandatangan disimpan.\')}).catch(gagal)"' : 'disabled') + '>' +
     d.ttdList.map(function (x) { return '<option value="' + h(x.id) + '"' + (x.id === st.ttd ? ' selected' : '') + '>' + h(x.label) + '</option>'; }).join('') + '</select></label></div>';
   var no = 0;
-  var tabel = '<div class="tbl-wrap"><table class="t jt159"><thead><tr><th>No</th><th>Tahapan kegiatan</th><th>Tanggal pelaksanaan</th><th>Durasi</th><th>Tanggal perubahan</th><th>Ket.</th><th title="Tampil ke peneliti">👁</th>' + (ub ? '<th></th>' : '') + '</tr></thead><tbody>' +
+  var tabel = '<div class="tbl-wrap"><table class="t jt159"><thead><tr><th>No</th><th>Tahapan kegiatan</th><th>Tanggal pelaksanaan</th><th>Durasi</th><th>Tanggal perubahan</th><th class="ket1594">Ket.</th><th title="Tampil ke peneliti">👁</th>' + (ub ? '<th></th>' : '') + '</tr></thead><tbody' + (ub ? ' data-urut="jt"' : '') + '>' +
     d.rows.map(function (r, i) {
       var nm = ub ? '<span class="nm159" contenteditable="true" spellcheck="false" title="Klik untuk mengubah nama tahapan" data-id="' + h(r.id) + '" onkeydown="kunciNamaJT(event,this)" onblur="simpanNamaJT(this)">' + h(r.tahap) + '</span>' : h(r.tahap);
       var lk = r.link ? '<span class="lk159" title="' + h(jtLink(r.link).efek) + '">🔗 ' + h(jtLink(r.link).label) + '</span>' : '';
-      return '<tr class="' + (r.tampil ? '' : 'int159 ') + (r.tebal ? 'tb159 ' : '') + (r.sub ? 'sub159' : '') + '"><td class="c159">' + h(r.no) + '</td><td>' + (r.sub ? '• ' : '') + nm + lk + (r.terkunci ? '<span class="kc159">🔒 terkunci</span>' : '') + (!r.tampil ? '<span class="muted" style="font-size:11.5px"> · internal</span>' : '') + '</td>' +
-        '<td class="nowrap">' + h(r.tgl) + '</td><td class="nowrap">' + h(r.durasi) + '</td><td class="ub159">' + (r.ubah ? '<b>' + h(r.ubah.baru) + '</b><br><s>semula ' + h(r.ubah.lama) + '</s><br><span class="muted">diubah ' + h(tgl159(r.ubah.tgl)) + '</span>' : '') + '</td><td>' + h(r.ket) + '</td>' +
+      return '<tr data-u class="' + (r.tampil ? '' : 'int159 ') + (r.tebal ? 'tb159 ' : '') + (r.sub ? 'sub159' : '') + '"><td class="c159 nou1594">' + (ub ? pg1594() + no1594(r.sub ? '•' : r.no) : h(r.no)) + '</td><td>' + (r.sub ? '• ' : '') + nm + lk + (r.terkunci ? '<span class="kc159">🔒 terkunci</span>' : '') + (!r.tampil ? '<span class="muted" style="font-size:11.5px"> · internal</span>' : '') + '</td>' +
+        '<td class="nowrap">' + h(r.tgl) + '</td><td class="nowrap">' + h(r.durasi) + '</td><td class="ub159">' + (r.ubah ? '<b>' + h(r.ubah.baru) + '</b><br><s>semula ' + h(r.ubah.lama) + '</s><br><span class="muted">diubah ' + h(tgl159(r.ubah.tgl)) + '</span>' : '') + '</td><td class="ket1594">' + h(r.ket) + '</td>' +
         '<td class="c159"><button class="eye159' + (r.tampil ? '' : ' off') + '" title="' + (r.tampil ? 'Tampil di peneliti — klik untuk jadikan internal' : 'Internal Tim Puslitpen — klik untuk tampilkan ke peneliti') + '" ' + (ub ? 'onclick="tampilJT(' + js57(r.id) + ',' + (r.tampil ? 0 : 1) + ')"' : 'disabled') + '>👁</button></td>' +
-        (ub ? '<td class="nowrap"><button class="btn kecil" title="Naik" onclick="geserJT(' + js57(r.id) + ',-1)"' + (i ? '' : ' disabled') + '>↑</button><button class="btn kecil" title="Turun" onclick="geserJT(' + js57(r.id) + ',1)"' + (i < d.rows.length - 1 ? '' : ' disabled') + '>↓</button><button class="btn kecil" title="Ubah" onclick="formJT(' + js57(r.id) + ')">✏</button></td>' : '') + '</tr>';
+        (ub ? '<td class="nowrap">' + tbUrut1594('jt', i, d.rows.length) + '<button class="btn kecil" title="Ubah" onclick="formJT(' + js57(r.id) + ')">✏</button></td>' : '') + '</tr>';
     }).join('') + '</tbody></table></div>';
   $('jt-isi').innerHTML = '<div class="card">' + kepala + (!ub ? '<div class="note" style="margin-top:10px;font-size:13px">Anda masuk sebagai <b>' + h(d.peran) + '</b>: hanya melihat dan mengunduh. Mengubah jadwal hanya Admin &amp; Super Admin.</div>' : '') + kunci + w + pg + ttd +
-    '<p class="muted" style="font-size:12.5px;margin:8px 0">' + (ub ? '<b style="color:var(--ok)">💾 Setiap perubahan langsung tersimpan.</b> · ' : '') + (ub ? '✎ Klik nama tahapan untuk langsung mengubahnya (Enter = simpan, Esc = batal) · ' : '') + '🔗 = tanggal dipakai SIPENA (diubah hanya di sini) · 🔒 = terkunci · 👁 = tampil di peneliti, baris abu-abu = internal Tim Puslitpen · Durasi dihitung otomatis.</p>' +
+    '<p class="muted" style="font-size:12.5px;margin:8px 0">' + (ub ? '<b style="color:var(--ok)">💾 Setiap perubahan langsung tersimpan.</b> · ' : '') + (ub ? '✎ Klik nama tahapan untuk langsung mengubahnya (Enter = simpan, Esc = batal) · ⇅ Pindahkan baris: klik ↑/↓ berkali-kali, seret ⠿, atau klik nomor lalu ketik nomor tujuan · ' : '') + '🔗 = tanggal dipakai SIPENA (diubah hanya di sini) · 🔒 = terkunci · 👁 = tampil di peneliti, baris abu-abu = internal Tim Puslitpen · Durasi dihitung otomatis.</p>' +
     (d.rows.length ? tabel : '<div class="kosong">Belum ada baris. ' + (ub ? 'Klik <b>+ Tambah baris</b>.' : '') + '</div>') + (ub ? '<div style="margin-top:10px"><button class="btn" onclick="formJT()">+ Tambah baris</button></div>' : '') + '</div>';
 }
 function jtLink(k) { return (S.jt.link || []).filter(function (x) { return x.k === k; })[0] || { label: k, efek: '' }; }
@@ -6197,6 +6197,141 @@ function kartuJadwalTahapan(d) {
     '<div style="margin-top:8px"><button class="btn kecil" onclick="S.jtPenBuka=!S.jtPenBuka;VIEWS.pberanda()">' + (buka ? 'Tampilkan tahapan terdekat saja' : 'Lihat semua tahapan (' + j.rows.length + ')') + '</button></div></div>';
 }
 function unduhJTSaya(btn, t) { var l = btn.textContent; btn.disabled = true; btn.textContent = 'Menyiapkan…'; run('unduhJadwalTahapanSaya', t).then(function (r) { btn.disabled = false; btn.textContent = l; tampilPdf(r); }).catch(function (e) { btn.disabled = false; btn.textContent = l; gagal(e); }); }
+
+/* ---------- v1.59.4: geser urutan seragam — klik cepat ↑/↓, seret ⠿, klik nomor ----------
+   <tbody data-urut="nama"> + <tr data-u>. Handler URUT1594[nama].pindah(a, b, nama) → posisi akhir; keNo(i, n) opsional. */
+var URUT1594 = {}, SR1594 = null, TUNDA1594 = {};
+function pg1594() { return '<span class="pg1594" title="Tahan lalu seret ke atas/bawah" onpointerdown="seret1594(event)">⠿</span>'; }
+function no1594(teks) { return '<button type="button" class="no1594" title="Klik, ketik nomor tujuan, lalu Enter" onclick="ketikNo1594(this)">' + h(teks) + '</button>'; }
+function tbUrut1594(nama, i, n) { return '<button class="btn kecil" title="Naik" onclick="geser1594(this,-1)"' + (i > 0 ? '' : ' disabled') + '>↑</button><button class="btn kecil" title="Turun" onclick="geser1594(this,1)"' + (i < n - 1 ? '' : ' disabled') + '>↓</button>'; }
+function posUrut1594_(el) {
+  var tr = el && el.closest ? el.closest('tr[data-u]') : null, tb = tr && tr.closest('[data-urut]');
+  if (!tb) return null;
+  var rows = [].slice.call(tb.querySelectorAll('tr[data-u]')).filter(function (x) { return x.closest('[data-urut]') === tb; });
+  return { tr: tr, tb: tb, nama: tb.getAttribute('data-urut'), rows: rows, i: rows.indexOf(tr) };
+}
+function hUrut1594_(nama) { return URUT1594[nama] || URUT1594[String(nama).split(':')[0]]; }
+function pindah1594(nama, a, b) {
+  var H = hUrut1594_(nama); if (!H || a === b || a < 0 || b < 0) return;
+  var akhir = H.pindah(a, b, nama);
+  if (typeof akhir === 'number') setTimeout(function () {
+    var tb = document.querySelector('[data-urut="' + nama + '"]'); if (!tb) return;
+    var r = tb.querySelectorAll('tr[data-u]')[akhir]; if (r) { r.classList.remove('kilat1594'); void r.offsetWidth; r.classList.add('kilat1594'); }
+  }, 0);
+}
+function geser1594(btn, d) { var p = posUrut1594_(btn); if (p) pindah1594(p.nama, p.i, p.i + d); }
+function ketikNo1594(btn) {
+  var p = posUrut1594_(btn); if (!p) return;
+  var t = String(btn.textContent).replace(/\D/g, ''), inp = document.createElement('input');
+  inp.type = 'number'; inp.min = '1'; inp.className = 'noin1594'; inp.value = t; inp.title = 'Nomor tujuan, lalu Enter (Esc = batal)';
+  btn.replaceWith(inp); inp.focus(); inp.select();
+  var sls = false, balik = function () { if (inp.parentNode) inp.replaceWith(btn); };
+  var ok = function () {
+    if (sls) return; sls = true;
+    var n = parseInt(inp.value, 10), H = hUrut1594_(p.nama);
+    if (n >= 1 && H) { var j = H.keNo ? H.keNo(p.i, n, p.nama) : n - 1; j = Math.min(j, p.rows.length - 1); if (j !== p.i && j >= 0) { balik(); pindah1594(p.nama, p.i, j); return; } }
+    balik();
+  };
+  inp.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); ok(); } else if (e.key === 'Escape') { sls = true; balik(); } };
+  inp.onblur = ok;
+}
+function seret1594(e) {
+  if (e.button > 0) return;
+  var p = posUrut1594_(e.target); if (!p || p.i < 0) return;
+  e.preventDefault();
+  SR1594 = { nama: p.nama, i: p.i, j: p.i, tr: p.tr, tb: p.tr.parentNode, next: p.tr.nextSibling, rows: p.rows };
+  p.tr.classList.add('seret1594');
+  document.addEventListener('pointermove', gerak1594, { passive: false });
+  document.addEventListener('pointerup', lepas1594); document.addEventListener('pointercancel', lepas1594);
+}
+function gerak1594(e) {
+  var s = SR1594; if (!s) return; e.preventDefault();
+  var rows = [].slice.call(s.tb.children).filter(function (x) { return x.hasAttribute('data-u'); }), j = s.j;
+  rows.forEach(function (r, k) { var b = r.getBoundingClientRect(); if (e.clientY >= b.top && e.clientY < b.bottom) j = k; });
+  if (j !== s.j && rows[j] && rows[j] !== s.tr) { s.tb.insertBefore(s.tr, j > s.j ? rows[j].nextSibling : rows[j]); s.j = j; }
+  if (e.clientY < 70) window.scrollBy(0, -14); else if (e.clientY > window.innerHeight - 50) window.scrollBy(0, 14);
+}
+function lepas1594() {
+  document.removeEventListener('pointermove', gerak1594); document.removeEventListener('pointerup', lepas1594); document.removeEventListener('pointercancel', lepas1594);
+  var s = SR1594; SR1594 = null; if (!s) return;
+  s.tr.classList.remove('seret1594');
+  s.tb.insertBefore(s.tr, s.next);   // kembalikan dulu; handler yang memindahkan (data + tampilan)
+  if (s.j !== s.i) pindah1594(s.nama, s.i, s.j);
+}
+function geserArr1594(R, a, b) { b = Math.max(0, Math.min(R.length - 1, b)); var x = R.splice(a, 1)[0]; R.splice(b, 0, x); return b; }
+/** simpan sekali setelah berhenti ±1 detik; sukses dipanggil hanya bila tidak ada perubahan yang lebih baru */
+function simpanTunda1594(kunci, kirim, sukses, galat) {
+  var x = TUNDA1594[kunci] || (TUNDA1594[kunci] = { seq: 0 });
+  var seq = ++x.seq; clearTimeout(x.tm); x.tunggu = true; stUrut1594('tunggu');
+  x.tm = setTimeout(function () {
+    stUrut1594('simpan');
+    kirim().then(function (r) { if (seq !== x.seq) return; x.tunggu = false; stUrut1594('ok'); if (sukses) sukses(r); })
+      .catch(function (e) { if (seq !== x.seq) return; x.tunggu = false; stUrut1594(''); gagal(e); if (galat) galat(e); });
+  }, 1000);
+}
+function stUrut1594(st) {
+  var e = ada('urut1594');
+  if (!e) { e = document.createElement('div'); e.id = 'urut1594'; document.body.appendChild(e); }
+  clearTimeout(e._t);
+  if (!st) { e.style.display = 'none'; return; }
+  e.className = st === 'ok' ? 'ok' : 'w'; e.style.display = 'block';
+  e.textContent = { tunggu: '⏳ Urutan disimpan setelah Anda berhenti…', simpan: 'Menyimpan urutan…', ok: '✓ Urutan tersimpan' }[st];
+  if (st === 'ok') e._t = setTimeout(function () { e.style.display = 'none'; }, 2500);
+}
+window.addEventListener('beforeunload', function (e) { for (var k in TUNDA1594) if (TUNDA1594[k].tunggu) { e.preventDefault(); e.returnValue = ''; return ''; } });
+/* Jadwal Tahapan: tampil langsung, simpan sekali */
+URUT1594.jt = {
+  pindah: function (a, b) {
+    var d = S.jt, R = d.rows; b = geserArr1594(R, a, b);
+    var no = 0; R.forEach(function (r) { if (!r.sub) no++; r.no = r.sub ? '' : no; });
+    gambarJT();
+    var t = d.tahun, ids = R.map(function (r) { return r.id; });
+    simpanTunda1594('jt', function () { return run('urutkanTahapan', t, ids); }, function (x) { if (S.jt && S.jt.tahun === t) jtTerima(x); }, function () { muatJT(t); });
+    return b;
+  },
+  keNo: function (i, n) {   // nomor tahapan (butir • tidak bernomor)
+    var R = S.jt.rows, no = 0, k, pos = R.length - 1;
+    for (k = 0; k < R.length; k++) { if (k === i) continue; if (!R[k].sub) { no++; if (no === n) { pos = k < i ? k : k - 1; break; } } }
+    return pos;
+  }
+};
+/* Format Laporan (Unduhan Portal): pindah baris di layar, simpan sekali */
+URUT1594.un = {
+  pindah: function (a, b) {
+    var tb = document.querySelector('[data-urut="un"]'); if (!tb) return;
+    var rows = [].slice.call(tb.querySelectorAll('tr[data-u]')); b = Math.max(0, Math.min(rows.length - 1, b));
+    var tr = rows[a]; tb.removeChild(tr);
+    var sisa = [].slice.call(tb.querySelectorAll('tr[data-u]')); tb.insertBefore(tr, sisa[b] || null);
+    rows = [].slice.call(tb.querySelectorAll('tr[data-u]'));
+    rows.forEach(function (r, k) {
+      var nb = r.querySelector('.no1594'); if (nb) nb.textContent = (k + 1) + '.';
+      var bt = r.querySelectorAll('button[title="Naik"],button[title="Turun"]'); if (bt[0]) bt[0].disabled = k === 0; if (bt[1]) bt[1].disabled = k === rows.length - 1;
+    });
+    var ids = rows.map(function (r) { return r.getAttribute('data-id'); });
+    simpanTunda1594('un', function () { return run('urutkanUnduhanPortal', ids); }, null, function () { tabUnduhan(); });
+    return b;
+  }
+};
+/* Anggota tim: Ketua tetap paling atas; disimpan dengan tombol Simpan seperti biasa */
+URUT1594.tim = {
+  pindah: function (a, b) {
+    ambilTim(); var R = S.tim.rows, min = 0; while (R[min] && R[min].ketua) min++;
+    if (!R[a] || R[a].ketua) { gambarTim(); return; }
+    b = geserArr1594(R, a, Math.max(min, b)); gambarTim(); return b;
+  }
+};
+/* Daftar Prodi: hanya di dalam fakultas yang dipilih; disimpan dengan Simpan Daftar */
+URUT1594.dp = {
+  pindah: function (a, b) {
+    var D = S.dp, slot = []; D.rows.forEach(function (x, k) { if (x.f === D.f) slot.push(k); });
+    var isi = slot.map(function (k) { return D.rows[k]; }); b = geserArr1594(isi, a, b);
+    slot.forEach(function (k, n) { D.rows[k] = isi[n]; }); gambarDaftarProdi(); return b;
+  }
+};
+/* Peserta kelas seminar: per kelas; disimpan dengan tombol Simpan jadwal */
+URUT1594.jd = {
+  pindah: function (a, b, nama) { var i = Number(String(nama).split(':')[1]); b = geserArr1594(S.jdK[i].peserta, a, b); ubahJd(); gambarJadwal(); return b; }
+};
 
 /* ---------- v1.59.2: konfirmasi sebelum unggah / ganti file (seragam) ----------
    o = { ganti, foto, label, anchor (selector induk; kotak disisipkan sesudahnya), cek(f) → teks galat, lanjut(f) → Promise } */
