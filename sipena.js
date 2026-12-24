@@ -1,4 +1,4 @@
-/* SIPENA v1.59 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.59.1 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -2669,14 +2669,13 @@ VIEWS.pengaturan = function () {
         '<input type="file" id="tpa-f" accept=".xlsx,.xls,.csv" class="i" style="max-width:260px"><button class="btn primer" onclick="imporAbs(this)">Unggah isian</button></div><div id="tpa-hasil" style="margin-top:10px"></div></div>' +
         '<div class="card" style="margin-bottom:14px" id="pso"><b>Penyerahan Output</b><div class="muted">Memuat…</div></div>' +
         '<div class="card" style="margin-bottom:14px" id="cdg"><b>Cadangan database & kecepatan</b><div class="muted">Memuat…</div></div>' +
-        '<div class="card" style="margin-bottom:14px" id="arsk"><b>Arsip berkas ditolak</b><div class="muted">Memuat…</div></div>' +
         '<div class="tbl-wrap"><table class="t"><thead><tr><th>Pengaturan</th><th>Nilai</th><th></th></tr></thead><tbody>' + d.app.map(function (a, i) {
         var link = /_URL$|_EDIT$/.test(a.Kunci) && a.Nilai ? ' <a target="_blank" href="' + h(a.Nilai) + '">buka</a>' : '';
         return '<tr><td><b>' + h(a.Kunci) + '</b><br><span class="muted">' + h(a.Keterangan) + '</span></td><td><input class="i" id="ap' + i + '" value="' + h(a.Nilai) + '" style="min-width:320px">' + link + '</td><td><button class="btn kecil" onclick="run(\'simpanPengaturanApp\',S.set.app[' + i + '].Kunci,$(\'ap' + i + '\').value).then(function(){toast(\'Tersimpan.\')}).catch(gagal)">Simpan</button></td></tr>';
       }).join('') + '<tr><td><b>KOP_ALAMAT</b><br><span class="muted">Alamat di kop surat (opsional)</span></td><td><input class="i" id="apk" style="min-width:320px"></td><td><button class="btn kecil" onclick="run(\'simpanPengaturanApp\',\'KOP_ALAMAT\',$(\'apk\').value).then(function(){toast(\'Tersimpan.\')}).catch(gagal)">Simpan</button></td></tr></tbody></table></div>' +
         '<div class="note" style="margin-top:14px"><b>Pertanyaan upload yang perlu ditambahkan manual di setiap Google Form</b> (buka link FORM_..._EDIT, tambah pertanyaan tipe "Upload file" dengan judul persis):<br>' +
         Object.keys(d.upload).filter(function (k) { return d.upload[k].length; }).map(function (k) { return '<b>' + h(d.formJenis[k]) + ':</b> ' + d.upload[k].map(h).join(' · '); }).join('<br>') + '</div>';
-      infoFormLu(); infoFormKel(); infoFla(); infoKa(); muatHkiGanda(); infoPso(); infoCdg(); infoArsip(); muatInfoV118(); muatInfoV119(); muatInfoV132();
+      infoFormLu(); infoFormKel(); infoFla(); infoKa(); muatHkiGanda(); infoPso(); infoCdg(); muatInfoV118(); muatInfoV119(); muatInfoV132();
       var ka = d.app.filter(function (a) { return a.Kunci === 'KOP_ALAMAT'; })[0];
       if (ka) { $('apk').closest('tr').remove(); }
     }
@@ -2698,6 +2697,7 @@ function infoPso() {
       '<label class="saklar"><input type="checkbox" id="pso-oto"' + (i.tutupOto ? ' checked' : '') + '><i></i><span>' + (i.tutupOto ? 'Tutup otomatis' : 'Tidak tutup otomatis') + '</span></label>' +
       '<label class="saklar"><input type="checkbox" id="pso-tampil"' + (i.tampil ? ' checked' : '') + '><i></i><span>' + (i.tampil ? 'Ditampilkan' : 'Disembunyikan') + '</span></label></div></div>' +
       '<button class="btn primer" style="margin-top:10px" onclick="simpanPso(this)">Simpan tanggal & jam</button>' +
+      kotakIzinOutput(i) +
       '<div class="pso-baris" style="margin-top:12px"><div><b>Pengingat email otomatis</b><div class="muted" style="font-size:12.5px">Dikirim pukul 08.00 WIB, 7 hari dan 1 hari sebelum batas, kepada peneliti yang belum menyerahkan Output atau masih perlu perbaikan. Tombol "Kirim pengingat" manual di Rekap Penyerahan tetap ada.</div></div>' +
       '<label class="saklar"><input type="checkbox" id="pso-ingat"' + (i.pengingat ? ' checked' : '') + ' onchange="aturIngat(this)"><i></i><span>' + (i.pengingat ? 'Aktif' : 'Mati') + '</span></label></div>';
     $('pso-oto').onchange = function () { this.nextElementSibling.nextElementSibling.textContent = this.checked ? 'Tutup otomatis' : 'Tidak tutup otomatis'; };
@@ -3132,7 +3132,7 @@ function tombolOcKunci(r, kecil) {
 }
 function tombolSerahkan(p) {
   if (p.Sumber_Dana !== 'DIPA UIN Ar-Raniry') return '';
-  return (p.bisaOutput ? tombolBesar('output', p.linkOutput, p.No_Registrasi) : '<span class="muted" style="font-size:12.5px;align-self:center">Penyerahan Output ' + h(p.Tahun) + ' sudah ditutup</span>') +
+  return (p.bisaOutput ? tombolBesar('output', p.linkOutput, p.No_Registrasi) : '') +
     (ocTerkunci(p) ? tombolOcKunci(p) : tombolBesar('outcome', p.linkOutcome, p.No_Registrasi));
 }
 function bannerBatas(d) {
@@ -3175,7 +3175,7 @@ function tombolKeadaan(r, jenis) {
   if (k === 'tunggu') return '<button class="btn-serah tunggu" onclick="lihatSerahan(\'' + h(r.ID) + '\',' + (o ? 1 : 0) + ')"><i class="ti-ikon">⏳</i><span>' + L + ' sudah diserahkan<small>Menunggu verifikasi Tim Verifikator</small></span><i class="ti-panah">👁</i></button>';
   if (k === 'perbaikan') return '<button class="btn-serah pb" onclick="bukaPbSerah(\'' + h(r.ID) + '\',\'' + jenis + '\')"><i class="ti-ikon">✎</i><span>Perbaikan ' + L + '<small>' + (n || 1) + ' berkas perlu diperbaiki</small></span><i class="ti-panah">→</i></button>';
   if (o && !r.bisaOutput && r.outKunci) return '<div class="btn-serah kunci" role="status"><i class="ti-ikon">🔒</i><span>Serahkan Output<small>Dibuka ' + h(r.outKunci) + '</small></span></div>';   // v1.35: H+3 Seminar Hasil
-  if (o && !r.bisaOutput) return '<div class="btn-serah kunci" role="status"><i class="ti-ikon">🔒</i><span>Serahkan Output<small>Penyerahan ' + h(r.Tahun) + ' sudah ditutup</small></span></div>';   // v1.36
+  if (o && !r.bisaOutput) return '';   // v1.59.1: setelah batas tombol hilang (kecuali penelitian yang diizinkan)
   if (o && r.siapOutput && r.siapOutput.length) return '<button class="btn-serah" onclick="cekSiapOutput(\'' + h(r.ID) + '\')"><i class="ti-ikon">⬆</i><span>Serahkan Output<small>Laporan, artikel, HKI, dll.</small></span><i class="ti-panah">→</i></button>';   // v1.22
   if (!o && ocTerkunci(r)) return tombolOcKunci(r);   // v1.32
   return tombolBesar(jenis, o ? r.linkOutput : r.linkOutcome, r.No_Registrasi);
@@ -3483,7 +3483,7 @@ VIEWS.pluaran = function () {
 VIEWS.priwayat = function () {
   loading();
   dataPeneliti(true).then(function (d) {
-    setMain('<div class="stack"><div class="card"><h2 class="sec">Dokumen saya</h2><p class="muted" style="margin:0 0 6px;font-size:13px">Kontrak, BAST, Surat Izin/Tugas, Lembar Penyerahan Output, dan Surat Pernyataan Penyelesaian Outcome untuk penelitian Anda sebagai ketua maupun anggota. File langsung tersimpan di perangkat Anda. Surat berwarna oranye perlu dicetak dan ditandatangani.</p>' +
+    setMain('<div class="stack"><div class="card"><h2 class="sec">Dokumen saya</h2><p class="muted" style="margin:0 0 6px;font-size:13px">Dokumen per tahun, dikelompokkan: <b>Proposal</b> (Proposal &amp; PPT yang Anda unggah), <b>Laporan Antara</b> (bahan yang dikirim &amp; Surat Penerimaan), dan <b>Kontrak &amp; Surat</b> (Kontrak, BAST, Surat Izin/Tugas, Lembar Output, Surat Pernyataan Outcome, dll.) untuk penelitian Anda sebagai ketua maupun anggota. File langsung tersimpan di perangkat Anda. Surat berwarna oranye perlu dicetak dan ditandatangani.</p>' +
       (d.dokumen.length ? dokPerTahun(d.dokumen) : '<p class="muted">Belum ada dokumen terbit.</p>') + '</div>' +
       kartuArsipJadwal(d) + kartuSkRektor(d.sk || []) + tombolRiwayatPg(d.riwayatPg || []) + '</div>');
   }).catch(gagal);
@@ -3495,12 +3495,16 @@ function dokPerTahun(list) {
   list.forEach(function (x) { var t = String(x.tahun || '–'); if (!g[t]) { g[t] = []; urut.push(t); } g[t].push(x); });
   urut.sort(function (a, b) { return b.localeCompare(a); });
   return urut.map(function (t) {
-    var rows = g[t], perlu = rows.filter(function (x) { return x.perlu && !x.diunduh; }).length, buka = t === kini || perlu > 0 || urut.length === 1;
-    return '<details class="dok-thn"' + (buka ? ' open' : '') + '><summary><span><i class="ik">▶</i>Tahun ' + h(t) + '</span><span class="r">' + rows.length + ' dokumen' + (perlu ? ' <span class="dok-tag">' + perlu + ' perlu dicetak</span>' : '') + '</span></summary><div class="isi">' + rows.map(function (x) {
+    var rows = g[t], perlu = rows.filter(function (x) { return x.perlu && !x.diunduh; }).length, buka = t === kini || t === urut[0] || perlu > 0 || urut.length === 1;   // v1.59.1: tahun terbaru juga terbuka
+    return '<details class="dok-thn"' + (buka ? ' open' : '') + '><summary><span><i class="ik">▶</i>Tahun ' + h(t) + '</span><span class="r">' + rows.length + ' dokumen' + (perlu ? ' <span class="dok-tag">' + perlu + ' perlu dicetak</span>' : '') + '</span></summary><div class="isi">' + ['Proposal', 'Laporan Antara', 'Kontrak & Surat'].map(function (gr) {   // v1.59.1: kelompok per tahun
+      var rg = rows.filter(function (x) { return (x.grp || 'Kontrak & Surat') === gr; });
+      if (!rg.length) return '';
+      return '<div class="dok-grp">' + h(gr) + '</div>' + rg.map(function (x) {
       var oranye = x.perlu && !x.diunduh;
       return '<div class="dok-item' + (oranye ? ' perlu' : '') + '"><div class="dt"><div class="dj"><b>' + h(x.nama) + '</b>' + (oranye ? ' <span class="dok-tag">Perlu dicetak &amp; ditandatangani</span>' : x.perlu ? ' <span class="dok-tag ok">✓ Sudah diunduh ' + h(x.diunduh) + '</span>' : '') + '</div>' +
         '<div class="dm">' + h(titik(x.peran + ' · ' + (x.judul || ''))) + (x.ket ? ' ' + h(titik(x.ket)) : '') + (x.tebal ? ' <b>' + h(titik(x.tebal)) + '</b>' : '') + '</div></div>' +
         '<button class="btn kecil' + (oranye ? ' oranye' : '') + '" onclick="unduhDokSaya(this,\'' + x.jenis + '\',\'' + h(x.id) + '\')">⬇ Unduh</button></div>';
+      }).join('');
     }).join('') + '</div></details>';
   }).join('');
 }
@@ -5410,7 +5414,7 @@ function gambarNomine(hasil) {
   if (!d || !ada('sem-isi')) return;
   var q = String(f.q || '').toLowerCase();
   var rows = d.rows.filter(function (r) { return (!f.jenis || (f.jenis === '-' ? !r.jenis : r.jenis === f.jenis)) && (!f.klaster || r.klaster === f.klaster) && (!q || (r.reg + ' ' + r.pengusul + ' ' + r.judul).toLowerCase().indexOf(q) >= 0); });
-  if (f.fs && S.nomP) rows = rows.filter(function (r) { var x = selSerahNom(r); return f.fs === 'koreksi' ? x.menunggu : x.st === f.fs; });   // v1.59
+  if (f.fs && S.nomP) rows = rows.filter(function (r) { return selSerahNom(r).st === f.fs; });   // v1.59
   $('sem-isi').innerHTML = '<div class="note" style="font-size:13px">Nomine diunggah dari Excel Litapdimas (kolom: No, No. Register, Pengusul, Institusi, Judul, Klaster). Nomine <b>belum tentu penerima</b>; dipakai untuk jadwal Seminar Proposal dan tidak tampil di portal publik. <b>Jenis kegiatan</b> ditentukan dari nama <b>klaster</b> menurut daftar klaster di Pengaturan.</div>' +
     '<div class="card"><div class="bar" style="justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap">' + pilihTahun57(d.tahunList, d.tahun, 'muatNomine') +
     '<div class="muted" style="font-size:13px"><b>' + d.rows.length + '</b> nomine · ' + d.hit.Penelitian + ' Penelitian · ' + d.hit.Pengabdian + ' Pengabdian · ' + d.hit.Publikasi + ' Publikasi Ilmiah' + (d.hit.kosong ? ' · <b style="color:var(--warn)">' + d.hit.kosong + ' jenis belum dipilih</b>' : '') + '</div></div>' +
@@ -5422,11 +5426,11 @@ function gambarNomine(hasil) {
     '<label class="f">Klaster<select class="i" onchange="S.f.sem.klaster=this.value;gambarNomine()">' + opsi(d.klaster, f.klaster, 'Semua klaster') + '</select></label>' +
     '<button class="btn xls" onclick="unduh(\'nomine\',\'xlsx\',{tahun:S.nom.tahun,jenis:S.f.sem.jenis===\'-\'?\'\':S.f.sem.jenis,klaster:S.f.sem.klaster})">⬇ Unduh Excel</button></div>' +
     (!d.rows.length ? '<div class="kosong">Belum ada nomine ' + h(d.tahun) + '. Unggah Excel dari Litapdimas.</div>' : !rows.length ? '<div class="kosong">Tidak ada nomine pada pilihan ini.</div>' :
-      '<div class="tbl-wrap"><table class="t nom57' + (S.nomP ? ' serah159' : '') + '"><thead><tr><th>No</th><th>No. Register</th><th>Pengusul</th><th>Institusi</th><th>Judul</th><th>Klaster</th><th>Jenis kegiatan</th>' + (S.nomP ? '<th>Proposal (PDF)</th><th>PPT</th><th>Catatan koreksi</th><th>Izin</th>' : '') + '<th></th></tr></thead><tbody>' +
+      '<div class="tbl-wrap"><table class="t nom57' + (S.nomP ? ' serah159' : '') + '"><thead><tr><th>No</th><th>No. Register</th><th>Pengusul</th><th>Institusi</th><th>Judul</th><th>Klaster</th><th>Jenis kegiatan</th>' + (S.nomP ? '<th>Proposal (PDF)</th><th>PPT</th><th>Izin</th>' : '') + '<th></th></tr></thead><tbody>' +
       rows.map(function (r) {
         return '<tr' + (r.jenis ? '' : ' class="kuning57"') + '><td>' + h(r.no) + '</td><td class="nowrap">' + h(r.reg) + '</td><td>' + h(r.pengusul) + (r.akun ? ' <span class="st ok" title="' + h(r.namaAkun) + '">✓ akun</span>' : ' <span class="st abu">belum ada akun</span>') + '</td><td>' + h(r.institusi) + '</td><td>' + h(r.judul) + '</td><td>' + h(r.klaster) + '</td>' +
           '<td>' + (r.jenis && !r.manual ? chipJenis(r.jenis) : '<select class="i kecil57" onchange="aturJenisNomUI(' + js57(r.id) + ',this)"><option value="">Pilih…</option>' + ['Penelitian', 'Pengabdian', 'Publikasi'].map(function (j) { return '<option value="' + j + '"' + (r.jenis === j ? ' selected' : '') + '>' + JENIS_UI[j] + '</option>'; }).join('') + '</select>' + (r.manual ? '<div class="muted" style="font-size:11px">dipilih manual</div>' : '')) + '</td>' +
-          (S.nomP ? (function () { var x = selSerahNom(r); return '<td>' + x.prop + '</td><td>' + x.ppt + '</td><td>' + x.kor + '</td><td>' + x.aksi + '</td>'; })() : '') +
+          (S.nomP ? (function () { var x = selSerahNom(r); return '<td>' + x.prop + '</td><td>' + x.ppt + '</td><td>' + x.aksi + '</td>'; })() : '') +
           '<td><button class="btn kecil bahaya" title="Hapus nomine" onclick="hapusNomUI(' + js57(r.id) + ',' + js57(r.reg) + ')">✕</button></td></tr>';
       }).join('') + '</tbody></table></div>') + '</div>';
 }
@@ -6105,9 +6109,8 @@ function kartuSerahNom() {
     '<span class="st err">' + (p.belumBuka ? 'Belum dibuka (mulai ' + h(tgl159(p.batas.buka)) + ')' : 'Ditutup sejak ' + h(tgl159(p.batas.batas)) + ' 23.59 WIB') + '</span>';
   return '<div class="card"><div class="bar" style="justify-content:space-between;gap:10px;flex-wrap:wrap"><div><b>📤 Penyerahan Proposal &amp; PPT ' + h(p.tahun) + '</b> ' + st + '</div><div style="display:flex;gap:8px;flex-wrap:wrap">' +
     (p.folderUrl ? '<a class="btn" target="_blank" rel="noopener" href="' + h(p.folderUrl) + '">📂 Buka folder berkas (Drive)</a>' : '') + (ub ? '<button class="btn primer" onclick="pengingatNom()">✉ Kirim pengingat ke yang belum</button>' : '') + '</div></div>' +
-    '<p class="muted" style="font-size:12.5px;margin:6px 0">Data utama tetap <b>Nomine dari Excel Litapdimas</b>. Ketua (pengusul yang punya akun SIPENA) menempelkan file Proposal &amp; PPT ke baris Nomine miliknya dari Dasbor Peneliti. Judul, jenis kegiatan, dan klaster tidak bisa diubah dosen; dosen hanya bisa mengirim catatan koreksi. Batas diambil dari baris 🔗 di <a href="#" onclick="S.f.jt={tahun:S.nomP.tahun};buka(\'jadwaltahapan\');return false">Jadwal Tahapan</a>.</p>' +
-    '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="st ok">✅ Lengkap ' + hit.lengkap + '</span><span class="st warn">◐ Sebagian ' + hit.sebagian + '</span><span class="st err">✗ Belum ' + hit.belum + '</span>' + (hit.koreksi ? '<span class="st info">✎ Koreksi menunggu ' + hit.koreksi + '</span>' : '') +
-    '<label class="f" style="margin-left:auto">Status penyerahan<select class="i" onchange="S.f.sem.fs=this.value;gambarNomine()">' + [['', 'Semua'], ['lengkap', 'Lengkap'], ['sebagian', 'Sebagian'], ['belum', 'Belum'], ['koreksi', 'Ada koreksi menunggu']].map(function (o) { return '<option value="' + o[0] + '"' + ((f.fs || '') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label></div>' +
+    '<p class="muted" style="font-size:12.5px;margin:6px 0">Data utama tetap <b>Nomine dari Excel Litapdimas</b>. Ketua (pengusul yang punya akun SIPENA) menempelkan file Proposal &amp; PPT ke baris Nomine miliknya dari Dasbor Peneliti. Judul, jenis kegiatan, dan klaster mengikuti Excel Litapdimas dan tidak bisa diubah dosen. Batas diambil dari baris 🔗 di <a href="#" onclick="S.f.jt={tahun:S.nomP.tahun};buka(\'jadwaltahapan\');return false">Jadwal Tahapan</a>.</p>' +
+    '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="st ok">✅ Lengkap ' + hit.lengkap + '</span><span class="st warn">◐ Sebagian ' + hit.sebagian + '</span><span class="st err">✗ Belum ' + hit.belum + '</span>' +     '<label class="f" style="margin-left:auto">Status penyerahan<select class="i" onchange="S.f.sem.fs=this.value;gambarNomine()">' + [['', 'Semua'], ['lengkap', 'Lengkap'], ['sebagian', 'Sebagian'], ['belum', 'Belum']].map(function (o) { return '<option value="' + o[0] + '"' + ((f.fs || '') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label></div>' +
     '<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">⚙ Ketentuan penyerahan ' + h(p.tahun) + '</summary><div class="form-grid" style="margin-top:8px">' +
     '<label class="f">Ukuran maks. Proposal PDF (MB)<input class="i" type="number" min="1" max="25" id="kt-pm" value="' + k.propMB + '"' + (ub ? '' : ' disabled') + '></label>' +
     '<label class="f">Format PPT<select class="i" id="kt-pf"' + (ub ? '' : ' disabled') + '><option value="1"' + (k.pptPdf ? ' selected' : '') + '>.pptx atau .pdf</option><option value="0"' + (k.pptPdf ? '' : ' selected') + '>Hanya .pptx</option></select></label>' +
@@ -6122,15 +6125,11 @@ function simpanKetNom(btn) {
     .then(function (k) { btn.disabled = false; S.nomP.ketentuan = k; toast('Ketentuan disimpan.'); }).catch(function (e) { btn.disabled = false; gagal(e); });
 }
 function selSerahNom(r) {
-  var p = S.nomP && S.nomP.rows[r.id]; if (!p) return { prop: '', ppt: '', kor: '', aksi: '', st: '' };
+  var p = S.nomP && S.nomP.rows[r.id]; if (!p) return { prop: '', ppt: '', aksi: '', st: '' };
   var f = function (x, k) { return x ? '<div class="nowrap">✅ <a href="#" onclick="lihatBerkasNom(' + js57(r.id) + ',\'' + k + '\');return false">' + h(x.nama) + '</a></div><div class="muted" style="font-size:11.5px">' + x.mb + ' MB · ' + h(x.waktu) + (x.ganti ? ' · diganti ' + x.ganti + '×' : '') + '</div>' : '<span style="color:var(--err);font-weight:700">✗ Belum</span>'; };
   var ub = S.nomP.bisaUbah;
-  var kor = p.koreksi.length ? p.koreksi.map(function (k) {
-    return '<div style="margin-bottom:6px;font-size:12.5px">' + (k.usul ? 'Judul yang benar: “' + h(k.usul) + '”. ' : '') + h(k.catatan || '') + '<div class="muted">' + h(tgl159(k.tgl)) + ' · ' + ({ Menunggu: '<b style="color:var(--warn)">menunggu</b>', Diterapkan: '<b style="color:var(--ok)">diterapkan</b>', Ditolak: 'ditolak' }[k.st] || h(k.st)) + '</div>' +
-      (ub && k.st === 'Menunggu' ? '<button class="btn kecil primer" onclick="terapKorNom(' + js57(k.id) + ',' + js57(k.usul || r.judul) + ')">Terapkan…</button> <button class="btn kecil" onclick="tolakKorNom(' + js57(k.id) + ')">Tolak</button>' : '') + '</div>';
-  }).join('') : '<span class="muted">—</span>';
   var aksi = !ub ? '' : p.izin ? '<div class="st ok" style="margin-bottom:4px">Izin s.d ' + h(tgl159(p.izin.sampai)) + '</div><button class="btn kecil" onclick="cabutIzinNom(' + js57(r.id) + ')">Cabut izin</button>' : (p.st !== 'lengkap' && r.akun ? '<button class="btn kecil" onclick="izinNom(' + js57(r.id) + ',' + js57(r.pengusul) + ')">Izinkan terlambat…</button>' : '');
-  return { prop: f(p.prop, 'prop'), ppt: f(p.ppt, 'ppt'), kor: kor, aksi: aksi, st: p.st, menunggu: p.koreksi.some(function (k) { return k.st === 'Menunggu'; }) };
+  return { prop: f(p.prop, 'prop'), ppt: f(p.ppt, 'ppt'), aksi: aksi, st: p.st };
 }
 function lihatBerkasNom(id, k) { toast('Menyiapkan file…'); run('unduhBerkasProposal', id, k).then(function (r) { if (/pdf/.test(r.mime)) tampilPdf(r); else simpanKePerangkat(r); }).catch(gagal); }
 function izinNom(id, nama) {
@@ -6141,17 +6140,6 @@ function izinNom(id, nama) {
 }
 function izinNomOk(btn, id) { btn.disabled = true; run('izinProposalTerlambat', id, $('iz-t').value, $('iz-a').value).then(function (p) { S.nomP = p; tutupModal(); toast('Izin terlambat disimpan.'); gambarNomine(); }).catch(function (e) { btn.disabled = false; gagal(e); }); }
 function cabutIzinNom(id) { if (!confirm('Cabut izin terlambat dosen ini?')) return; run('cabutIzinProposal', id).then(function (p) { S.nomP = p; toast('Izin dicabut.'); gambarNomine(); }).catch(gagal); }
-function terapKorNom(kid, usul) {
-  bukaModal('✎ Terapkan koreksi', '<p class="muted" style="font-size:13px;margin-top:0">Judul lama tetap tercatat. Dosen diberi tahu lewat email bahwa koreksinya diterapkan.</p><label class="f">Judul di data Nomine<textarea class="i" id="kj-j" rows="3">' + h(usul) + '</textarea></label>' +
-    '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn primer" onclick="putusKorOk(this,' + js57(kid) + ',true)">Simpan</button><button class="btn" onclick="tutupModal()">Batal</button></div>');
-}
-function tolakKorNom(kid) {
-  bukaModal('Tolak catatan koreksi', '<label class="f">Alasan (dikirim ke dosen)<input class="i" id="kj-a" value="Judul mengikuti data resmi Litapdimas."></label><div style="display:flex;gap:8px;margin-top:12px"><button class="btn bahaya" onclick="putusKorOk(this,' + js57(kid) + ',false)">Tolak</button><button class="btn" onclick="tutupModal()">Batal</button></div>');
-}
-function putusKorOk(btn, kid, terap) {
-  btn.disabled = true;
-  run('putusKoreksiNomine', kid, terap, terap ? $('kj-j').value : '', terap ? '' : $('kj-a').value).then(function (p) { S.nomP = p; tutupModal(); toast(terap ? 'Judul Nomine diperbarui.' : 'Koreksi ditolak.'); muatNomine(); }).catch(function (e) { btn.disabled = false; gagal(e); });
-}
 function pengingatNom() {
   var b = (S.nom.rows || []).filter(function (r) { var p = S.nomP.rows[r.id]; return p && p.st !== 'lengkap'; });
   if (!b.length) return toast('Semua nomine sudah lengkap.');
@@ -6173,18 +6161,16 @@ function kartuProposalSaya(d) {
     var slot = function (key, lbl, acc, mb) {
       var f = n[key];
       return '<div class="slot159' + (f ? ' ada' : '') + '"><b>' + lbl + '</b><div class="muted" style="font-size:12px">' + acc + ' · maks. ' + mb + ' MB</div>' +
-        (f ? '<div style="margin-top:4px">✅ <b>' + h(f.nama) + '</b><div class="muted" style="font-size:12px">' + f.mb + ' MB · diunggah ' + h(f.waktu) + '</div></div>' : '<div style="color:var(--err);font-weight:700;margin-top:4px">Belum diunggah</div>') +
+        (f ? '<div class="fl159"><span>✅</span><b>' + h(f.nama) + '</b></div><div class="muted" style="font-size:12px">' + f.mb + ' MB · diunggah ' + h(f.waktu) + '</div>' : '<div style="color:var(--err);font-weight:700;margin-top:4px">Belum diunggah</div>') +
         '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">' + (f ? '<button class="btn kecil" onclick="lihatPropSaya(' + js57(n.id) + ',\'' + key + '\')">Lihat</button>' : '') +
         (n.terbuka && (!f || k.ganti) ? '<label class="btn kecil' + (f ? '' : ' primer') + '">' + (f ? 'Ganti file' : 'Pilih file') + '<input type="file" class="hidden" accept="' + acc + '" onchange="unggahPropSaya(this,' + js57(n.id) + ',\'' + key + '\',' + mb + ')"></label>' : '') + '</div></div>';
     };
     var bts = n.batas ? '<b>' + h(n.batas) + ' pukul 23.59 WIB</b> ' + (n.terbuka ? (n.izin ? '<span class="st ok">dibuka khusus untuk Anda s.d ' + h(tgl159(n.izin)) + '</span>' : '<span class="st ok">' + (n.sisa === 0 ? 'hari ini batasnya' : n.sisa + ' hari lagi') + '</span>') : '<span class="st err">' + (n.belum ? 'belum dibuka' : 'sudah ditutup') + '</span>') : '-';
-    var kor = n.koreksi.map(function (x) { return '<div class="note ' + (x.st === 'Menunggu' ? '' : x.st === 'Diterapkan' ? 'ok' : 'err') + '" style="font-size:12.5px;margin-top:6px">✎ Catatan koreksi Anda (' + h(tgl159(x.tgl)) + '): ' + (x.usul ? 'judul yang benar “' + h(x.usul) + '”. ' : '') + h(x.catatan || '') + ' — <b>' + ({ Menunggu: 'menunggu Tim Puslitpen', Diterapkan: 'sudah diterapkan', Ditolak: 'tidak diterapkan' + (x.alasan ? ': ' + h(x.alasan) : '') }[x.st] || h(x.st)) + '</b></div>'; }).join('');
     return '<div class="card prop159' + (lengkap ? ' ok' : '') + '"><div class="bar" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><h2 class="sec" style="margin:0">📤 Penyerahan Proposal &amp; PPT · Seminar Proposal ' + h(n.tahun) + '</h2>' + (lengkap ? '<span class="st ok">✅ Lengkap</span>' : '<span class="st warn">Belum lengkap</span>') + '</div>' +
       '<table class="pt159"><tr><td>No. Registrasi</td><td>' + h(n.reg) + '</td></tr><tr><td>Judul</td><td><b>' + h(n.judul) + '</b></td></tr><tr><td>Jenis kegiatan</td><td>' + h(n.jenis || '-') + '</td></tr><tr><td>Klaster</td><td>' + h(n.klaster) + '</td></tr><tr><td>Batas</td><td>' + bts + '</td></tr></table>' +
-      '<p class="muted" style="font-size:12px;margin:4px 0 8px">Judul, jenis kegiatan, dan klaster diambil dari data Nomine Tim Puslitpen.</p>' +
+      '<p class="muted" style="font-size:12px;margin:4px 0 8px">Judul, jenis kegiatan, dan klaster diambil dari data Nomine Tim Puslitpen (Excel Litapdimas).</p>' +
       '<div class="grid159">' + slot('prop', '📄 File Proposal', '.pdf', k.propMB) + slot('ppt', '📊 File PPT Seminar Proposal', k.pptPdf ? '.pptx,.pdf' : '.pptx', k.pptMB) + '</div>' +
-      (!n.terbuka && !lengkap && n.alasan ? '<div class="note err" style="margin-top:8px;font-size:13px">' + h(n.alasan) + '</div>' : '') + kor +
-      (n.koreksi.some(function (x) { return x.st === 'Menunggu'; }) ? '' : '<div style="margin-top:8px"><button class="btn kecil" onclick="korPropSaya(' + js57(n.id) + ')">✎ Ada yang keliru pada judul/data? Kirim catatan koreksi</button></div>') + '</div>';
+      (!n.terbuka && !lengkap && n.alasan ? '<div class="note err" style="margin-top:8px;font-size:13px">' + h(n.alasan) + '</div>' : '') + '<p class="muted" style="font-size:12px;margin:8px 0 0">Berkas yang diunggah juga tersimpan di <b>Dokumen Saya → Tahun ' + h(n.tahun) + ' → Proposal</b>.</p></div>';
   }).join('');
 }
 function bacaB64_159(f) { return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res({ nama: f.name, mime: f.type || '', b64: String(r.result).split(',')[1] }); }; r.onerror = function () { rej(new Error('Berkas ' + f.name + ' tidak dapat dibaca.')); }; r.readAsDataURL(f); }); }
@@ -6197,12 +6183,6 @@ function unggahPropSaya(el, id, key, mb) {
   bacaB64_159(f).then(function (b) { return run('unggahBerkasProposal', id, key, b); }).then(function () { toast('File tersimpan. Tim Puslitpen langsung melihat statusnya.'); VIEWS.pberanda(); }).catch(function (e) { el.value = ''; gagal(e); });
 }
 function lihatPropSaya(id, k) { toast('Menyiapkan file…'); run('unduhBerkasProposalSaya', id, k).then(function (r) { if (/pdf/.test(r.mime)) tampilPdf(r); else simpanKePerangkat(r); }).catch(gagal); }
-function korPropSaya(id) {
-  var n = (S.propList || []).filter(function (x) { return x.id === id; })[0] || {};
-  bukaModal('✎ Catatan koreksi data Nomine', '<p class="muted" style="margin-top:0;font-size:13px">Data tidak langsung berubah. Tim Puslitpen memeriksa lalu menerapkan atau menolak.</p><label class="f">Judul yang benar (bila judul keliru)<textarea class="i" id="kr-j" rows="2">' + h(n.judul || '') + '</textarea></label>' +
-    '<label class="f" style="margin-top:8px">Catatan<textarea class="i" id="kr-c" rows="3" placeholder="contoh: ada salah ketik pada judul"></textarea></label><div style="display:flex;gap:8px;margin-top:12px"><button class="btn primer" onclick="korPropOk(this,' + js57(id) + ')">Kirim</button><button class="btn" onclick="tutupModal()">Batal</button></div>');
-}
-function korPropOk(btn, id) { btn.disabled = true; run('kirimKoreksiNomine', id, $('kr-j').value, $('kr-c').value).then(function () { tutupModal(); toast('Catatan terkirim ke Tim Puslitpen.'); VIEWS.pberanda(); }).catch(function (e) { btn.disabled = false; gagal(e); }); }
 function kartuJadwalTahapan(d) {
   var j = d.jadwalTahapan; if (!j || !j.rows.length) return '';
   S.jtPen = j;
@@ -6216,3 +6196,18 @@ function kartuJadwalTahapan(d) {
     '<div style="margin-top:8px"><button class="btn kecil" onclick="S.jtPenBuka=!S.jtPenBuka;VIEWS.pberanda()">' + (buka ? 'Tampilkan tahapan terdekat saja' : 'Lihat semua tahapan (' + j.rows.length + ')') + '</button></div></div>';
 }
 function unduhJTSaya(btn, t) { var l = btn.textContent; btn.disabled = true; btn.textContent = 'Menyiapkan…'; run('unduhJadwalTahapanSaya', t).then(function (r) { btn.disabled = false; btn.textContent = l; tampilPdf(r); }).catch(function (e) { btn.disabled = false; btn.textContent = l; gagal(e); }); }
+
+/* ---------- v1.59.1: Izin terlambat Output per penelitian (kartu Penyerahan Output) ---------- */
+function kotakIzinOutput(i) {
+  var L = i.izin || [], ub = !!i.bisaIzin;
+  return '<div class="pso-baris" style="margin-top:12px;display:block"><b>Izinkan terlambat (per penelitian)</b><div class="muted" style="font-size:12.5px;margin:2px 0 8px">Setelah batas, tombol Serahkan Output hilang untuk semua. Yang diberi izin di sini tetap bisa menyerahkan sampai tanggal izinnya; kiriman dari penelitian lain ditolak otomatis. Hanya penelitian tahun ' + h(i.tahun) + '.</div>' +
+    (L.length ? '<div class="tbl-wrap"><table class="t"><thead><tr><th>No. Registrasi</th><th>Ketua · Judul</th><th>Izin sampai</th><th>Alasan</th><th></th></tr></thead><tbody>' + L.map(function (z) {
+      return '<tr><td class="nowrap">' + h(z.reg) + '</td><td>' + h(z.ketua) + '<div class="muted" style="font-size:12px">' + h(z.judul) + '</div></td><td>' + (z.aktif ? '<span class="st info">s.d ' + h(tgl159(z.sampai)) + '</span>' : '<span class="st abu">' + h(tgl159(z.sampai)) + ' (habis)</span>') + '</td><td>' + h(z.alasan) + '</td><td>' + (ub ? '<button class="btn kecil" onclick="cabutIzinOut(' + js57(z.pid) + ')">Cabut izin</button>' : '') + '</td></tr>';
+    }).join('') + '</tbody></table></div>' : '<div class="muted" style="font-size:12.5px">Belum ada izin.</div>') +
+    (ub ? '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-top:8px"><label class="f">No. Registrasi<input class="i" id="io-reg" inputmode="numeric" style="max-width:200px"></label><label class="f">Sampai<input class="i" type="date" id="io-t"></label><label class="f" style="flex:1;min-width:200px">Alasan (wajib)<input class="i" id="io-a" placeholder="contoh: kendala jaringan saat batas"></label><button class="btn primer" onclick="izinOutUI(this)">Izinkan</button></div>' : '') + '</div>';
+}
+function izinOutUI(btn) {
+  btn.disabled = true;
+  run('izinOutputTerlambat', $('io-reg').value, $('io-t').value, $('io-a').value).then(function () { btn.disabled = false; toast('Izin Output disimpan (hanya penelitian ini).'); infoPso(); }).catch(function (e) { btn.disabled = false; gagal(e); });
+}
+function cabutIzinOut(pid) { if (!confirm('Cabut izin Output penelitian ini?')) return; run('cabutIzinOutput', pid).then(function () { toast('Izin dicabut.'); infoPso(); }).catch(gagal); }

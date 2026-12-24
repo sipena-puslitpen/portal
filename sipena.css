@@ -1,4 +1,4 @@
-/* SIPENA v1.59 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.59.1 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
 :root{--hijau:#14532D;--hijau2:#0B3B1F;--emas:#F4C27A;--aksen:#B45309;--latar:#F4F6F2;--kartu:#FFFFFF;--garis:#E1E6DF;--garis2:#CBD5CE;
     --teks:#1A2E22;--teks2:#52615A;--teks3:#6A776F;--ok-bg:#DCFCE7;--ok:#166534;--warn-bg:#FEF3C7;--warn:#92400E;--err-bg:#FEE2E2;--err:#991B1B;--info-bg:#DBEAFE;--info:#1E40AF}
   *{box-sizing:border-box}
@@ -650,6 +650,8 @@ table.tpnl{table-layout:fixed;width:100%;min-width:860px}table.tpnl td{vertical-
   .grup159{border:1px solid var(--garis);border-radius:12px;padding:10px 12px;margin-bottom:12px}.grup159-j{font-weight:800;color:#14532D;margin-bottom:6px}
   .i.kunci159{background:#F3F4F6;color:#374151}.kunci159-k{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:4px;font-weight:400}
   table.nom57.serah159{min-width:1500px}
+  .dok-grp{font-weight:800;color:#14532D;font-size:13px;margin:10px 0 6px;padding-bottom:2px;border-bottom:2px solid #FCC419;display:inline-block}.dok-grp:first-child{margin-top:2px}
+  .fl159{display:flex;gap:6px;align-items:flex-start;margin-top:4px}.fl159 b{overflow-wrap:anywhere}
   .grid159{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
   .slot159{border:1px dashed #D1D5DB;border-radius:12px;padding:10px 12px}.slot159.ada{border:1px solid #86EFAC;background:#F0FDF4}
   .prop159{border:2px solid #FCC419}.prop159.ok{border-color:#86EFAC}
