@@ -1,4 +1,4 @@
-/* SIPENA v1.59.2 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.59.3 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -6115,7 +6115,7 @@ function kartuSerahNom() {
     '<label class="f">Ukuran maks. Proposal PDF (MB)<input class="i" type="number" min="1" max="25" id="kt-pm" value="' + k.propMB + '"' + (ub ? '' : ' disabled') + '></label>' +
     '<label class="f">Format PPT<select class="i" id="kt-pf"' + (ub ? '' : ' disabled') + '><option value="1"' + (k.pptPdf ? ' selected' : '') + '>.pptx atau .pdf</option><option value="0"' + (k.pptPdf ? '' : ' selected') + '>Hanya .pptx</option></select></label>' +
     '<label class="f">Ukuran maks. PPT (MB)<input class="i" type="number" min="1" max="25" id="kt-tm" value="' + k.pptMB + '"' + (ub ? '' : ' disabled') + '></label></div>' +
-    '<label style="display:flex;gap:8px;margin-top:8px"><input type="checkbox" id="kt-g"' + (k.ganti ? ' checked' : '') + (ub ? '' : ' disabled') + '> Dosen boleh <b>mengganti file</b> selama belum lewat batas (file lama tetap disimpan dengan awalan LAMA_)</label>' +
+    '<label style="display:flex;gap:8px;margin-top:8px"><input type="checkbox" id="kt-g"' + (k.ganti ? ' checked' : '') + (ub ? '' : ' disabled') + '> Dosen boleh <b>mengganti file</b> selama belum lewat batas (file lama <b>dihapus permanen</b> saat diganti)</label>' +
     '<p class="muted" style="font-size:12.5px;margin:6px 0">Setelah batas, form tertutup otomatis. Admin/Super Admin bisa membuka untuk dosen tertentu dengan tombol <b>Izinkan terlambat</b>.</p>' +
     (ub ? '<button class="btn" onclick="simpanKetNom(this)">Simpan ketentuan</button>' : '') + '</details></div>';
 }
