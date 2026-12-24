@@ -672,3 +672,14 @@ tr.kilat1594>td{animation:kilat1594 .8s}@keyframes kilat1594{from{background:#FD
 #urut1594{position:fixed;right:16px;bottom:16px;z-index:9999;border-radius:99px;padding:7px 14px;font-size:13px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.15);display:none}
 #urut1594.w{background:var(--warn-bg);color:var(--warn)}#urut1594.ok{background:var(--ok-bg);color:var(--ok)}
 table.jt159 th.ket1594,table.jt159 td.ket1594{min-width:230px}
+/* v1.59.4: kolom menempel di kiri saat tabel digeser ke kanan */
+table.lekat1594 .l1,table.lekat1594 .l2{position:sticky;z-index:2;background:#fff}
+table.lekat1594 thead .l1,table.lekat1594 thead .l2{z-index:4}
+table.lekat1594 .l1{left:0;width:84px;min-width:84px;max-width:84px;box-sizing:border-box}
+table.lekat1594 .l2{left:84px;min-width:250px;max-width:330px;box-shadow:6px 0 6px -6px rgba(0,0,0,.25)}
+table.tim1594 .l1{box-shadow:6px 0 6px -6px rgba(0,0,0,.25)}
+table.un1594 .l2{min-width:200px}
+table.jt159.lekat1594 tr.int159 td.l1,table.jt159.lekat1594 tr.int159 td.l2{background:#F9FAFB}
+table.jt159 .tg1594{width:150px;min-width:150px;max-width:150px;white-space:normal;text-align:center}
+table.jt159 .tgh1594{text-align:center}
+@media(max-width:700px){table.lekat1594 .l1{width:70px;min-width:70px;max-width:70px}table.lekat1594 .l2{left:70px;min-width:130px;max-width:150px}table.lekat1594 .pg1594{padding:2px 1px}}
