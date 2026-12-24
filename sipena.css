@@ -1,4 +1,4 @@
-/* SIPENA v1.59.1 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.59.2 · dibangun otomatis dari Style.html — jangan diubah di GitHub, ubah sumbernya */
 :root{--hijau:#14532D;--hijau2:#0B3B1F;--emas:#F4C27A;--aksen:#B45309;--latar:#F4F6F2;--kartu:#FFFFFF;--garis:#E1E6DF;--garis2:#CBD5CE;
     --teks:#1A2E22;--teks2:#52615A;--teks3:#6A776F;--ok-bg:#DCFCE7;--ok:#166534;--warn-bg:#FEF3C7;--warn:#92400E;--err-bg:#FEE2E2;--err:#991B1B;--info-bg:#DBEAFE;--info:#1E40AF}
   *{box-sizing:border-box}
@@ -659,3 +659,7 @@ table.tpnl{table-layout:fixed;width:100%;min-width:860px}table.tpnl td{vertical-
   .jt159i{border:1px solid var(--garis);border-radius:12px;padding:10px 12px;font-size:13.5px}.jt159i .t{font-weight:700}
   .jt159i.lewat{background:#F3F4F6;color:#6B7280}.jt159i.jalan{background:#EFF6FF;border-color:#93C5FD}.jt159i.akan{background:#F0FDF4;border-color:#86EFAC}
   .pl159{display:inline-block;border-radius:99px;padding:2px 8px;font-size:11px;font-weight:700;margin-bottom:4px;background:#E5E7EB}.jalan .pl159{background:#DBEAFE;color:#1E40AF}.akan .pl159{background:#DCFCE7;color:#166534}
+.pend1592{border:2px solid #F59E0B;background:#FFFBEB;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:13px}
+.pend1592 .nm{font-weight:700;overflow-wrap:anywhere}.pend1592 .warn{color:var(--err);font-weight:600;font-size:12.5px;margin-top:4px}
+.pend1592 .ak{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.pend1592.err{border-color:#FCA5A5;background:#FEF2F2;color:var(--err)}
+.pend1592 .pv{width:72px;height:72px;border-radius:50%;object-fit:cover;display:block;margin-bottom:6px}

@@ -1,4 +1,4 @@
-/* SIPENA v1.59.1 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.59.2 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -3419,24 +3419,23 @@ function gambarArsip(pid, r) {
       (f && !f.hilang ? '<button class="btn kecil" onclick="aksiBerkas(this,\'' + h(f.id) + '\',\'' + h(pid) + '\',1)">👁 Lihat</button>' : '') +
       (r.bisaUnggah && !x.lewatSipena ? '<label class="btn kecil' + (f ? '' : ' primer') + '" style="cursor:pointer">' + (f ? 'Ganti' : '↑ Pilih PDF') + '<input type="file" accept="application/pdf" style="display:none" onchange="kirimArsip(this,\'' + h(pid) + '\',' + i + ',' + (f ? 1 : 0) + ')"></label>' : '') + '</span></div>';
   }).join('') + '<div id="arsip-st" class="muted" style="font-size:12.5px;margin-top:8px"></div>' +
-    '<p class="muted" style="font-size:12px;margin-bottom:0">Arsip disarankan agar laporan penelitian tersimpan rapi di SIPENA. PDF maks. 10 MB per berkas. Arsip tidak diverifikasi dan tidak memengaruhi status Output. <b>Ganti</b> langsung menggantikan file lama (file lama dibuang ke Sampah Drive).</p>';
+    '<p class="muted" style="font-size:12px;margin-bottom:0">Arsip disarankan agar laporan penelitian tersimpan rapi di SIPENA. PDF maks. 10 MB per berkas. Arsip tidak diverifikasi dan tidak memengaruhi status Output. <b>Ganti</b> menghapus permanen file lama setelah file baru tersimpan.</p>';
   S.arsipRows = r.rows;
 }
-function kirimArsip(inp, pid, i, ganti) {
-  var f = inp.files[0], jenis = S.arsipRows[i].jenis;
-  if (!f) return;
-  if (f.size > 10485760) { toast('Ukuran PDF melebihi 10 MB.', true); inp.value = ''; return; }
-  if (ganti && !confirm('Ganti ' + jenis + '? File lama akan dihapus (dibuang ke Sampah Drive).')) { inp.value = ''; return; }
-  $('arsip-st').textContent = 'Mengunggah ' + jenis + '…';
-  [].forEach.call(document.querySelectorAll('#modal-body input[type=file]'), function (x) { x.disabled = true; });
-  var rd = new FileReader();
-  rd.onload = function () {
-    run('unggahArsipOutput', pid, jenis, { nama: f.name, mime: 'application/pdf', b64: String(rd.result).split(',')[1] }).then(function (r) {
-      toast(jenis + (ganti ? ' diganti.' : ' tersimpan.')); gambarArsip(pid, r);
-      S.pd = null; if (S.view === 'ppenelitian') VIEWS.ppenelitian();
-    }).catch(function (e) { gagal(e); [].forEach.call(document.querySelectorAll('#modal-body input[type=file]'), function (x) { x.disabled = false; }); $('arsip-st').textContent = ''; });
-  };
-  rd.readAsDataURL(f);
+function kirimArsip(inp, pid, i, ganti) {   // v1.59.2: pilih → periksa → Unggah/Batal; file lama dihapus permanen
+  var jenis = S.arsipRows[i].jenis;
+  konfirmUnggah1592(inp, {
+    ganti: !!ganti, anchor: '.bk-baris', label: jenis,
+    cek: function (f) { if (!/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') return 'File harus berformat PDF.'; if (f.size > 10485760) return 'Ukuran PDF melebihi 10 MB. Pilih file lain.'; },
+    lanjut: function (f) {
+      var semua = document.querySelectorAll('#modal-body input[type=file]');
+      [].forEach.call(semua, function (x) { x.disabled = true; });
+      return new Promise(function (ok, no) { var rd = new FileReader(); rd.onload = function () { ok(String(rd.result).split(',')[1]); }; rd.onerror = function () { no(new Error('File tidak bisa dibaca.')); }; rd.readAsDataURL(f); })
+        .then(function (b64) { return run('unggahArsipOutput', pid, jenis, { nama: f.name, mime: 'application/pdf', b64: b64 }); })
+        .then(function (r) { toast(jenis + (ganti ? ' diganti.' : ' tersimpan.')); gambarArsip(pid, r); S.pd = null; if (S.view === 'ppenelitian') VIEWS.ppenelitian(); },
+          function (e) { [].forEach.call(semua, function (x) { x.disabled = false; }); throw e; });
+    }
+  });
 }
 function luaranSaya(pid) {
   bukaModal('Luaran Diserahkan', '<div class="loading">Memuat…</div>');
@@ -3955,15 +3954,15 @@ function kecilkanFoto(file) {
     fr.readAsDataURL(file);
   });
 }
-function unggahFotoPP(inp) {
-  var f = inp.files && inp.files[0]; if (!f) return;
-  if (!/^image\/(jpeg|png)$/.test(f.type)) { toast('Foto harus JPG atau PNG.', true); return; }
-  toast('Mengunggah foto…');
-  kecilkanFoto(f).then(function (b64) { return run('unggahFotoProfil', { b64: b64, nama: f.name }); })
-    .then(function (url) { S.pp.foto = url; gambarProfilPublik(); toast('Foto tersimpan.'); }).catch(gagal);
+function unggahFotoPP(inp) {   // v1.59.2: pratinjau → Unggah/Batal
+  konfirmUnggah1592(inp, {
+    foto: true, ganti: !!(S.pp && S.pp.foto), label: 'Foto profil',
+    cek: function (f) { if (!/^image\/(jpeg|png)$/.test(f.type)) return 'Foto harus JPG atau PNG.'; },
+    lanjut: function (f) { return kecilkanFoto(f).then(function (b64) { return run('unggahFotoProfil', { b64: b64, nama: f.name }); }).then(function (url) { S.pp.foto = url; gambarProfilPublik(); toast('Foto tersimpan.'); }); }
+  });
 }
 function hapusFotoPP() {
-  if (!confirm('Hapus foto profil?')) return;
+  if (!confirm('Hapus foto profil? Foto dihapus permanen.')) return;
   run('hapusFotoProfil').then(function () { S.pp.foto = ''; gambarProfilPublik(); toast('Foto dihapus.'); }).catch(gagal);
 }
 /* v1.28: Artikel/Publikasi Saya — saring status, formulir tambah dibuka lewat tombol */
@@ -4340,15 +4339,16 @@ function simpanPim(btn) {
   btn.disabled = true;
   run('simpanPimpinanPortal', rows).then(function (r) { gambarPimpinan(r); toast('Pimpinan di portal tersimpan.'); }).catch(function (e) { btn.disabled = false; gagal(e); });
 }
-function unggahFotoPim(inp, posisi) {
-  var f = inp.files && inp.files[0]; if (!f) return;
-  if (!/^image\/(jpeg|png)$/.test(f.type)) { toast('Foto harus JPG atau PNG.', true); return; }
-  toast('Mengunggah foto…');
-  kecilkanFoto(f).then(function (b64) { return run('unggahFotoPimpinan', posisi, { b64: b64, nama: f.name }); })
-    .then(function (r) { gambarPimpinan(r); toast('Foto tersimpan.'); }).catch(gagal);
+function unggahFotoPim(inp, posisi) {   // v1.59.2: pratinjau → Unggah/Batal
+  var slot = inp.closest('.pim-slot');
+  konfirmUnggah1592(inp, {
+    foto: true, ganti: !!(slot && slot.querySelector('.pim-ft img')), label: 'Foto',
+    cek: function (f) { if (!/^image\/(jpeg|png)$/.test(f.type)) return 'Foto harus JPG atau PNG.'; },
+    lanjut: function (f) { return kecilkanFoto(f).then(function (b64) { return run('unggahFotoPimpinan', posisi, { b64: b64, nama: f.name }); }).then(function (r) { gambarPimpinan(r); toast('Foto tersimpan.'); }); }
+  });
 }
 function hapusFotoPim(posisi) {
-  if (!confirm('Hapus foto ini?')) return;
+  if (!confirm('Hapus foto ini? Foto dihapus permanen.')) return;
   run('hapusFotoPimpinan', posisi).then(function (r) { gambarPimpinan(r); toast('Foto dihapus.'); }).catch(gagal);
 }
 function tabUnduhan() {
@@ -5946,7 +5946,7 @@ function gambarJT() {
         (ub ? '<td class="nowrap"><button class="btn kecil" title="Naik" onclick="geserJT(' + js57(r.id) + ',-1)"' + (i ? '' : ' disabled') + '>↑</button><button class="btn kecil" title="Turun" onclick="geserJT(' + js57(r.id) + ',1)"' + (i < d.rows.length - 1 ? '' : ' disabled') + '>↓</button><button class="btn kecil" title="Ubah" onclick="formJT(' + js57(r.id) + ')">✏</button></td>' : '') + '</tr>';
     }).join('') + '</tbody></table></div>';
   $('jt-isi').innerHTML = '<div class="card">' + kepala + (!ub ? '<div class="note" style="margin-top:10px;font-size:13px">Anda masuk sebagai <b>' + h(d.peran) + '</b>: hanya melihat dan mengunduh. Mengubah jadwal hanya Admin &amp; Super Admin.</div>' : '') + kunci + w + pg + ttd +
-    '<p class="muted" style="font-size:12.5px;margin:8px 0">' + (ub ? '✎ Klik nama tahapan untuk langsung mengubahnya (Enter = simpan, Esc = batal) · ' : '') + '🔗 = tanggal dipakai SIPENA (diubah hanya di sini) · 🔒 = terkunci · 👁 = tampil di peneliti, baris abu-abu = internal Tim Puslitpen · Durasi dihitung otomatis.</p>' +
+    '<p class="muted" style="font-size:12.5px;margin:8px 0">' + (ub ? '<b style="color:var(--ok)">💾 Setiap perubahan langsung tersimpan.</b> · ' : '') + (ub ? '✎ Klik nama tahapan untuk langsung mengubahnya (Enter = simpan, Esc = batal) · ' : '') + '🔗 = tanggal dipakai SIPENA (diubah hanya di sini) · 🔒 = terkunci · 👁 = tampil di peneliti, baris abu-abu = internal Tim Puslitpen · Durasi dihitung otomatis.</p>' +
     (d.rows.length ? tabel : '<div class="kosong">Belum ada baris. ' + (ub ? 'Klik <b>+ Tambah baris</b>.' : '') + '</div>') + (ub ? '<div style="margin-top:10px"><button class="btn" onclick="formJT()">+ Tambah baris</button></div>' : '') + '</div>';
 }
 function jtLink(k) { return (S.jt.link || []).filter(function (x) { return x.k === k; })[0] || { label: k, efek: '' }; }
@@ -6174,13 +6174,14 @@ function kartuProposalSaya(d) {
   }).join('');
 }
 function bacaB64_159(f) { return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res({ nama: f.name, mime: f.type || '', b64: String(r.result).split(',')[1] }); }; r.onerror = function () { rej(new Error('Berkas ' + f.name + ' tidak dapat dibaca.')); }; r.readAsDataURL(f); }); }
-function unggahPropSaya(el, id, key, mb) {
-  var f = el.files && el.files[0]; if (!f) return;
-  var ext = (f.name.split('.').pop() || '').toLowerCase(), boleh = el.getAttribute('accept').split(',').map(function (x) { return x.replace('.', ''); });
-  if (boleh.indexOf(ext) < 0) { el.value = ''; return toast('Format tidak sesuai. Yang diterima: ' + el.getAttribute('accept'), true); }
-  if (f.size > mb * 1048576) { el.value = ''; return toast('Ukuran ' + f.name + ' melebihi ' + mb + ' MB.', true); }
-  toast('Mengunggah ' + f.name + '…');
-  bacaB64_159(f).then(function (b) { return run('unggahBerkasProposal', id, key, b); }).then(function () { toast('File tersimpan. Tim Puslitpen langsung melihat statusnya.'); VIEWS.pberanda(); }).catch(function (e) { el.value = ''; gagal(e); });
+function unggahPropSaya(el, id, key, mb) {   // v1.59.2: pilih → periksa → Unggah/Batal
+  var acc = el.getAttribute('accept'), boleh = acc.split(',').map(function (x) { return x.replace('.', ''); });
+  var p = (S.propList || []).filter(function (x) { return String(x.id) === String(id); })[0];
+  konfirmUnggah1592(el, {
+    ganti: !!(p && p[key]),
+    cek: function (f) { var ext = (f.name.split('.').pop() || '').toLowerCase(); if (boleh.indexOf(ext) < 0) return 'Format tidak sesuai. Yang diterima: ' + acc; if (f.size > mb * 1048576) return 'Ukuran ' + f.name + ' melebihi ' + mb + ' MB. Pilih file lain.'; },
+    lanjut: function (f) { return bacaB64_159(f).then(function (b) { return run('unggahBerkasProposal', id, key, b); }).then(function () { toast('File tersimpan. Tim Puslitpen langsung melihat statusnya.'); VIEWS.pberanda(); }); }
+  });
 }
 function lihatPropSaya(id, k) { toast('Menyiapkan file…'); run('unduhBerkasProposalSaya', id, k).then(function (r) { if (/pdf/.test(r.mime)) tampilPdf(r); else simpanKePerangkat(r); }).catch(gagal); }
 function kartuJadwalTahapan(d) {
@@ -6196,6 +6197,33 @@ function kartuJadwalTahapan(d) {
     '<div style="margin-top:8px"><button class="btn kecil" onclick="S.jtPenBuka=!S.jtPenBuka;VIEWS.pberanda()">' + (buka ? 'Tampilkan tahapan terdekat saja' : 'Lihat semua tahapan (' + j.rows.length + ')') + '</button></div></div>';
 }
 function unduhJTSaya(btn, t) { var l = btn.textContent; btn.disabled = true; btn.textContent = 'Menyiapkan…'; run('unduhJadwalTahapanSaya', t).then(function (r) { btn.disabled = false; btn.textContent = l; tampilPdf(r); }).catch(function (e) { btn.disabled = false; btn.textContent = l; gagal(e); }); }
+
+/* ---------- v1.59.2: konfirmasi sebelum unggah / ganti file (seragam) ----------
+   o = { ganti, foto, label, anchor (selector induk; kotak disisipkan sesudahnya), cek(f) → teks galat, lanjut(f) → Promise } */
+function konfirmUnggah1592(inp, o) {
+  var f = inp.files && inp.files[0];
+  var lbl = inp.closest('label'), anc = (o.anchor && inp.closest(o.anchor)) || (lbl && lbl.parentNode) || inp.parentNode;
+  inp.value = '';
+  if (!f || !anc) return;
+  var lama = anc.nextElementSibling; if (lama && lama.classList.contains('pend1592')) lama.remove();
+  var box = document.createElement('div'); box.className = 'pend1592'; anc.insertAdjacentElement('afterend', box);
+  var salah = o.cek && o.cek(f);
+  if (salah) { box.classList.add('err'); box.innerHTML = '<div>⚠ ' + h(salah) + '</div><div class="ak"><button class="btn kecil">Tutup</button></div>'; box.querySelector('button').onclick = function () { box.remove(); }; return; }
+  var url = o.foto && window.URL ? URL.createObjectURL(f) : '';
+  var benda = o.foto ? 'Foto' : 'File';
+  box.innerHTML = (url ? '<img class="pv" src="' + url + '" alt="">' : '') + '<div class="nm">' + (o.foto ? '🖼 ' : '📄 ') + h(f.name) + ' · ' + h(ukuranTeks(f.size)) + '</div>' +
+    (o.ganti ? '<div class="warn">⚠ ' + benda + ' sebelumnya akan dihapus permanen dan diganti ' + benda.toLowerCase() + ' ini.</div>' : '<div class="muted" style="font-size:12.5px">Periksa nama ' + benda.toLowerCase() + ' sebelum mengunggah.</div>') +
+    '<div class="ak"><button class="btn primer kecil">⬆ Unggah</button><button class="btn kecil">Batal</button></div>';
+  var bU = box.querySelectorAll('.ak button')[0], bB = box.querySelectorAll('.ak button')[1];
+  var bersih = function () { if (url) try { URL.revokeObjectURL(url); } catch (e) { } box.remove(); };
+  bB.onclick = function () { bersih(); toast('Dibatalkan. ' + benda + ' tidak diunggah.'); };
+  bU.onclick = function () {
+    bU.disabled = bB.disabled = true; bU.textContent = 'Mengunggah…';
+    Promise.resolve().then(function () { return o.lanjut(f); })
+      .then(function () { if (box.parentNode) bersih(); })
+      .catch(function (e) { bU.disabled = bB.disabled = false; bU.textContent = '⬆ Unggah'; gagal(e); });
+  };
+}
 
 /* ---------- v1.59.1: Izin terlambat Output per penelitian (kartu Penyerahan Output) ---------- */
 function kotakIzinOutput(i) {
