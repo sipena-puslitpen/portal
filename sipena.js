@@ -1,4 +1,4 @@
-/* SIPENA v1.59.4 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.59.5 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -2613,9 +2613,9 @@ var FIELD_TAHUN = [['Tahun', 'Tahun anggaran'], ['Aktif', 'Tahun aktif (untuk pe
   ['Tgl_SPTJB', 'Tgl. SPTJB', 'date'], ['Tgl_SPTJM', 'Tgl. SPTJM', 'date'], ['Tgl_BAST', 'Tgl. BAST', 'date'], ['Tanggal_Pelaksanaan', 'Masa pelaksanaan (contoh 20 Mei s.d 30 November)'],
   ['Lama_Waktu_Pelaksanaan', 'Lama pelaksanaan (contoh 6 (Enam))'], ['Tgl_Buka_Lap_Antara', 'Tanggal Buka Laporan Antara (kosong = 7 hari setelah tanggal kontrak masing-masing penelitian)', 'date'], ['Unggah_Lap_Antara', 'Batas Laporan Antara (setelah tanggal ini form menolak kiriman, kecuali diizinkan)', 'date'],
   ['Tgl_Seminar_Antara', 'Tanggal Seminar Antara', 'date'], ['Jam_Seminar_Antara', 'Waktu Seminar Antara (contoh 08.30 WIB s.d. selesai)'], ['Tempat_Seminar_Antara', 'Tempat Seminar Antara (contoh Aula LP2M UIN Ar-Raniry)'],
-  ['Unggah_Lap_Hasil', 'Batas Laporan Hasil', 'date'], ['Tgl_Seminar_Hasil', 'Tanggal Seminar Hasil (Form Output dibuka 3 hari setelahnya)', 'date'], ['Jam_Seminar_Hasil', 'Waktu Seminar Hasil (contoh 08.30 WIB s.d. selesai)'], ['Tempat_Seminar_Hasil', 'Tempat Seminar Hasil'],
+  ['Unggah_Lap_Hasil', 'Batas Unggah Output untuk Penilaian Akhir (kontrak Pasal 13)', 'date'], ['Tgl_Seminar_Hasil', 'Tanggal Seminar Hasil (Form Output dibuka 3 hari setelahnya)', 'date'], ['Jam_Seminar_Hasil', 'Waktu Seminar Hasil (contoh 08.30 WIB s.d. selesai)'], ['Tempat_Seminar_Hasil', 'Tempat Seminar Hasil'],
   ['Format_No_Surat_Seminar', 'Format Nomor Surat Seminar (contoh {no}/Un.08/Puslitpen/PP.00.9/{bulan}/{tahun}; {no} diisi otomatis berurutan)'],
-  ['Unggah_Revisi_Lap_Hasil', 'Batas Revisi Laporan Hasil', 'date'], ['Penyerahan_Lap_Hasil_Cetak', 'Batas Penyerahan Laporan Cetak', 'date'],
+  ['Unggah_Revisi_Lap_Hasil', 'Batas Unggah Ulang Output setelah Revisi (kontrak Pasal 14 ayat 2)', 'date'], ['Penyerahan_Lap_Hasil_Cetak', 'Batas Hard Copy Output (kontrak Pasal 14 ayat 3)', 'date'],
   ['Dasar_Juknis_Penelitian', 'Dasar Juknis Penelitian (dipakai di Kontrak Penelitian)', 'ta'], ['Dasar_Juknis_Pengabdian', 'Dasar Juknis Pengabdian & Publikasi Ilmiah (dipakai di Kontrak Pengabdian dan Publikasi Ilmiah)', 'ta']];
 VIEWS.pengaturan = function () {
   S.f.set = S.f.set || 'tahun';
@@ -5987,6 +5987,7 @@ function formJT(id) {
     '<label class="f">Tanggal selesai (kosong = 1 hari)<input class="i" type="date" id="jt-s" value="' + h(r.selesai) + '"' + (kunci ? ' disabled' : '') + '></label>' +
     (r.link ? '' : '<label class="f" style="grid-column:1/-1">Atau teks bebas (contoh "Selama proses pelaksanaan kegiatan")<input class="i" id="jt-x" value="' + h(r.teks) + '"></label><label class="f">Durasi untuk teks bebas<input class="i" id="jt-dx" value="' + h(r.durTeks) + '" placeholder="Menyesuaikan"></label>') +
     '<label class="f" style="grid-column:1/-1">Keterangan<input class="i" id="jt-k" value="' + h(r.ket) + '"></label>' +
+    (id ? '<label class="f" style="grid-column:1/-1">Sambungan ke tanggal SIPENA / kontrak<select class="i" id="jt-l" data-ubah="1"' + (kunci ? ' disabled title="Terkunci karena dokumen sudah dibuat"' : '') + '><option value="">— tidak tersambung —</option>' + (r.link ? [jtLink(r.link)] : []).concat(linkBaru).map(function (x) { return '<option value="' + (x.k || r.link) + '"' + ((x.k || r.link) === r.link ? ' selected' : '') + '>' + h(x.label) + '</option>'; }).join('') + '</select><span class="muted" style="font-size:12px">Satu sambungan hanya untuk satu baris. Untuk memindahkan, lepaskan dulu dari baris lama (pilih "tidak tersambung").</span></label>' : '') +
     (id ? '' : '<label class="f" style="grid-column:1/-1">Sambungkan ke tanggal SIPENA (opsional)<select class="i" id="jt-l"><option value="">— tidak tersambung —</option>' + linkBaru.map(function (x) { return '<option value="' + x.k + '">' + h(x.label) + '</option>'; }).join('') + '</select></label>') + '</div>' +
     '<label class="cek57" style="display:flex;gap:8px;margin-top:10px"><input type="checkbox" id="jt-b"' + (r.tebal ? ' checked' : '') + '> Cetak tebal (tahapan utama)</label>' +
     '<label class="cek57" style="display:flex;gap:8px;margin-top:6px"><input type="checkbox" id="jt-u"' + (r.sub ? ' checked' : '') + '> Butir anak (menjorok, tanpa nomor)</label>' +
@@ -5997,7 +5998,7 @@ function formJT(id) {
 }
 function simpanJT(btn, id) {
   var d = S.jt, r = id ? d.rows.filter(function (x) { return x.id === id; })[0] : null, v = function (k) { return ada(k) ? ada(k).value : ''; };
-  var o = { id: id, tahap: v('jt-t'), awalan: v('jt-a'), mulai: v('jt-m'), selesai: v('jt-s'), teks: v('jt-x'), durTeks: v('jt-dx'), ket: v('jt-k'), tebal: $('jt-b').checked, sub: $('jt-u').checked, tampil: $('jt-v').checked, link: v('jt-l') };
+  var o = { id: id, tahap: v('jt-t'), awalan: v('jt-a'), mulai: v('jt-m'), selesai: v('jt-s'), teks: v('jt-x'), durTeks: v('jt-dx'), ket: v('jt-k'), tebal: $('jt-b').checked, sub: $('jt-u').checked, tampil: $('jt-v').checked, link: v('jt-l'), ubahLink: !!(id && ada('jt-l') && ada('jt-l').getAttribute('data-ubah') && !ada('jt-l').disabled) };
   if (!o.tahap.trim()) return toast('Isi nama tahapan.', true);
   if (!o.teks && !o.mulai) return toast('Isi tanggal mulai, atau teks bebas.', true);
   if (o.selesai && o.selesai < o.mulai) return toast('Tanggal selesai tidak boleh sebelum tanggal mulai.', true);
@@ -6005,7 +6006,7 @@ function simpanJT(btn, id) {
     var lama = tglTampil159(r), baru = tglTampil159(o), kini = hariIniWib159();
     if (lama !== baru && (r.link || (r.selesai || r.mulai) < kini)) {
       var L = r.link ? jtLink(r.link) : null, ef = '';
-      if (r.link === 'Batas_LA') ef = (o.mulai >= kini ? 'penyerahan Laporan Antara TERBUKA KEMBALI sampai ' + tgl159(o.mulai) + ' bagi yang belum menyerahkan' : 'penyerahan Laporan Antara ditutup pada tanggal baru');
+      if (r.link === 'Batas_LA') ef = ((o.selesai || o.mulai) >= kini ? 'penyerahan Laporan Antara TERBUKA KEMBALI sampai ' + tgl159(o.selesai || o.mulai) + ' bagi yang belum menyerahkan' : 'penyerahan Laporan Antara ditutup pada tanggal baru');
       else if (r.link === 'Output') ef = ((o.selesai || o.mulai) >= kini ? 'Penyerahan Output TERBUKA KEMBALI sampai ' + tgl159(o.selesai || o.mulai) + ' (bila mode Otomatis)' : 'Penyerahan Output ditutup pada tanggal baru');
       else if (r.link === 'PPT_Proposal') ef = ((o.selesai || o.mulai) >= kini ? 'form Penyerahan Proposal & PPT terbuka sampai ' + tgl159(o.selesai || o.mulai) : 'form Penyerahan Proposal & PPT ditutup pada tanggal baru');
       else if (r.link === 'Tgl_Seminar_Antara' || r.link === 'Tgl_Seminar_Hasil') ef = 'tahapan & hitung mundur menyesuaikan. Undangan yang sudah terkirim TIDAK dikirim ulang otomatis (kirim ulang dari Undangan Seminar bila perlu)';
