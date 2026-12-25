@@ -1,4 +1,4 @@
-/* SIPENA v1.60 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.61 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -3901,7 +3901,7 @@ function gambarProfilPublik() {
   if (w0 && b0 && !S.ppSegar) { p.web = w0.value; p.brief = b0.value; }
   if (S.ppSegar || !S.ppIt) S.ppIt = (p.it || []).slice();   // v1.49
   S.ppSegar = false;
-  var url = 'https://sipena.ar-raniry.ac.id/' + (p.slug || '');   // v1.60: custom domain
+  var url = 'https://sipena.ar-raniry.ac.id/dosen/' + (p.slug || '');   // v1.61: alamat profil /dosen/nama-dosen
   var kat = p.kategori || [];
   k.innerHTML = '<h2 class="sec" style="margin:0">Profil Publik</h2><p class="muted" style="margin:4px 0 12px">Tampil di <b>Profil Dosen Peneliti</b> portal publik dan langsung berlaku setelah disimpan. Isian yang kosong tidak ditampilkan. Artikel dan buku dikelola di menu <a href="#" onclick="buka(\'partikel\');return false">Artikel/Publikasi Saya</a>.</p>' +
     (p.slug ? '<div class="note" style="margin-bottom:12px">Alamat profil Anda: <a href="' + h(url) + '" target="_blank" rel="noopener"><b>' + h(url) + '</b></a> <button class="btn" style="margin-left:6px" onclick="salinTeks(\'' + h(url) + '\')">Salin</button> <button class="btn" onclick="unduhProfilPdfSaya(this)">⬇ Unduh PDF profil</button></div>' : '') +   // v1.54
