@@ -1,4 +1,4 @@
-/* SIPENA v1.63 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.65 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -118,8 +118,13 @@ function mulai(lanjut) {
     var p = d.user.peran;
     S.mode = '';
     if (isPetugasUI(p)) { tataLetak(MENU_ADMIN, 'MENU ADMIN'); buka('beranda'); layarSambutan(); }   // v1.56: + Verifikator & Operator
-    else if (p === 'Peneliti') { tataLetak(MENU_PENELITI, 'MENU PENELITI'); if (!keTujuanEmail()) { buka('pberanda'); layarSambutan(); } }
-    else if (p === 'Lengkapi') halamanLengkapi(d);
+    else if (p === 'Peneliti') {   // v1.65: profil wajib lengkap dulu
+      run('profilWajibSaya').then(function (w) { S.pw = w; return w; }, function () { return null; }).then(function (w) {
+        if (w && w.aktif && (w.kurang || []).length) { halamanLengkapi(d); return; }
+        tataLetak(MENU_PENELITI, 'MENU PENELITI'); if (!keTujuanEmail()) { buka('pberanda'); layarSambutan(); }
+      });
+    }
+    else if (p === 'Lengkapi') halamanLengkapi(d, true);   // v1.65: data dasar dulu, lalu foto & Interest
     else halamanTamu(d);
   }).catch(function (e) { $('app').innerHTML = '<div class="center-page"><div class="card"><h2>SIPENA</h2><div class="note err">' + h(e.message || e) + '</div></div></div>'; });
 }
@@ -373,7 +378,7 @@ var FIELD_PROFIL = [
   ['Rekening dan pajak · hanya terlihat oleh Anda dan Tim Puslitpen', [['Nama_Bank', 'Nama bank'], ['No_Rekening', 'No. rekening'], ['Rek_Atas_Nama', 'Rekening atas nama'], ['NPWP', 'NPWP']]]
 ];
 function formProfilHtml(m) {
-  var wajib = {}; (m.wajib || []).forEach(function (k) { wajib[k] = 1; });
+  var wajib = {}; (m.wajib || []).concat(S.pw && S.pw.aktif ? S.pw.wajib || [] : []).forEach(function (k) { wajib[k] = 1; });   // v1.65
   var kurang = (m.kurang || []).length ? '<div class="note">' + m.kurang.length + ' kolom wajib masih kosong: ' + h(m.kurang.join(', ')) + '</div>' : '';
   return kurang + '<div class="form-grid"><label class="f">NIDN / NUPTK<input class="i" value="' + h(m.NIDN) + '" readonly style="background:var(--latar)"></label>' +
     '<label class="f">Email kampus<input class="i" value="' + h(m.Email) + '" readonly style="background:var(--latar)"></label></div>' +
@@ -392,7 +397,7 @@ function formProfilHtml(m) {
 function simpanProfil(lalu) {
   var err = $('prof-err'); err.style.display = 'none';
   var o = collect($('fprof'));
-  var kosong = (S.profil.wajib || []).filter(function (k) { return !String(o[k] || '').trim(); });
+  var kosong = (S.profil.wajib || []).concat(S.pw && S.pw.aktif ? S.pw.wajib || [] : []).filter(function (k, i, a) { return a.indexOf(k) === i && !String(o[k] || '').trim(); });   // v1.65
   if (kosong.length) {
     var lbl = {}; FIELD_PROFIL.forEach(function (s) { s[1].forEach(function (f) { lbl[f[0]] = f[1]; }); });
     err.textContent = 'Kolom wajib belum diisi: ' + kosong.map(function (k) { return lbl[k]; }).join(', ') + '.'; err.style.display = 'block'; return;
@@ -401,16 +406,66 @@ function simpanProfil(lalu) {
   run('simpanProfilSaya', o).then(function () { toast('Profil tersimpan.'); lalu(); })
     .catch(function (e) { $('prof-btn').disabled = false; err.textContent = (e && e.message) ? e.message : String(e); err.style.display = 'block'; });
 }
-function halamanLengkapi(d) {
+function halamanLengkapi(d, lama) {   // v1.65: profil wajib lengkap (termasuk foto, Interest, Google Scholar) sebelum dasbor
   $('app').innerHTML = '<div class="center-page" style="align-items:flex-start"><div class="card" style="max-width:860px"><div class="loading">Memuat…</div></div></div>';
-  run('profilSaya').then(function (m) {
-    S.profil = m;
+  Promise.all([run('profilSaya'), run('profilWajibSaya').catch(function () { return null; })]).then(function (r) {
+    var m = r[0]; S.profil = m; S.pw = (!lama && r[1]) || { aktif: false, wajib: [], kurang: [], it: [], maksIt: 5, foto: '' };
+    var pw = S.pw;
     $('app').innerHTML = '<div class="center-page" style="align-items:flex-start"><div class="card" style="max-width:860px;display:block">' +
       '<div class="kecil" style="color:var(--aksen);font-weight:700;font-size:12px">SIPENA · SISTEM INFORMASI PENELITIAN</div>' +
-      '<h2 style="margin:4px 0 6px">Periksa dan lengkapi data Anda</h2>' +
-      '<p class="muted" style="margin:0 0 12px;line-height:1.6">Data di bawah berasal dari arsip Puslitpen. Betulkan yang keliru, lalu simpan untuk membuka dasbor.</p>' +
-      formProfilHtml(m) + '<div style="margin-top:14px"><button class="btn primer" id="prof-btn" onclick="simpanProfil(function(){mulai(true);})">Simpan dan buka dasbor</button> <button class="btn" onclick="keluarSipena()">Keluar</button></div></div></div>';
+      '<h2 style="margin:4px 0 6px">Lengkapi data Anda sebelum memakai SIPENA</h2>' +
+      '<p class="muted" style="margin:0 0 10px;line-height:1.6">Semua kolom bertanda <span style="color:var(--err)">*</span> wajib diisi' + (pw.aktif ? ', termasuk <b>foto</b>, <b>Interest</b>, dan <b>tautan Google Scholar</b>' : '') + '. Data dari arsip Puslitpen sudah terisi; betulkan yang keliru dan lengkapi yang kosong. Dasbor terbuka setelah semuanya lengkap dan disimpan.</p>' +
+      (pw.aktif && (pw.kurang || []).length ? '<div class="note">Belum lengkap: ' + h(pw.kurang.join(', ')) + '</div>' : '') +
+      (pw.aktif ? '<div style="font-weight:700;margin:16px 0 8px;padding-top:12px;border-top:1px solid var(--garis)">Foto profil <span style="color:var(--err)">*</span></div>' +
+        '<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><div class="pp-foto" id="lk-foto">' + (pw.foto ? '<img src="' + h(pw.foto) + '" alt="">' : '<span>Belum ada foto</span>') + '</div>' +
+        '<div><label class="btn primer" style="cursor:pointer" id="lk-fbtn">⬆ ' + (pw.foto ? 'Ganti foto' : 'Unggah foto') + '<input type="file" accept="image/jpeg,image/png" style="display:none" onchange="unggahFotoLk(this)"></label>' +
+        '<div class="muted" style="font-size:12.5px;margin-top:6px">JPG/PNG, wajah terlihat jelas. Otomatis dikecilkan. Tampil di Profil Dosen portal publik.</div></div></div>' : '') +
+      formProfilHtml(m) +
+      (pw.aktif ? '<div class="f" style="margin-top:14px"><b>Interest <span style="color:var(--err)">*</span></b> <span class="muted">(bidang keilmuan atau minat penelitian, minimal 1, maksimal ' + (pw.maksIt || 5) + ')</span>' +
+        tagHtml('lk-it', (pw.it || []).slice(), pw.maksIt || 5, 'Ketik satu bidang, lalu tekan Tab atau Enter') +
+        '<div class="muted" style="font-size:12.5px;margin-top:4px">Contoh: ketik <i>Pendidikan Islam</i> → Tab → <i>Metodologi Penelitian</i> → Tab.</div></div>' : '') +
+      '<div id="lk-err" class="note err" style="display:none;margin-top:12px"></div>' +
+      '<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn primer" id="prof-btn" onclick="simpanLengkapi()">Simpan dan buka dasbor</button> <button class="btn" onclick="keluarSipena()">⎋ Keluar</button></div></div></div>';
   }).catch(gagal);
+}
+function unggahFotoLk(inp) {
+  var f = inp.files && inp.files[0]; inp.value = '';
+  if (!f) return;
+  if (!/^image\/(jpeg|png)$/.test(f.type)) { toast('Foto harus JPG atau PNG.', true); return; }
+  var b = $('lk-fbtn'); b.style.opacity = '.6';
+  kecilkanFoto(f).then(function (b64) { return run('unggahFotoProfil', { b64: b64, nama: f.name }); }).then(function (url) {
+    S.pw.foto = url || 'ada'; b.style.opacity = '';
+    $('lk-foto').innerHTML = url ? '<img src="' + h(url) + '" alt="">' : '<span>✓ Foto tersimpan</span>';
+    $('lk-foto').style.outline = ''; toast('Foto tersimpan.');
+  }).catch(function (e) { b.style.opacity = ''; gagal(e); });
+}
+function simpanLengkapi() {
+  var err = $('lk-err'); err.style.display = 'none';
+  var pe = $('prof-err'); if (pe) pe.style.display = 'none';
+  var o = collect($('fprof')), pw = S.pw || {};
+  var lbl = {}; FIELD_PROFIL.forEach(function (s) { s[1].forEach(function (f) { lbl[f[0]] = f[1]; }); });
+  var wj = (S.profil.wajib || []).concat(pw.aktif ? pw.wajib || [] : []).filter(function (k, i, a) { return a.indexOf(k) === i; });
+  document.querySelectorAll('#fprof .i').forEach(function (el) { el.style.borderColor = ''; el.style.background = ''; });
+  var kurang = [];
+  wj.forEach(function (k) {
+    if (String(o[k] || '').trim()) return;
+    kurang.push(lbl[k] || k);
+    var el = document.querySelector('#fprof [data-k="' + k + '"]'); if (el) { el.style.borderColor = 'var(--err)'; el.style.background = '#FEF2F2'; }
+  });
+  var it = [];
+  if (pw.aktif) {
+    var gs = String(o.Google_Scholar || '').trim();
+    if (gs && !/scholar\.google\.[a-z.]+\/citations\?.*user=/i.test(gs)) kurang.push('Tautan Google Scholar (harus tautan profil scholar.google… berisi user=)');
+    var nip = String(o.NIP || '').replace(/\D/g, ''); if (o.NIP && nip.length !== 18) kurang.push('NIP (harus 18 angka)');
+    var hp = String(o.No_HP || '').replace(/\D/g, ''); if (o.No_HP && hp.length < 10) kurang.push('No. HP (minimal 10 angka)');
+    var np = String(o.NPWP || '').replace(/\D/g, ''); if (o.NPWP && np.length !== 15 && np.length !== 16) kurang.push('NPWP (15 atau 16 angka)');
+    if (!pw.foto) { kurang.push('Foto'); $('lk-foto').style.outline = '2px solid var(--err)'; }
+    it = tagNilai('lk-it'); if (!it.length) kurang.push('Interest (minimal 1)');
+  }
+  if (kurang.length) { err.innerHTML = '<b>Belum bisa disimpan.</b> Lengkapi: ' + h(kurang.join(', ')) + '.'; err.style.display = 'block'; err.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  var b = $('prof-btn'); b.disabled = true; b.textContent = 'Menyimpan…';
+  (pw.aktif ? run('simpanProfilWajib', o, it) : run('simpanProfilSaya', o)).then(function () { toast('Profil tersimpan. Terima kasih.'); mulai(true); })
+    .catch(function (e) { b.disabled = false; b.textContent = 'Simpan dan buka dasbor'; err.textContent = (e && e.message) || String(e); err.style.display = 'block'; err.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
 }
 
 /* =================== ADMIN: BERANDA =================== */
@@ -4053,7 +4108,7 @@ function gambarProfilPublik() {
   k.innerHTML = '<h2 class="sec" style="margin:0">Profil Publik</h2><p class="muted" style="margin:4px 0 12px">Tampil di <b>Profil Dosen Peneliti</b> portal publik dan langsung berlaku setelah disimpan. Isian yang kosong tidak ditampilkan. Artikel dan buku dikelola di menu <a href="#" onclick="buka(\'partikel\');return false">Artikel/Publikasi Saya</a>.</p>' +
     (p.slug ? '<div class="note" style="margin-bottom:12px">Alamat profil Anda: <a href="' + h(url) + '" target="_blank" rel="noopener"><b>' + h(url) + '</b></a> <button class="btn" style="margin-left:6px" onclick="salinTeks(\'' + h(url) + '\')">Salin</button> <button class="btn" onclick="unduhProfilPdfSaya(this)">⬇ Unduh PDF profil</button></div>' : '') +   // v1.54
     '<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><div class="pp-foto">' + (p.foto ? '<img src="' + h(p.foto) + '" alt="">' : '<span>Belum ada foto</span>') + '</div>' +
-    '<div><label class="btn primer" style="cursor:pointer">Unggah foto<input type="file" accept="image/jpeg,image/png" style="display:none" onchange="unggahFotoPP(this)"></label> ' + (p.foto ? '<button class="btn" onclick="hapusFotoPP()">Hapus foto</button>' : '') +
+    '<div><label class="btn primer" style="cursor:pointer">Unggah foto<input type="file" accept="image/jpeg,image/png" style="display:none" onchange="unggahFotoPP(this)"></label> ' + (p.foto && !(S.pw && S.pw.aktif) ? '<button class="btn" onclick="hapusFotoPP()">Hapus foto</button>' : '') +
     '<div class="muted" style="font-size:12.5px;margin-top:6px">JPG/PNG, wajah terlihat jelas. Foto otomatis dikecilkan sebelum diunggah.</div></div></div>' +
     '<div class="f" style="margin-top:14px"><b>Interest</b> <span class="muted">(bidang keilmuan atau minat penelitian, maksimal ' + (p.maksIt || 5) + ')</span>' + tagHtml('pp-it', S.ppIt, p.maksIt || 5, 'Ketik satu bidang, lalu tekan Tab atau Enter') +
     '<div class="muted" style="font-size:12.5px;margin-top:4px">Contoh: ketik <i>Pendidikan Islam</i> → Tab → <i>Metodologi Penelitian</i> → Tab. Tidak perlu koma. Hapus dengan ×. Tampil di Profil Dosen portal publik; bila kosong tampil "-".</div></div>' +
@@ -4078,6 +4133,7 @@ function simpanPP() {
   var err = $('pp-err'); err.style.display = 'none';
   var o = { web: $('pp-web').value, brief: $('pp-brief').value, exp: S.ppExp, it: tagNilai('pp-it') };   // v1.49: Interest
   var n = (o.brief.trim().match(/\S+/g) || []).length;
+  if (S.pw && S.pw.aktif && !o.it.length) { err.textContent = 'Interest wajib diisi (minimal 1).'; err.style.display = 'block'; return; }   // v1.65
   if (n > S.pp.maksKata) { err.textContent = 'Brief Profile maksimal ' + S.pp.maksKata + ' kata (sekarang ' + n + ').'; err.style.display = 'block'; return; }
   $('pp-btn').disabled = true;
   run('simpanProfilPublikSaya', o).then(function (p) { S.pp = p; S.ppExp = (p.exp || []).slice(); S.ppSegar = true; gambarProfilPublik(); toast('Profil publik tersimpan.'); })
