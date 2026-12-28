@@ -1,4 +1,4 @@
-/* SIPENA v1.69.4 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.69.5 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -6623,13 +6623,14 @@ function kartuCetak169(d) {
         (c.siapHarga ? 'Transfer ke: <b>' + h(c.bank || '-') + '</b> · No. Rek. <b>' + h(c.rek || '-') + '</b> a.n. <b>' + h(c.an || '-') + '</b>' + (c.rek ? ' <button class="btn kecil" onclick="navigator.clipboard&&navigator.clipboard.writeText(\'' + h(c.rek) + '\');toast(\'Nomor rekening disalin.\')">Salin</button>' : '') : '<span class="muted">Harga cetak belum diatur Tim Puslitpen.</span>') +
         (c.batas ? '<br><span class="muted" style="font-size:12.5px">Batas bayar: ' + tgl169(c.batas) + '</span>' : '') + '</div>' +
         (c.alasan ? '<div class="note err" style="margin:10px 0 0">✕ Bukti bayar belum diterima: <b>' + h(c.alasan) + '</b>. Perbaiki lalu unggah lagi.</div>' : '') +
-        (c.status === 'Bukti dikirim' ? '<div class="note ok" style="margin:10px 0 0">✓ <b>Bukti bayar terunggah:</b> ' + h(c.bukti && c.bukti.nama ? c.bukti.nama : 'bukti transfer') + ' · ' + rp169(c.bukti ? c.bukti.nominal : 0) + ' · ' + tgl169(c.bukti ? c.bukti.tgl : '') + '<br>Menunggu dicek Tim Puslitpen. <button class="btn kecil" style="margin-left:6px" onclick="var x=$(\'cb169-' + i + '\');x.style.display=\'\';this.remove()">⬆ Ganti bukti</button></div>' : '') +   // v1.69.4
+        (c.status === 'Bukti dikirim' ? '<div class="note ok" style="margin:10px 0 0">✓ <b>Bukti bayar terkirim:</b> ' + h(c.bukti && c.bukti.nama ? c.bukti.nama : 'bukti transfer') + ' · ' + rp169(c.bukti ? c.bukti.nominal : 0) + ' · ' + tgl169(c.bukti ? c.bukti.tgl : '') + '<br>Menunggu dicek Tim Puslitpen. <button class="btn kecil" style="margin-left:6px" onclick="var x=$(\'cb169-' + i + '\');x.style.display=\'\';this.remove()">⬆ Ganti bukti</button></div>' : '') +   // v1.69.4
         '<div id="cb169-' + i + '" style="margin-top:10px' + (c.status === 'Bukti dikirim' ? ';display:none' : '') + '"><div class="bar" style="flex-wrap:wrap;gap:10px;align-items:flex-end">' +
         '<label class="f">Tanggal transfer<input type="date" class="i" id="cbt169-' + i + '"></label>' +
         '<label class="f">Nominal yang ditransfer (Rp)<input class="i" id="cbn169-' + i + '" inputmode="numeric" value="' + h(rp(c.total)) + '" style="width:150px"></label>' +
         '<label class="f">Catatan (opsional)<input class="i" id="cbc169-' + i + '" placeholder="mis. transfer dari rek. a.n. …"></label></div>' +
         '<div class="bar" style="flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:10px"><label class="f">Bukti transfer (JPG/PNG/PDF, maks. 1 MB)<input type="file" class="i" id="cbf169-' + i + '" accept="image/jpeg,image/png,application/pdf" onchange="pilihBukti169(' + i + ')"></label>' +
-        '<button class="btn primer" onclick="kirimBukti169(' + i + ',this)">⬆ Unggah bukti bayar</button><span class="st abu" id="cbs169-' + i + '" style="align-self:center">Belum diunggah</span></div></div>';   // v1.69.4: tombol unggah di sebelah pilih file
+        '<span class="st abu" id="cbs169-' + i + '" style="align-self:center">Belum ada bukti terunggah</span></div>' +
+        '<button class="btn primer" style="margin-top:10px" onclick="kirimBukti169(' + i + ',this)">Kirim bukti bayar</button></div>';   // v1.69.5: unggah otomatis saat file dipilih
     }
     return '<div class="card"><h2 class="sec">🖨 Cetak Laporan Lengkap ' + h(c.Tahun) + '</h2><div class="muted" style="font-size:12.5px;margin:-4px 0 6px">' + h(c.Judul) + ' · ' + h(c.reg) + ' · Anda sebagai ' + h(c.peran) + '</div>' + track +
       '<div class="muted" style="font-size:12.5px">Laporan Lengkap (dari Serahkan Output): ' + h(c.namaFile || '-') + '</div>' +
@@ -6661,24 +6662,35 @@ function ubahJml169(i, d) {
     }, 700);
   });
 }
-function pilihBukti169(i) {
-  var f = $('cbf169-' + i).files[0], st = $('cbs169-' + i); if (!st) return;
-  st.className = 'st ' + (f ? 'warn' : 'abu'); st.textContent = f ? 'Dipilih: ' + f.name + ' · belum diunggah' : 'Belum diunggah';
+function pilihBukti169(i) {   // v1.69.5: file langsung terunggah saat dipilih
+  var c = (S.cetak169 || [])[i], inp = $('cbf169-' + i), f = inp.files[0], st = $('cbs169-' + i); if (!c || !st) return;
+  S.bk169 = S.bk169 || {}; delete S.bk169[i];
+  var tanda = function (k, t) { st.className = 'st ' + k; st.textContent = t; };
+  if (!f) { tanda('abu', 'Belum ada bukti terunggah'); return; }
+  if (['image/jpeg', 'image/png', 'application/pdf'].indexOf(f.type) < 0) { tanda('err', '✕ Harus JPG, PNG, atau PDF. Pilih ulang file.'); inp.value = ''; return; }
+  if (f.size > 1024 * 1024) { tanda('err', '✕ Lebih dari 1 MB. Kecilkan dulu lalu pilih ulang.'); inp.value = ''; return; }
+  tanda('info', 'Mengunggah ' + f.name + '…');
+  var no = (S.no169 = (S.no169 || 0) + 1);
+  bacaFile169(f, function (b64) {
+    run('kirimBuktiBayar', c.ID, { tahap: 'unggah', nama: f.name, mime: f.type, b64: b64 }).then(function (r) {
+      if (no !== S.no169) return;   // sudah memilih file lain
+      S.bk169[i] = r.fileId; tanda('ok', '✓ Bukti bayar terunggah: ' + f.name);
+    }).catch(function (e) { if (no !== S.no169) return; tanda('err', '✕ Gagal diunggah. Pilih ulang file.'); inp.value = ''; gagal(e); });
+  });
 }
-function kirimBukti169(i, btn) {
+function kirimBukti169(i, btn) {   // v1.69.5: kirim bukti yang sudah terunggah + isian
   var c = (S.cetak169 || [])[i]; if (!c) return;
-  var f = $('cbf169-' + i).files[0], tgl = $('cbt169-' + i).value, nom = $('cbn169-' + i).value, cat = $('cbc169-' + i).value;
-  if (!f) { toast('Pilih file bukti transfer.', true); return; }
-  if (f.size > 1024 * 1024) { toast('Ukuran bukti melebihi 1 MB. Kecilkan dulu (mis. tangkapan layar).', true); return; }
+  var fid = S.bk169 && S.bk169[i], tgl = $('cbt169-' + i).value, cat = $('cbc169-' + i).value, st = $('cbs169-' + i);
+  if (st && st.textContent.indexOf('Mengunggah') === 0) { toast('Tunggu, bukti bayar masih diunggah.', true); return; }
+  if (!fid) { toast('Pilih file bukti transfer dulu.', true); return; }
   if (!tgl) { toast('Isi tanggal transfer.', true); return; }
-  btn.disabled = true; btn.textContent = 'Mengunggah…';
-  var st = $('cbs169-' + i); if (st) { st.className = 'st info'; st.textContent = 'Mengunggah…'; }
-  var tunggu = (S.jp169 && S.jp169[i]) || Promise.resolve();   // v1.69.4: jumlah cetak tersimpan dulu
-  tunggu.then(function () { bacaFile169(f, function (b64) {
-    run('kirimBuktiBayar', c.ID, { nama: f.name, mime: f.type, b64: b64, tgl: tgl, nominal: $('cbn169-' + i).value, catatan: cat }).then(function () {
-      toast('Bukti bayar terunggah.'); S.pd = null; VIEWS.pberanda();
-    }).catch(function (e) { btn.disabled = false; btn.textContent = '⬆ Unggah bukti bayar'; if (st) { st.className = 'st err'; st.textContent = 'Gagal diunggah'; } gagal(e); });
-  }); });
+  btn.disabled = true; btn.textContent = 'Mengirim…';
+  var tunggu = (S.jp169 && S.jp169[i]) || Promise.resolve();   // jumlah cetak tersimpan dulu
+  tunggu.then(function () {
+    run('kirimBuktiBayar', c.ID, { fileId: fid, tgl: tgl, nominal: $('cbn169-' + i).value, catatan: cat }).then(function () {
+      toast('Bukti bayar terkirim ke Tim Puslitpen.'); delete S.bk169[i]; S.pd = null; VIEWS.pberanda();
+    }).catch(function (e) { btn.disabled = false; btn.textContent = 'Kirim bukti bayar'; gagal(e); });
+  });
 }
 function unduhKw169(pid, btn) { var l = btn.textContent; btn.disabled = true; btn.textContent = 'Menyiapkan…'; run('unduhKwitansiCetak', pid).then(function (r) { btn.disabled = false; btn.textContent = l; simpanKePerangkat(r); }).catch(function (e) { btn.disabled = false; btn.textContent = l; gagal(e); }); }
 
