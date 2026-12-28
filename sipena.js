@@ -1,4 +1,4 @@
-/* SIPENA v1.69 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.69.1 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -2662,12 +2662,13 @@ VIEWS.pengguna = function () {
       '<div class="tbl-wrap"><table class="t"><thead><tr><th>Email</th><th>Nama</th><th>Peran</th><th>NIDN</th><th>Aktif</th><th>Login terakhir</th><th></th></tr></thead><tbody>' + rows.map(function (u, i) {
         if (S.f.pgPeran && u.Peran !== S.f.pgPeran) return '';   // v1.56: saring peran
         return '<tr><td>' + h(u.Email) + '</td><td>' + h(u.Nama) + '</td><td>' + h(u.Peran) + '</td><td>' + h(u.NIDN) + '</td><td>' + h(u.Aktif) + '</td><td>' + h(u.Login_Terakhir) + '</td><td>' +
-          (u.Email !== 'puslit@ar-raniry.ac.id' && peranBolehUI().indexOf(u.Peran) >= 0 ? '<button class="btn kecil" onclick="aktifUser(' + i + ')">' + (u.Aktif === 'YA' ? 'Nonaktifkan' : 'Aktifkan') + '</button>' : '') + '</td></tr>';
+          (u.Email !== 'puslit@ar-raniry.ac.id' && peranBolehUI().indexOf(u.Peran) >= 0 ? '<button class="btn kecil" onclick="aktifUser(' + i + ')">' + (u.Aktif === 'YA' ? 'Nonaktifkan' : 'Aktifkan') + '</button>' : u.Peran === 'Percetakan' && ['Admin', 'Super Admin'].indexOf(S.init.user.peran) >= 0 ? '<button class="btn kecil" onclick="aktifPct169(' + i + ')">' + (u.Aktif === 'YA' ? 'Nonaktifkan' : 'Aktifkan') + '</button>' : '')   // v1.69.1 + '</td></tr>';
       }).join('') + '</tbody></table></div>';
     S.users = rows;
   }).catch(gagal);
 };
 function tambahUser() { run('simpanPengguna', { Email: $('ue').value, Nama: $('un').value, Peran: $('ur').value, NIDN: $('ui').value, Aktif: 'YA' }).then(function (r) { toast('Tersimpan.' + (r && r.akses ? ' Akses folder Tim Verifikator diperbarui.' : '')); VIEWS.pengguna(); }).catch(gagal); }
+function aktifPct169(i) { var u = S.users[i], jadi = u.Aktif !== 'YA'; if (!jadi && !confirm('Nonaktifkan akun percetakan ' + u.Email + '? Akun ini tidak bisa masuk lagi sampai diaktifkan.')) return; run('aktifPercetakan', u.Email, jadi).then(function () { toast(jadi ? 'Akun percetakan diaktifkan.' : 'Akun percetakan dinonaktifkan.'); VIEWS.pengguna(); }).catch(gagal); }   // v1.69.1
 function aktifUser(i) { var u = S.users[i]; run('simpanPengguna', Object.assign({}, u, { Aktif: u.Aktif === 'YA' ? 'TIDAK' : 'YA' })).then(VIEWS.pengguna).catch(gagal); }
 
 /* =================== ADMIN: PENGATURAN =================== */
@@ -6772,7 +6773,7 @@ function simpanCetak169(btn) {
   var v = function (id) { return $(id).value; };
   var o = { nama: v('cs-nama'), email: v('cs-email'), alamat: v('cs-alamat'), kontak: v('cs-kontak'), bank: v('cs-bank'), rek: v('cs-rek'), an: v('cs-an'), hargaHal: v('cs-hh'), hargaCover: v('cs-hc'), bawaan: v('cs-bw'), batasHari: v('cs-bh') };
   var lf = $('cs-logo').files[0];
-  var kirim = function (logo) { btn.disabled = true; run('simpanSetelanCetak', S.f.ct169t, o, logo).then(function () { toast('Setelan cetak tersimpan.'); tabCetak169(); }).catch(function (e) { btn.disabled = false; gagal(e); }); };
+  var kirim = function (logo) { btn.disabled = true; run('simpanSetelanCetak', S.f.ct169t, o, logo).then(function (r) { toast('Setelan cetak tersimpan.' + (r && r.dinonaktifkan ? ' Akun percetakan lama (' + r.dinonaktifkan + ') dinonaktifkan.' : '')); tabCetak169(); }).catch(function (e) { btn.disabled = false; gagal(e); }); };
   if (lf) { if (lf.size > 1024 * 1024) { toast('Logo maks. 1 MB.', true); return; } bacaFile169(lf, function (b64) { kirim({ mime: lf.type, b64: b64 }); }); } else kirim(null);
 }
 
