@@ -1,4 +1,4 @@
-/* SIPENA v1.69.5 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.69.6 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -6601,7 +6601,8 @@ function tgl169(s) { var m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})/); 
 function stCetak169(s) {
   var k = { 'Menunggu bayar': 'warn', 'Bukti dikirim': 'warn', 'Lunas': 'info', 'Diproses': 'info', 'Selesai': 'ok', 'Selesai (form lama)': 'ok' }[s] || 'abu';
   var t = { 'Menunggu bayar': 'Menunggu pembayaran', 'Bukti dikirim': 'Bukti bayar dikirim', 'Lunas': 'Lunas · antre cetak', 'Diproses': 'Sedang diproses', 'Selesai': 'Selesai dicetak · hard copy diterima', 'Selesai (form lama)': 'Dicetak (form lama) · hard copy diterima' }[s] || s;
-  return '<span class="st ' + k + '">' + h(t) + '</span>';
+  var baris = String(t).split(' · ').map(function (x, n) { return n ? x.charAt(0).toUpperCase() + x.slice(1) : x; });   // v1.69.6: dua baris
+  return '<span class="st ' + k + '" style="display:inline-block;white-space:nowrap;line-height:1.35;text-align:center">' + baris.map(h).join('<br>') + '</span>';
 }
 function bacaFile169(f, cb) { var rd = new FileReader(); rd.onload = function () { cb(String(rd.result).split(',')[1]); }; rd.readAsDataURL(f); }
 
@@ -6695,7 +6696,7 @@ function kirimBukti169(i, btn) {   // v1.69.5: kirim bukti yang sudah terunggah 
 function unduhKw169(pid, btn) { var l = btn.textContent; btn.disabled = true; btn.textContent = 'Menyiapkan…'; run('unduhKwitansiCetak', pid).then(function (r) { btn.disabled = false; btn.textContent = l; simpanKePerangkat(r); }).catch(function (e) { btn.disabled = false; btn.textContent = l; gagal(e); }); }
 
 /* v1.69.4: butir belum diserahkan di Data Penelitian berwarna merah */
-(function () { try { var st = document.createElement('style'); st.textContent = 'table.tpen .chip.no{background:#FEE2E2;color:#B91C1C}'; document.head.appendChild(st); } catch (e) { } })();
+(function () { try { var st = document.createElement('style'); st.textContent = 'table.tpen .chip.no{background:#FEE2E2;color:#B91C1C}table.ct169 th:nth-child(n+2):nth-child(-n+8),table.ct169 td:nth-child(n+2):nth-child(-n+8){text-align:center}'; document.head.appendChild(st); } catch (e) { } })();
 
 /* ---------- No. 26 · Pop-up luaran ditolak (bisa ditutup, muncul lagi setiap masuk) ---------- */
 function popupPerbaikan169(d) {
@@ -6739,7 +6740,7 @@ function gambarCetak169() {
     (belum ? '<div class="note err">Setelan cetak tahun ' + h(d.tahun) + ' belum lengkap. Admin mengisinya di <b>Pengaturan → Cetak Laporan</b>.</div>' : '') +
     '<div style="margin:6px 0 10px">Total tagihan: <b>' + rp169(tot) + '</b> · Sudah lunas: <b>' + rp169(lunas) + '</b></div>' +
     '<div class="lr-seg">' + seg.map(function (x) { return '<button class="' + (f.seg === x[0] ? 'on' : '') + '" onclick="S.f.ct.seg=\'' + x[0] + '\';gambarCetak169()">' + x[1] + ' (' + x[2] + ')</button>'; }).join('') + '</div>' +
-    (L.length ? '<div class="tbl-wrap"><table class="t" style="min-width:1350px;table-layout:fixed"><colgroup><col style="width:330px"><col style="width:180px"><col style="width:95px"><col style="width:140px"><col style="width:170px"><col style="width:105px"><col style="width:105px"><col style="width:150px"><col style="width:240px"></colgroup>' +   // v1.69.4
+    (L.length ? '<div class="tbl-wrap"><table class="t ct169" style="min-width:1350px;table-layout:fixed"><colgroup><col style="width:330px"><col style="width:180px"><col style="width:95px"><col style="width:140px"><col style="width:170px"><col style="width:105px"><col style="width:105px"><col style="width:175px"><col style="width:240px"></colgroup>' +   // v1.69.4
       '<thead><tr><th>Penelitian</th><th>Hitungan</th><th>Tagihan</th><th>Isian peneliti / dibayar</th><th>Terbaca dari bukti</th><th>Tgl transfer</th><th>Tgl lunas</th><th>Status</th><th></th></tr></thead><tbody>' +
       L.map(function (r) {
         var aksi = r.status === 'Bukti dikirim' ? '<button class="btn kecil primer" onclick="cekBukti169(\'' + h(r.ID) + '\')">👁 Cek bukti</button>' :
