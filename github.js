@@ -8,6 +8,8 @@
   S.token = '';
   S.emailGoogle = '';
   var gisSiap = false;
+  // v1.69: masuk akun percetakan (Gmail) lewat masuk.html?percetakan
+  var modePct = /[?&]percetakan\b/.test(location.search);
 
   /* ---------- panggil server ---------- */
   function api(fn, args) {
@@ -100,19 +102,22 @@
     kartuMasuk({ logo: 'logo.png', portalUrl: './' },
       (pesanOk ? '<div class="lg-ok">✓ ' + h(pesanOk) + '</div>' : '') +
       '<p class="lg-eye">MASUK KE SIPENA</p><h2>Selamat datang</h2>' +
-      '<p class="lg-sub">Masuk dengan akun Google kampus <span style="white-space:nowrap">(@ar-raniry.ac.id)</span> untuk melanjutkan.</p>' +
+      (modePct ? '<p class="lg-sub">Masuk dengan <b>akun Google percetakan</b> yang didaftarkan Tim Puslitpen.</p>' : '<p class="lg-sub">Masuk dengan akun Google kampus <span style="white-space:nowrap">(@ar-raniry.ac.id)</span> untuk melanjutkan.</p>') +
       '<div id="g-btn" class="g-btn"><span class="lg-sub">Memuat tombol Google…</span></div>' +
       '<div id="t-err" class="lg-err"' + (pesanGagal ? ' style="display:block"' : '') + '>' + h(pesanGagal || '') + '</div>' +
       '<p class="lg-litap">SIPENA merupakan sistem pendukung administrasi dan arsip penelitian Puslitpen LP2M UIN Ar-Raniry. Pengajuan, penilaian, dan pelaporan utama tetap melalui <a href="https://litapdimas.kemenag.go.id/" target="_blank" rel="noopener">Litapdimas Kemenag RI</a>.</p>' +
-      '<p class="lg-catatan">🔒 Hanya akun @ar-raniry.ac.id. Akun Google lain di browser ini tidak terganggu, dan keluar dari SIPENA tidak mengeluarkan akun Google Anda.</p>');
+      (modePct ? '<p class="lg-catatan">🔒 Khusus akun percetakan. <a href="masuk.html">Masuk sebagai dosen/Tim Puslitpen</a></p>' : '<p class="lg-catatan">🔒 Hanya akun @ar-raniry.ac.id. Akun Google lain di browser ini tidak terganggu, dan keluar dari SIPENA tidak mengeluarkan akun Google Anda.</p>' +
+        '<p class="lg-catatan" style="margin-top:4px">Percetakan? <a href="masuk.html?percetakan">Masuk akun percetakan</a></p>'));
     tungguGis(function (e) {
       if (!ada('g-btn')) return;
       if (e) { $('g-btn').innerHTML = '<div class="lg-err" style="display:block">Tombol Google tidak termuat. Periksa internet, lalu muat ulang halaman.</div>'; return; }
       if (!gisSiap) {
-        google.accounts.id.initialize({
+        var opsiGis = {
           client_id: CFG.CLIENT_ID, callback: terimaGoogle, auto_select: false,
           cancel_on_tap_outside: true, hd: 'ar-raniry.ac.id', ux_mode: 'popup', context: 'signin'
-        });
+        };
+        if (modePct) delete opsiGis.hd;   // v1.69: akun percetakan (Gmail)
+        google.accounts.id.initialize(opsiGis);
         gisSiap = true;
       }
       $('g-btn').innerHTML = '';
