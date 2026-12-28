@@ -1,4 +1,4 @@
-/* SIPENA v1.69.3 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.69.4 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -822,13 +822,14 @@ function muatPen() {
     $('pk').innerHTML = opsi(d.klasterList, S.f.pen.klaster, 'Semua klaster');
     $('pinfo').textContent = d.total + ' data ditemukan' + (d.total > 500 ? ' (ditampilkan 500 teratas; unduhan memuat semuanya)' : '') + ' · unduhan mengikuti filter';
     if (!d.rows.length) { $('ptabel').innerHTML = '<div class="kosong">Tidak ada data untuk filter ini.</div>'; return; }
-    tabelBertahap('ptabel', '<p class="muted" style="margin:0 0 8px;font-size:13px">Klik baris atau tombol <b>Detail</b> untuk melihat dan mengubah data. Status: ✓ tervalidasi · ⏳ menunggu validasi · – belum diserahkan. Baris hijau = Output dan Outcome lengkap.</p>' +
+    tabelBertahap('ptabel', '<p class="muted" style="margin:0 0 8px;font-size:13px">Klik baris atau tombol <b>Detail</b> untuk melihat dan mengubah data. Status: ✓ tervalidasi · ⏳ menunggu validasi · <b style="color:#B91C1C">–</b> belum diserahkan. Baris hijau = Output dan Outcome lengkap.</p>' +
       '<table class="t tpen"><colgroup><col style="width:50px"><col><col style="width:17%"><col style="width:92px"><col style="width:108px"><col style="width:280px"></colgroup><thead><tr><th>Tahun</th><th>Judul · Klaster</th><th>Ketua · Fakultas</th><th>Dana (Rp)</th><th>Tahap</th><th>Status luaran</th></tr></thead><tbody>',   // v1.45
       d.rows, function (p, i) { var sl = p.SL || {}; return '<tr class="klik' + (sl.outLengkap && sl.ocLengkap ? ' lengkap' : '') + '" onclick="detailPen(\'' + p.ID + '\')"><td>' + h(p.Tahun) + '</td>' +
         '<td><b class="jdp">' + h(p.Judul) + '</b><div class="muted kec">' + h(p.No_Registrasi) + (p.Klaster ? ' · ' + h(p.Klaster) : '') + '</div></td>' +
         '<td>' + h(p.Nama_Ketua) + (p.Fakultas ? '<div class="muted kec">' + h(p.Fakultas) + '</div>' : '') + '</td><td style="white-space:nowrap">' + h(p.Jumlah_Biaya) + '</td>' +
         '<td>' + st(p.Tahap) + '<div style="margin-top:8px"><button class="btn kecil" onclick="event.stopPropagation();detailPen(\'' + p.ID + '\')">Detail</button></div></td>' +
-        '<td><div class="sl-lbl">Output</div>' + chipsLuaran(sl, 'output', p.ID) + '<div class="sl-lbl">Outcome</div>' + chipsLuaran(sl, 'outcome', p.ID) + '</td></tr>'; });
+        '<td><div class="sl-lbl">Output</div>' + chipsLuaran(sl, 'output', p.ID) + '<div class="sl-lbl">Outcome</div>' + chipsLuaran(sl, 'outcome', p.ID) +
+        (sl.hc ? '<div class="sl-lbl">Cetak</div><span class="chip ' + (sl.hc === 'ok' ? 'ok">✓ Hard Copy Laporan Cetak Diterima' : 'no">– Hard Copy Laporan Cetak Belum Diterima') + '</span>' : '') + '</td></tr>'; });   // v1.69.4
   });
 }
 function rekapBelumView() {
@@ -6595,6 +6596,7 @@ function cabutIzinOut(pid) { if (!confirm('Cabut izin Output penelitian ini?')) 
    ===================================================================== */
 var MENU_PERCETAKAN = [['cantrean', 'Antrean Cetak'], ['crekap', 'Rekap Pembayaran']];
 function rp169(n) { return 'Rp ' + rp(n); }
+function rpKw169(n) { return 'Rp. ' + rp(n) + ',-'; }   // v1.69.4
 function tgl169(s) { var m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})/); if (!m) return h(s || ''); return Number(m[3]) + '-' + m[2] + '-' + m[1]; }
 function stCetak169(s) {
   var k = { 'Menunggu bayar': 'warn', 'Bukti dikirim': 'warn', 'Lunas': 'info', 'Diproses': 'info', 'Selesai': 'ok', 'Selesai (form lama)': 'ok' }[s] || 'abu';
@@ -6621,30 +6623,47 @@ function kartuCetak169(d) {
         (c.siapHarga ? 'Transfer ke: <b>' + h(c.bank || '-') + '</b> · No. Rek. <b>' + h(c.rek || '-') + '</b> a.n. <b>' + h(c.an || '-') + '</b>' + (c.rek ? ' <button class="btn kecil" onclick="navigator.clipboard&&navigator.clipboard.writeText(\'' + h(c.rek) + '\');toast(\'Nomor rekening disalin.\')">Salin</button>' : '') : '<span class="muted">Harga cetak belum diatur Tim Puslitpen.</span>') +
         (c.batas ? '<br><span class="muted" style="font-size:12.5px">Batas bayar: ' + tgl169(c.batas) + '</span>' : '') + '</div>' +
         (c.alasan ? '<div class="note err" style="margin:10px 0 0">✕ Bukti bayar belum diterima: <b>' + h(c.alasan) + '</b>. Perbaiki lalu unggah lagi.</div>' : '') +
-        (c.status === 'Bukti dikirim' ? '<div class="note ok" style="margin:10px 0 0">✓ Bukti bayar terkirim (' + rp169(c.bukti ? c.bukti.nominal : 0) + ', ' + tgl169(c.bukti ? c.bukti.tgl : '') + '). Menunggu pemeriksaan Tim Puslitpen.</div>' : '') +
+        (c.status === 'Bukti dikirim' ? '<div class="note ok" style="margin:10px 0 0">✓ <b>Bukti bayar terunggah:</b> ' + h(c.bukti && c.bukti.nama ? c.bukti.nama : 'bukti transfer') + ' · ' + rp169(c.bukti ? c.bukti.nominal : 0) + ' · ' + tgl169(c.bukti ? c.bukti.tgl : '') + '<br>Menunggu dicek Tim Puslitpen. <button class="btn kecil" style="margin-left:6px" onclick="var x=$(\'cb169-' + i + '\');x.style.display=\'\';this.remove()">⬆ Ganti bukti</button></div>' : '') +   // v1.69.4
         '<div id="cb169-' + i + '" style="margin-top:10px' + (c.status === 'Bukti dikirim' ? ';display:none' : '') + '"><div class="bar" style="flex-wrap:wrap;gap:10px;align-items:flex-end">' +
-        '<label class="f">Bukti transfer (JPG/PNG/PDF, maks. 1 MB)<input type="file" class="i" id="cbf169-' + i + '" accept="image/jpeg,image/png,application/pdf"></label>' +
         '<label class="f">Tanggal transfer<input type="date" class="i" id="cbt169-' + i + '"></label>' +
         '<label class="f">Nominal yang ditransfer (Rp)<input class="i" id="cbn169-' + i + '" inputmode="numeric" value="' + h(rp(c.total)) + '" style="width:150px"></label>' +
         '<label class="f">Catatan (opsional)<input class="i" id="cbc169-' + i + '" placeholder="mis. transfer dari rek. a.n. …"></label></div>' +
-        '<button class="btn primer" style="margin-top:8px" onclick="kirimBukti169(' + i + ',this)">Kirim bukti bayar</button></div>' +
-        (c.status === 'Bukti dikirim' ? '<button class="btn kecil" style="margin-top:8px" onclick="var x=$(\'cb169-' + i + '\');x.style.display=\'\';this.remove()">⬆ Ganti bukti bayar</button>' : '');
+        '<div class="bar" style="flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:10px"><label class="f">Bukti transfer (JPG/PNG/PDF, maks. 1 MB)<input type="file" class="i" id="cbf169-' + i + '" accept="image/jpeg,image/png,application/pdf" onchange="pilihBukti169(' + i + ')"></label>' +
+        '<button class="btn primer" onclick="kirimBukti169(' + i + ',this)">⬆ Unggah bukti bayar</button><span class="st abu" id="cbs169-' + i + '" style="align-self:center">Belum diunggah</span></div></div>';   // v1.69.4: tombol unggah di sebelah pilih file
     }
     return '<div class="card"><h2 class="sec">🖨 Cetak Laporan Lengkap ' + h(c.Tahun) + '</h2><div class="muted" style="font-size:12.5px;margin:-4px 0 6px">' + h(c.Judul) + ' · ' + h(c.reg) + ' · Anda sebagai ' + h(c.peran) + '</div>' + track +
       '<div class="muted" style="font-size:12.5px">Laporan Lengkap (dari Serahkan Output): ' + h(c.namaFile || '-') + '</div>' +
-      '<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:10px 0">Jumlah cetak ' + (bisaUbah ? '<span style="display:inline-flex;border:1px solid #D1D5DB;border-radius:10px;overflow:hidden"><button class="btn" style="border:0;border-radius:0;min-width:40px" onclick="ubahJml169(' + i + ',-2)">−</button><b style="min-width:56px;text-align:center;align-self:center;font-size:16px" id="cj169-' + i + '">' + c.jumlah + '</b><button class="btn" style="border:0;border-radius:0;min-width:40px" onclick="ubahJml169(' + i + ',2)">+</button></span>' : '<b>' + c.jumlah + '</b>') + ' <span class="muted">eksemplar</span></div>' +
+      '<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:10px 0">Jumlah cetak ' + (bisaUbah ? '<span style="display:inline-flex;border:1px solid #D1D5DB;border-radius:10px;overflow:hidden"><button class="btn" style="border:0;border-radius:0;min-width:40px" onclick="ubahJml169(' + i + ',-2)">−</button><b style="min-width:56px;text-align:center;align-self:center;font-size:16px" id="cj169-' + i + '">' + c.jumlah + '</b><button class="btn" style="border:0;border-radius:0;min-width:40px" onclick="ubahJml169(' + i + ',2)">+</button></span>' : '<b>' + c.jumlah + '</b>') + ' <span class="muted">eksemplar</span> <span class="muted" style="font-size:12px" id="cs169-' + i + '"></span></div>' +
       '<div style="background:#F0FDF4;border:1px solid #86EFAC;border-radius:10px;padding:10px 12px;line-height:1.75" id="ch169-' + i + '">' + hit + '</div>' + bayar +
       (lunas ? '<div style="margin-top:10px"><button class="btn kecil" onclick="unduhKw169(\'' + h(c.ID) + '\',this)">⬇ Unduh kwitansi</button></div>' : '') + '</div>';
   }).join('');
 }
+/* v1.69.4: angka & biaya berubah seketika; simpan ke SIPENA setelah berhenti mengklik */
+function teksHit169(c) { var per = c.halaman * c.hargaHal + c.hargaCover; return '(' + c.halaman + ' halaman × ' + rp169(c.hargaHal) + ' + cover ' + rp169(c.hargaCover) + ') = <b>' + rp169(per) + '</b> per eksemplar<br>× ' + c.jumlah + ' eksemplar = <b style="font-size:17px">' + rp169(c.total) + '</b>'; }
 function ubahJml169(i, d) {
   var c = (S.cetak169 || [])[i]; if (!c) return;
   var j = Math.max(2, c.jumlah + d); if (j === c.jumlah) return;
-  c.jumlah = j; $('cj169-' + i).textContent = j;
-  run('ubahJumlahCetak', c.ID, j).then(function (r) { c.jumlah = r.jumlah; c.total = r.total; S.pd = null; var nm = $('cbn169-' + i); if (nm) nm.value = rp(r.total);
-    var per = c.halaman * c.hargaHal + c.hargaCover;
-    if (c.halaman) $('ch169-' + i).innerHTML = '(' + c.halaman + ' halaman × ' + rp169(c.hargaHal) + ' + cover ' + rp169(c.hargaCover) + ') = <b>' + rp169(per) + '</b> per eksemplar<br>× ' + r.jumlah + ' eksemplar = <b style="font-size:17px">' + rp169(r.total) + '</b>';
-  }).catch(gagal);
+  c.jumlah = j; c.total = (c.halaman * c.hargaHal + c.hargaCover) * j;
+  $('cj169-' + i).textContent = j;
+  if (c.halaman) $('ch169-' + i).innerHTML = teksHit169(c);
+  var nm = $('cbn169-' + i); if (nm) nm.value = rp(c.total);
+  var ss = $('cs169-' + i); if (ss) ss.textContent = '';
+  S.tm169 = S.tm169 || {}; S.jp169 = S.jp169 || {};
+  clearTimeout(S.tm169[i]);
+  S.jp169[i] = new Promise(function (ok) {
+    S.tm169[i] = setTimeout(function () {
+      if (ss) ss.textContent = 'menyimpan…';
+      run('ubahJumlahCetak', c.ID, c.jumlah).then(function (r) {
+        S.pd = null;
+        if (r.jumlah === c.jumlah) { c.total = r.total; if (c.halaman) $('ch169-' + i).innerHTML = teksHit169(c); var n2 = $('cbn169-' + i); if (n2) n2.value = rp(r.total); }
+        if (ss) ss.textContent = '✓ tersimpan'; ok();
+      }).catch(function (e) { if (ss) ss.textContent = ''; gagal(e); ok(); });
+    }, 700);
+  });
+}
+function pilihBukti169(i) {
+  var f = $('cbf169-' + i).files[0], st = $('cbs169-' + i); if (!st) return;
+  st.className = 'st ' + (f ? 'warn' : 'abu'); st.textContent = f ? 'Dipilih: ' + f.name + ' · belum diunggah' : 'Belum diunggah';
 }
 function kirimBukti169(i, btn) {
   var c = (S.cetak169 || [])[i]; if (!c) return;
@@ -6652,14 +6671,19 @@ function kirimBukti169(i, btn) {
   if (!f) { toast('Pilih file bukti transfer.', true); return; }
   if (f.size > 1024 * 1024) { toast('Ukuran bukti melebihi 1 MB. Kecilkan dulu (mis. tangkapan layar).', true); return; }
   if (!tgl) { toast('Isi tanggal transfer.', true); return; }
-  btn.disabled = true; btn.textContent = 'Mengirim…';
-  bacaFile169(f, function (b64) {
-    run('kirimBuktiBayar', c.ID, { nama: f.name, mime: f.type, b64: b64, tgl: tgl, nominal: nom, catatan: cat }).then(function () {
-      toast('Bukti bayar terkirim ke Tim Puslitpen.'); S.pd = null; VIEWS.pberanda();
-    }).catch(function (e) { btn.disabled = false; btn.textContent = 'Kirim bukti bayar'; gagal(e); });
-  });
+  btn.disabled = true; btn.textContent = 'Mengunggah…';
+  var st = $('cbs169-' + i); if (st) { st.className = 'st info'; st.textContent = 'Mengunggah…'; }
+  var tunggu = (S.jp169 && S.jp169[i]) || Promise.resolve();   // v1.69.4: jumlah cetak tersimpan dulu
+  tunggu.then(function () { bacaFile169(f, function (b64) {
+    run('kirimBuktiBayar', c.ID, { nama: f.name, mime: f.type, b64: b64, tgl: tgl, nominal: $('cbn169-' + i).value, catatan: cat }).then(function () {
+      toast('Bukti bayar terunggah.'); S.pd = null; VIEWS.pberanda();
+    }).catch(function (e) { btn.disabled = false; btn.textContent = '⬆ Unggah bukti bayar'; if (st) { st.className = 'st err'; st.textContent = 'Gagal diunggah'; } gagal(e); });
+  }); });
 }
 function unduhKw169(pid, btn) { var l = btn.textContent; btn.disabled = true; btn.textContent = 'Menyiapkan…'; run('unduhKwitansiCetak', pid).then(function (r) { btn.disabled = false; btn.textContent = l; simpanKePerangkat(r); }).catch(function (e) { btn.disabled = false; btn.textContent = l; gagal(e); }); }
+
+/* v1.69.4: butir belum diserahkan di Data Penelitian berwarna merah */
+(function () { try { var st = document.createElement('style'); st.textContent = 'table.tpen .chip.no{background:#FEE2E2;color:#B91C1C}'; document.head.appendChild(st); } catch (e) { } })();
 
 /* ---------- No. 26 · Pop-up luaran ditolak (bisa ditutup, muncul lagi setiap masuk) ---------- */
 function popupPerbaikan169(d) {
@@ -6695,23 +6719,32 @@ function gambarCetak169() {
   });
   var tot = 0, lunas = 0; R.forEach(function (r) { if (r.status === 'Selesai (form lama)') return; tot += r.total; if (['Lunas', 'Diproses', 'Selesai'].indexOf(r.status) >= 0) lunas += r.total; });
   var st = d.setelan, belum = !(st.hargaHal || st.hargaCover) || !st.email;
-  var cekChip = function (c) { return c ? '<span class="st ' + (c.k === 'ok' ? 'ok' : c.k === 'kurang' ? 'err' : 'warn') + '">' + (c.k === 'ok' ? '🟢 ' : c.k === 'kurang' ? '🔴 ' : '🟡 ') + h(c.t) + '</span>' : ''; };
+  var cekChip = function (c, r) { if (!c) return ''; var x = (r.baca || 0) - (r.total || 0), t = c.k === 'cek' ? c.t : x === 0 ? 'Cocok' : x > 0 ? 'Lebih ' + rpKw169(x) : 'Kurang ' + rpKw169(-x);   // v1.69.4
+    return '<span class="st ' + (c.k === 'ok' ? 'ok' : c.k === 'kurang' ? 'err' : 'warn') + '" style="white-space:nowrap">' + (c.k === 'ok' ? '🟢 ' : c.k === 'kurang' ? '🔴 ' : '🟡 ') + h(t) + '</span>'; };
   setMain('<div class="card"><div class="bar" style="align-items:flex-end;flex-wrap:wrap"><label class="f">Tahun<select class="i" onchange="S.f.ct.tahun=this.value;VIEWS.cetak()">' + opsi(d.tahunList, d.tahun) + '</select></label>' +
     '<button class="btn" onclick="unduh169(\'unduhRekapCetak\',this)">⬇ Rekap Pembayaran untuk Percetakan (Excel)</button><button class="btn" onclick="unduh169(\'unduhSemuaBukti\',this)">⬇ Semua bukti (ZIP)</button><button class="btn" onclick="unduh169(\'unduhSemuaKwitansiCetak\',this)">⬇ Semua kwitansi (ZIP)</button></div>' +
     '<p class="muted" style="font-size:12.5px;margin:6px 0">Laporan Lengkap yang lolos verifikasi Output (penelitian ' + h(d.mulai) + ' dst.) otomatis masuk di sini. Percetakan: <b>' + h(st.nama || '— belum diatur —') + '</b>' + (st.email ? ' (' + h(st.email) + ')' : '') + ' · harga ' + rp169(st.hargaHal) + '/halaman + cover ' + rp169(st.hargaCover) + '.</p>' +
     (belum ? '<div class="note err">Setelan cetak tahun ' + h(d.tahun) + ' belum lengkap. Admin mengisinya di <b>Pengaturan → Cetak Laporan</b>.</div>' : '') +
     '<div style="margin:6px 0 10px">Total tagihan: <b>' + rp169(tot) + '</b> · Sudah lunas: <b>' + rp169(lunas) + '</b></div>' +
     '<div class="lr-seg">' + seg.map(function (x) { return '<button class="' + (f.seg === x[0] ? 'on' : '') + '" onclick="S.f.ct.seg=\'' + x[0] + '\';gambarCetak169()">' + x[1] + ' (' + x[2] + ')</button>'; }).join('') + '</div>' +
-    (L.length ? '<div class="tbl-wrap"><table class="t" style="min-width:980px"><thead><tr><th>Penelitian</th><th>Hitungan</th><th>Tagihan</th><th>Isian peneliti / dibayar</th><th>Terbaca dari bukti</th><th>Status</th><th></th></tr></thead><tbody>' +
+    (L.length ? '<div class="tbl-wrap"><table class="t" style="min-width:1350px;table-layout:fixed"><colgroup><col style="width:330px"><col style="width:180px"><col style="width:95px"><col style="width:140px"><col style="width:170px"><col style="width:105px"><col style="width:105px"><col style="width:150px"><col style="width:240px"></colgroup>' +   // v1.69.4
+      '<thead><tr><th>Penelitian</th><th>Hitungan</th><th>Tagihan</th><th>Isian peneliti / dibayar</th><th>Terbaca dari bukti</th><th>Tgl transfer</th><th>Tgl lunas</th><th>Status</th><th></th></tr></thead><tbody>' +
       L.map(function (r) {
         var aksi = r.status === 'Bukti dikirim' ? '<button class="btn kecil primer" onclick="cekBukti169(\'' + h(r.ID) + '\')">👁 Cek bukti</button>' :
-          (r.kwitansi || ['Lunas', 'Diproses', 'Selesai'].indexOf(r.status) >= 0 ? '<button class="btn kecil" onclick="unduhKw169(\'' + h(r.ID) + '\',this)">⬇ Kwitansi</button>' : '') + (r.adaBukti ? ' <button class="btn kecil" onclick="cekBukti169(\'' + h(r.ID) + '\',1)">👁 Bukti</button>' : '');
+          (r.kwitansi || ['Lunas', 'Diproses', 'Selesai'].indexOf(r.status) >= 0 ? '<button class="btn kecil" onclick="unduhKw169(\'' + h(r.ID) + '\',this)">⬇ Kwitansi</button>' : '') + (r.adaBukti ? ' <button class="btn kecil" onclick="cekBukti169(\'' + h(r.ID) + '\',1)">👁 Bukti</button>' : '') +
+          (r.status === 'Lunas' || r.status === 'Diproses' ? ' <button class="btn kecil primer" onclick="selesaiAdmin169(\'' + h(r.ID) + '\',this)">✓ Tandai selesai dicetak</button>' : '');   // v1.69.4
         return '<tr' + (r.status === 'Bukti dikirim' ? ' style="background:#FFFBEB"' : '') + '><td><b>' + h(r.ketua) + '</b><div class="muted" style="font-size:12px">' + h(r.reg) + '</div><span class="kc-judul">' + h(r.judul) + '</span></td>' +
-          '<td style="font-size:12.5px">' + (r.status === 'Selesai (form lama)' ? '<span class="muted">form lama</span>' : '(' + r.halaman + ' × ' + rp(r.hargaHal) + ' + ' + rp(r.hargaCover) + ') × ' + r.jumlah) + '</td>' +
-          '<td>' + (r.status === 'Selesai (form lama)' ? '–' : '<b>' + rp(r.total) + '</b>') + '</td><td>' + (r.isian ? rp(r.isian) + (['Lunas', 'Diproses', 'Selesai'].indexOf(r.status) >= 0 ? '<div class="muted" style="font-size:12px">dibayar' + (r.isian !== r.total ? ' · selisih ' + (r.isian > r.total ? '+' + rp(r.isian - r.total) : '−' + rp(r.total - r.isian)) : '') + '</div>' : '') : '–') + '</td><td>' + (r.adaBukti ? (r.baca ? rp(r.baca) : '<span class="muted">tidak terbaca</span>') + '<br>' + cekChip(r.cekBaca) : '–') + '</td>' +
-          '<td>' + stCetak169(r.status) + (r.lewat ? '<div style="color:#B91C1C;font-size:12px">lewat batas bayar (' + tgl169(r.batas) + ')</div>' : '') + (r.alasan && r.status === 'Menunggu bayar' ? '<div class="muted" style="font-size:12px">ditolak: ' + h(r.alasan) + '</div>' : '') + '</td>' +
+          '<td style="font-size:12.5px;white-space:nowrap">' + (r.status === 'Selesai (form lama)' ? '<span class="muted">form lama</span>' : '(' + r.halaman + ' × ' + rp(r.hargaHal) + ' + ' + rp(r.hargaCover) + ') × ' + r.jumlah) + '</td>' +
+          '<td>' + (r.status === 'Selesai (form lama)' ? '–' : '<b>' + rp(r.total) + '</b>') + '</td><td>' + (r.isian ? rp(r.isian) + (['Lunas', 'Diproses', 'Selesai'].indexOf(r.status) >= 0 ? '<div class="muted" style="font-size:12px">dibayar' + (r.isian !== r.total ? ' · selisih ' + (r.isian > r.total ? '+' + rp(r.isian - r.total) : '−' + rp(r.total - r.isian)) : '') + '</div>' : '') : '–') + '</td><td>' + (r.adaBukti ? (r.baca ? rp(r.baca) : '<span class="muted">tidak terbaca</span>') + '<br>' + cekChip(r.cekBaca, r) : '–') + '</td>' +
+          '<td style="white-space:nowrap">' + (r.buktiTgl ? tgl169(r.buktiTgl) : '–') + '</td><td style="white-space:nowrap">' + (r.lunas ? tgl169(r.lunas) : '–') + '</td>' +   // v1.69.4
+          '<td>' + stCetak169(r.status) + (r.olehAdmin ? '<div class="muted" style="font-size:12px">ditandai Tim Puslitpen</div>' : '') + (r.lewat ? '<div style="color:#B91C1C;font-size:12px">lewat batas bayar (' + tgl169(r.batas) + ')</div>' : '') + (r.alasan && r.status === 'Menunggu bayar' ? '<div class="muted" style="font-size:12px">ditolak: ' + h(r.alasan) + '</div>' : '') + '</td>' +
           '<td><div class="dk-aksi">' + aksi + ' <button class="btn kecil" onclick="riwayatCetak169(\'' + h(r.ID) + '\')">Riwayat</button>' + (r.status !== 'Selesai (form lama)' ? ' <button class="btn kecil" onclick="koreksi169(\'' + h(r.ID) + '\')">Koreksi</button>' : '') + '</div></td></tr>';
       }).join('') + '</tbody></table></div>' : '<div class="kosong">Tidak ada data.</div>') + '</div>');
+}
+function selesaiAdmin169(pid, btn) {   // v1.69.4: cadangan bila percetakan lupa menandai
+  var r = rowCetak169(pid);
+  if (!confirm('Tandai selesai dicetak?\n' + (r.ketua || '') + ' · ' + (r.reg || '') + ' · ' + (r.jumlah || '') + ' eksemplar\n\nGunakan bila hard copy sudah diterima di kantor Puslitpen tetapi percetakan belum menandai. Hard copy otomatis tercentang diterima, peneliti mendapat email, dan riwayat mencatat "ditandai Tim Puslitpen".')) return;
+  btn.disabled = true; run('tandaiCetak', pid, 'selesai').then(function () { toast('Ditandai selesai dicetak.'); VIEWS.cetak(); }).catch(function (e) { btn.disabled = false; gagal(e); });
 }
 function rowCetak169(pid) { return (S.ct.rows || []).filter(function (r) { return r.ID === pid; })[0] || {}; }
 function unduh169(fn, btn) { var l = btn.textContent; btn.disabled = true; btn.textContent = 'Menyiapkan…'; run(fn, S.ct.tahun).then(function (r) { btn.disabled = false; btn.textContent = l; simpanKePerangkat(r); }).catch(function (e) { btn.disabled = false; btn.textContent = l; gagal(e); }); }
@@ -6723,7 +6756,8 @@ function cekBukti169(pid, lihatSaja) {
     var pra = /^image\//.test(f.mime) ? '<img src="data:' + f.mime + ';base64,' + f.b64 + '" style="max-width:100%;max-height:420px;border:1px solid #E5E7EB;border-radius:8px">' : '<iframe src="data:application/pdf;base64,' + f.b64 + '" style="width:100%;height:420px;border:1px solid #E5E7EB;border-radius:8px"></iframe>';
     var kotak = function (l, v) { return '<div style="flex:1;min-width:110px;background:#F9FAFB;border:1px solid #E5E7EB;border-radius:9px;padding:8px;text-align:center"><span class="muted" style="font-size:12px">' + l + '</span><b style="display:block;font-size:16px">' + v + '</b></div>'; };
     var c = r.cekBaca || {}, ci = r.cekIsian || {};
-    var hasil = c.k === 'ok' ? '<div class="note ok">🟢 Nominal terbaca ' + h(c.t.toLowerCase()) + ' dengan tagihan. Lebih boleh, kurang tidak.</div>' : c.k === 'kurang' ? '<div class="note err">🔴 Nominal terbaca ' + h(c.t) + ' dari tagihan.</div>' : '<div class="note" style="background:#FEF3C7;border:1px solid #F59E0B">🟡 Nominal tidak terbaca otomatis. Cek manual pada gambar.' + (ci.k === 'kurang' ? ' Isian peneliti: ' + h(ci.t) + '.' : '') + '</div>';
+    var dB = (r.baca || 0) - (r.total || 0);   // v1.69.4: format kalimat "Rp. 282.000,-"
+    var hasil = c.k === 'ok' ? '<div class="note ok">🟢 ' + (dB === 0 ? 'Nominal terbaca sama dengan tagihan.' : 'Nominal terbaca lebih ' + rpKw169(dB) + ' dengan tagihan.') + ' Lebih boleh, kurang jangan.</div>' : c.k === 'kurang' ? '<div class="note err">🔴 Nominal terbaca kurang ' + rpKw169(-dB) + ' dari tagihan. Lebih boleh, kurang jangan.</div>' : '<div class="note" style="background:#FEF3C7;border:1px solid #F59E0B">🟡 Nominal tidak terbaca otomatis. Cek manual pada gambar.' + (ci.k === 'kurang' ? ' Isian peneliti: ' + h(ci.t) + '.' : '') + '</div>';
     $('modal-body').innerHTML = '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">' + kotak('Tagihan', rp(r.total)) + kotak('Isian peneliti', r.isian ? rp(r.isian) : '–') + kotak('Terbaca dari bukti', r.baca ? rp(r.baca) : '–') + '</div>' + hasil +
       '<div class="muted" style="font-size:12.5px;margin:4px 0 8px">Tanggal transfer ' + tgl169(r.buktiTgl) + (r.catatan ? ' · Catatan: ' + h(r.catatan) : '') + ' · (' + r.halaman + ' hlm × ' + rp169(r.hargaHal) + ' + ' + rp169(r.hargaCover) + ') × ' + r.jumlah + '</div>' + pra +
       '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn kecil" onclick="simpanKePerangkat(S.bukti169)">⬇ Unduh bukti</button>' +
@@ -6805,7 +6839,7 @@ function gambarAntrean169() {
     (d.rows.length ? '<div class="tbl-wrap"><table class="t" style="min-width:720px"><thead><tr><th>Penelitian</th><th>File</th><th>Cetak</th><th>Status</th><th></th></tr></thead><tbody>' + d.rows.map(function (r) {
       return '<tr><td><b>' + h(r.ketua) + '</b><div class="muted" style="font-size:12px">' + h(r.reg) + '</div><span class="kc-judul">' + h(r.judul) + '</span></td>' +
         '<td><button class="btn kecil" onclick="unduhFilePct169(\'' + h(r.ID) + '\',this)">⬇ Laporan Lengkap.pdf</button></td><td>' + r.halaman + ' hlm · <b>' + r.jumlah + ' eks.</b></td>' +
-        '<td>' + (r.status === 'Lunas' ? '<span class="st warn">Belum diproses</span>' : r.status === 'Diproses' ? '<span class="st info">Sedang diproses</span>' : '<span class="st ok">Selesai dicetak</span><div class="muted" style="font-size:12px">' + tgl169(r.selesai) + ' · hard copy diterima</div>') + '</td>' +
+        '<td>' + (r.status === 'Lunas' ? '<span class="st warn">Belum diproses</span>' : r.status === 'Diproses' ? '<span class="st info">Sedang diproses</span>' : '<span class="st ok">Selesai dicetak</span><div class="muted" style="font-size:12px">' + tgl169(r.selesai) + ' · hard copy diterima' + (r.olehAdmin ? ' · ditandai Tim Puslitpen' : '') + '</div>') + '</td>' +
         '<td>' + (r.status === 'Lunas' ? '<button class="btn kecil primer" onclick="tandaiPct169(\'' + h(r.ID) + '\',\'proses\',this)">▶ Sedang diproses</button>' : r.status === 'Diproses' ? '<button class="btn kecil primer" onclick="tandaiPct169(\'' + h(r.ID) + '\',\'selesai\',this)">✓ Selesai dicetak</button>' : '–') + '</td></tr>';
     }).join('') + '</tbody></table></div>' : '<div class="kosong">Belum ada laporan lunas di antrean.</div>') + '</div>');
 }
@@ -6820,13 +6854,14 @@ VIEWS.crekap = function () {
   run('antreanCetak', S.f.pct || '').then(function (d) {
     S.pct = d; S.f.pct = d.tahun;
     var tot = 0, totB = 0; d.bayar.forEach(function (b) { tot += b.total; totB += b.dibayar; });   // v1.69.3: + dibayar & selisih
-    var sel = function (x) { return x === 0 ? '<span class="muted">0</span>' : x > 0 ? '<b style="color:#B45309">+' + rp(x) + '</b><div class="muted" style="font-size:11.5px">lebih</div>' : '<b style="color:#B91C1C">−' + rp(-x) + '</b><div class="muted" style="font-size:11.5px">kurang</div>'; };
+    var sel = function (x) { return x === 0 ? '<span class="muted">0</span>' : x > 0 ? '<b style="color:#B45309">+' + rp(x) + '</b> <span class="muted" style="font-size:11.5px">lebih</span>' : '<b style="color:#B91C1C">−' + rp(-x) + '</b> <span class="muted" style="font-size:11.5px">kurang</span>'; };
     setMain('<div class="card"><h2 class="sec">Rekap Pembayaran ' + h(d.tahun || '') + '</h2><p class="muted" style="margin:0 0 8px;font-size:13px">Hanya baca. Pembayaran yang sudah diverifikasi lunas oleh Tim Puslitpen, untuk dicocokkan dengan mutasi rekening. <b>Dibayar</b> = uang yang masuk ke rekening percetakan; baris berwarna berarti ada selisih dengan tagihan.</p>' +
-      (d.bayar.length ? '<div class="tbl-wrap"><table class="t" style="min-width:900px"><thead><tr><th>Tgl lunas</th><th>Penelitian</th><th>Hitungan</th><th>Tagihan</th><th>Dibayar</th><th>Selisih</th><th>Tgl transfer</th><th>Bukti</th><th>Kwitansi</th></tr></thead><tbody>' + d.bayar.map(function (b, i) {
+      (d.bayar.length ? '<div class="tbl-wrap"><table class="t" style="min-width:1150px"><thead><tr><th>Tgl lunas</th><th>Penelitian</th><th>Hitungan</th><th>Tagihan</th><th>Dibayar</th><th>Selisih</th><th>Tgl transfer</th><th>Bukti</th><th>Kwitansi</th></tr></thead><tbody>' + d.bayar.map(function (b, i) {
         var x = b.dibayar - b.total;
-        return '<tr' + (x !== 0 ? ' style="background:#FFFBEB"' : '') + '><td>' + tgl169(b.lunas) + '</td><td>' + h(b.ketua) + '<div class="muted" style="font-size:12px">' + h(b.reg) + '</div></td><td style="font-size:12.5px">(' + b.halaman + ' × ' + rp(b.hargaHal) + ' + ' + rp(b.hargaCover) + ') × ' + b.jumlah + '</td><td>' + rp(b.total) + '</td><td><b>' + rp(b.dibayar) + '</b></td><td>' + sel(x) + '</td><td>' + tgl169(b.tglTransfer) + '</td>' +
+        var nw = ' style="white-space:nowrap"';   // v1.69.4: tanggal & nominal satu baris
+        return '<tr' + (x !== 0 ? ' style="background:#FFFBEB"' : '') + '><td' + nw + '>' + tgl169(b.lunas) + '</td><td style="min-width:260px"><div' + nw + '>' + h(b.ketua) + '</div><div class="muted" style="font-size:12px;white-space:nowrap">' + h(b.reg) + '</div></td><td style="font-size:12.5px;white-space:nowrap">(' + b.halaman + ' × ' + rp(b.hargaHal) + ' + ' + rp(b.hargaCover) + ') × ' + b.jumlah + '</td><td' + nw + '>' + rp(b.total) + '</td><td' + nw + '><b>' + rp(b.dibayar) + '</b></td><td' + nw + '>' + sel(x) + '</td><td' + nw + '>' + tgl169(b.tglTransfer) + '</td>' +
           '<td><button class="btn kecil" onclick="buktiPct169(' + i + ',this)">👁 Lihat</button></td><td><button class="btn kecil" onclick="kwPct169(' + i + ',this)">⬇ ' + h(b.noKw.split('/').pop() || 'Kwitansi') + '</button></td></tr>';
-      }).join('') + '<tr><td colspan="3"><b>Total</b> · ' + d.bayar.length + ' laporan</td><td><b>' + rp169(tot) + '</b></td><td><b>' + rp169(totB) + '</b></td><td>' + sel(totB - tot) + '</td><td colspan="3"></td></tr></tbody></table></div>' : '<div class="kosong">Belum ada pembayaran lunas.</div>') +
+      }).join('') + '<tr><td colspan="3"><b>Total</b> · ' + d.bayar.length + ' laporan</td><td style="white-space:nowrap"><b>' + rp169(tot) + '</b></td><td style="white-space:nowrap"><b>' + rp169(totB) + '</b></td><td style="white-space:nowrap">' + sel(totB - tot) + '</td><td colspan="3"></td></tr></tbody></table></div>' : '<div class="kosong">Belum ada pembayaran lunas.</div>') +
       '<div style="margin-top:10px"><button class="btn" onclick="unduhPct169(\'unduhRekapPercetakan\',this)">⬇ Rekap Pembayaran (Excel)</button></div></div>');
   }).catch(gagal);
 };
