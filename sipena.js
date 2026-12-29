@@ -1,4 +1,4 @@
-/* SIPENA v1.69.6 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.70 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -415,6 +415,7 @@ function halamanLengkapi(d, lama) {   // v1.65: profil wajib lengkap (termasuk f
   Promise.all([run('profilSaya'), run('profilWajibSaya').catch(function () { return null; })]).then(function (r) {
     var m = r[0]; S.profil = m; S.pw = (!lama && r[1]) || { aktif: false, setelan: false, wajib: [], kurang: [], it: [], maksIt: 5, foto: '' };
     var pw = S.pw;
+    S.lkPd = pdAwal170(pw.pd);   // v1.70
     $('app').innerHTML = '<div class="center-page" style="align-items:flex-start"><div class="card" style="max-width:860px;display:block">' +
       '<div class="kecil" style="color:var(--aksen);font-weight:700;font-size:12px">SIPENA · SISTEM INFORMASI PENELITIAN</div>' +
       '<h2 style="margin:4px 0 6px">Lengkapi data Anda sebelum memakai SIPENA</h2>' +
@@ -428,6 +429,7 @@ function halamanLengkapi(d, lama) {   // v1.65: profil wajib lengkap (termasuk f
       (pw.aktif ? '<div class="f" style="margin-top:14px"><b>Interest <span style="color:var(--err)">*</span></b> <span class="muted">(bidang keilmuan atau minat penelitian, minimal 1, maksimal ' + (pw.maksIt || 5) + ')</span>' +
         tagHtml('lk-it', (pw.it || []).slice(), pw.maksIt || 5, 'Ketik satu bidang, lalu tekan Tab atau Enter') +
         '<div class="muted" style="font-size:12.5px;margin-top:4px">Contoh: ketik <i>Pendidikan Islam</i> → Tab → <i>Metodologi Penelitian</i> → Tab.</div></div>' : '') +
+      (pw.aktif ? pdBlok170('lkPd', 'gambarPdLk170') : '') +   // v1.70: Riwayat Pendidikan wajib
       '<div id="lk-err" class="note err" style="display:none;margin-top:12px"></div>' +
       '<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn primer" id="prof-btn" onclick="simpanLengkapi()">Simpan dan buka dasbor</button> <button class="btn" onclick="keluarSipena()">⎋ Keluar</button></div></div></div>';
   }).catch(gagal);
@@ -465,10 +467,11 @@ function simpanLengkapi() {
     var np = String(o.NPWP || '').replace(/\D/g, ''); if (o.NPWP && np.length !== 15 && np.length !== 16) kurang.push('NPWP (15 atau 16 angka)');
     if (!pw.foto) { kurang.push('Foto'); $('lk-foto').style.outline = '2px solid var(--err)'; }
     it = tagNilai('lk-it'); if (!it.length) kurang.push('Interest (minimal 1)');
+    var kp = pdKurang170(S.lkPd); if (kp.length) { kurang = kurang.concat(kp); pdTandai170('lkPd'); }   // v1.70
   }
   if (kurang.length) { err.innerHTML = '<b>Belum bisa disimpan.</b> Lengkapi: ' + h(kurang.join(', ')) + '.'; err.style.display = 'block'; err.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
   var b = $('prof-btn'); b.disabled = true; b.textContent = 'Menyimpan…';
-  (pw.aktif ? run('simpanProfilWajib', o, it) : run('simpanProfilSaya', o)).then(function () { toast('Profil tersimpan. Terima kasih.'); mulai(true); })
+  (pw.aktif ? run('simpanProfilWajib', o, it, S.lkPd) : run('simpanProfilSaya', o)).then(function () { toast('Profil tersimpan. Terima kasih.'); mulai(true); })
     .catch(function (e) { b.disabled = false; b.textContent = 'Simpan dan buka dasbor'; err.textContent = (e && e.message) || String(e); err.style.display = 'block'; err.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
 }
 
@@ -4114,6 +4117,7 @@ function gambarProfilPublik() {
   var w0 = ada('pp-web'), b0 = ada('pp-brief');   // ketikan yang belum disimpan tetap ada saat baris Experience ditambah/dihapus
   if (w0 && b0 && !S.ppSegar) { p.web = w0.value; p.brief = b0.value; }
   if (S.ppSegar || !S.ppIt) S.ppIt = (p.it || []).slice();   // v1.49
+  if (S.ppSegar || !S.ppPd) S.ppPd = pdAwal170(p.pd);   // v1.70
   S.ppSegar = false;
   var url = 'https://sipena.ar-raniry.ac.id/dosen/' + (p.slug || '');   // v1.61: alamat profil /dosen/nama-dosen
   var kat = p.kategori || [];
@@ -4126,6 +4130,7 @@ function gambarProfilPublik() {
     '<div class="muted" style="font-size:12.5px;margin-top:4px">Contoh: ketik <i>Pendidikan Islam</i> → Tab → <i>Metodologi Penelitian</i> → Tab. Tidak perlu koma. Hapus dengan ×. Tampil di Profil Dosen portal publik; bila kosong tampil "-".</div></div>' +
     '<label class="f" style="margin-top:10px">Personal Website <span class="muted">(opsional)</span><input class="i" id="pp-web" value="' + h(p.web) + '" placeholder="https://…"></label>' +
     '<label class="f" style="margin-top:10px">Brief Profile <span class="muted">(riwayat singkat, maksimal ' + p.maksKata + ' kata)</span><textarea class="i" id="pp-brief" rows="8" oninput="hitungBrief()">' + h(p.brief) + '</textarea></label><div class="pp-hit" id="pp-hit"></div>' +
+    pdBlok170('ppPd', 'gambarProfilPublik') +   // v1.70: Riwayat Pendidikan sesudah Brief Profile
     '<div style="font-weight:700;margin:16px 0 6px;padding-top:12px;border-top:1px solid var(--garis)">Experience</div><div class="muted" style="font-size:13px;margin-bottom:8px">Pilih kategori, tahun mulai, tahun selesai (kosongkan bila masih berjalan → "sekarang"), dan keterangan. Di portal dikelompokkan per kategori, yang terbaru di atas.</div>' +
     '<div id="pp-exp">' + S.ppExp.map(function (e, i) {
       return '<div class="pp-ex"><select class="i" onchange="S.ppExp[' + i + '].k=this.value">' + kat.map(function (x) { return '<option' + (x === e.k ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select>' +
@@ -4147,10 +4152,48 @@ function simpanPP() {
   var n = (o.brief.trim().match(/\S+/g) || []).length;
   if (pwWajib().length && !o.it.length) { err.textContent = 'Interest wajib diisi (minimal 1).'; err.style.display = 'block'; return; }   // v1.65
   if (n > S.pp.maksKata) { err.textContent = 'Brief Profile maksimal ' + S.pp.maksKata + ' kata (sekarang ' + n + ').'; err.style.display = 'block'; return; }
+  var kp = pdKurang170(S.ppPd); if (kp.length) { err.innerHTML = 'Lengkapi <b>' + h(kp.join(' dan ')) + '</b>: program studi, perguruan tinggi, dan tahun lulus (4 angka).'; err.style.display = 'block'; pdTandai170('ppPd'); return; }   // v1.70
+  o.pd = S.ppPd;
   $('pp-btn').disabled = true;
   run('simpanProfilPublikSaya', o).then(function (p) { S.pp = p; S.ppExp = (p.exp || []).slice(); S.ppSegar = true; gambarProfilPublik(); toast('Profil publik tersimpan.'); })
     .catch(function (e) { $('pp-btn').disabled = false; err.textContent = (e && e.message) || String(e); err.style.display = 'block'; });
 }
+/* ---------- v1.70: Riwayat Pendidikan (wajib S1 & S2) ---------- */
+var JENJANG170 = ['S1', 'S2', 'S3', 'Profesi', 'Spesialis', 'Post-doc'];
+function pdAwal170(pd) {
+  var a = (pd || []).map(function (x) { return { j: x.j, p: x.p || '', u: x.u || '', t: x.t || '' }; });
+  ['S2', 'S1'].forEach(function (jj) { if (!a.some(function (x) { return x.j === jj; })) a.unshift({ j: jj, p: '', u: '', t: '' }); });
+  var ur = { S1: 0, S2: 1, S3: 2, Profesi: 3, Spesialis: 4, 'Post-doc': 5 };
+  return a.sort(function (x, y) { return ur[x.j] - ur[y.j]; });
+}
+function pdWajib170(a, i) { var x = a[i]; return (x.j === 'S1' || x.j === 'S2') && a.map(function (y) { return y.j; }).indexOf(x.j) === i; }
+function pdBlok170(kunci, ulang) { return '<div id="pdw-' + kunci + '">' + pdIsi170(kunci, ulang) + '</div>'; }
+function pdIsi170(kunci, ulang) {
+  var a = S[kunci] || [];
+  return '<div style="font-weight:700;margin:16px 0 4px;padding-top:12px;border-top:1px solid var(--garis)">Riwayat Pendidikan <span style="color:var(--err)">*</span></div>' +
+    '<div class="muted" style="font-size:12.5px;margin-bottom:8px">Wajib diisi minimal <b>S1 dan S2</b>. S3 dan pendidikan lain (Profesi, Spesialis, Post-doc) diisi bila ada. Tampil di Profil Dosen portal publik, urut dari jenjang tertinggi.</div>' +
+    '<div id="pd-' + kunci + '">' + a.map(function (x, i) {
+      var w = pdWajib170(a, i), on = function (f) { return ' oninput="S.' + kunci + '[' + i + '].' + f + '=this.value;this.style.borderColor=\'\';this.style.background=\'\'"'; };
+      return '<div class="pd170" data-i="' + i + '"><select class="i"' + (w ? ' disabled' : ' onchange="S.' + kunci + '[' + i + '].j=this.value"') + '>' + JENJANG170.map(function (j) { return '<option' + (j === x.j ? ' selected' : '') + '>' + j + '</option>'; }).join('') + '</select>' +
+        '<input class="i" data-f="p" placeholder="Program studi / bidang, mis. Pendidikan Agama Islam" value="' + h(x.p) + '"' + on('p') + '>' +
+        '<input class="i" data-f="u" placeholder="Perguruan tinggi, mis. UIN Ar-Raniry" value="' + h(x.u) + '"' + on('u') + '>' +
+        '<input class="i" data-f="t" placeholder="Tahun lulus" maxlength="4" inputmode="numeric" value="' + h(x.t) + '"' + on('t') + '>' +
+        (w ? '<span class="pd170-w" title="Wajib">*</span>' : '<button class="btn" title="Hapus" onclick="S.' + kunci + '.splice(' + i + ',1);' + ulang + '()">✕</button>') + '</div>';
+    }).join('') + '</div><button class="btn" onclick="S.' + kunci + '.push({j:\'S3\',p:\'\',u:\'\',t:\'\'});' + ulang + '()">+ Tambah pendidikan</button>';
+}
+function gambarPdLk170() { var e = document.getElementById('pdw-lkPd'); if (e) e.innerHTML = pdIsi170('lkPd', 'gambarPdLk170'); }
+function pdKurang170(a) {
+  a = a || [];
+  return ['S1', 'S2'].filter(function (jj) { return !a.some(function (x) { return x.j === jj && String(x.p).trim() && String(x.u).trim() && /^\d{4}$/.test(String(x.t).trim()); }); }).map(function (jj) { return 'Riwayat Pendidikan ' + jj; });
+}
+function pdTandai170(kunci) {
+  document.querySelectorAll('#pd-' + kunci + ' .pd170').forEach(function (r) {
+    var x = (S[kunci] || [])[Number(r.getAttribute('data-i'))] || {}, wj = x.j === 'S1' || x.j === 'S2', isiAda = x.p || x.u || x.t;
+    if (!wj && !isiAda) return;
+    r.querySelectorAll('input').forEach(function (el) { var f = el.getAttribute('data-f'), v = String(x[f] || '').trim(); if (!v || (f === 't' && !/^\d{4}$/.test(v))) { el.style.borderColor = 'var(--err)'; el.style.background = '#FEF2F2'; } });
+  });
+}
+(function () { try { var st = document.createElement('style'); st.textContent = '.pd170{display:grid;grid-template-columns:110px 1.3fr 1.3fr 96px 38px;gap:8px;margin-bottom:8px;align-items:center}.pd170-w{color:var(--err);font-weight:800;text-align:center}@media(max-width:700px){.pd170{grid-template-columns:1fr 1fr}}'; document.head.appendChild(st); } catch (e) { } })();
 function kecilkanFoto(file) {
   return new Promise(function (ok, gagalF) {
     var fr = new FileReader();
@@ -4430,7 +4473,7 @@ function kodeBookmarkSinta(api, kunci, afil) {
 /* =================== v1.9: STATUS OUTPUT/OUTCOME, INFO JURNAL =================== */
 var L_OUT = ['Laporan Lengkap', 'Draf Artikel', 'Bukti Submit ke Jurnal', 'Executive Summary', 'Dokumen Kemanfaatan', 'Laporan Keuangan', 'Artikel Populer/Policy Brief'], L_OUT_OPSI = ['URL Video', 'Bukti Submit Akreditasi'];
 var L_OC = ['HKI', 'Artikel Jurnal'], L_OC_OPSI = ['Buku', 'Laporan Progress Jurnal'];
-var STATUS_JURNAL = ['Scopus Q1', 'Scopus Q2', 'Scopus Q3', 'Scopus Q4', 'WoS', 'Sinta 1', 'Sinta 2', 'Sinta 3', 'Sinta 4', 'Sinta 5', 'Sinta 6'];
+var STATUS_JURNAL = ['Scopus Q1', 'Scopus Q2', 'Scopus Q3', 'Scopus Q4', 'Scopus', 'WoS', 'Sinta 1', 'Sinta 2', 'Sinta 3', 'Sinta 4', 'Sinta 5', 'Sinta 6', 'Non Sinta'];   // v1.70: + Scopus (Q belum diketahui), Non Sinta
 function chipLuaran(n, s, pid, grp) {
   var m = { ok: ['ok', '✓', 'Tervalidasi admin', ''], wt: ['wt', '⏳', 'Diserahkan, menunggu validasi', ''], pr: ['wt', '⏳', 'HKI dalam pengurusan di Sentra HKI', ' (dalam pengurusan)'],
     loa: ['no', '✗', 'Artikel diterima (LoA), belum terbit', ' (LoA, belum terbit)'], no: ['no', '–', 'Belum diserahkan', ''] }[s || 'no'] || ['no', '–', '', ''];
