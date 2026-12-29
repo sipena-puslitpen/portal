@@ -1,39 +1,82 @@
 /**
- * SIPENA v1.52 · v1.70 — pembuat Kartu Profil Dosen + salinan halaman bagian & 404 (dijalankan otomatis oleh GitHub Actions)
- * Untuk setiap dosen di data Portal Publik dibuat folder  <nama-dosen>/index.html :
- *  - salinan halaman portal (index.html) dengan <base href> + kartu pratinjau (judul, deskripsi, foto)
- *  - saat dibuka langsung menampilkan profil dosen seperti biasa
+ * SIPENA v1.52 · v1.70 · v1.71 — pembuat halaman portal otomatis (dijalankan oleh GitHub Actions)
+ *  - 404.html dan halaman bagian (penelitian, hki, artikel, …) dari index.html
+ *  - halaman per dosen       : dosen/<nama-dosen>/
+ *  - halaman per penelitian  : penelitian/<no-registrasi>/  (+ eksekutif/ bila ada Executive Summary)
+ *  - halaman per HKI         : hki/<nomor permohonan atau kode SIPENA>/
+ *  - halaman per artikel     : artikel/<kode SIPENA>/
+ *  - sitemap.xml dan robots.txt (agar dirayapi & ditemukan Google)
+ * Setiap halaman berstatus 200, punya judul/deskripsi/alamat resmi sendiri, isi utama dalam HTML, dan data terstruktur (schema.org).
  * Hanya memakai data publik (tanpa kunci rahasia). Folder buatan skrip ditandai file ".kartu".
  * Jangan diubah di GitHub; sumbernya ada di paket SIPENA.
  */
 const fs = require('fs'), path = require('path');
 const AKAR = process.cwd();
-const SITUS = (process.env.SITUS || 'https://sipena.ar-raniry.ac.id/').replace(/\/?$/, '/');   // v1.70: alamat resmi
+const SITUS = (process.env.SITUS || 'https://sipena.ar-raniry.ac.id/').replace(/\/?$/, '/');
 const BASE_PATH = new URL(SITUS).pathname;              // "/"
 const LOGO = SITUS + 'logo.png';
 const TANDA = '.kartu';
+const NAMA_SITUS = 'SIPENA · Puslitpen LP2M UIN Ar-Raniry';
 
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const potong = (s, n) => { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : s; };
+const sah = k => /^[A-Za-z0-9_-]{1,80}$/.test(String(k || ''));
+const ldJson = o => '<script type="application/ld+json">' + JSON.stringify(o).replace(/</g, '\\u003c') + '</script>';
+
+let TPL = '';
+function halaman(o) {   // o: {judul, des, url, jenis, gambar, isi, ld, noindex}
+  const kartu = '<!--KARTU--><base href="' + BASE_PATH + '">\n<title>' + esc(o.judul) + '</title>\n' +
+    '<meta name="description" content="' + esc(o.des) + '">\n' + (o.noindex ? '<meta name="robots" content="noindex">\n' : '') +
+    '<meta property="og:type" content="' + (o.jenis || 'website') + '">\n<meta property="og:site_name" content="' + esc(NAMA_SITUS) + '">\n' +
+    '<meta property="og:title" content="' + esc(o.ogJudul || o.judul) + '">\n<meta property="og:description" content="' + esc(o.des) + '">\n' +
+    (o.url ? '<meta property="og:url" content="' + esc(o.url) + '">\n<link rel="canonical" href="' + esc(o.url) + '">\n' : '') +
+    '<meta property="og:image" content="' + esc(o.gambar || LOGO) + '">\n<meta name="twitter:card" content="' + (o.gambar ? 'summary_large_image' : 'summary') + '">' +
+    (o.ld ? '\n' + ldJson(o.ld) : '') + '<!--/KARTU-->';
+  let html = TPL.replace(/<!--KARTU-->[\s\S]*?<!--\/KARTU-->/, () => kartu);
+  if (o.isi) html = html.replace(/<main id="main">[\s\S]*?<\/main>/, () => '<main id="main">' + o.isi + '</main>');
+  return html;
+}
+let NB = 0;
+function tulis(f, html) { fs.mkdirSync(path.dirname(f), { recursive: true }); if (!fs.existsSync(f) || fs.readFileSync(f, 'utf8') !== html) { fs.writeFileSync(f, html); NB++; } }
+function tulisFolder(dir, html) { tulis(path.join(dir, 'index.html'), html); fs.writeFileSync(path.join(dir, TANDA), 'dibuat otomatis oleh SIPENA\n'); }
+function bersihkan(akarBagian, simpan) {   // hapus folder bertanda .kartu yang tidak dibuat lagi
+  let h = 0; if (!fs.existsSync(akarBagian)) return 0;
+  for (const nm of fs.readdirSync(akarBagian)) {
+    const dir = path.join(akarBagian, nm);
+    if (!simpan.has(nm) && fs.statSync(dir).isDirectory() && fs.existsSync(path.join(dir, TANDA))) { fs.rmSync(dir, { recursive: true, force: true }); h++; }
+  }
+  return h;
+}
+const kodePen = r => String(r.reg || r.id || '');
+const kodeHki = r => { const m = String(r.no || '').toUpperCase().replace(/\s+/g, '').match(/[A-Z]{1,4}\d{8,}/); return m ? m[0] : String(r.id || ''); };
+const kartuHtml = (judul, isi) => '<div class="card">' + (judul ? '<h1 class="dt-h1">' + esc(judul) + '</h1>' : '') + isi + '</div>';
+const meta = baris => '<div class="dt-meta">' + baris.filter(b => b[1]).map(b => '<div>' + esc(b[0]) + '</div><div>' + b[1] + '</div>').join('') + '</div>';
 
 async function main() {
   const cfg = fs.readFileSync(path.join(AKAR, 'config.js'), 'utf8');
   const m = cfg.match(/API_URL\s*:\s*'([^']+)'/);
   if (!m) throw new Error('API_URL tidak ditemukan di config.js');
-  const tpl = fs.readFileSync(path.join(AKAR, 'index.html'), 'utf8');
-  if (!/<!--KARTU-->[\s\S]*<!--\/KARTU-->/.test(tpl)) throw new Error('index.html belum versi v1.52 (penanda KARTU tidak ada). Unggah index.html terbaru dulu.');
+  TPL = fs.readFileSync(path.join(AKAR, 'index.html'), 'utf8');
+  if (!/<!--KARTU-->[\s\S]*<!--\/KARTU-->/.test(TPL)) throw new Error('index.html belum versi v1.52 (penanda KARTU tidak ada). Unggah index.html terbaru dulu.');
+  const verif = fs.existsSync(path.join(AKAR, 'google-verifikasi.txt')) ? fs.readFileSync(path.join(AKAR, 'google-verifikasi.txt'), 'utf8').trim() : '';
+  if (/^[\w-]{20,}$/.test(verif)) TPL = TPL.replace('<!--KARTU-->', '<meta name="google-site-verification" content="' + verif + '">\n<!--KARTU-->');
 
-  // v1.70: 404.html dan halaman bagian (penelitian, hki, artikel, …) disalin otomatis dari index.html (+ <base href>),
-  // jadi cukup index.html yang diunggah. Juga menampung alamat /penelitian/<no-reg>, /hki/<nomor>, /artikel/<kode>.
-  const salinan = tpl.replace(/(<head>\s*\n)/i, '$1<base href="' + BASE_PATH + '">\n');
-  const BAGIAN = ['404.html', 'penelitian', 'hki', 'artikel', 'policy-brief', 'rekap', 'pengumuman', 'dosen', 'download', 'download/kontrak', 'download/sk', 'download/format'];
-  let nb = 0;
-  for (const b of BAGIAN) {
-    const f = b.endsWith('.html') ? path.join(AKAR, b) : path.join(AKAR, b, 'index.html');
-    fs.mkdirSync(path.dirname(f), { recursive: true });
-    if (!fs.existsSync(f) || fs.readFileSync(f, 'utf8') !== salinan) { fs.writeFileSync(f, salinan); nb++; }
+  // 1. 404.html dan halaman bagian (tidak butuh data)
+  const BAGIAN = [['penelitian', 'Penelitian, Pengabdian, dan Pendampingan', 'Daftar penelitian, pengabdian kepada masyarakat, dan pendampingan Rumah Jurnal dosen UIN Ar-Raniry yang terverifikasi.'],
+    ['hki', 'HKI', 'Hak Kekayaan Intelektual dosen UIN Ar-Raniry: hak cipta, paten, dan lainnya.'], ['artikel', 'Artikel Jurnal', 'Artikel jurnal dosen UIN Ar-Raniry beserta status jurnal (Scopus, WoS, Sinta).'],
+    ['policy-brief', 'Policy Brief & Artikel Populer', 'Policy brief dan artikel populer hasil penelitian dosen UIN Ar-Raniry.'], ['rekap', 'Rekap Data', 'Rekap data penelitian, pengabdian, HKI, dan publikasi UIN Ar-Raniry.'],
+    ['pengumuman', 'Pengumuman', 'Pengumuman Puslitpen LP2M UIN Ar-Raniry.'], ['dosen', 'Profil Dosen', 'Profil dosen peneliti UIN Ar-Raniry.'],
+    ['download', 'Download', 'Unduhan kontrak, SK Rektor, dan format laporan PPIPKM UIN Ar-Raniry.'], ['download/kontrak', 'Download Kontrak', ''], ['download/sk', 'Download SK Rektor', ''], ['download/format', 'Download Format Laporan', '']];
+  const sitemap = [SITUS];
+  tulis(path.join(AKAR, '404.html'), halaman({ judul: 'Portal Sistem Informasi Penelitian · SIPENA', des: 'Pusat informasi penelitian, pengabdian kepada masyarakat, dan publikasi ilmiah dosen UIN Ar-Raniry.', noindex: true }));
+  for (const [b, jd, ds0] of BAGIAN) {
+    const url = SITUS + b + '/';
+    tulis(path.join(AKAR, b, 'index.html'), halaman({ judul: jd + ' · SIPENA UIN Ar-Raniry', des: ds0 || jd + ' · SIPENA UIN Ar-Raniry', url }));
+    sitemap.push(url);
   }
-  console.log('Halaman bagian & 404: ' + nb + ' diperbarui.');
+  console.log('Halaman bagian & 404 siap.');
 
+  // 2. data portal
   let data = null;
   for (let coba = 1; coba <= 3 && !data; coba++) {
     try {
@@ -43,47 +86,102 @@ async function main() {
       else throw new Error('jawaban tidak sesuai');
     } catch (e) { console.log('Percobaan ' + coba + ' gagal: ' + e.message); await new Promise(s => setTimeout(s, 5000)); }
   }
-  if (!data) throw new Error('Data portal tidak bisa diambil. Tidak ada yang diubah.');
+  if (!data) throw new Error('Data portal tidak bisa diambil. Halaman per item tidak diubah.');
   const ds = data.ds.filter(p => p && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(p.s || ''));
-  if (!ds.length) throw new Error('Daftar dosen kosong. Tidak ada yang diubah.');
+  if (!ds.length) throw new Error('Daftar dosen kosong. Halaman per item tidak diubah.');
+  const PEN = data.penelitian || [], HKI = data.hki || [], ART = data.artikel || [];
+  const penById = {}; PEN.forEach(r => { penById[r.id] = r; });
+  const slugNama = {}; ds.forEach(p => { slugNama[p.n] = p.s; });
+  const tautDosen = (n, s) => { s = s || slugNama[n]; return s ? '<a href="' + esc(SITUS + 'dosen/' + s + '/') + '">' + esc(n) + '</a>' : esc(n); };
+  const urlPen = r => SITUS + 'penelitian/' + encodeURIComponent(kodePen(r)) + '/';   // garis miring akhir = alamat folder (tanpa pengalihan)
+  const urlHki = r => SITUS + 'hki/' + encodeURIComponent(kodeHki(r)) + '/';
+  const urlArt = r => SITUS + 'artikel/' + encodeURIComponent(r.id) + '/';
+  const labelOc = r => { const p = penById[r.oc]; return p ? '<p><a class="tag oc" href="' + esc(urlPen(p)) + '">★ Outcome ' + esc(r.oj || 'Penelitian') + (r.ot ? ' ' + esc(r.ot) : '') + '</a></p>' : ''; };
+  const skL = r => (r.sk ? [r.sk] : []).concat(r.w ? ['Web of Science'] : []);
 
-  // v1.70: kartu profil ditulis di dosen/<nama-dosen>/ (alamat profil resmi /dosen/nama-dosen)
-  const AKAR_DS = path.join(AKAR, 'dosen');
-  fs.mkdirSync(AKAR_DS, { recursive: true });
-  const dibuat = new Set();
-  let n = 0;
+  // 3. dosen
+  const dibuatDs = new Set();
   for (const p of ds) {
-    const dir = path.join(AKAR_DS, p.s);
-    const nama = p.ng || p.n;
-    const judul = nama + ' · Profil Dosen Peneliti';
+    const url = SITUS + 'dosen/' + p.s + '/', nama = p.ng || p.n;
     const des = [p.ps ? 'Program Studi: ' + p.ps : '', p.f ? 'Fakultas: ' + String(p.f).replace(/^Fakultas\s+/i, '') : ''].filter(Boolean).join(' · ') + ' — UIN Ar-Raniry';
-    const url = SITUS + 'dosen/' + p.s;
-    const gbr = p.ft ? p.ft.replace(/sz=w\d+/, 'sz=w600') : LOGO;
-    const kartu = '<!--KARTU--><base href="' + BASE_PATH + '">\n<title>' + esc(nama + ' · Profil Dosen · SIPENA') + '</title>\n' +
-      '<meta name="description" content="' + esc(des) + '">\n' +
-      '<meta property="og:type" content="profile">\n<meta property="og:site_name" content="SIPENA · Puslitpen LP2M UIN Ar-Raniry">\n' +
-      '<meta property="og:title" content="' + esc(judul) + '">\n<meta property="og:description" content="' + esc(des) + '">\n' +
-      '<meta property="og:url" content="' + esc(url) + '">\n<meta property="og:image" content="' + esc(gbr) + '">\n' +
-      '<link rel="canonical" href="' + esc(url) + '">\n<meta name="twitter:card" content="' + (p.ft ? 'summary_large_image' : 'summary') + '"><!--/KARTU-->';
-    const html = tpl.replace(/<!--KARTU-->[\s\S]*?<!--\/KARTU-->/, () => kartu);
-    fs.mkdirSync(dir, { recursive: true });
-    const f = path.join(dir, 'index.html');
-    if (!fs.existsSync(f) || fs.readFileSync(f, 'utf8') !== html) { fs.writeFileSync(f, html); n++; }
-    fs.writeFileSync(path.join(dir, TANDA), 'dibuat otomatis oleh SIPENA\n');
-    dibuat.add(p.s);
+    const pen = (p.pn || []).map(x => penById[Array.isArray(x) ? x[0] : x]).filter(Boolean);
+    const ar = (p.ar || []).map(id => ART.find(a => a.id === id)).filter(Boolean), hk = (p.hk || []).map(id => HKI.find(a => a.id === id)).filter(Boolean);
+    const daftar = (jd, a, f) => a.length ? '<h2>' + jd + '</h2><ul>' + a.slice(0, 60).map(f).join('') + '</ul>' : '';
+    const isi = kartuHtml(nama, meta([['Program Studi', esc(p.ps)], ['Fakultas', esc(p.f)]]) +
+      daftar('Penelitian & Pengabdian', pen, r => '<li><a href="' + esc(urlPen(r)) + '">' + esc(r.j) + '</a> (' + esc(r.t) + ')</li>') +
+      daftar('Artikel Jurnal', ar, r => '<li><a href="' + esc(urlArt(r)) + '">' + esc(r.j) + '</a> (' + esc(r.t) + ')</li>') +
+      daftar('HKI', hk, r => '<li><a href="' + esc(urlHki(r)) + '">' + esc(r.j) + '</a> (' + esc(r.t) + ')</li>'));
+    tulisFolder(path.join(AKAR, 'dosen', p.s), halaman({ judul: nama + ' · Profil Dosen · SIPENA', ogJudul: nama + ' · Profil Dosen Peneliti', des, url, jenis: 'profile',
+      gambar: p.ft ? p.ft.replace(/sz=w\d+/, 'sz=w600') : '', isi,
+      ld: { '@context': 'https://schema.org', '@type': 'Person', name: nama, url, image: p.ft || undefined, affiliation: { '@type': 'CollegeOrUniversity', name: 'UIN Ar-Raniry Banda Aceh' }, worksFor: { '@type': 'CollegeOrUniversity', name: 'UIN Ar-Raniry Banda Aceh' } } }));
+    dibuatDs.add(p.s); sitemap.push(url);
   }
-  // hapus kartu dosen yang sudah tidak ada di portal (hanya folder bertanda .kartu)
-  let h = 0;
-  for (const nm of fs.readdirSync(AKAR_DS)) {
-    const dir = path.join(AKAR_DS, nm);
-    if (!dibuat.has(nm) && fs.existsSync(path.join(dir, TANDA)) && fs.statSync(dir).isDirectory()) { fs.rmSync(dir, { recursive: true, force: true }); h++; }
-  }
-  // v1.70: kartu lama di akar (/nama-dosen, base /portal/) dipindah: folder lama bertanda .kartu dihapus;
-  // alamat lama /nama-dosen tetap terbuka lewat 404.html dan diarahkan ke /dosen/nama-dosen
-  for (const nm of fs.readdirSync(AKAR)) {
+  let h = bersihkan(path.join(AKAR, 'dosen'), dibuatDs);
+  for (const nm of fs.readdirSync(AKAR)) {   // kartu lama di akar (sebelum v1.70)
     const dir = path.join(AKAR, nm);
-    if (nm !== 'dosen' && fs.statSync(dir).isDirectory() && fs.existsSync(path.join(dir, TANDA))) { fs.rmSync(dir, { recursive: true, force: true }); h++; }
+    if (!['dosen', 'penelitian', 'hki', 'artikel'].includes(nm) && fs.statSync(dir).isDirectory() && fs.existsSync(path.join(dir, TANDA))) { fs.rmSync(dir, { recursive: true, force: true }); h++; }
   }
-  console.log('Kartu profil: ' + dibuat.size + ' dosen (' + n + ' diperbarui, ' + h + ' dihapus).');
+
+  // 4. penelitian (+ eksekutif)
+  const dibuatPen = new Set();
+  for (const r of PEN) {
+    const kode = kodePen(r); if (!sah(kode) || dibuatPen.has(kode)) continue;
+    const url = urlPen(r), dir = path.join(AKAR, 'penelitian', kode);
+    const hk = HKI.filter(x => x.oc === r.id), ar = ART.filter(x => x.oc === r.id);
+    const jn = r.jn || 'Penelitian', des = potong(jn + ' ' + r.t + ' · Ketua: ' + (r.n || '-') + ' · ' + (r.k || '') + (r.a ? ' — ' + r.a : ''), 300);
+    const lu = (r.es ? '<li><a href="' + esc(url + 'eksekutif/') + '">Executive Summary</a></li>' : '') + hk.map(x => '<li><a href="' + esc(urlHki(x)) + '">HKI · ' + esc(x.jh) + ': ' + esc(x.j) + '</a></li>').join('') +
+      ar.map(x => '<li><a href="' + esc(urlArt(x)) + '">Artikel Jurnal: ' + esc(x.j) + (x.nj ? ' · ' + esc(x.nj) : '') + '</a></li>').join('');
+    const isi = kartuHtml(r.j, meta([['Nomor Registrasi', esc(r.reg)], ['Jenis', esc(jn)], ['Klaster', esc(r.k)], ['Tahun', esc(r.t)], ['Sumber Dana', esc(r.sd)], ['Ketua', r.n ? tautDosen(r.n, r.ks) : ''],
+      ['Anggota', (r.ag || []).map((a, j) => tautDosen(a, (r.as || [])[j])).join(', ')], ['Program Studi', esc(r.ps)], ['Fakultas', esc(r.f)]])) +
+      '<div class="card"><h2>Abstrak</h2><div class="abs">' + (r.a ? esc(r.a) : 'Abstrak belum tersedia.') + '</div>' + (r.kw ? '<p><b>Keywords:</b> ' + esc(r.kw) + '</p>' : '') + '</div>' +
+      (lu ? '<div class="card"><h2>Luaran</h2><ul>' + lu + '</ul></div>' : '');
+    const orang = [r.n].concat(r.ag || []).filter(Boolean).map(n => ({ '@type': 'Person', name: n }));
+    tulisFolder(dir, halaman({ judul: potong(r.j, 110) + ' · SIPENA', ogJudul: r.j, des, url, jenis: 'article', isi,
+      ld: { '@context': 'https://schema.org', '@type': 'ResearchProject', name: r.j, description: r.a || undefined, keywords: r.kw || undefined, url, identifier: r.reg || undefined,
+        dateCreated: r.t || undefined, contributor: orang, funder: r.sd ? { '@type': 'Organization', name: r.sd } : undefined, parentOrganization: { '@type': 'CollegeOrUniversity', name: 'UIN Ar-Raniry Banda Aceh' } } }));
+    sitemap.push(url);
+    const esDir = path.join(dir, 'eksekutif');
+    if (r.es) {
+      tulisFolder(esDir, halaman({ judul: 'Executive Summary · ' + potong(r.j, 90) + ' · SIPENA', ogJudul: 'Executive Summary · ' + r.j, des: potong('Executive Summary ' + jn + ' ' + r.t + ' · Ketua: ' + (r.n || '-') + ' — ' + (r.a || r.j), 300), url: url + 'eksekutif/', jenis: 'article',
+        isi: kartuHtml('Executive Summary: ' + r.j, '<p>Ketua: ' + (r.n ? tautDosen(r.n, r.ks) : '-') + ' · ' + esc(r.t) + '</p><p><a href="' + esc(url) + '">← Halaman kegiatan</a></p>'),
+        ld: { '@context': 'https://schema.org', '@type': 'CreativeWork', name: 'Executive Summary · ' + r.j, url: url + 'eksekutif/', isPartOf: { '@type': 'ResearchProject', name: r.j, url }, author: orang } }));
+      sitemap.push(url + 'eksekutif/');
+    } else if (fs.existsSync(path.join(esDir, TANDA))) fs.rmSync(esDir, { recursive: true, force: true });
+    dibuatPen.add(kode);
+  }
+  h += bersihkan(path.join(AKAR, 'penelitian'), dibuatPen);
+
+  // 5. HKI
+  const dibuatHki = new Set();
+  for (const r of HKI) {
+    const kode = kodeHki(r); if (!sah(kode) || dibuatHki.has(kode)) continue;
+    const url = urlHki(r);
+    const isi = kartuHtml(r.j, meta([['Jenis HKI', esc(r.jh)], ['Nomor', esc(r.no)], ['Tanggal', esc(r.tg)], ['Pencipta / Inventor', esc(r.pc)], ['Tahun', esc(r.t)]]) + labelOc(r));
+    tulisFolder(path.join(AKAR, 'hki', kode), halaman({ judul: potong(r.j, 110) + ' · HKI · SIPENA', ogJudul: r.j, des: potong((r.jh || 'HKI') + ' ' + (r.no || '') + ' · ' + (r.pc || '') + ' · ' + r.t + ' — UIN Ar-Raniry', 300), url, jenis: 'article', isi,
+      ld: { '@context': 'https://schema.org', '@type': 'CreativeWork', name: r.j, url, identifier: r.no || undefined, dateCreated: r.t || undefined, genre: r.jh || undefined,
+        creator: String(r.pc || '').split(/\s*;\s*/).filter(Boolean).map(n => ({ '@type': 'Person', name: n })) } }));
+    dibuatHki.add(kode); sitemap.push(url);
+  }
+  h += bersihkan(path.join(AKAR, 'hki'), dibuatHki);
+
+  // 6. artikel
+  const dibuatArt = new Set();
+  for (const r of ART) {
+    const kode = String(r.id || ''); if (!sah(kode) || dibuatArt.has(kode)) continue;
+    const url = urlArt(r), doi = String(r.doi || '').replace(/^https?:\/\/(dx\.)?doi\.org\//i, '').trim(), du = doi ? 'https://doi.org/' + doi : '';
+    const isi = kartuHtml(r.j, meta([['Penulis', esc(r.pn)], ['Jurnal', esc(r.nj)], ['Status Jurnal', esc(skL(r).join(', '))], ['Tahun', esc(r.t)], ['DOI', du ? '<a href="' + esc(du) + '" rel="noopener">' + esc(du) + '</a>' : '']]) + labelOc(r));
+    tulisFolder(path.join(AKAR, 'artikel', kode), halaman({ judul: potong(r.j, 110) + ' · Artikel Jurnal · SIPENA', ogJudul: r.j, des: potong((r.pn || '') + ' · ' + (r.nj || '') + ' · ' + r.t + (skL(r).length ? ' · ' + skL(r).join(', ') : ''), 300), url, jenis: 'article', isi,
+      ld: { '@context': 'https://schema.org', '@type': 'ScholarlyArticle', headline: potong(r.j, 110), name: r.j, url, datePublished: r.t || undefined, sameAs: du || undefined,
+        author: String(r.pn || '').split(/\s*;\s*/).filter(Boolean).map(n => ({ '@type': 'Person', name: n })), isPartOf: r.nj ? { '@type': 'Periodical', name: r.nj } : undefined } }));
+    dibuatArt.add(kode); sitemap.push(url);
+  }
+  h += bersihkan(path.join(AKAR, 'artikel'), dibuatArt);
+
+  // 7. sitemap.xml & robots.txt
+  const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+    sitemap.map(u => '<url><loc>' + esc(u) + '</loc></url>').join('\n') + '\n</urlset>\n';
+  tulis(path.join(AKAR, 'sitemap.xml'), xml);
+  tulis(path.join(AKAR, 'robots.txt'), 'User-agent: *\nAllow: /\nDisallow: /dasbor.html\nDisallow: /masuk.html\n\nSitemap: ' + SITUS + 'sitemap.xml\n');
+  console.log('Halaman: ' + dibuatDs.size + ' dosen, ' + dibuatPen.size + ' penelitian, ' + dibuatHki.size + ' HKI, ' + dibuatArt.size + ' artikel · ' + sitemap.length + ' alamat di sitemap · ' + NB + ' file diperbarui · ' + h + ' folder lama dihapus.');
 }
 main().catch(e => { console.error('GAGAL: ' + e.message); process.exit(1); });
