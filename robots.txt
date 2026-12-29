@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /dasbor.html
+Disallow: /masuk.html
+
+Sitemap: https://sipena.ar-raniry.ac.id/sitemap.xml
