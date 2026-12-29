@@ -1,4 +1,4 @@
-# SIPENA v1.52 — Kartu Profil Dosen (pratinjau tautan WhatsApp/Telegram/Facebook)
+# SIPENA v1.52 · v1.71 — Halaman portal otomatis: profil dosen, penelitian, HKI, artikel, sitemap.xml, robots.txt
 name: Kartu Profil Dosen
 on:
   schedule:
@@ -6,7 +6,7 @@ on:
   workflow_dispatch:          # tombol "Run workflow" (jalankan sekarang)
   push:
     branches: [main, master]
-    paths: ['index.html']     # setelah index.html portal diperbarui
+    paths: ['index.html', 'portal.js', 'portal.css', 'google-verifikasi.txt']     # setelah portal diperbarui
 permissions:
   contents: write
   pages: write
@@ -21,7 +21,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Buat kartu profil dosen
+      - name: Buat halaman portal
         run: node .github/kartu-profil.js
       - name: Simpan perubahan
         id: simpan
@@ -29,7 +29,7 @@ jobs:
           git config user.name "SIPENA Kartu Profil"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          if git diff --cached --quiet; then echo "Tidak ada perubahan."; echo "ada=0" >> "$GITHUB_OUTPUT"; else git commit -m "Kartu profil dosen diperbarui" && git push && echo "ada=1" >> "$GITHUB_OUTPUT"; fi
+          if git diff --cached --quiet; then echo "Tidak ada perubahan."; echo "ada=0" >> "$GITHUB_OUTPUT"; else git commit -m "Halaman portal diperbarui" && git push && echo "ada=1" >> "$GITHUB_OUTPUT"; fi
       - name: Terbitkan ulang halaman
         if: steps.simpan.outputs.ada == '1'
         env:
