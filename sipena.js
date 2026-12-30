@@ -1,4 +1,4 @@
-/* SIPENA v1.70 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.72 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -384,7 +384,8 @@ var FIELD_PROFIL = [
 function formProfilHtml(m) {
   var wajib = {}; (m.wajib || []).concat(pwWajib()).forEach(function (k) { wajib[k] = 1; });   // v1.65
   var kurang = (m.kurang || []).length ? '<div class="note">' + m.kurang.length + ' kolom wajib masih kosong: ' + h(m.kurang.join(', ')) + '</div>' : '';
-  return kurang + '<div class="form-grid"><label class="f">NIDN / NUPTK<input class="i" value="' + h(m.NIDN) + '" readonly style="background:var(--latar)"></label>' +
+  return kurang + '<div class="form-grid"><label class="f">NIDN<input class="i" value="' + h(m.NUPTK && String(m.NIDN) === String(m.NUPTK) ? '–' : m.NIDN) + '" readonly style="background:var(--latar)"></label>' +
+    '<label class="f">NUPTK<input class="i" value="' + h(m.NUPTK || '–') + '" readonly style="background:var(--latar)" title="Dari data Tim Puslitpen. Bila keliru, hubungi Tim Puslitpen."></label>' +
     '<label class="f">Email kampus<input class="i" value="' + h(m.Email) + '" readonly style="background:var(--latar)"></label></div>' +
     '<div id="fprof">' + FIELD_PROFIL.map(function (sec) {
       return '<div style="font-weight:700;margin:18px 0 8px;padding-top:12px;border-top:1px solid var(--garis)">' + h(sec[0]) + '</div><div class="form-grid">' +
@@ -1161,9 +1162,9 @@ function simpanDok(id) { run('simpanDokumenKontrak', id, collect($('fdok'))).the
 /* =================== ADMIN: DATA PENELITI =================== */
 VIEWS.peneliti = function () {
   var f = S.f.pnl = S.f.pnl || {};
-  setMain('<div class="card"><div class="bar"><label class="f grow">Cari nama, NIDN, email<input class="i" id="nq" value="' + h(f.q || '') + '" onkeydown="if(event.key===\'Enter\')cariPnl()"></label>' +
+  setMain('<div class="card"><div class="bar"><label class="f grow">Cari nama, NIP, NIDN, NUPTK, email<input class="i" id="nq" value="' + h(f.q || '') + '" onkeydown="if(event.key===\'Enter\')cariPnl()"></label>' +
     '<label class="f">Fakultas<select class="i" id="nf">' + opsi(S.init.ref['Fakultas'], f.fakultas, 'Semua fakultas') + '</select></label>' +
-    '<label class="f">Status<select class="i" id="nst" onchange="S.f.pnl.st=this.value;muatPnl()"><option value="">Semua status</option><option value="aktif"' + (f.st === 'aktif' ? ' selected' : '') + '>Aktif</option><option value="na"' + (f.st === 'na' ? ' selected' : '') + '>' + LABEL_NA + '</option></select></label><button class="btn primer" onclick="cariPnl()">Cari</button></div>' +
+    '<label class="f">Status<select class="i" id="nst" onchange="S.f.pnl.st=this.value;muatPnl()"><option value="">Semua status</option>' + [['aktif', 'Aktif'], ['pensiun', 'Pensiun'], ['meninggal', 'Meninggal Dunia'], ['nonaktif', 'Non Aktif'], ['belum', 'Belum punya akun']].map(function (o) { return '<option value="' + o[0] + '"' + (f.st === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label><button class="btn primer" onclick="cariPnl()">Cari</button></div>' +
     '<div class="bar" style="justify-content:flex-end"><div class="grp-btn">' + tombolUnduh('peneliti', 'S.f.pnl') + '<span class="sepv"></span><button class="btn" onclick="periksaGanda()">Periksa nama ganda</button><button class="btn primer" onclick="formPeneliti({})">+ Tambah Peneliti</button></div></div><div id="ntabel" class="tbl-wrap"></div></div>');   // v1.45
   muatPnl();
 };
@@ -1200,17 +1201,37 @@ function bukanGanda(i, btn) {
 function cariPnl() { S.f.pnl = { q: $('nq').value, fakultas: $('nf').value, st: ada('nst') ? $('nst').value : '' }; muatPnl(); }
 var LABEL_NA = 'Pensiun/Meninggal Dunia/Non Aktif';   // v1.58
 function naPnl(m) { return String(m && m.Status_Akun || '').toUpperCase() === 'NONAKTIF'; }
+/* v1.72: label Pensiun / Meninggal Dunia / Non Aktif dari catatan; saringan status */
+function labelNa172(m) {
+  if (!naPnl(m)) return '';
+  var c = String(m.Nonaktif_Catatan || '').trim();
+  return /^(pensiun|purna)/i.test(c) ? 'Pensiun' : /^meninggal/i.test(c) ? 'Meninggal Dunia' : /^non\s*aktif/i.test(c) ? 'Non Aktif' : LABEL_NA;
+}
+function ketNa172(m) {
+  var c = String(m.Nonaktif_Catatan || '').replace(/^(pensiun|meninggal dunia|non\s*aktif)\s*·?\s*/i, '').replace(/\s*\(Data Dosen 2026\)\s*$/, '').trim();
+  return c ? '<div style="font-size:11.5px">' + h(c) + '</div>' : '';
+}
+function saringPnl172(m, st) {
+  var j = labelNa172(m);
+  if (st === 'aktif') return !j;
+  if (st === 'na') return !!j;
+  if (st === 'pensiun') return j === 'Pensiun';
+  if (st === 'meninggal') return j === 'Meninggal Dunia';
+  if (st === 'nonaktif') return j === 'Non Aktif' || j === LABEL_NA;
+  if (st === 'belum') return !j && m.pg172 !== 'masuk' && !m.akun;
+  return true;
+}
 function muatPnl() {
   $('ntabel').innerHTML = '<div class="loading">Memuat…</div>';
   runSegar('daftarPeneliti', [S.f.pnl], function (rows) {
     if (!ada('ntabel')) return;
-    var st = (S.f.pnl || {}).st; if (st) rows = rows.filter(function (m) { return st === 'na' ? naPnl(m) : !naPnl(m); });   // v1.58
+    var st = (S.f.pnl || {}).st; if (st) rows = rows.filter(function (m) { return saringPnl172(m, st); });   // v1.58 · v1.72: Pensiun/Meninggal Dunia/Non Aktif/Belum punya akun
     if (!rows.length) { $('ntabel').innerHTML = '<p class="muted">0 peneliti</p><div class="kosong">Belum ada data.</div>'; return; }
-    tabelBertahap('ntabel', '<p class="muted">' + rows.length + ' peneliti</p><table class="t tpnl"><colgroup><col style="width:19%"><col style="width:100px"><col style="width:19%"><col style="width:13%"><col style="width:13%"><col style="width:90px"><col style="width:80px"><col style="width:140px"></colgroup><thead><tr><th>Nama</th><th>NIDN</th><th>Email</th><th>Fakultas</th><th>Prodi</th><th>Jabatan</th><th style="text-align:center">Penelitian</th><th>Akun</th></tr></thead><tbody>',
-      rows, function (m) { return '<tr class="klik' + (naPnl(m) ? ' na158' : '') + '" onclick="detailPnl(\'' + h(m.NIDN) + '\')"><td><b>' + h(m.Nama_Gelar || m.Nama) + '</b></td><td>' + nidnTampil(m.NIDN) + '</td><td>' + h(m.Email || '-') + '</td><td>' + h(m.Fakultas) + '</td><td>' + h(m.Program_Studi) + '</td><td>' + h(m.Jabatan_Fungsional) + '</td><td style="text-align:center"><b>' + m.jumlah + '</b></td><td>' + (naPnl(m) ? '<span class="st na158">' + LABEL_NA + '</span>' + (m.Nonaktif_Sejak ? '<div style="font-size:11.5px">sejak ' + h(tglIndo(m.Nonaktif_Sejak)) + '</div>' : '') + (m.lihat || m.akun ? '<div style="margin-top:4px">' + tombolLihat(m.lihat || m.akun, true) + '</div>' : '') : m.akun ? tombolLihat(m.akun, true) : (m.lihat ? tombolLihat(m.lihat, true) + ' ' : '') + '<span class="st abu" style="font-size:11.5px;white-space:nowrap" title="Belum pernah masuk SIPENA">Belum punya akun</span>') + '</td></tr>'; });
+    tabelBertahap('ntabel', '<p class="muted">' + rows.length + ' Dosen UIN Ar-Raniry · dosen luar UIN dan mahasiswa tidak tampil di sini (tetap tercatat sebagai anggota di penelitiannya).</p><table class="t tpnl tpnl172"><colgroup><col style="width:180px"><col style="width:150px"><col style="width:96px"><col style="width:140px"><col style="width:104px"><col style="width:190px"><col style="width:130px"><col style="width:150px"><col style="width:92px"><col style="width:78px"><col style="width:150px"></colgroup><thead><tr><th>Nama</th><th>NIP</th><th>NIDN</th><th>NUPTK</th><th>NIPN</th><th>Email</th><th>Fakultas</th><th>Prodi</th><th>Jabatan</th><th style="text-align:center">Penelitian</th><th>Akun</th></tr></thead><tbody>',
+      rows, function (m) { return '<tr class="klik' + (naPnl(m) ? ' na158' : '') + '" onclick="detailPnl(\'' + h(m.NIDN) + '\')"><td><b>' + h(m.Nama_Gelar || m.Nama) + '</b></td><td class="nw172">' + h(m.NIP || '–') + '</td><td class="nw172">' + (m.NUPTK && String(m.NIDN) === String(m.NUPTK) ? '–' : nidnTampil(m.NIDN)) + '</td><td class="nw172">' + h(m.NUPTK || '–') + '</td><td class="nw172">' + h(m.NIPN || '–') + '</td><td>' + h(m.Email || '-') + '</td><td>' + h(m.Fakultas) + '</td><td>' + h(m.Program_Studi) + '</td><td>' + h(m.Jabatan_Fungsional) + '</td><td style="text-align:center"><b>' + m.jumlah + '</b></td><td>' + (naPnl(m) ? '<span class="st na158">' + h(labelNa172(m)) + '</span>' + ketNa172(m) + (m.Nonaktif_Sejak ? '<div style="font-size:11.5px">sejak ' + h(tglIndo(m.Nonaktif_Sejak)) + '</div>' : '') + (m.lihat || m.akun ? '<div style="margin-top:4px">' + tombolLihat(m.lihat || m.akun, true) + '</div>' : '') : m.akun ? tombolLihat(m.akun, true) : (m.lihat ? tombolLihat(m.lihat, true) + ' ' : '') + (m.pg172 === 'dibuat' ? '<span class="st abu" style="font-size:11.5px" title="Akun sudah dibuat, dosen belum pernah masuk SIPENA">Akun dibuat · belum pernah masuk</span>' : '<span class="st abu" style="font-size:11.5px;white-space:nowrap" title="Belum pernah masuk SIPENA">Belum punya akun</span>')) + '</td></tr>'; });
   });
 }
-var FIELD_PNL = [['NIDN', 'NIDN'], ['NIP', 'NIP'], ['NIPN', 'NIPN'], ['Nama', 'Nama (tanpa gelar)'], ['Nama_Gelar', 'Nama dengan gelar'], ['Jenis_Kelamin', 'Jenis kelamin'], ['Email', 'Email kampus'],
+var FIELD_PNL = [['NIP', 'NIP'], ['NIDN', 'NIDN'], ['NUPTK', 'NUPTK (16 digit)'], ['NIPN', 'NIPN'], ['Nama', 'Nama (tanpa gelar)'], ['Nama_Gelar', 'Nama dengan gelar'], ['Jenis_Kelamin', 'Jenis kelamin'], ['Email', 'Email kampus'],
   ['No_HP', 'No. HP'], ['Jabatan_Fungsional', 'Jabatan fungsional'], ['Golongan', 'Golongan'], ['Fakultas', 'Fakultas', 'fak'], ['Program_Studi', 'Program studi', 'prodi'], ['ID_SINTA', 'ID SINTA'],
   ['ID_Scopus', 'ID Scopus'], ['ID_WoS', 'ID Web of Science'], ['Google_Scholar', 'Google Scholar'], ['Nama_Bank', 'Nama bank'], ['No_Rekening', 'No. rekening'], ['Rek_Atas_Nama', 'Atas nama'], ['NPWP', 'NPWP']];
 /* v1.50: status peneliti & identitas */
@@ -1296,13 +1317,13 @@ function detailPnl(nidn) {
 /* v1.58: status akun dosen (Pensiun/Meninggal Dunia/Non Aktif) — ubah hanya oleh Admin */
 function kotakStatusAkun(m) {
   var na = naPnl(m), bisa = ['Admin', 'Super Admin'].indexOf(S.init.user.peran) >= 0, id = h(m.NIDN);
-  if (na) return '<div class="na-kotak na"><b>Status akun:</b> <span class="st na158">' + LABEL_NA + '</span>' + (m.Nonaktif_Sejak ? ' sejak ' + h(tglIndo(m.Nonaktif_Sejak)) : '') + (m.Nonaktif_Oleh ? ' <span class="muted">· oleh ' + h(m.Nonaktif_Oleh) + '</span>' : '') +
+  if (na) return '<div class="na-kotak na"><b>Status akun:</b> <span class="st na158">' + h(labelNa172(m)) + '</span>' + (m.Nonaktif_Sejak ? ' sejak ' + h(tglIndo(m.Nonaktif_Sejak)) : '') + (m.Nonaktif_Oleh ? ' <span class="muted">· oleh ' + h(m.Nonaktif_Oleh) + '</span>' : '') +
     (m.Nonaktif_Catatan ? '<div class="muted" style="margin-top:4px;font-size:12.5px">Catatan internal: ' + h(m.Nonaktif_Catatan) + '</div>' : '') +
     '<div class="muted" style="margin-top:4px;font-size:12.5px">Tidak bisa masuk SIPENA dan tidak menerima email. Data lama tetap ada dan dihitung di statistik.</div>' +
     (bisa ? '<button class="btn kecil" style="margin-top:8px" onclick="ubahStatusAkun(\'' + id + '\',false,this)">↺ Aktifkan kembali</button>' : '') + '</div>';
   if (!bisa) return '<div class="na-kotak"><b>Status akun:</b> <span class="st ok">Aktif</span> <span class="muted" style="font-size:12.5px">· menonaktifkan hanya oleh Admin</span></div>';
   return '<details class="na-kotak"><summary><b>Status akun:</b> <span class="st ok">Aktif</span> <span class="muted" style="font-size:12.5px">· klik bila dosen Pensiun/Meninggal Dunia/Non Aktif</span></summary>' +
-    '<div class="form-grid" style="margin-top:8px"><label class="f">Tanggal non aktif<input class="i" type="date" id="na-tgl"></label><label class="f">Catatan internal (tidak tampil di portal)<input class="i" id="na-cat" maxlength="500" placeholder="mis. purnabakti sesuai SK …"></label></div>' +
+    '<div class="form-grid" style="margin-top:8px"><label class="f">Keterangan<select class="i" id="na-jenis"><option>Pensiun</option><option>Meninggal Dunia</option><option>Non Aktif</option></select></label><label class="f">Tanggal non aktif<input class="i" type="date" id="na-tgl"></label><label class="f">Catatan internal (tidak tampil di portal)<input class="i" id="na-cat" maxlength="500" placeholder="mis. purnabakti sesuai SK …"></label></div>' +
     '<button class="btn kecil bahaya" onclick="ubahStatusAkun(\'' + id + '\',true,this)">⛔ Nonaktifkan (' + LABEL_NA + ')</button>' +
     '<div class="muted" style="margin-top:6px;font-size:12.5px">Setelah dinonaktifkan: tidak bisa masuk SIPENA (email, NIDN, NIP), tidak menerima email apa pun, profil portal diberi keterangan ' + LABEL_NA + '. Data lama tetap ada & dihitung di statistik. Bisa diaktifkan kembali.</div></details>';
 }
@@ -1310,7 +1331,7 @@ function tglIndo(iso) { var m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2}
 function ubahStatusAkun(nidn, na, btn) {
   if (!confirm(na ? 'Nonaktifkan akun dosen ini (' + LABEL_NA + ')?\n\nDosen tidak bisa masuk SIPENA dan tidak menerima email. Data lama tetap ada.' : 'Aktifkan kembali akun dosen ini?')) return;
   btn.disabled = true;
-  run('aturStatusAkunDosen', nidn, na, na ? { tgl: ada('na-tgl') ? $('na-tgl').value : '', catatan: ada('na-cat') ? $('na-cat').value : '' } : {}).then(function () {
+  run('aturStatusAkunDosen', nidn, na, na ? { tgl: ada('na-tgl') ? $('na-tgl').value : '', catatan: (ada('na-jenis') ? $('na-jenis').value : 'Non Aktif') + (ada('na-cat') && $('na-cat').value.trim() ? ' · ' + $('na-cat').value.trim() : '') } : {}).then(function () {
     toast(na ? 'Akun dinonaktifkan (' + LABEL_NA + ').' : 'Akun diaktifkan kembali.'); tutupModal(); if (ada('ntabel')) muatPnl(); detailPnl(nidn);
   }).catch(function (e) { btn.disabled = false; gagal(e); });
 }
@@ -6999,3 +7020,6 @@ function putus2425(i, ok, btn) {
   btn.disabled = true;
   run('putuskanLaporan2425', x.ID, ok, al).then(function () { toast(ok ? 'Diterima.' : 'Ditolak. Email dikirim ke peneliti.'); laporan2425View(); }).catch(function (e) { btn.disabled = false; gagal(e); });
 }
+
+/* v1.72: Data Peneliti — kolom NIP·NIDN·NUPTK·NIPN */
+(function () { try { var st = document.createElement('style'); st.textContent = '#ntabel{overflow-x:auto}table.tpnl172{font-size:12.5px;min-width:1380px}table.tpnl172 td.nw172{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:12px}table.tpnl172 td:nth-child(6){overflow-wrap:anywhere}table.tpnl172 .st{white-space:normal!important;line-height:1.3}'; document.head.appendChild(st); } catch (e) { } })();

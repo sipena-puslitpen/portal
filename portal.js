@@ -862,6 +862,7 @@ function renderDsInti() {   // ketik pencarian: fokus tetap di kotak cari
 function cariItem(kat, id) { var r = null; (D[kat] || []).some(function (x) { if (x.id === id) { r = x; return true; } }); return r; }
 function renderDosen() {
   var p = dosenDari(DS), m = document.getElementById('main');
+  if (!p && D && D.al && D.al[DS] && dosenDari(D.al[DS])) { DS = D.al[DS]; p = dosenDari(DS); try { ganti(); } catch (e) { } }   // v1.72: alamat profil lama → baru
   if (!p) { document.title = JUDUL0; m.innerHTML = '<div class="card"><a class="dp-back" onclick="pilih(\'peneliti\')">← Semua dosen</a><div class="kosong">Profil dosen ini tidak ditemukan. Periksa kembali alamatnya.</div></div>'; return; }
   document.title = p.ng + ' · Profil Dosen · SIPENA';
   if (p.pr && !p.ld) muatProfilDosen(p);   // Brief Profile & Experience dimuat terpisah agar portal tetap ringan
