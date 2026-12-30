@@ -116,6 +116,16 @@ async function main() {
       ld: { '@context': 'https://schema.org', '@type': 'Person', name: nama, url, image: p.ft || undefined, affiliation: { '@type': 'CollegeOrUniversity', name: 'UIN Ar-Raniry Banda Aceh' }, worksFor: { '@type': 'CollegeOrUniversity', name: 'UIN Ar-Raniry Banda Aceh' } } }));
     dibuatDs.add(p.s); sitemap.push(url);
   }
+  // v1.72: alamat profil lama (nama bergelar) → dialihkan ke alamat baru
+  const AL = data.al && typeof data.al === 'object' ? data.al : {};
+  let nAlih = 0;
+  for (const lama of Object.keys(AL)) {
+    const baru = AL[lama];
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(lama) || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(baru) || dibuatDs.has(lama) || !dibuatDs.has(baru)) continue;
+    const tuju = SITUS + 'dosen/' + baru + '/';
+    tulisFolder(path.join(AKAR, 'dosen', lama), '<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Dialihkan · SIPENA</title><meta name="robots" content="noindex"><link rel="canonical" href="' + esc(tuju) + '"><meta http-equiv="refresh" content="0; url=' + esc(tuju) + '"><script>location.replace(' + JSON.stringify(tuju) + ')</script></head><body><p>Halaman ini pindah ke <a href="' + esc(tuju) + '">' + esc(tuju) + '</a>.</p></body></html>\n');
+    dibuatDs.add(lama); nAlih++;
+  }
   let h = bersihkan(path.join(AKAR, 'dosen'), dibuatDs);
   for (const nm of fs.readdirSync(AKAR)) {   // kartu lama di akar (sebelum v1.70)
     const dir = path.join(AKAR, nm);
@@ -182,6 +192,6 @@ async function main() {
     sitemap.map(u => '<url><loc>' + esc(u) + '</loc></url>').join('\n') + '\n</urlset>\n';
   tulis(path.join(AKAR, 'sitemap.xml'), xml);
   tulis(path.join(AKAR, 'robots.txt'), 'User-agent: *\nAllow: /\nDisallow: /dasbor.html\nDisallow: /masuk.html\n\nSitemap: ' + SITUS + 'sitemap.xml\n');
-  console.log('Halaman: ' + dibuatDs.size + ' dosen, ' + dibuatPen.size + ' penelitian, ' + dibuatHki.size + ' HKI, ' + dibuatArt.size + ' artikel · ' + sitemap.length + ' alamat di sitemap · ' + NB + ' file diperbarui · ' + h + ' folder lama dihapus.');
+  console.log('Halaman: ' + (dibuatDs.size - nAlih) + ' dosen' + (nAlih ? ' (+' + nAlih + ' alamat lama dialihkan)' : '') + ', ' + dibuatPen.size + ' penelitian, ' + dibuatHki.size + ' HKI, ' + dibuatArt.size + ' artikel · ' + sitemap.length + ' alamat di sitemap · ' + NB + ' file diperbarui · ' + h + ' folder lama dihapus.');
 }
 main().catch(e => { console.error('GAGAL: ' + e.message); process.exit(1); });
