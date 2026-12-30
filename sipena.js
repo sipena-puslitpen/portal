@@ -1,4 +1,4 @@
-/* SIPENA v1.72 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.73 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -643,6 +643,7 @@ function tabelBertahap(wadahId, kepala, rows, baris, per) {
   per = per || 50;
   var w = $(wadahId); if (!w) return;
   var n = Math.min(per, rows.length);
+  setTimeout(function () { gulirAtas173(wadahId); }, 0);   // v1.73
   w.innerHTML = kepala + rows.slice(0, n).map(baris).join('') + '</tbody></table>' + (rows.length > n ? '<div class="lagi-baris" id="' + wadahId + '-lagi">Menampilkan ' + n + ' dari ' + rows.length + ' · gulir untuk melihat lainnya</div>' : '');
   if (rows.length <= n) return;
   var tb = w.querySelector('tbody'), info = $(wadahId + '-lagi');
@@ -827,10 +828,11 @@ function muatPen() {
     $('pinfo').textContent = d.total + ' data ditemukan' + (d.total > 500 ? ' (ditampilkan 500 teratas; unduhan memuat semuanya)' : '') + ' · unduhan mengikuti filter';
     if (!d.rows.length) { $('ptabel').innerHTML = '<div class="kosong">Tidak ada data untuk filter ini.</div>'; return; }
     tabelBertahap('ptabel', '<p class="muted" style="margin:0 0 8px;font-size:13px">Klik baris atau tombol <b>Detail</b> untuk melihat dan mengubah data. Status: ✓ tervalidasi · ⏳ menunggu validasi · <b style="color:#B91C1C">–</b> belum diserahkan. Baris hijau = Output dan Outcome lengkap.</p>' +
-      '<table class="t tpen"><colgroup><col style="width:50px"><col><col style="width:17%"><col style="width:92px"><col style="width:108px"><col style="width:280px"></colgroup><thead><tr><th>Tahun</th><th>Judul · Klaster</th><th>Ketua · Fakultas</th><th>Dana (Rp)</th><th>Tahap</th><th>Status luaran</th></tr></thead><tbody>',   // v1.45
-      d.rows, function (p, i) { var sl = p.SL || {}; return '<tr class="klik' + (sl.outLengkap && sl.ocLengkap ? ' lengkap' : '') + '" onclick="detailPen(\'' + p.ID + '\')"><td>' + h(p.Tahun) + '</td>' +
-        '<td><b class="jdp">' + h(p.Judul) + '</b><div class="muted kec">' + h(p.No_Registrasi) + (p.Klaster ? ' · ' + h(p.Klaster) : '') + '</div></td>' +
-        '<td>' + h(p.Nama_Ketua) + (p.Fakultas ? '<div class="muted kec">' + h(p.Fakultas) + '</div>' : '') + '</td><td style="white-space:nowrap">' + h(p.Jumlah_Biaya) + '</td>' +
+      '<table class="t tpen t173" style="width:1790px;min-width:1790px"><colgroup><col style="width:70px"><col style="width:165px"><col style="width:440px"><col style="width:260px"><col style="width:240px"><col style="width:120px"><col style="width:115px"><col style="width:380px"></colgroup><thead><tr><th class="beku173">Tahun</th><th>Nomor Registrasi</th><th>Judul</th><th>Klaster</th><th>Ketua · Prodi · Fakultas</th><th style="text-align:right">Dana (Rp)</th><th>Tahap</th><th>Status luaran</th></tr></thead><tbody>',   // v1.45 · v1.73: kolom terpisah
+      d.rows, function (p, i) { var sl = p.SL || {}; return '<tr class="klik' + (sl.outLengkap && sl.ocLengkap ? ' lengkap' : '') + '" onclick="detailPen(\'' + p.ID + '\')"><td class="beku173">' + h(p.Tahun) + '</td>' +
+        '<td style="white-space:nowrap">' + (h(p.No_Registrasi) || '–') + '</td>' +
+        '<td><b class="jdp">' + h(p.Judul) + '</b></td><td>' + (h(p.Klaster) || '–') + '</td>' +
+        '<td>' + h(p.Nama_Ketua) + ((p.Program_Studi || p.Fakultas) ? '<div class="muted kec">' + [p.Program_Studi, p.Fakultas].filter(Boolean).map(h).join('<br>') + '</div>' : '') + '</td><td style="white-space:nowrap;text-align:right">' + h(p.Jumlah_Biaya) + '</td>' +
         '<td>' + st(p.Tahap) + '<div style="margin-top:8px"><button class="btn kecil" onclick="event.stopPropagation();detailPen(\'' + p.ID + '\')">Detail</button></div></td>' +
         '<td><div class="sl-lbl">Output</div>' + chipsLuaran(sl, 'output', p.ID) + '<div class="sl-lbl">Outcome</div>' + chipsLuaran(sl, 'outcome', p.ID) +
         (sl.hc ? '<div class="sl-lbl">Cetak</div><span class="chip ' + (sl.hc === 'ok' ? 'ok">✓ Hard Copy Laporan Cetak Diterima' : 'no">– Hard Copy Laporan Cetak Belum Diterima') + '</span>' : '') + '</td></tr>'; });   // v1.69.4
@@ -1227,8 +1229,8 @@ function muatPnl() {
     if (!ada('ntabel')) return;
     var st = (S.f.pnl || {}).st; if (st) rows = rows.filter(function (m) { return saringPnl172(m, st); });   // v1.58 · v1.72: Pensiun/Meninggal Dunia/Non Aktif/Belum punya akun
     if (!rows.length) { $('ntabel').innerHTML = '<p class="muted">0 peneliti</p><div class="kosong">Belum ada data.</div>'; return; }
-    tabelBertahap('ntabel', '<p class="muted">' + rows.length + ' Dosen UIN Ar-Raniry · dosen luar UIN dan mahasiswa tidak tampil di sini (tetap tercatat sebagai anggota di penelitiannya).</p><table class="t tpnl tpnl172"><colgroup><col style="width:180px"><col style="width:150px"><col style="width:96px"><col style="width:140px"><col style="width:104px"><col style="width:190px"><col style="width:130px"><col style="width:150px"><col style="width:92px"><col style="width:78px"><col style="width:150px"></colgroup><thead><tr><th>Nama</th><th>NIP</th><th>NIDN</th><th>NUPTK</th><th>NIPN</th><th>Email</th><th>Fakultas</th><th>Prodi</th><th>Jabatan</th><th style="text-align:center">Penelitian</th><th>Akun</th></tr></thead><tbody>',
-      rows, function (m) { return '<tr class="klik' + (naPnl(m) ? ' na158' : '') + '" onclick="detailPnl(\'' + h(m.NIDN) + '\')"><td><b>' + h(m.Nama_Gelar || m.Nama) + '</b></td><td class="nw172">' + h(m.NIP || '–') + '</td><td class="nw172">' + (m.NUPTK && String(m.NIDN) === String(m.NUPTK) ? '–' : nidnTampil(m.NIDN)) + '</td><td class="nw172">' + h(m.NUPTK || '–') + '</td><td class="nw172">' + h(m.NIPN || '–') + '</td><td>' + h(m.Email || '-') + '</td><td>' + h(m.Fakultas) + '</td><td>' + h(m.Program_Studi) + '</td><td>' + h(m.Jabatan_Fungsional) + '</td><td style="text-align:center"><b>' + m.jumlah + '</b></td><td>' + (naPnl(m) ? '<span class="st na158">' + h(labelNa172(m)) + '</span>' + ketNa172(m) + (m.Nonaktif_Sejak ? '<div style="font-size:11.5px">sejak ' + h(tglIndo(m.Nonaktif_Sejak)) + '</div>' : '') + (m.lihat || m.akun ? '<div style="margin-top:4px">' + tombolLihat(m.lihat || m.akun, true) + '</div>' : '') : m.akun ? tombolLihat(m.akun, true) : (m.lihat ? tombolLihat(m.lihat, true) + ' ' : '') + (m.pg172 === 'dibuat' ? '<span class="st abu" style="font-size:11.5px" title="Akun sudah dibuat, dosen belum pernah masuk SIPENA">Akun dibuat · belum pernah masuk</span>' : '<span class="st abu" style="font-size:11.5px;white-space:nowrap" title="Belum pernah masuk SIPENA">Belum punya akun</span>')) + '</td></tr>'; });
+    tabelBertahap('ntabel', '<p class="muted">' + rows.length + ' Dosen UIN Ar-Raniry · dosen luar UIN dan mahasiswa tidak tampil di sini (tetap tercatat sebagai anggota di penelitiannya).</p><table class="t tpnl tpnl172 t173" style="width:1960px;min-width:1960px"><colgroup><col style="width:250px"><col style="width:185px"><col style="width:120px"><col style="width:175px"><col style="width:165px"><col style="width:270px"><col style="width:190px"><col style="width:235px"><col style="width:120px"><col style="width:95px"><col style="width:155px"></colgroup><thead><tr><th class="beku173">Nama</th><th>NIP</th><th>NIDN</th><th>NUPTK</th><th>NIPN</th><th>Email</th><th>Fakultas</th><th>Prodi</th><th>Jabatan</th><th style="text-align:center">Penelitian</th><th>Akun</th></tr></thead><tbody>',
+      rows, function (m) { return '<tr class="klik' + (naPnl(m) ? ' na158' : '') + '" onclick="detailPnl(\'' + h(m.NIDN) + '\')"><td class="beku173"><b>' + h(m.Nama_Gelar || m.Nama) + '</b></td><td class="nw172">' + h(m.NIP || '–') + '</td><td class="nw172">' + (m.NUPTK && String(m.NIDN) === String(m.NUPTK) ? '–' : nidnTampil(m.NIDN)) + '</td><td class="nw172">' + h(m.NUPTK || '–') + '</td><td class="nw172">' + h(m.NIPN || '–') + '</td><td class="nw172">' + h(m.Email || '-') + '</td><td>' + h(m.Fakultas) + '</td><td>' + h(m.Program_Studi) + '</td><td>' + h(m.Jabatan_Fungsional) + '</td><td style="text-align:center"><b>' + m.jumlah + '</b></td><td>' + (naPnl(m) ? '<span class="st na158">' + h(labelNa172(m)) + '</span>' + ketNa172(m) + (m.Nonaktif_Sejak ? '<div style="font-size:11.5px">sejak ' + h(tglIndo(m.Nonaktif_Sejak)) + '</div>' : '') + (m.lihat || m.akun ? '<div style="margin-top:4px">' + tombolLihat(m.lihat || m.akun, true) + '</div>' : '') : m.akun ? tombolLihat(m.akun, true) : (m.lihat ? tombolLihat(m.lihat, true) + ' ' : '') + (m.pg172 === 'dibuat' ? '<span class="st abu" style="font-size:11.5px" title="Akun sudah dibuat, dosen belum pernah masuk SIPENA">Akun dibuat · belum pernah masuk</span>' : '<span class="st abu" style="font-size:11.5px;white-space:nowrap" title="Belum pernah masuk SIPENA">Belum punya akun</span>')) + '</td></tr>'; });
   });
 }
 var FIELD_PNL = [['NIP', 'NIP'], ['NIDN', 'NIDN'], ['NUPTK', 'NUPTK (16 digit)'], ['NIPN', 'NIPN'], ['Nama', 'Nama (tanpa gelar)'], ['Nama_Gelar', 'Nama dengan gelar'], ['Jenis_Kelamin', 'Jenis kelamin'], ['Email', 'Email kampus'],
@@ -7023,3 +7025,27 @@ function putus2425(i, ok, btn) {
 
 /* v1.72: Data Peneliti — kolom NIP·NIDN·NUPTK·NIPN */
 (function () { try { var st = document.createElement('style'); st.textContent = '#ntabel{overflow-x:auto}table.tpnl172{font-size:12.5px;min-width:1380px}table.tpnl172 td.nw172{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:12px}table.tpnl172 td:nth-child(6){overflow-wrap:anywhere}table.tpnl172 .st{white-space:normal!important;line-height:1.3}'; document.head.appendChild(st); } catch (e) { } })();
+
+/* v1.73: batang geser kiri–kanan di atas tabel lebar (bergerak bersama tabel), kolom pertama tetap di kiri */
+function gulirAtas173(wadahId) {
+  var w = document.getElementById(wadahId); if (!w) return;
+  var t = w.querySelector('table.t173'), a = document.getElementById(wadahId + '-ga');   // $() membuat div kosong bila tidak ada
+  if (!t) { if (a) a.parentNode.removeChild(a); return; }
+  if (!a) { a = document.createElement('div'); a.id = wadahId + '-ga'; a.className = 'ga173'; a.innerHTML = '<div></div>'; w.parentNode.insertBefore(a, w); }
+  var ukur = function () { a.firstChild.style.width = w.scrollWidth + 'px'; a.style.display = w.scrollWidth > w.clientWidth + 2 ? '' : 'none'; a.scrollLeft = w.scrollLeft; };
+  ukur();
+  if (!w._ga173) {
+    w._ga173 = 1; var kunci = 0;
+    a.addEventListener('scroll', function () { if (kunci) return; kunci = 1; w.scrollLeft = a.scrollLeft; kunci = 0; });
+    w.addEventListener('scroll', function () { if (kunci) return; kunci = 1; a.scrollLeft = w.scrollLeft; kunci = 0; });
+    window.addEventListener('resize', function () { if (document.body.contains(a)) ukur(); });
+  }
+}
+(function () { try { var st = document.createElement('style'); st.textContent =
+  '.ga173{overflow-x:auto;overflow-y:hidden;height:16px;margin-bottom:-1px;border:1px solid var(--garis);border-bottom:0;border-radius:10px 10px 0 0;background:#FAFBF8}.ga173>div{height:1px}' +
+  '.ga173+.tbl-wrap{border-top-left-radius:0;border-top-right-radius:0}' +
+  'table.t173{border-collapse:separate;border-spacing:0}table.t173 td{background:#fff}' +
+  'table.t173 thead th{background:#F1F4EF;z-index:3;box-shadow:0 1px 0 var(--garis)}' +
+  'table.t173 .beku173{position:sticky;left:0;z-index:1;box-shadow:1px 0 0 var(--garis)}table.t173 thead th.beku173{z-index:4;box-shadow:1px 1px 0 var(--garis)}' +
+  'table.tpnl172.t173{min-width:1960px}table.tpnl172.t173 td:nth-child(6){overflow-wrap:normal}';
+  document.head.appendChild(st); } catch (e) { } })();
