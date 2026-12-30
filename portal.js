@@ -154,7 +154,7 @@ function drawInti() {
     var id = (K + '_' + (r.id || r.doi || i)).replace(/[^\w.\/-]/g, '_');
     if (K === 'penelitian') return '<div class="card" id="pn_' + h(r.id || '') + '" style="margin-bottom:14px"><div class="tags"><span class="tag">' + h(r.t) + '</span>' + (r.k ? '<span class="tag b">' + h(r.k) + '</span>' : '') +
       '<span class="tag y">Sumber Dana: ' + d(r.sd) + '</span><span class="tag g">Terverifikasi</span>' + (r.th ? '<span class="tag ' + (r.th === 'Selesai' ? 'g selesai' : 'y') + '">' + h(r.th) + '</span>' : '') + '</div><h2>' + jLink('pen', kodePen(r), r.j) + '</h2>' +
-      '<div class="meta2">' + (r.reg ? '<span><b>Nomor Registrasi:</b> ' + h(r.reg) + '</span>' : '') + '<span><b>Ketua:</b> ' + (r.n ? namaLink(r.n, r.ks) : '-') + '</span><span><b>Anggota:</b> ' + ((r.ag || []).length ? r.ag.map(function (a, j) { var x = (r.ax || [])[j]; return namaLink(a, (r.as || [])[j]) + (x ? ' <span class="axl">' + h(x) + '</span>' : ''); }).join(', ') : '-') + '</span>' +
+      '<div class="meta2">' + (r.reg ? '<span><b>Nomor Registrasi:</b> ' + h(r.reg) + '</span>' : '') + '<span><b>Ketua:</b> ' + (r.n ? namaLink(r.n, r.ks) : '-') + '</span><span><b>Anggota:</b> ' + ((r.ag || []).length ? r.ag.map(function (a, j) { var x = (r.ax || [])[j], o = (r.ao || [])[j]; if (!x && o && D.or && D.or[o] && D.or[o].s === 'p') x = 'Praktisi'; return ((r.as || [])[j] ? namaLink(a, r.as[j]) : namaOrang174(a, o)) + (x ? ' <span class="axl">' + h(x) + '</span>' : ''); }).join(', ') : '-') + '</span>' +
       '<span><b>Program Studi:</b> ' + d(r.ps) + ' · <b>Fakultas:</b> ' + d(r.f) + '</span></div>' + tombolAbs(id, r.a, r.kw, r) + '</div>';
     if (K === 'hki') return '<div class="card" id="it_' + h(r.id || '') + '" style="margin-bottom:14px"><div class="tags"><span class="tag o">' + h(r.jh) + '</span><span class="tag">' + h(r.t) + '</span>' + labelOc(r.oc, r.ot, r.oj) + (r.nl ? '<span class="tag">Bukan luaran Litapdimas</span>' : '') + '</div><h2>' + jLink('hki', kodeHki(r), r.j) + '</h2>' +
       '<div class="meta2"><span><b>Pencipta / Inventor:</b> ' + d(r.pc) + '</span><span><b>Pemegang hak:</b> ' + h(r.ph || 'UIN Ar-Raniry Banda Aceh') + '</span><span><b>Nomor:</b> ' + d(r.no) + (r.tg ? ' · <b>Tanggal:</b> ' + h(r.tg) : '') + '</span></div>' +
@@ -714,7 +714,7 @@ function detPen(m, r) {
   document.title = r.j + ' · SIPENA';
   var kode = kodePen(r), hk = (D.hki || []).filter(function (x) { return x.oc === r.id; }), ar = (D.artikel || []).filter(function (x) { return x.oc === r.id; }), pb = (D.pb || []).filter(function (x) { return x.op === r.id; });
   var kw = String(r.kw || '').split(/[,;]\s*/).filter(String).map(function (x) { return '<span class="kw">' + h(x) + '</span>'; }).join('');
-  var ang = (r.ag || []).length ? r.ag.map(function (a, j) { var x = (r.ax || [])[j]; return namaLink(a, (r.as || [])[j]) + (x ? ' <span class="axl">' + h(x) + '</span>' : ''); }).join(', ') : '-';
+  var ang = (r.ag || []).length ? r.ag.map(function (a, j) { var x = (r.ax || [])[j], o = (r.ao || [])[j]; if (!x && o && D.or && D.or[o] && D.or[o].s === 'p') x = 'Praktisi'; return ((r.as || [])[j] ? namaLink(a, r.as[j]) : namaOrang174(a, o)) + (x ? ' <span class="axl">' + h(x) + '</span>' : ''); }).join(', ') : '-';
   var yt = ytEmbed(r.vd);
   var lu = (r.es ? '<a class="dt-k" href="' + h(hrefDet('es', kode)) + '" onclick="keDetail(\'es\',' + js(kode) + ');return false"><div class="ik">📄</div><b>Executive Summary</b><span>Ringkasan eksekutif hasil kegiatan</span></a>' : '') +
     hk.map(function (x) { return '<a class="dt-k" href="' + h(hrefDet('hki', kodeHki(x))) + '" onclick="keDetail(\'hki\',' + js(kodeHki(x)) + ');return false"><div class="ik">🏅</div><b>HKI · ' + h(x.jh) + '</b><span>' + h(x.j) + '</span></a>'; }).join('') +
@@ -959,3 +959,27 @@ window.addEventListener('popstate', function () { if (!D || urlKini() === SUDAH)
     t.style.left = Math.min(e.clientX + 12, window.innerWidth - 270) + 'px'; t.style.top = (e.clientY - 34) + 'px';
   });
 })();
+
+/* v1.74: mahasiswa, dosen perguruan tinggi lain, dan praktisi → popup identitas (tanpa akun; NIM hanya untuk mahasiswa) */
+function namaOrang174(nm, o) { return o && D && D.or && D.or[o] ? '<a class="np" href="javascript:void 0" onclick="popOrang174(\'' + h(o) + '\');return false" title="Lihat identitas">' + h(nm) + '</a>' : h(nm); }
+var ST174 = { m: ['Mahasiswa UIN Ar-Raniry', '#F1E8FB', '#6B2FA3'], l: ['Dosen perguruan tinggi lain', '#E4EEFB', '#1D4F91'], p: ['Praktisi', '#FDEEDC', '#9A4A0E'] };
+function popOrang174(kode) {
+  var o = D && D.or && D.or[kode]; if (!o) return;
+  var st = ST174[o.s] || ['', '#eee', '#333'], kv = [];
+  if (o.s === 'm') { if (o.nim) kv.push(['NIM', o.nim]); kv.push(['Program Studi', o.ps], ['Fakultas', o.fk], ['Institusi', 'UIN Ar-Raniry Banda Aceh']); }
+  else if (o.s === 'l') kv.push(['Institusi', o.pt], ['Fakultas', o.fk], ['Program Studi', o.ps], ['Negara', o.ng || 'Indonesia']);
+  else kv.push(['Instansi', o.pt], ['Profesi', o.ps], ['Negara', o.ng || 'Indonesia']);
+  var pen = (o.p || []).map(function (id) { return (D.penelitian || []).filter(function (r) { return r.id === id; })[0]; }).filter(Boolean)
+    .sort(function (a, b) { return String(b.t).localeCompare(String(a.t)); });
+  var w = document.getElementById('pop174');
+  if (!w) { w = document.createElement('div'); w.id = 'pop174'; w.className = 'pop174'; w.onclick = function (e) { if (e.target === w) tutupOrang174(); }; document.body.appendChild(w); }
+  w.innerHTML = '<div class="pop174-k" role="dialog" aria-modal="true" aria-label="' + h(o.n) + '"><button class="pop174-x" onclick="tutupOrang174()" aria-label="Tutup">✕</button>' +
+    '<span class="pop174-st" style="background:' + st[1] + ';color:' + st[2] + '">' + h(st[0]) + '</span><h3>' + h(o.n) + '</h3>' +
+    '<div class="pop174-kv">' + kv.filter(function (x) { return x[1]; }).map(function (x) { return '<span>' + h(x[0]) + '</span><span>' + h(x[1]) + '</span>'; }).join('') + '</div>' +
+    '<b>Penelitian di UIN Ar-Raniry (' + pen.length + ')</b><ul>' + pen.map(function (r) { return '<li>' + h(r.t) + ' · <a href="' + h(hrefDet('pen', kodePen(r))) + '" onclick="tutupOrang174();keDetail(\'pen\',\'' + h(kodePen(r)) + '\');return false">' + h(r.j) + '</a></li>'; }).join('') + '</ul>' +
+    (o.s === 'm' ? '' : '<p class="pop174-c">Nomor identitas tidak ditampilkan di portal publik.</p>') + '</div>';
+  w.classList.add('on');
+  document.addEventListener('keydown', escOrang174);
+}
+function tutupOrang174() { var w = document.getElementById('pop174'); if (w) w.classList.remove('on'); document.removeEventListener('keydown', escOrang174); }
+function escOrang174(e) { if (e.key === 'Escape') tutupOrang174(); }

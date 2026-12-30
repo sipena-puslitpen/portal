@@ -216,3 +216,11 @@ a.np{color:inherit;text-decoration:underline dotted #14532D;text-underline-offse
   .dt-vidw{max-width:760px}.dt-vid{position:relative;padding-top:56.25%;border-radius:10px;overflow:hidden;background:#000}.dt-vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
   .dp-pd{margin-top:18px}.dp-pd h3{margin:0 0 8px;font-size:16px}.dp-pd table{border-collapse:collapse;width:100%}.dp-pd td{padding:7px 10px;border-bottom:1px solid #EEF1EC;vertical-align:top;font-size:14px}.dp-pd td:first-child{width:80px;font-weight:800;color:#14532D}
   .tag.ns{background:#F3F4F6;color:#4B5563}
+
+/* v1.74: popup identitas anggota non-UIN */
+.pop174{position:fixed;inset:0;background:rgba(0,0,0,.38);display:none;align-items:center;justify-content:center;z-index:9999;padding:16px}.pop174.on{display:flex}
+.pop174-k{background:#fff;border-radius:18px;max-width:480px;width:100%;max-height:86vh;overflow:auto;padding:20px 22px;box-shadow:0 12px 40px rgba(0,0,0,.22);position:relative;color:#1d2a22}
+.pop174-k h3{margin:8px 0 2px;font-size:19px}.pop174-x{position:absolute;top:12px;right:12px;border:0;background:none;font-size:20px;cursor:pointer;color:#777}
+.pop174-st{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
+.pop174-kv{display:grid;grid-template-columns:120px 1fr;gap:4px 10px;font-size:14px;margin:10px 0 12px}.pop174-kv span:nth-child(odd){color:#6b766f}
+.pop174-k ul{margin:6px 0 0;padding-left:18px;font-size:14px;line-height:1.6}.pop174-c{color:#6b766f;font-size:12.5px;margin:12px 0 0}
