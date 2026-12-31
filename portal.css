@@ -224,3 +224,21 @@ a.np{color:inherit;text-decoration:underline dotted #14532D;text-underline-offse
 .pop174-st{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
 .pop174-kv{display:grid;grid-template-columns:120px 1fr;gap:4px 10px;font-size:14px;margin:10px 0 12px}.pop174-kv span:nth-child(odd){color:#6b766f}
 .pop174-k ul{margin:6px 0 0;padding-left:18px;font-size:14px;line-height:1.6}.pop174-c{color:#6b766f;font-size:12.5px;margin:12px 0 0}
+
+/* v1.82: sub-tab Publikasi di Profil Dosen */
+.dp-sub{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 4px;padding-top:12px;border-top:1px solid #E1E6DF}
+.dp-sub button{border:1px solid transparent;border-radius:99px;padding:6px 13px;cursor:pointer;font:inherit;font-size:13.5px;font-weight:600;transition:transform .15s}
+.dp-sub button:hover{transform:translateY(-1px)}
+.dp-sub .s-art{background:#E6F1FB;color:#0C447C}.dp-sub .s-art.on{border-color:#185FA5;box-shadow:inset 0 0 0 1px #185FA5}
+.dp-sub .s-kp{background:#FAEEDA;color:#633806}.dp-sub .s-kp.on{border-color:#854F0B;box-shadow:inset 0 0 0 1px #854F0B}
+.dp-sub .s-bk{background:#E1F5EE;color:#085041}.dp-sub .s-bk.on{border-color:#0F6E56;box-shadow:inset 0 0 0 1px #0F6E56}
+.dp-sub .s-pb{background:#EAF3DE;color:#27500A}.dp-sub .s-pb.on{border-color:#3B6D11;box-shadow:inset 0 0 0 1px #3B6D11}
+.dp-sub .s-mk{background:#EEEDFE;color:#3C3489}.dp-sub .s-mk.on{border-color:#534AB7;box-shadow:inset 0 0 0 1px #534AB7}
+.dp-subp .dp-gp{border-bottom-width:3px}.dp-subp.s-art .dp-gp{color:#0C447C;border-color:#B5D4F4}.dp-subp.s-kp .dp-gp{color:#633806;border-color:#FAC775}.dp-subp.s-bk .dp-gp{color:#085041;border-color:#9FE1CB}.dp-subp.s-pb .dp-gp{color:#27500A;border-color:#C0DD97}.dp-subp.s-mk .dp-gp{color:#3C3489;border-color:#CECBF6}
+.dp-thn{border:1px solid #E1E6DF;border-radius:10px;margin:8px 0;background:#FBFCFA}
+.dp-thn summary{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;cursor:pointer;font-weight:700;color:#0F2A1C;list-style:none}
+.dp-thn summary::-webkit-details-marker{display:none}
+.dp-thn summary span:before{content:'\25B8';display:inline-block;margin-right:8px;transition:transform .15s}
+.dp-thn[open] summary span:before{transform:rotate(90deg)}
+.dp-thn summary small{font-weight:600;color:#52615A}
+.dp-thn > .dp-it{margin:0 10px 8px;background:#fff}

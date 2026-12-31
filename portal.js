@@ -635,7 +635,7 @@ function tulisHash() {
 function bacaHash() {   // v1.61: baca alamat rapi; alamat lama (#… dan /nama-dosen) tetap dikenali lalu dirapikan oleh ganti()
   var hs = String(location.hash || '').replace(/^#/, ''), lama = hs && hs.indexOf('ke=') !== 0 ? hs : '', sg = segJalur(), k = '', sub = '', qs = '', p = {};
   DET = null;   // v1.70
-  var keDsn = function (sl) { sl = String(sl).toLowerCase(); K = 'dosen'; if (DS !== sl) DT = ''; DS = sl; Y = ''; Q = ''; ITEM = ''; DDON = ''; };
+  var keDsn = function (sl) { sl = String(sl).toLowerCase(); K = 'dosen'; if (DS !== sl) { DT = ''; DPT = ''; } DS = sl; Y = ''; Q = ''; ITEM = ''; DDON = ''; };
   if (lama) { k = lama.split('?')[0]; qs = lama.split('?')[1] || ''; }
   else {
     qs = location.search.replace(/^\?/, '');
@@ -678,7 +678,7 @@ function pergi(item) {
 function ganti() { if (!D) return; var u = urlTujuan(); if (urlKini() !== u) try { history.replaceState(null, '', u); } catch (e) { } SUDAH = urlKini(); }
 window.addEventListener('hashchange', function () { if (!D || !location.hash || /^#ke=/.test(location.hash)) return; bacaHash(); terapkan(); });   // v1.61: tautan lama bertanda # dirapikan
 /* ======================= v1.44: PROFIL DOSEN PENELITI ======================= */
-var DS = '', DT = '', PQ = '', PF = '', PP = '', PI = '', SUDAH = '';   // v1.49: PI = saringan Interest
+var DPT = '', DS = '', DT = '', PQ = '', PF = '', PP = '', PI = '', SUDAH = '';   // v1.49: PI = saringan Interest
 function keInterest(t) { K = 'peneliti'; DS = ''; DT = ''; PQ = ''; PF = ''; PP = ''; PI = t; pergi(); }
 function chipInt(t, sp) {   // sp: di dalam baris tautan → <span> (tautan tidak boleh bersarang)
   var c = 'dp-chip' + (PI && t.toLowerCase() === PI.toLowerCase() ? ' on' : ''), k = ' title="Lihat dosen dengan Interest ini" onclick="event.stopPropagation();event.preventDefault();keInterest(this.textContent)"';
@@ -825,7 +825,7 @@ function pdHtml(p) {
 var JUDUL0 = 'Portal Sistem Informasi Penelitian · SIPENA';   // v1.52
 function slugPath() { var s = location.pathname.substring(BASE.length).replace(/\/(index\.html)?$/, ''); return s && !/\.html?$/i.test(s) && s.indexOf('/') < 0 ? decodeURIComponent(s).toLowerCase() : ''; }
 function dosenDari(s) { return (D.ds || []).filter(function (x) { return x.s === s; })[0]; }
-function keDosen(s) { if (!s) return; DET = null; K = 'dosen'; DS = s; DT = ''; DDON = ''; pergi(); }
+function keDosen(s) { if (!s) return; DET = null; K = 'dosen'; DS = s; DT = ''; DPT = ''; DDON = ''; pergi(); }
 function namaLink(nm, s) { return s ? '<a class="np" href="' + h(BASE + 'dosen/' + s) + '" onclick="keDosen(\'' + h(s) + '\');return false" title="Lihat profil dosen">' + h(nm) + '</a>' : h(nm); }
 /* v1.51: foto kecil / avatar (laki-laki · perempuan berjilbab · inisial) */
 function avL() { return '<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#E3EEE6"/><path d="M10 64c1-12 10-19 22-19s21 7 22 19z" fill="#1F3A5F"/><path d="M26 45l6 9 6-9z" fill="#fff"/><path d="M30.5 47h3l-.6 12h-1.8z" fill="#14532D"/><rect x="27" y="37" width="10" height="9" rx="3" fill="#E9B98F"/><ellipse cx="32" cy="27" rx="11" ry="12.5" fill="#F1C7A0"/><path d="M21 25c0-9 5-13.5 11-13.5S43 16 43 25c-2-4-5-6.5-11-6.5S23 21 21 25z" fill="#2B2B2B"/><circle cx="28" cy="28" r="1.2" fill="#3a2a20"/><circle cx="36" cy="28" r="1.2" fill="#3a2a20"/><path d="M29 33.5q3 2 6 0" stroke="#a5654a" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>'; }
@@ -877,11 +877,18 @@ function renderDosen() {
   var art = p.ar.map(function (id) { return cariItem('artikel', id); }).filter(Boolean).sort(function (a, b) { return String(b.t).localeCompare(String(a.t)); });
   var hk = p.hk.map(function (id) { return cariItem('hki', id); }).filter(Boolean).sort(function (a, b) { return String(b.t).localeCompare(String(a.t)); });
   var bk = (p.bk || []).slice().sort(function (a, b) { return String(b[0]).localeCompare(String(a[0])); });
+  // v1.82: Policy Brief & Artikel Populer luaran penelitian dosen ini (dari data Policy Brief portal), tanpa dobel judul
+  var pnId = {}; (p.pn || []).forEach(function (x) { pnId[x[0]] = 1; });
+  var kunciJ = function (s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '').substring(0, 60); };
+  var pbMilik = (D.pb || []).filter(function (r) { return pnId[r.op] || (r.pls || []).indexOf(p.s) >= 0; });
+  var pbA = pbMilik.filter(function (r) { return r.jp === 'Policy Brief'; }).sort(function (a, b) { return String(b.t).localeCompare(String(a.t)); });
+  var adaKp = {}; (p.kp || []).forEach(function (k) { adaKp[kunciJ(k[1])] = 1; });
+  var kpA = (p.kp || []).map(function (k) { return { k: k }; }).concat(pbMilik.filter(function (r) { return r.jp !== 'Policy Brief' && !adaKp[kunciJ(r.j)]; }).map(function (r) { return { r: r }; }));
   var ex = {}; (p.ex || []).forEach(function (e) { (ex[e.k] = ex[e.k] || []).push(e); });
   var ids = [['sc', 'Scopus', 'https://www.scopus.com/authid/detail.uri?authorId=', p.sc], ['wos', 'Web of Science', 'https://www.webofscience.com/wos/author/record/', p.wos],
     ['st', 'SINTA', 'https://sinta.kemdiktisaintek.go.id/authors/profile/', p.st], ['gs', 'Google Scholar', 'https://scholar.google.com/citations?user=', p.gs]].filter(function (x) { return x[3]; })
     .map(function (x) { return [x[0], x[1], /^https?:\/\//i.test(x[3]) ? x[3] : x[2] + encodeURIComponent(x[3])]; });
-  var tabs = [['brief', 'Brief Profile', !!p.br || !!(p.pd && p.pd.length) || (p.pr && !p.ld)], ['pen', 'Penelitian (' + pen.length + ')', true], ['pgb', 'Pengabdian (' + pgb.length + ')', true], ['pub', 'Publikasi (' + (art.length + bk.length + (p.kp || []).length + (p.mk || []).length) + ')', true],
+  var tabs = [['brief', 'Brief Profile', !!p.br || !!(p.pd && p.pd.length) || (p.pr && !p.ld)], ['pen', 'Penelitian (' + pen.length + ')', true], ['pgb', 'Pengabdian (' + pgb.length + ')', true], ['pub', 'Publikasi (' + (art.length + bk.length + kpA.length + (p.mk || []).length + pbA.length) + ')', true],
     ['hki', 'HKI (' + hk.length + ')', hk.length > 0], ['web', 'Personal Website', !!p.web], ['exp', 'Experience', (p.ex || []).length > 0 || (p.pr && !p.ld)]].filter(function (t) { return t[2]; });
   if (!DT || !tabs.some(function (t) { return t[0] === DT; })) DT = tabs[0][0];
   var kartu = function (cls, n, lbl, tab) { return '<button class="' + cls + '" title="Lihat daftar ' + lbl.toLowerCase() + '" onclick="keTabDs(\'' + tab + '\')"><b>' + n + '</b><span>' + lbl + '</span></button>'; };
@@ -910,7 +917,25 @@ function renderDosen() {
     var kpR = function (k) { return buka(k[3]) + tahun(String(k[0]).substring(0, 4)) + '<div><b>' + h(k[1]) + '</b><small>' + (k[5] ? '<span class="dp-tg oc">★ Luaran Penelitian</span>' : '') + '<span class="dp-tg ap">' + h(k[4]) + '</span>' + h([k[2], /-/.test(k[0]) ? tglK(k[0]) : ''].filter(String).join(' · ')) + '</small></div>' + tutup(k[3], 'Baca'); };
     var mkR = function (k) { return buka(k[7]) + tahun(String(k[0]).substring(0, 4)) + '<div><b>' + h(k[1]) + '</b><small><span class="dp-tg ap">' + h(k[5] || 'Makalah') + '</span>' + (k[9] ? '<span class="dp-tg sj">Prosiding ' + h(k[9]) + '</span>' : '') + h([k[2], k[3], k[4], tglK(k[0]), k[6]].filter(String).join(' · ')) + (k[8] ? ' · ' + h(k[8]) : '') + '</small></div>' + tutup(k[7], 'Lihat'); };
     var grup = function (t, L) { return L.length ? '<h3 class="dp-gp">' + t + '</h3>' + L.join('') : ''; };
-    isi = grup('Artikel Jurnal', art.map(artR)) + grup('Buku', bk.map(bukuR)) + grup('Artikel Populer &amp; Opini', (p.kp || []).map(kpR)) + grup('Makalah Konferensi / Seminar', (p.mk || []).map(mkR)) || kosong;
+    // v1.82: sub-tab berwarna · daftar per tahun (tahun terbaru terbuka)
+    var pbR = function (r) { var u = hrefPb175(r.id);
+      return '<a class="dp-it" href="' + h(u) + '" onclick="keDetail(\'pb\',' + js(r.id) + ');return false">' + tahun(r.t) + '<div><b>' + h(r.j) + '</b><small><span class="dp-tg oc">\u2605 Luaran Penelitian</span><span class="dp-tg ap">' + h(r.jp) + '</span>' + h(r.pj || '') + '</small></div><span class="ke">Lihat \u2192</span></a>'; };
+    var thK = function (k) { return String(k[0] || '').substring(0, 4); };
+    var bukuBab = function (b) { return /^dalam\s/.test(String(b[2] || '')); };
+    var bukuR2 = function (b) { return bukuR(b).replace('<small>', '<small>' + (bukuBab(b) ? '<span class="dp-tg ap">Bab buku</span>' : '')); };
+    var SUB = [
+      ['art', 'Artikel Jurnal', art.map(function (r) { return { t: String(r.t || '').substring(0, 4), x: artR(r) }; }), 'artikel'],
+      ['kp', 'Artikel Populer', kpA.map(function (o) { return o.k ? { t: thK(o.k), x: kpR(o.k) } : { t: String(o.r.t || '').substring(0, 4), x: pbR(o.r) }; }), 'artikel'],
+      ['bk', 'Buku', bk.map(function (b) { return { t: String(b[0] || '').substring(0, 4), x: bukuR2(b) }; }), 'buku'],
+      ['pb', 'Policy Brief', pbA.map(function (r) { return { t: String(r.t || '').substring(0, 4), x: pbR(r) }; }), 'policy brief'],
+      ['mk', 'Makalah', (p.mk || []).map(function (k) { return { t: thK(k), x: mkR(k) }; }), 'makalah']];
+    if (!DPT || !SUB.some(function (s) { return s[0] === DPT; })) DPT = (SUB.filter(function (s) { return s[2].length; })[0] || SUB[0])[0];
+    var aktif = SUB.filter(function (s) { return s[0] === DPT; })[0], grp = {}, urutT = [];
+    aktif[2].forEach(function (o) { var y = o.t || '-'; if (!grp[y]) { grp[y] = []; urutT.push(y); } grp[y].push(o.x); });
+    urutT.sort(function (a, b) { return String(b).localeCompare(String(a)); });
+    isi = '<div class="dp-sub">' + SUB.map(function (s) { return '<button class="s-' + s[0] + (s[0] === DPT ? ' on' : '') + '" onclick="DPT=\'' + s[0] + '\';renderDosen()">' + s[1] + ' (' + s[2].length + ')</button>'; }).join('') + '</div>' +
+      '<div class="dp-subp s-' + aktif[0] + '"><h3 class="dp-gp">' + aktif[1] + ' <small>' + aktif[2].length + ' ' + aktif[3] + '</small></h3>' +
+      (urutT.length ? urutT.map(function (y, i) { return '<details class="dp-thn"' + (i === 0 ? ' open' : '') + '><summary><span>Tahun ' + h(y) + '</span><small>' + grp[y].length + ' ' + aktif[3] + '</small></summary>' + grp[y].join('') + '</details>'; }).join('') : kosong) + '</div>';
   } else if (DT === 'hki') {
     isi = hk.map(function (r) { var f = (r.fl || [])[0];
       return '<div class="dp-it" onclick="keItem(\'hki\',\'' + h(r.id) + '\')">' + tahun(r.t) + '<div><b>' + h(r.j) + '</b><small>' + (r.oc ? '<span class="dp-tg oc">★ Luaran Penelitian</span>' : '') + '<span class="dp-tg">' + h(r.jh || 'HKI') + '</span>' + (r.no ? 'Nomor ' + h(r.no) : '') + '</small></div>' +   // v1.56
