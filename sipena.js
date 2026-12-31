@@ -1,4 +1,4 @@
-/* SIPENA v1.76 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.76.2 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -8146,17 +8146,17 @@ function tabPeriode176() {
   run('periodePenyerahan176').then(function (d) {
     var k = d.kelulusan;
     ada('setv').innerHTML = '<h2 class="sec" style="margin-top:0">Konfirmasi Kelulusan</h2>' +
-      '<div class="form-grid" id="per176"><label class="f">Tahun<input class="i" id="perTh" inputmode="numeric" maxlength="4" value="' + h(k.tahun) + '"></label>' +
+      '<div class="form-grid" id="per176"><label class="f">Tahun 🔒<input class="i" readonly style="background:#EEF0EC" value="' + h(k.buka ? k.tahun : '(otomatis dari tanggal dibuka)') + '"></label>' +
       '<label class="f">Mode<select class="i" id="perMode">' + opsi([['OTOMATIS'], ['BUKA'], ['TUTUP']].map(function (x) { return x[0]; }), k.mode) + '</select></label>' +
       '<label class="f">Dibuka mulai<input class="i" type="date" id="perBuka" value="' + h(k.buka) + '"></label><label class="f">Batas (sampai pukul 23.59 WIB)<input class="i" type="date" id="perTutup" value="' + h(k.tutup) + '"></label></div>' +
-      '<div class="muted" style="font-size:12.5px;margin:4px 0 10px">OTOMATIS: dibuka dan ditutup sesuai tanggal. BUKA/TUTUP: langsung, tanpa melihat tanggal. Saat ini: ' + (k.dibuka ? '<b style="color:#1E7B45">DIBUKA</b>' : '<b style="color:#B3261E">DITUTUP</b>') + '. Menu dan kartu Konfirmasi Kelulusan di akun peneliti hanya tampil selama periode ini (dan untuk perbaikan sampai batasnya).</div>' +
+      '<div class="muted" style="font-size:12.5px;margin:4px 0 10px">Tahun otomatis mengikuti tanggal "Dibuka mulai". Tanpa tanggal dibuka, Konfirmasi Kelulusan tertutup. OTOMATIS: dibuka dan ditutup sesuai tanggal. BUKA/TUTUP: langsung, tanpa melihat batas. Saat ini: ' + (k.dibuka ? '<b style="color:#1E7B45">DIBUKA</b>' : '<b style="color:#B3261E">DITUTUP</b>') + '. Menu dan kartu Konfirmasi Kelulusan di akun peneliti hanya tampil selama periode ini (dan untuk perbaikan sampai batasnya).</div>' +
       '<button class="btn primer" onclick="simpanPer176(this)">Simpan</button>' +
       '<hr style="margin:18px 0;border:0;border-top:1px solid var(--garis)"><h2 class="sec">Penyerahan lainnya</h2><div class="muted" style="font-size:13px">' +
       (d.output ? 'Output ' + h(d.output.tahun || '') + ': ' + (d.output.dibuka ? '<b style="color:#1E7B45">dibuka</b>' : '<b>ditutup/belum dibuka</b>') + (d.output.batas ? ' · batas ' + h(d.output.batas) : '') + '<br>' : '') + h(d.catatan) + '</div>';
   }).catch(gagal);
 }
 function simpanPer176(btn) {
-  run('simpanPeriode176', { tahun: v176('#perTh'), mode: v176('#perMode'), buka: v176('#perBuka'), tutup: v176('#perTutup') }).then(function () { toast('Periode Konfirmasi Kelulusan disimpan.'); setTimeout(tabPeriode176, 900); }).catch(gagal);
+  run('simpanPeriode176', { mode: v176('#perMode'), buka: v176('#perBuka'), tutup: v176('#perTutup') }).then(function () { toast('Periode Konfirmasi Kelulusan disimpan.'); setTimeout(tabPeriode176, 900); }).catch(gagal);
 }
 (function () {
   var asli = formKlaster;
