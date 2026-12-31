@@ -995,8 +995,9 @@ function hrefPb175(kode) { var r = D ? cariPb175(kode) : null; return BASE + (r 
 function penulisPb175(r, bernomor) {
   var L = r.pl && r.pl.length ? r.pl : (r.n ? [r.n] : []);
   if (!L.length) return '-';
+  var p = r.op && r.pl && r.pl.length ? penDariId(r.op) : null;   // slug & kode diambil dari penelitian asal (sudah lengkap di data portal)
   var satu = function (nm, j) {
-    var sl = (r.pls || [])[j], o = (r.plo || [])[j], x = (r.plx || [])[j];
+    var sl = (r.pls || [])[j] || (p ? (j ? (p.as || [])[j - 1] : p.ks) : ''), o = (r.plo || [])[j] || (p && j ? (p.ao || [])[j - 1] : ''), x = (r.plx || [])[j] || (p && j ? (p.ax || [])[j - 1] : '');
     if (!x && o && D.or && D.or[o] && D.or[o].s === 'p') x = 'Praktisi';
     return (sl ? namaLink(nm, sl) : namaOrang174(nm, o)) + (x ? ' <span class="axl">' + h(x) + '</span>' : '');
   };
