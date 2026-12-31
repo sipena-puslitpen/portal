@@ -1,4 +1,4 @@
-/* SIPENA v1.81 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.81.1 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -4306,7 +4306,7 @@ function gambarProfilPublik() {
   S.ppSegar = false;
   var url = 'https://sipena.ar-raniry.ac.id/dosen/' + (p.slug || '');   // v1.61: alamat profil /dosen/nama-dosen
   var kat = p.kategori || [];
-  k.innerHTML = '<h2 class="sec" style="margin:0">Profil Publik</h2><p class="muted" style="margin:4px 0 12px">Tampil di <b>Profil Dosen Peneliti</b> portal publik dan langsung berlaku setelah disimpan. Isian yang kosong tidak ditampilkan. Artikel dan buku dikelola di menu <a href="#" onclick="buka(\'partikel\');return false">Artikel/Publikasi Saya</a>.</p>' +
+  k.innerHTML = '<h2 class="sec" style="margin:0">Profil Publik</h2><p class="muted" style="margin:4px 0 12px">Tampil di <b>Profil Dosen Peneliti</b> portal publik dan langsung berlaku setelah disimpan. Isian yang kosong tidak ditampilkan. Publikasi dan HKI dikelola di menu <a href="#" onclick="buka(\'partikel\');return false">Publikasi &amp; HKI Saya</a>.</p>' +
     (p.slug ? '<div class="note" style="margin-bottom:12px">Alamat profil Anda: <a href="' + h(url) + '" target="_blank" rel="noopener"><b>' + h(url) + '</b></a> <button class="btn" style="margin-left:6px" onclick="salinTeks(\'' + h(url) + '\')">Salin</button> <button class="btn" onclick="unduhProfilPdfSaya(this)">⬇ Unduh PDF profil</button></div>' : '') +   // v1.54
     '<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><div class="pp-foto">' + (p.foto ? '<img src="' + h(p.foto) + '" alt="">' : '<span>Belum ada foto</span>') + '</div>' +
     '<div><label class="btn primer" style="cursor:pointer">Unggah foto<input type="file" accept="image/jpeg,image/png" style="display:none" onchange="unggahFotoPP(this)"></label> ' + (p.foto && !pwWajib().length ? '<button class="btn" onclick="hapusFotoPP()">Hapus foto</button>' : '') +
