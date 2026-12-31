@@ -1,4 +1,4 @@
-/* SIPENA v1.75 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.76 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -1443,7 +1443,7 @@ function gambarPengajuan() {
     }).join('') + '<select class="i" style="min-height:34px" onchange="S.f.pg.status=this.value;gambarPengajuan()">' + '<option value="">Perlu ditindaklanjuti</option>' + [['riwayat', 'Riwayat (sudah diverifikasi)'], ['Menunggu', 'Menunggu verifikasi'], ['Disetujui', 'Disetujui'], ['Sebagian diterima', 'Sebagian diterima'], ['Ditolak', 'Ditolak'], ['Ditolak otomatis', 'Ditolak otomatis (ganda / bukan tim)'], ['Ditahan', 'Ditahan (Outcome lewat batas / rangkap)']].map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === f.status ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></div>' +
     '<div style="display:flex;gap:8px">' + tombolUnduh('pengajuan', 'S.f.pg') + '</div></div></div>' +
     (list.length ? list.map(function (g, i) {
-      return '<div class="card pg-kartu" id="pgk' + i + '" style="margin-bottom:12px"><div class="bar" style="justify-content:space-between;margin:0"><div><b>' + h(g.jenisLabel) + '</b> <span class="st abu">' + (g.Jenis === 'ringkasan' || g.Jenis === 'abstrak' ? 'via Dasbor SIPENA' : 'via Google Form') + '</span>' + (g.paketN ? ' <span class="st info">' + g.paketButir.length + ' butir · ' + g.paketN + ' kiriman</span><div class="muted" style="font-size:12.5px;margin-top:3px">' + h(g.paketButir.join(', ')) + ' · dikirim ' + h(String(g.Waktu).substring(0, 16)) + ' s.d. ' + h(String(g.WaktuAkhir).substring(0, 16)) + '</div>' : '') + tandaV126(g) + '<br>' + h(g.pemohon) + '<br><span class="muted">' + h(g.judul) + ' · ' + h(g.No_Registrasi) + ' · masuk ' + h(g.Waktu) + '</span>' +
+      return '<div class="card pg-kartu" id="pgk' + i + '" style="margin-bottom:12px"><div class="bar" style="justify-content:space-between;margin:0"><div><b>' + h(g.jenisLabel) + '</b> <span class="st abu">' + (g.Jenis === 'ringkasan' || g.Jenis === 'abstrak' || g.sumber === 'SIPENA' ? 'via SIPENA' : 'via Google Form') + '</span>' + (g.paketN ? ' <span class="st info">' + g.paketButir.length + ' butir · ' + g.paketN + ' kiriman</span><div class="muted" style="font-size:12.5px;margin-top:3px">' + h(g.paketButir.join(', ')) + ' · dikirim ' + h(String(g.Waktu).substring(0, 16)) + ' s.d. ' + h(String(g.WaktuAkhir).substring(0, 16)) + '</div>' : '') + tandaV126(g) + '<br>' + h(g.pemohon) + '<br><span class="muted">' + h(g.judul) + ' · ' + h(g.No_Registrasi) + ' · masuk ' + h(g.Waktu) + '</span>' +
         (g.peringatan ? '<br><span class="st err">' + h(g.peringatan) + '</span>' : '') + '</div><div style="display:flex;gap:8px;align-items:center">' + (g.tahanRangkap && g.Status === 'Ditahan' ? '<span class="st err">Ditahan: anggota rangkap</span>' : st(g.Status)) + '<button class="btn" onclick="detailPg(' + i + ')">Lihat Detail</button></div></div>' +
         (g.Status === 'Ditahan' && g.tahanRangkap ? '<div class="tahan-box"><b>Ditahan sementara: ada anggota tim yang rangkap.</b><br>' + h(g.Alasan) + '<div class="muted" style="font-size:12px;margin-top:6px">Lepas otomatis setelah anggota yang rangkap diganti. Periksa di Data Penelitian → Cek Rangkap.</div></div>'
           : g.Status === 'Ditahan' ? '<div class="tahan-box"><b>Ditahan otomatis: Outcome lewat batas.</b><br>' + h(g.Alasan) + '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn kecil aksen" onclick="izinkanKel(' + i + ')">Izinkan lanjut</button><span class="muted" style="font-size:12px">Penahanan lepas otomatis bila Outcome sudah lengkap.</span></div></div>'
@@ -1699,7 +1699,7 @@ function detailPg(i) {
   var I = g.info, sembunyi = I ? ['Tahun Penelitian', 'Nomor Registrasi'] : [];   // v1.26.2: dipindah ke baris pertama
   var data = Object.keys(g.data).filter(function (k) { return k.charAt(0) !== '_' && sembunyi.indexOf(k) < 0 && !Array.isArray(g.data[k]) && g.data[k] !== '' && typeof g.data[k] !== 'object'; });   // v1.26: tanpa '_v' dan penanda sistem
   box.innerHTML = '<div style="background:#F8FAF7;border:1px solid var(--garis);border-radius:12px;padding:16px;margin-top:12px;display:flex;flex-direction:column;gap:14px">' +
-    '<b style="color:var(--hijau)">Isian Google Form</b><div class="kv' + (I ? ' kv3' : '') + '">' + kepalaIsian(g) + data.map(function (k) { return '<div><span>' + h(k) + '</span>' + nilaiTautan(g.data[k]) + '</div>'; }).join('') + '</div>' +
+    '<b style="color:var(--hijau)">Isian ' + (g.sumber === 'SIPENA' ? 'halaman SIPENA' : 'Google Form') + '</b><div class="kv' + (I ? ' kv3' : '') + '">' + kepalaIsian(g) + data.map(function (k) { return '<div><span>' + h(k) + '</span>' + nilaiTautan(g.data[k]) + '</div>'; }).join('') + '</div>' +
     (I && g.Jenis === 'outcome' ? '<div id="pgpa' + i + '"></div>' : '') +
     (g.lampiran.length ? '<div style="display:flex;gap:8px;flex-wrap:wrap"><b style="font-size:12px;color:var(--teks2)">Lampiran:</b>' + g.lampiran.map(function (l) { return '<a class="btn kecil" target="_blank" href="https://drive.google.com/file/d/' + h(l.id) + '/view">' + h(l.judul) + '</a>'; }).join('') + '</div>' : '<span class="muted">Tidak ada lampiran.</span>') +
     (g.v11 ? '<div id="pgb' + i + '"><div class="loading">Memuat butir…</div></div>' :
@@ -7190,3 +7190,984 @@ function bannerNuptk174(d) {
   if (!d || !d.nuptk174 || !d.nuptk174.perlu) return '';
   return '<div class="note warn" style="background:#FFF6D6;border:1px solid #F1D98A;border-radius:12px;padding:12px 14px">NUPTK Bapak/Ibu belum tercatat di SIPENA. NUPTK diperlukan untuk kontrak penelitian ' + h(d.nuptk174.tahun) + '. Hubungi Tim Puslitpen untuk melengkapinya.</div>';
 }
+/* =====================================================================================
+   v1.76 · Semua penyerahan di halaman SIPENA (tanpa Google Form)
+   Konfirmasi Kelulusan · Laporan Antara · Serahkan Output · Serahkan Outcome · Perbaikan · Surat Izin & Tugas
+   Draf tersimpan otomatis · unggah bertahap tahan sinyal lemah · tombol terasa ditekan
+   ===================================================================================== */
+(function gaya176() {
+  var css = '' +
+    'button,.btn,.btn-serah,.menu-btn,.tab,.pill{transition:transform .08s ease,box-shadow .08s ease,filter .12s ease}' +
+    'button:not(:disabled):hover,.btn:hover,.btn-serah:hover{filter:brightness(.95)}' +
+    'button:not(:disabled):active,.btn:active,.btn-serah:active,a.btn:active{transform:translateY(1px) scale(.97);box-shadow:inset 0 2px 5px rgba(0,0,0,.2)!important}' +
+    '.sibuk176{opacity:.85;cursor:wait!important}.ok176{background:#1E7B45!important;color:#fff!important;border-color:#1E7B45!important}' +
+    '.spin176{display:inline-block;width:12px;height:12px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:putar176 .7s linear infinite;vertical-align:-2px}' +
+    '@keyframes putar176{to{transform:rotate(360deg)}}' +
+    '.h176-langkah{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}.h176-langkah button{border:1px solid var(--garis,#DDE3DA);background:#fff;border-radius:999px;padding:6px 12px;font-size:12.5px;cursor:pointer}' +
+    '.h176-langkah button.aktif{background:var(--hijau,#14532D);color:#fff;border-color:var(--hijau,#14532D)}.h176-langkah button.ok:not(.aktif){border-color:#1E7B45;color:#1E7B45}.h176-langkah button.err:not(.aktif){border-color:#B3261E;color:#B3261E}' +
+    '.h176-bag{display:none}.h176-bag.aktif{display:block}.h176-nav{display:flex;justify-content:space-between;gap:8px;margin-top:16px;flex-wrap:wrap}' +
+    '.h176 .f{display:block;margin-bottom:10px}.h176 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 14px}' +
+    '.h176 .wj{color:#B3261E}.h176 .kunci{background:#EEF0EC!important;color:#374151}.h176 .salah{border-color:#B3261E!important;background:#FFF6F5}' +
+    '.up176{border:1.5px dashed #B9C7B4;border-radius:10px;padding:10px 12px;margin:0 0 10px;background:#FAFCF9}.up176.ok{border-style:solid;border-color:#1E7B45;background:#F2FAF4}.up176.err{border-color:#B3261E;background:#FFF6F5}' +
+    '.up176 .bar176{height:6px;background:#E5EAE3;border-radius:6px;overflow:hidden;margin-top:6px}.up176 .bar176 i{display:block;height:100%;background:#1E7B45;width:0}' +
+    '.up176 .baris{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}' +
+    '.ang176{border:1px solid var(--garis,#DDE3DA);border-radius:10px;padding:12px;margin-bottom:12px;background:#fff}' +
+    '.cd176{display:inline-flex;gap:6px;margin-top:6px}.cd176 div{background:#14532D;color:#fff;border-radius:8px;padding:4px 8px;text-align:center;min-width:44px}.cd176 b{display:block;font-size:16px}.cd176 span{font-size:9.5px;letter-spacing:.5px}.cd176.merah div{background:#B3261E}' +
+    '.sesi176{position:sticky;top:0;z-index:30;background:#FFF4E5;border:1px solid #F0B35B;color:#7A4A00;border-radius:10px;padding:10px 12px;margin-bottom:12px}' +
+    '.ringkas176 div{display:flex;gap:10px;padding:5px 0;border-bottom:1px solid #EEF1EC;font-size:13px}.ringkas176 div span:first-child{min-width:190px;color:#5B6B5E}' +
+    '@media(max-width:640px){.h176 .grid2{grid-template-columns:1fr}.ringkas176 div{flex-direction:column;gap:2px}.ringkas176 div span:first-child{min-width:0}.h176-nav .btn{flex:1}}';
+  var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+})();
+
+/* ---------- tombol: terasa ditekan + "Menyimpan…" + "✓ Tersimpan" ---------- */
+(function sibuk176() {
+  document.addEventListener('click', function (e) { var b = e.target && e.target.closest ? e.target.closest('button') : null; if (b) { S.btn176 = b; S.btn176t = Date.now(); } }, true);
+  function pasang() {
+  if (window.run && window.run.__s176) return;
+  var asli = window.run || run;
+  var w = function (fn) {
+    var b = S.btn176 && Date.now() - (S.btn176t || 0) < 500 && !S.btn176.disabled && !S.btn176.getAttribute('data-tanpa-sibuk') ? S.btn176 : null;
+    S.btn176 = null;
+    var p = asli.apply(this, arguments);
+    if (!b || !/^(simpan|kirim|ubah|tambah|hapus|impor|setuju|tolak|verifikasi|buat|pasang|terbit|ingatkan|izinkan|atur|perbarui|tandai|salin|catat|terima|proses|batal|pulihkan|unggahK|unggahA)/i.test(String(fn))) return p;
+    var html = b.innerHTML, dis = b.disabled;
+    b.disabled = true; b.classList.add('sibuk176'); b.innerHTML = '<span class="spin176"></span> Menyimpan…';
+    p.then(function () {
+      if (!document.body.contains(b)) return;
+      b.classList.remove('sibuk176'); b.classList.add('ok176'); b.innerHTML = '✓ Tersimpan';
+      setTimeout(function () { if (document.body.contains(b) && b.innerHTML === '✓ Tersimpan') { b.innerHTML = html; b.disabled = dis; b.classList.remove('ok176'); } }, 1300);
+    }, function () { if (document.body.contains(b)) { b.classList.remove('sibuk176'); b.innerHTML = html; b.disabled = dis; } });
+    return p;
+  };
+  w.__s176 = 1; window.run = w; try { run = w; } catch (e) { }
+  }
+  setTimeout(pasang, 0);   // GitHub: github.js mengganti run sesudah sipena.js dimuat
+})();
+
+/* ---------- utilitas ---------- */
+function wj176() { return ' <span class="wj">*</span>'; }
+function v176(sel, root) { var el = (root || document).querySelector(sel); return el ? String(el.value || '').trim() : ''; }
+function tglPanjang176(ms) { if (!ms) return ''; var d = new Date(Number(ms)), b = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember']; return d.getDate() + ' ' + b[d.getMonth()] + ' ' + d.getFullYear() + ' pukul ' + ('0' + d.getHours()).slice(-2) + '.' + ('0' + d.getMinutes()).slice(-2) + ' WIB'; }
+function rupiah176(v) { var n = Number(String(v || '').replace(/[^0-9]/g, '')); return n ? 'Rp ' + n.toLocaleString('id-ID') : ''; }
+function hitungKata176(s) { return String(s || '').trim().split(/\s+/).filter(String).length; }
+/* jam mundur umum (mengikuti jam server) */
+function cd176(ms, label) {
+  if (!ms) return '';
+  setTimeout(detak176, 0);
+  return '<div class="cd176" data-ms="' + Number(ms) + '" aria-label="' + h(label || 'Sisa waktu') + '"></div>';
+}
+function detak176() {
+  var el = document.querySelectorAll('.cd176');
+  if (!el.length) { clearInterval(S.tik176); S.tik176 = null; return; }
+  if (!S.tik176) S.tik176 = setInterval(detak176, 1000);
+  var kini = Date.now() + (S.selisih176 || 0);
+  el.forEach(function (x) {
+    var ms = Number(x.getAttribute('data-ms')) - kini;
+    if (ms <= 0) { x.outerHTML = '<div class="note warn" style="margin-top:6px">Batas waktu telah berakhir.</div>'; return; }
+    var s = Math.floor(ms / 1000), v = [[Math.floor(s / 86400), 'HARI'], [Math.floor(s % 86400 / 3600), 'JAM'], [Math.floor(s % 3600 / 60), 'MENIT'], [s % 60, 'DETIK']];
+    x.classList.toggle('merah', ms <= 3 * 86400000);
+    x.innerHTML = v.map(function (a) { return '<div><b>' + (a[0] < 10 ? '0' : '') + a[0] + '</b><span>' + a[1] + '</span></div>'; }).join('');
+  });
+}
+
+/* ---------- unggah bertahap ---------- */
+var JENIS_FILE176 = { pdf: ['pdf', 'application/pdf,.pdf', 'PDF'], excel: ['pdf/xls/xlsx', '.pdf,.xls,.xlsx', 'PDF atau Excel'], ppt: ['ppt/pptx/pdf', '.ppt,.pptx,.pdf', 'PPT, PPTX, atau PDF'], semua: ['', '.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png', 'PDF, Word, Excel, PPT, atau gambar'] };
+var EKST176 = { pdf: ['pdf'], excel: ['pdf', 'xls', 'xlsx'], ppt: ['ppt', 'pptx', 'pdf'], semua: ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'jpg', 'jpeg', 'png'] };
+/** Kotak unggah: judul = judul kolom unggah (sama seperti Google Form dulu) */
+function up176(judul, label, jenis, wajib, ket, onBaca) {
+  jenis = jenis || 'pdf';
+  var key = 'u' + Math.abs(hash176(judul)), f = (H176().lamp[judul] || [])[0];
+  if (onBaca) (S.baca176 = S.baca176 || {})[judul] = onBaca;
+  return '<div class="up176' + (f ? ' ok' : '') + '" id="' + key + '" data-up="' + h(judul) + '" data-wajib="' + (wajib ? 1 : 0) + '" data-jenis="' + jenis + '">' +
+    '<div class="baris"><b>' + h(label) + (wajib ? wj176() : ' <span class="muted" style="font-weight:400">(opsional)</span>') + '</b>' +
+    '<label class="btn kecil" style="cursor:pointer;margin:0">' + (f ? 'Ganti file' : 'Pilih file') + '<input type="file" accept="' + JENIS_FILE176[jenis][1] + '" style="display:none" onchange="pilihUp176(this)"></label></div>' +
+    '<div class="muted" style="font-size:12px;margin-top:2px">' + (ket ? h(ket) + ' · ' : '') + JENIS_FILE176[jenis][2] + ', maks. 10 MB.</div>' +
+    '<div class="isi176">' + (f ? '<div class="baris" style="margin-top:6px"><span>📄 ' + h(f.nama) + ' · ' + Math.round((f.ukuran || 0) / 1024) + ' KB · <b style="color:#1E7B45">✓ Terunggah</b></span><button class="btn kecil" data-tanpa-sibuk="1" onclick="hapusUp176(\'' + key + '\')">Hapus</button></div>' : '') + '</div></div>';
+}
+function hash176(s) { var x = 5381; s = String(s); for (var i = 0; i < s.length; i++) x = ((x << 5) + x + s.charCodeAt(i)) | 0; return x; }
+function pilihUp176(inp) {
+  var box = inp.closest('.up176'), judul = box.getAttribute('data-up'), jenis = box.getAttribute('data-jenis'), file = inp.files[0];
+  if (!file) return;
+  var ek = (file.name.toLowerCase().match(/\.([a-z0-9]+)$/) || [])[1] || '';
+  var isi = box.querySelector('.isi176');
+  box.classList.remove('err', 'ok');
+  if (EKST176[jenis].indexOf(ek) < 0) { box.classList.add('err'); isi.innerHTML = '<div class="note err" style="margin:6px 0 0">File .' + h(ek || '?') + ' tidak diterima. Gunakan ' + JENIS_FILE176[jenis][2] + '.</div>'; inp.value = ''; return; }
+  if (file.size > 10 * 1024 * 1024) { box.classList.add('err'); isi.innerHTML = '<div class="note err" style="margin:6px 0 0">Ukuran file ' + (file.size / 1048576).toFixed(1) + ' MB melebihi 10 MB.</div>'; inp.value = ''; return; }
+  if (!file.size) { box.classList.add('err'); isi.innerHTML = '<div class="note err" style="margin:6px 0 0">File kosong.</div>'; inp.value = ''; return; }
+  kirimUp176(box, file);
+}
+function kirimUp176(box, file) {
+  var judul = box.getAttribute('data-up'), jenis = box.getAttribute('data-jenis'), isi = box.querySelector('.isi176'), st = H176();
+  var lamaF = (st.lamp[judul] || [])[0];
+  st.naik = st.naik || {}; st.naik[judul] = 1;
+  isi.innerHTML = '<div class="baris" style="margin-top:6px"><span>📄 ' + h(file.name) + ' · <span class="pr176">menyiapkan…</span></span></div><div class="bar176"><i></i></div>';
+  var rd = new FileReader();
+  rd.onerror = function () { gagalUp176(box, file, 'File tidak dapat dibaca.'); };
+  rd.onload = function () {
+    var buf = rd.result, bytes = new Uint8Array(buf), POT = 1536 * 1024, n = Math.max(1, Math.ceil(bytes.length / POT));
+    var tok = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    var baca = S.baca176 && S.baca176[judul];
+    if (baca) { try { baca(buf.slice(0)); } catch (e) { } }
+    var kirim = function (i, coba) {
+      var pot = bytes.subarray(i * POT, Math.min(bytes.length, (i + 1) * POT)), s = '', k = 0x8000;
+      for (var j = 0; j < pot.length; j += k) s += String.fromCharCode.apply(null, pot.subarray(j, j + k));
+      var pr = box.querySelector('.pr176'), bar = box.querySelector('.bar176 i');
+      if (pr) pr.textContent = 'mengunggah ' + Math.round(i / n * 100) + '%' + (coba ? ' (mencoba lagi ' + coba + ')' : '');
+      return run('unggah176', { tok: tok, i: i, n: n, nama: file.name, mime: file.type, ukuran: file.size, jenis: jenis, b64: btoa(s) }).then(function (r) {
+        if (bar) bar.style.width = Math.round((i + 1) / n * 100) + '%';
+        if (i + 1 < n) return kirim(i + 1, 0);
+        return r;
+      }, function (e) {
+        if (coba < 2 && !/tidak diterima|melebihi|tidak sah/i.test(String(e && e.message || e))) return new Promise(function (ok) { setTimeout(ok, 1500 * (coba + 1)); }).then(function () { return kirim(i, coba + 1); });
+        throw e;
+      });
+    };
+    kirim(0, 0).then(function (r) {
+      delete st.naik[judul];
+      st.lamp[judul] = [{ id: r.id, nama: r.nama, ukuran: r.ukuran }];
+      if (lamaF && lamaF.id !== r.id) run('buangUnggah176', lamaF.id).catch(function () { });
+      box.outerHTML = up176(judul, box.querySelector('b').textContent.replace(/\s*\*$/, '').replace(/\s*\(opsional\)$/, ''), jenis, box.getAttribute('data-wajib') === '1', (box.querySelector('.muted').textContent.split(' · ')[0].indexOf('maks.') >= 0 ? '' : box.querySelector('.muted').textContent.split(' · ')[0]));
+      simpanDrafNanti176();
+    }).catch(function (e) { delete st.naik[judul]; gagalUp176(box, file, (e && e.message) || String(e)); });
+  };
+  rd.readAsArrayBuffer(file);
+}
+function gagalUp176(box, file, pesan) {
+  box.classList.add('err');
+  S.ulang176 = S.ulang176 || {}; var k = 'r' + Date.now(); S.ulang176[k] = { box: box.id, file: file };
+  box.querySelector('.isi176').innerHTML = '<div class="note err" style="margin:6px 0 0">Unggahan gagal: ' + h(pesan) + ' <button class="btn kecil" data-tanpa-sibuk="1" onclick="ulangUp176(\'' + k + '\')">↻ Coba lagi</button></div>';
+}
+function ulangUp176(k) { var x = (S.ulang176 || {})[k]; if (!x || !ada(x.box)) return; ada(x.box).classList.remove('err'); kirimUp176(ada(x.box), x.file); }
+function hapusUp176(key) {
+  var box = ada(key); if (!box) return;
+  var judul = box.getAttribute('data-up'), f = (H176().lamp[judul] || [])[0];
+  delete H176().lamp[judul];
+  if (f) run('buangUnggah176', f.id).catch(function () { });
+  var lbl = box.querySelector('b').textContent.replace(/\s*\*$/, '').replace(/\s*\(opsional\)$/, '');
+  box.outerHTML = up176(judul, lbl, box.getAttribute('data-jenis'), box.getAttribute('data-wajib') === '1');
+  simpanDrafNanti176();
+}
+
+/* ---------- keadaan halaman & draf ---------- */
+function H176() { return S.h176 || (S.h176 = { lamp: {}, data: {} }); }
+function kumpul176() {
+  var st = H176(), root = ada('h176'); if (!root) return st.data;
+  root.querySelectorAll('[data-t]').forEach(function (el) {
+    var t = el.getAttribute('data-t');
+    if (el.type === 'radio') { if (el.checked) st.data[t] = el.value; else if (!(t in st.data)) st.data[t] = ''; return; }
+    if (el.type === 'checkbox') { st.data[t] = el.checked ? (el.value && el.value !== 'on' ? el.value : 'Ya') : ''; return; }
+    st.data[t] = String(el.value || '');
+  });
+  return st.data;
+}
+function isiUlang176(root) {
+  var d = H176().data;
+  (root || ada('h176')).querySelectorAll('[data-t]').forEach(function (el) {
+    var t = el.getAttribute('data-t'); if (!(t in d)) return;
+    if (el.type === 'radio') el.checked = el.value === d[t];
+    else if (el.type === 'checkbox') el.checked = !!d[t];
+    else if (!el.readOnly || !el.value) el.value = d[t];
+  });
+}
+function simpanDrafNanti176() {
+  var st = H176(); if (!st.kunci) return;
+  kumpul176();
+  clearTimeout(S.drafT176);
+  try { localStorage.setItem('sipena176:' + st.kunci, JSON.stringify({ data: st.data, lamp: st.lamp, ang: st.ang, w: Date.now() })); } catch (e) { }
+  S.drafT176 = setTimeout(function () {
+    run('simpanDraf176', st.kunci, { data: st.data, lamp: st.lamp, ang: st.ang }).then(function () {
+      var el = ada('draf176'); if (el) el.textContent = '✓ Draf tersimpan ' + new Date().toTimeString().substring(0, 5);
+      var b = ada('sesi176'); if (b) b.remove();
+    }).catch(function (e) {
+      var el = ada('draf176'); if (el) el.textContent = 'Draf tersimpan di perangkat ini';
+      if (/masuk|sesi|login|akses ditolak|tidak dikenal|Unauthorized|401/i.test(String(e && e.message || e)) && !ada('sesi176') && ada('h176'))
+        ada('h176').insertAdjacentHTML('afterbegin', '<div class="sesi176" id="sesi176">⚠ <b>Sesi masuk Anda mungkin sudah berakhir.</b> Isian Anda tetap tersimpan di perangkat ini. Silakan keluar lalu masuk SIPENA lagi; isian akan dipulihkan otomatis saat halaman ini dibuka.</div>');
+    });
+  }, 4000);
+}
+function pulihDraf176(kunci, server) {
+  var st = H176(), lok = null;
+  try { lok = JSON.parse(localStorage.getItem('sipena176:' + kunci) || 'null'); } catch (e) { }
+  var srv = server && server.isi ? server.isi : null;
+  var pilih = lok && (!srv || (lok.w || 0) > 0) ? lok : srv;
+  if (lok && srv && srv.data && Object.keys(srv.data).length > Object.keys(lok.data || {}).length + 3) pilih = srv;
+  if (!pilih) return false;
+  st.data = pilih.data || {}; st.lamp = pilih.lamp || {}; if (pilih.ang) st.ang = pilih.ang;
+  return true;
+}
+function hapusDrafLokal176(kunci) { try { localStorage.removeItem('sipena176:' + kunci); } catch (e) { } }
+
+/* ---------- kerangka langkah (stepper) ---------- */
+/** bag = [{id, judul, html, cek: fn → [galat]}] */
+function stepper176(o) {
+  var st = H176();
+  st.bag = o.bag; st.i = st.i || 0; st.kirim = o.kirim; st.judulHal = o.judul;
+  $('judul').textContent = o.judul;
+  setMain('<div class="h176" id="h176"><div class="card" style="margin-bottom:12px"><div class="bar" style="justify-content:space-between;margin:0;gap:10px;flex-wrap:wrap"><div><b>' + h(o.judul) + '</b><div class="muted" style="font-size:13px">' + (o.sub || '') + '</div></div>' +
+    '<div style="text-align:right"><button class="btn kecil" data-tanpa-sibuk="1" onclick="kembali176()">← Kembali</button><div class="muted" id="draf176" style="font-size:11.5px;margin-top:4px">' + (st.kunci ? 'Draf tersimpan otomatis' : '') + '</div></div></div>' + (o.atas || '') + '</div>' +
+    '<div class="h176-langkah" id="lk176">' + o.bag.map(function (b, i) { return '<button data-tanpa-sibuk="1" onclick="keBag176(' + i + ')">' + (i + 1) + '. ' + h(b.judul) + '</button>'; }).join('') + '</div>' +
+    o.bag.map(function (b, i) { return '<div class="card h176-bag" id="bag176-' + i + '"><h2 class="sec" style="margin-top:0">' + (i + 1) + '. ' + h(b.judul) + '</h2><div class="isi">' + (typeof b.html === 'function' ? b.html() : b.html) + '</div>' +
+      '<div class="galat176"></div><div class="h176-nav">' + (i ? '<button class="btn" data-tanpa-sibuk="1" onclick="keBag176(' + (i - 1) + ')">← Sebelumnya</button>' : '<span></span>') +
+      (i < o.bag.length - 1 ? '<button class="btn primer" data-tanpa-sibuk="1" onclick="lanjut176(' + i + ')">Berikutnya →</button>' : '<button class="btn primer" id="kirim176" onclick="kirimHal176(this)">' + (o.tombolKirim || 'Kirim') + '</button>') + '</div></div>'; }).join('') + '</div>');
+  isiUlang176();
+  var root = ada('h176');
+  root.addEventListener('input', simpanDrafNanti176); root.addEventListener('change', simpanDrafNanti176);
+  keBag176(Math.min(st.i, o.bag.length - 1));
+}
+function keBag176(i) {
+  var st = H176(); kumpul176();
+  st.i = i;
+  document.querySelectorAll('.h176-bag').forEach(function (el, j) { el.classList.toggle('aktif', j === i); });
+  document.querySelectorAll('#lk176 button').forEach(function (b, j) {
+    b.classList.toggle('aktif', j === i);
+    if (j < i || b.classList.contains('ok') || b.classList.contains('err')) { var g = galatBag176(j); b.classList.toggle('ok', !g.length); b.classList.toggle('err', !!g.length); }
+  });
+  var bg = st.bag[i]; if (bg && bg.saatBuka) bg.saatBuka();
+  var m = document.querySelector('.main'); if (m) m.scrollTop = 0;
+}
+function galatBag176(i) {
+  var st = H176(), b = st.bag[i], g = [];
+  kumpul176();
+  var el = ada('bag176-' + i);
+  if (el) {
+    el.querySelectorAll('.salah').forEach(function (x) { x.classList.remove('salah'); });
+    el.querySelectorAll('[data-wajib-isi]').forEach(function (x) {
+      if (x.offsetParent === null && !x.closest('.h176-bag')) return;
+      if (x.closest('[data-sembunyi="1"]')) return;
+      var kosong = x.type === 'checkbox' ? !x.checked : x.type === 'radio' ? !el.querySelector('[name="' + x.name + '"]:checked') : !String(x.value || '').trim();
+      if (kosong) { x.classList.add('salah'); var lb = x.getAttribute('data-label') || (x.closest('label') ? x.closest('label').childNodes[0].textContent : x.getAttribute('data-t')); if (g.indexOf(lb + ' wajib diisi.') < 0) g.push(String(lb).trim() + ' wajib diisi.'); }
+    });
+    el.querySelectorAll('.up176[data-wajib="1"]').forEach(function (x) {
+      if (x.closest('[data-sembunyi="1"]')) return;
+      var j = x.getAttribute('data-up');
+      if ((st.naik || {})[j]) g.push(x.querySelector('b').textContent.replace(/\s*\*$/, '') + ' masih diunggah. Tunggu sampai selesai.');
+      else if (!(st.lamp[j] || []).length) { x.classList.add('err'); g.push(x.querySelector('b').textContent.replace(/\s*\*$/, '') + ' belum diunggah.'); }
+    });
+  }
+  if (b && b.cek) g = g.concat(b.cek() || []);
+  return g;
+}
+function lanjut176(i) {
+  var g = galatBag176(i), box = ada('bag176-' + i).querySelector('.galat176');
+  if (g.length) { box.innerHTML = '<div class="note err" style="margin-top:10px"><b>Lengkapi dulu:</b><ul style="margin:6px 0 0 18px;padding:0">' + g.map(function (x) { return '<li>' + h(x) + '</li>'; }).join('') + '</ul></div>'; document.querySelector('#lk176 button:nth-child(' + (i + 1) + ')').classList.add('err'); return; }
+  box.innerHTML = ''; document.querySelector('#lk176 button:nth-child(' + (i + 1) + ')').classList.add('ok');
+  keBag176(i + 1);
+}
+function ringkasSemua176() {
+  var st = H176(), semua = [];
+  st.bag.forEach(function (b, i) { if (i < st.bag.length - 1) galatBag176(i).forEach(function (x) { semua.push((i + 1) + '. ' + b.judul + ': ' + x); }); });
+  return semua;
+}
+function kirimHal176(btn) {
+  var st = H176(); kumpul176();
+  var g = ringkasSemua176(), box = ada('bag176-' + (st.bag.length - 1)).querySelector('.galat176');
+  if (g.length) { box.innerHTML = '<div class="note err" style="margin-top:10px"><b>Belum bisa dikirim. Lengkapi dulu:</b><ul style="margin:6px 0 0 18px;padding:0">' + g.map(function (x) { return '<li>' + h(x) + '</li>'; }).join('') + '</ul></div>'; return; }
+  if (Object.keys(st.naik || {}).length) { box.innerHTML = '<div class="note err" style="margin-top:10px">Masih ada file yang sedang diunggah. Tunggu sampai selesai.</div>'; return; }
+  box.innerHTML = '';
+  btn.disabled = true; var t = btn.innerHTML; btn.innerHTML = '<span class="spin176"></span> Mengirim…';
+  st.kirim().then(function (r) {
+    hapusDrafLokal176(st.kunci);
+    hasil176(r);
+  }).catch(function (e) { btn.disabled = false; btn.innerHTML = t; box.innerHTML = '<div class="note err" style="margin-top:10px">' + h((e && e.message) || String(e)) + '</div>'; });
+}
+function hasil176(r) {
+  var st = H176(), tolak = r && r.status === 'Ditolak';
+  S.cache = {}; S.f.pengDirty = 1; try { if (typeof dataPeneliti === 'function') dataPeneliti(true).catch(function () { }); } catch (e) { }
+  setMain('<div class="h176"><div class="card" style="border-left:5px solid ' + (tolak ? '#B3261E' : '#1E7B45') + '">' +
+    (tolak ? '<h2 class="sec" style="color:#B3261E;margin-top:0">⛔ Kiriman ditolak otomatis</h2><div class="note err">' + h(r.alasan || 'Tidak memenuhi ketentuan.') + '</div><p class="muted" style="font-size:13px">Perbaiki sesuai alasan di atas lalu kirim lagi. Bila menurut Anda ada kekeliruan, hubungi Tim Puslitpen.</p>'
+      : '<h2 class="sec" style="color:#1E7B45;margin-top:0">✓ Terkirim</h2><p style="margin:0 0 8px">' + h(st.judulHal) + ' sudah diterima SIPENA' + (r && r.diterima && r.diterima.length ? ' (' + h(r.diterima.join(', ')) + ')' : '') + ' dan menunggu verifikasi Tim Verifikator Puslitpen.</p>' + (r && r.alasan ? '<div class="note">' + h(r.alasan) + '</div>' : '') + '<p class="muted" style="font-size:13px;margin:0">Tanda terima dan hasil verifikasi dikirim lewat email.</p>') +
+    '<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn primer" data-tanpa-sibuk="1" onclick="buka(\'pberanda\')">Ke Beranda</button>' + (tolak ? '<button class="btn" data-tanpa-sibuk="1" onclick="S.h176.i=0;S.h176.ulang()">Perbaiki isian</button>' : '') + '</div></div></div>');
+}
+function kembali176() { var v = (H176().dari) || 'pberanda'; S.h176 = null; buka(v); }
+function ringkasan176(urut) {
+  var st = H176(), d = kumpul176(), baris = [];
+  (urut || Object.keys(d)).forEach(function (t) { if (d[t]) baris.push('<div><span>' + h(t) + '</span><span>' + h(String(d[t]).length > 220 ? String(d[t]).substring(0, 220) + '…' : d[t]) + '</span></div>'); });
+  Object.keys(st.lamp).forEach(function (t) { var f = st.lamp[t][0]; if (f) baris.push('<div><span>' + h(t.replace(/^(Unggah|Upload)\s+/, '')) + '</span><span>📄 ' + h(f.nama) + '</span></div>'); });
+  return '<div class="ringkas176">' + (baris.join('') || '<div class="muted">Belum ada isian.</div>') + '</div>';
+}
+
+/* ---------- pembuka halaman ---------- */
+function hal176(jenis, reg, kode) {
+  var dari = S.view && S.view !== 'hal176' ? S.view : 'pberanda';
+  S.h176 = { lamp: {}, data: {}, jenis: jenis, reg: reg, kode: kode, dari: dari };
+  S.view = 'hal176'; if (typeof gambarMenu === 'function') gambarMenu();
+  var m = document.querySelector('.main'); if (m) m.scrollTop = 0;
+  var s = $('side'); if (s) s.classList.remove('open');
+  loading();
+  var f = { kelulusan: halKel176, antara: halLA176, output: halOut176, outcome: halOc176, perbaikan: halPb176, izin: halSurat176, tugas: halSurat176 }[jenis];
+  if (!f) { setMain('<div class="kosong">Halaman tidak dikenal.</div>'); return; }
+  S.h176.ulang = function () { f(jenis, reg, kode, true); };
+  f(jenis, reg, kode);
+}
+VIEWS.hal176 = function () { if (S.h176 && S.h176.ulang) S.h176.ulang(); else buka('pberanda'); };
+/* tautan dari server: #hal176:jenis:reg[:kode] */
+document.addEventListener('click', function (e) {
+  var a = e.target && e.target.closest ? e.target.closest('a[href^="#hal176:"]') : null;
+  if (!a) return;
+  e.preventDefault(); e.stopPropagation();
+  var p = a.getAttribute('href').split(':'); hal176(p[1], p[2], p[3]);
+}, true);
+bukaCepat_ = function (label, janji) {
+  toast('Membuka halaman…');
+  janji.then(function (u) {
+    u = String(u || '');
+    if (u.indexOf('#hal176:') === 0) { var p = u.split(':'); hal176(p[1], p[2], p[3]); return; }
+    if (!u) { toast('Halaman belum tersedia. Hubungi Tim Puslitpen.', true); return; }
+    window.open(u, '_blank');
+  }).catch(gagal);
+};
+bukaFormReg = function (jenis, reg) { hal176(jenis, reg); };
+bukaPerbaikan = function (kode) {
+  var r = (S.pbList || []).filter(function (x) { return x.Kode === kode; })[0];
+  hal176('perbaikan', r ? r.No_Registrasi : '', kode);
+};
+bukaForm = function (jenis) {
+  if (jenis === 'kelulusan') { hal176('kelulusan', ''); return; }
+  var reg = ada('preg') ? $('preg').value : '';
+  if (!reg) { toast('Pilih penelitian terlebih dahulu.', true); return; }
+  hal176(jenis, reg);
+};
+bukaFormUlang = function (jenis, reg) { hal176(jenis, reg); };
+/* tombol besar & kecil: selalu membuka halaman SIPENA; bila sudah lengkap tombol hilang */
+tombolBesar = function (jenis, link, reg) {
+  var o = jenis === 'output';
+  return '<button class="btn-serah' + (o ? '' : ' oc') + '" onclick="hal176(\'' + jenis + '\',\'' + h(reg) + '\')"><i class="ti-ikon">' + (o ? '⬆' : '★') + '</i><span>' + (o ? 'Serahkan Output' : 'Serahkan Outcome') + '<small>' + (o ? 'Laporan, artikel, HKI, dll.' : 'Artikel jurnal, sertifikat HKI, buku') + '</small></span><i class="ti-panah">→</i></button>';
+};
+(function () {
+  var asliK = tombolKeadaan;
+  tombolKeadaan = function (r, jenis) { var o = jenis === 'output'; if (keadaan_(r, o) === 'lengkap') return ''; return asliK(r, jenis); };
+  var asliKc = tombolKecilKeadaan;
+  tombolKecilKeadaan = function (r, jenis) {
+    var o = jenis === 'output', k = keadaan_(r, o);
+    if (k === 'serah' && !(o && !r.bisaOutput) && !(o && r.siapOutput && r.siapOutput.length) && !(!o && ocTerkunci(r))) return '<button class="btn kecil" onclick="hal176(\'' + jenis + '\',\'' + h(r.No_Registrasi) + '\')">Serahkan ' + (o ? 'Output' : 'Outcome') + '</button>';
+    return asliKc(r, jenis);
+  };
+  var asliPb = bukaPbSerah;
+  bukaPbSerah = function (id, kat) {
+    var list = (S.pbList || []).filter(function (x) { return x.ID === id && x.Kategori === kat; });
+    if (list.length === 1) { hal176('perbaikan', list[0].No_Registrasi, list[0].Kode); return; }
+    asliPb(id, kat);
+  };
+})();
+/* tautan email: dasbor.html#ke=jenis-reg → langsung ke halaman */
+(function () {
+  try {
+    var m = String(location.hash || '').match(/ke=(kelulusan|izin|tugas)-(\d{0,20})/);
+    if (m) { sessionStorage.setItem('sipenaKe', m[1] + '-' + m[2]); S.ke = m[1] + '-' + m[2]; }
+  } catch (e) { }
+  var asli = keTujuanEmail;
+  keTujuanEmail = function () {
+    var k = S.ke; if (!k) return false;
+    var m = k.match(/^(\w+)-(\d*)$/); if (!m) return asli();
+    S.ke = ''; try { sessionStorage.removeItem('sipenaKe'); } catch (e) { }
+    S.sudahSambut = 1;
+    if (m[1] === 'perbaikan') { buka('pberanda'); setTimeout(function () { var r = (S.pbList || []).filter(function (x) { return String(x.No_Registrasi) === m[2]; })[0]; if (r) hal176('perbaikan', m[2], r.Kode); }, 2500); return true; }
+    buka('pberanda'); setTimeout(function () { hal176(m[1], m[2]); }, 300);
+    return true;
+  };
+})();
+
+/* ---------- pilihan baku ---------- */
+var JAB176 = ['Asisten Ahli', 'Lektor', 'Lektor Kepala', 'Guru Besar'];
+var GOL176 = ['III/b', 'III/c', 'III/d', 'IV/a', 'IV/b', 'IV/c', 'IV/d', 'IV/e'];
+var STATUS_ANG176 = ['Dosen UIN Ar-Raniry', 'Mahasiswa UIN Ar-Raniry', 'Dosen perguruan tinggi lain', 'Praktisi'];
+function sel176(t, list, val, wajib, label, extra) {
+  return '<select class="i" data-t="' + h(t) + '"' + (wajib ? ' data-wajib-isi="1"' : '') + (label ? ' data-label="' + h(label) + '"' : '') + (extra || '') + '>' + opsi(list, val, 'Pilih…') + '</select>';
+}
+function inp176(t, label, wajib, extra, val) {
+  return '<label class="f">' + h(label) + (wajib ? wj176() : '') + '<input class="i" data-t="' + h(t) + '" data-label="' + h(label) + '"' + (wajib ? ' data-wajib-isi="1"' : '') + (val != null ? ' value="' + h(val) + '"' : '') + (extra || '') + '></label>';
+}
+function ta176(t, label, wajib, rows, extra) {
+  return '<label class="f">' + h(label) + (wajib ? wj176() : '') + '<textarea class="i" rows="' + (rows || 3) + '" data-t="' + h(t) + '" data-label="' + h(label) + '"' + (wajib ? ' data-wajib-isi="1"' : '') + (extra || '') + '></textarea></label>';
+}
+function radio176(t, label, pil, wajib, onch) {
+  var nm = 'r' + Math.abs(hash176(t + Math.random()));
+  return '<div class="f"><div style="margin-bottom:4px">' + h(label) + (wajib ? wj176() : '') + '</div>' + pil.map(function (p) { var v = Array.isArray(p) ? p[0] : p, l = Array.isArray(p) ? p[1] : p; return '<label style="display:inline-flex;gap:6px;align-items:center;margin:0 14px 6px 0;font-weight:400"><input type="radio" name="' + nm + '" value="' + h(v) + '" data-t="' + h(t) + '" data-label="' + h(label) + '"' + (wajib ? ' data-wajib-isi="1"' : '') + (onch ? ' onchange="' + onch + '"' : '') + '> ' + h(l) + '</label>'; }).join('') + '</div>';
+}
+function tampil176(id, ya) { var el = ada(id); if (!el) return; el.style.display = ya ? '' : 'none'; el.setAttribute('data-sembunyi', ya ? '0' : '1'); }
+
+/* =================== 1. KONFIRMASI KELULUSAN =================== */
+function halKel176(jenis, reg, kode, ulang) {
+  run('bukaKel176').then(function (d) {
+    var st = H176(); st.kel = d; st.kunci = 'kel-' + d.info.periode.tahun; S.selisih176 = (d.info.periode.serverMs || Date.now()) - Date.now();
+    if (!d.info.bolehIsi) {
+      var i = d.info, pesan = i.status === 'menunggu' ? 'Konfirmasi Kelulusan Anda (No. Reg ' + h(i.reg) + ') sudah terkirim dan sedang diverifikasi Tim Puslitpen.' : i.status === 'diterima' ? 'Konfirmasi Kelulusan Anda sudah diterima. Penelitian tampil di menu Penelitian Litapdimas.' : i.periode.belumBuka ? 'Konfirmasi Kelulusan ' + h(i.periode.tahun) + ' dibuka mulai ' + h(tglPanjang176(i.periode.bukaMs)) + '.' : 'Konfirmasi Kelulusan sedang ditutup.';
+      setMain('<div class="card"><h2 class="sec" style="margin-top:0">Konfirmasi Kelulusan ' + h(i.periode.tahun) + '</h2><div class="note' + (i.status === 'diterima' ? ' ok' : '') + '">' + pesan + '</div><button class="btn" style="margin-top:12px" data-tanpa-sibuk="1" onclick="kembali176()">← Kembali</button></div>');
+      return;
+    }
+    if (!ulang) {
+      var pul = pulihDraf176(st.kunci, d.draf);
+      if (!pul && d.prefill) st.data = d.prefill;
+      if (!pul) st.ang = st.ang || [];
+    }
+    st.ang = st.ang || [];
+    var k = d.ketua || {};
+    ['nama', 'jk', 'hp', 'nip', 'nipn', 'jab', 'gol', 'fak', 'prodi', 'an'].forEach(function (x) { var t = 'k_' + x; if (!st.data[t] && k[x]) st.data[t] = k[x]; });
+    if (!st.data.k_cari) st.data.k_cari = k.nip || k.nuptk || '';
+    if (!st.data.k_rek && k.rekAda) st.data.k_rek = k.rek;
+    if (!st.data.k_npwp && k.npwpAda) st.data.k_npwp = k.npwp;
+    var i = d.info, ditolak = i.status === 'ditolak';
+    stepper176({
+      judul: 'Konfirmasi Kelulusan ' + i.periode.tahun,
+      sub: 'Diisi oleh ketua peneliti yang dinyatakan lulus sebagai penerima bantuan.',
+      atas: (ditolak ? '<div class="note err" style="margin-top:10px"><b>Konfirmasi sebelumnya ditolak:</b> ' + h(i.alasan) + (i.batasPerbaikan ? '<br>Batas perbaikan: <b>' + h(tglID(i.batasPerbaikan)) + '</b>' : '') + '<br><span style="font-size:12.5px">Isian sebelumnya sudah terisi. Unggah ulang berkas.</span></div>' : '') +
+        (i.periode.tutupMs ? '<div style="margin-top:10px"><b>Batas Konfirmasi Kelulusan: ' + h(tglPanjang176(i.periode.tutupMs)) + '</b>' + cd176(i.periode.tutupMs, 'Sisa waktu Konfirmasi Kelulusan') + '</div>' : ''),
+      bag: [
+        { judul: 'Identitas Penelitian', html: kelBag1_176, saatBuka: function () { if (st.data.reg && !st.regOk) cekReg176(true); }, cek: function () { var g = []; if (H176().regBlok) g.push(H176().regBlok); return g; } },
+        { judul: 'Identitas Ketua', html: kelBag2_176 },
+        { judul: 'Anggota Tim', html: kelBag3_176, cek: cekAng176, saatBuka: gambarAng176 },
+        { judul: 'Berkas & Pernyataan', html: kelBag4_176 },
+        { judul: 'Periksa & Kirim', html: '<div id="ring176"></div><p class="muted" style="font-size:12.5px">Periksa kembali. Setelah dikirim, Konfirmasi Kelulusan diverifikasi Tim Puslitpen dan hasilnya dikirim lewat email.</p>', saatBuka: function () { kumpul176(); ada('ring176').innerHTML = ringkasKel176(); } }
+      ],
+      tombolKirim: 'Kirim Konfirmasi Kelulusan',
+      kirim: kirimKel176UI
+    });
+  }).catch(gagal);
+}
+function kelBag1_176() {
+  var d = H176().kel;
+  return '<div class="grid2"><label class="f">Nomor Registrasi' + wj176() + '<div style="display:flex;gap:6px"><input class="i" data-t="reg" data-label="Nomor Registrasi" data-wajib-isi="1" inputmode="numeric" placeholder="Nomor Registrasi Litapdimas"><button class="btn" data-tanpa-sibuk="1" onclick="cekReg176()">Cek</button></div></label></div>' +
+    '<div id="reginfo176"></div>' +
+    '<div id="regman176"' + (d.adaDaftar ? ' style="display:none" data-sembunyi="1"' : '') + '>' + (d.adaDaftar ? '' : '<div class="note" style="margin-bottom:10px">Daftar penerima belum diimpor Tim Puslitpen. Silakan isi judul dan klaster sendiri.</div>') +
+    ta176('judul', 'Judul Proposal', true, 2) + '<label class="f">Klaster' + wj176() + sel176('klaster', d.klaster.map(function (k) { return k.nama; }), '', true, 'Klaster') + '</label></div>' +
+    ta176('revisi', 'Revisi Judul Proposal (jika ada)', false, 2);
+}
+function cekReg176(diam) {
+  var st = H176(), reg = v176('[data-t="reg"]').replace(/\D/g, ''), box = ada('reginfo176');
+  if (!reg) { if (!diam) box.innerHTML = '<div class="note err">Isi Nomor Registrasi.</div>'; return; }
+  box.innerHTML = '<div class="muted" style="font-size:13px">Memeriksa…</div>';
+  run('cariReg176', reg).then(function (r) {
+    st.regBlok = ''; st.regOk = 0;
+    if (!r.adaDaftar) { tampil176('regman176', true); box.innerHTML = ''; st.regOk = 1; return; }
+    if (!r.ketemu || r.milikLain) { st.regBlok = r.pesan; tampil176('regman176', false); box.innerHTML = '<div class="note err">' + h(r.pesan) + '</div>'; return; }
+    st.regOk = 1; st.data.judul = r.judul; st.data.klaster = r.klaster;
+    tampil176('regman176', false);
+    box.innerHTML = '<div class="grid2"><label class="f">Judul Proposal 🔒<textarea class="i kunci" rows="2" readonly>' + h(r.judul) + '</textarea></label><div><label class="f">Klaster 🔒<input class="i kunci" readonly value="' + h(r.klaster) + '"></label><label class="f">Dana 🔒<input class="i kunci" readonly value="' + h(rupiah176(r.dana)) + '"></label></div></div><div class="muted" style="font-size:12px;margin:-4px 0 8px">✓ Dari daftar penerima Litapdimas yang diimpor Tim Puslitpen.</div>';
+    simpanDrafNanti176();
+  }).catch(function (e) { box.innerHTML = '<div class="note err">' + h(e.message || e) + '</div>'; });
+}
+function kelBag2_176() {
+  var k = H176().kel.ketua || {};
+  return '<div class="grid2"><label class="f">NIP atau NUPTK Ketua' + wj176() + '<div style="display:flex;gap:6px"><input class="i" data-t="k_cari" inputmode="numeric"><button class="btn" data-tanpa-sibuk="1" onclick="ambilKetua176()">Ambil data</button></div><span class="muted" style="font-size:12px">Data diambil dari Data Peneliti SIPENA (akun Anda).</span></label></div><div id="ketinfo176"></div>' +
+    '<div class="grid2">' + inp176('k_nama', 'Nama Lengkap Ketua Peneliti (dengan gelar)', true) + '<label class="f">Jenis Kelamin' + wj176() + sel176('k_jk', ['Laki-Laki', 'Perempuan'], '', true, 'Jenis Kelamin') + '</label>' +
+    inp176('k_hp', 'Nomor HP Ketua Peneliti', true, ' inputmode="tel"') + inp176('k_nip', 'NIP', false, ' inputmode="numeric"') +
+    '<label class="f">NUPTK 🔒<input class="i kunci" readonly value="' + h(k.nuptk || '-') + '"></label><label class="f">NIDN 🔒<input class="i kunci" readonly value="' + h(k.nidn || '-') + '"></label>' +
+    inp176('k_nipn', 'NIPN (ID Peneliti)', true) + '<label class="f">Jabatan Fungsional' + wj176() + sel176('k_jab', JAB176, '', true, 'Jabatan Fungsional') + '</label>' +
+    '<label class="f">Golongan' + wj176() + sel176('k_gol', GOL176, '', true, 'Golongan') + '</label>' +
+    '<label class="f">Fakultas' + wj176() + '<select class="i" data-t="k_fak" data-label="Fakultas" data-wajib-isi="1" onchange="var p=this.closest(\'.grid2\').querySelector(\'[data-t=k_prodi]\');p.innerHTML=opsiProdi(this.value,\'\')">' + opsiFak(H176().data.k_fak || k.fak) + '</select></label>' +
+    '<label class="f">Program Studi' + wj176() + '<select class="i" data-t="k_prodi" data-label="Program Studi" data-wajib-isi="1">' + opsiProdi(H176().data.k_fak || k.fak, H176().data.k_prodi || k.prodi) + '</select></label></div>';
+}
+function ambilKetua176() {
+  var q = v176('[data-t="k_cari"]'), box = ada('ketinfo176');
+  box.innerHTML = '<div class="muted" style="font-size:13px">Mengambil data…</div>';
+  run('cariDosen176', q, 'ketua').then(function (k) {
+    var st = H176();
+    ['nama', 'jk', 'hp', 'nip', 'nipn', 'jab', 'gol', 'fak', 'prodi'].forEach(function (x) { if (k[x]) st.data['k_' + x] = k[x]; });
+    var root = ada('bag176-1'); root.querySelector('[data-t=k_prodi]').innerHTML = opsiProdi(k.fak, k.prodi);
+    isiUlang176(root);
+    box.innerHTML = '<div class="note ok" style="margin-bottom:10px">✓ Data terisi dari Data Peneliti SIPENA. Periksa kembali; perubahan di sini hanya untuk Konfirmasi Kelulusan.</div>';
+    simpanDrafNanti176();
+  }).catch(function (e) { box.innerHTML = '<div class="note err" style="margin-bottom:10px">' + h(e.message || e) + '</div>'; });
+}
+function kelBag3_176() {
+  return '<p class="muted" style="margin:0 0 10px;font-size:13px">Tambahkan anggota tim (maksimal 4). Pilih status anggota; isian menyesuaikan.</p><div id="ang176"></div><button class="btn" data-tanpa-sibuk="1" id="tbhAng176" onclick="tambahAng176()">+ Tambah anggota</button>';
+}
+function tambahAng176() { var st = H176(); simpanAng176(); if (st.ang.length >= 4) { toast('Maksimal 4 anggota.', true); return; } st.ang.push({ status: '' }); gambarAng176(); }
+function hapusAng176(i) { var st = H176(); simpanAng176(); st.ang.splice(i, 1); gambarAng176(); simpanDrafNanti176(); }
+function simpanAng176() {
+  var st = H176(); (st.ang || []).forEach(function (a, i) { var box = ada('ang176-' + i); if (!box) return; box.querySelectorAll('[data-a]').forEach(function (el) { a[el.getAttribute('data-a')] = String(el.value || '').trim(); }); });
+}
+function gambarAng176() {
+  var st = H176(), box = ada('ang176'); if (!box) return;
+  box.innerHTML = st.ang.map(function (a, i) {
+    var f = function (k, label, wajib, extra) { return '<label class="f">' + h(label) + (wajib ? wj176() : '') + '<input class="i" data-a="' + k + '" data-label="Anggota ' + (i + 1) + ': ' + h(label) + '"' + (wajib ? ' data-wajib-ang="1"' : '') + ' value="' + h(a[k] || '') + '"' + (extra || '') + '></label>'; };
+    var s = function (k, label, list, wajib, extra) { return '<label class="f">' + h(label) + (wajib ? wj176() : '') + '<select class="i" data-a="' + k + '" data-label="Anggota ' + (i + 1) + ': ' + h(label) + '"' + (wajib ? ' data-wajib-ang="1"' : '') + (extra || '') + '>' + opsi(list, a[k] || '', 'Pilih…') + '</select></label>'; };
+    var fakProdi = '<label class="f">Fakultas' + wj176() + '<select class="i" data-a="fak" data-label="Anggota ' + (i + 1) + ': Fakultas" data-wajib-ang="1" onchange="this.closest(\'.ang176\').querySelector(\'[data-a=prodi]\').innerHTML=opsiProdi(this.value,\'\')">' + opsiFak(a.fak) + '</select></label>' +
+      '<label class="f">Program Studi' + wj176() + '<select class="i" data-a="prodi" data-label="Anggota ' + (i + 1) + ': Program Studi" data-wajib-ang="1">' + opsiProdi(a.fak, a.prodi) + '</select></label>';
+    var umum = f('nama', 'Nama Lengkap', true) + s('jk', 'Jenis Kelamin', ['Laki-Laki', 'Perempuan'], true);
+    var kontak = f('hp', 'Nomor HP', false, ' inputmode="tel"') + f('email', 'E-mail', false, ' type="email"');
+    var isi = '';
+    if (a.status === 'Dosen UIN Ar-Raniry') isi = '<div class="grid2"><label class="f">NIP atau NUPTK' + wj176() + '<div style="display:flex;gap:6px"><input class="i" data-a="cari" data-label="Anggota ' + (i + 1) + ': NIP/NUPTK" data-wajib-ang="1" inputmode="numeric" value="' + h(a.cari || a.nip || a.nuptk || '') + '"><button class="btn" data-tanpa-sibuk="1" onclick="ambilAng176(' + i + ')">Ambil data</button></div></label></div><div id="anginfo176-' + i + '"></div><div class="grid2">' + umum + fakProdi + kontak + '</div>';
+    else if (a.status === 'Mahasiswa UIN Ar-Raniry') isi = '<div class="grid2">' + umum + f('nim', 'NIM', true, ' inputmode="numeric"') + fakProdi + kontak + '</div>';
+    else if (a.status === 'Dosen perguruan tinggi lain') isi = '<div class="grid2">' + umum + s('asal', 'Asal Perguruan Tinggi', ['Dalam negeri (Indonesia)', 'Luar negeri'], true, ' onchange="simpanAng176();gambarAng176()"') +
+      (a.asal === 'Luar negeri' ? s('jenisId', 'Jenis Identitas', ['Nomor Paspor', 'National Identity Card'], true) + f('noId', 'Nomor Identitas', true) + f('negara', 'Negara', true) : s('jenisId', 'Jenis Identitas', ['NIP', 'NIDN', 'NIK'], true) + f('noId', 'Nomor Identitas', true)) +
+      f('univ', 'Universitas', true) + f('fak', 'Fakultas', false) + f('prodi', 'Program Studi', false) + kontak + '</div>';
+    else if (a.status === 'Praktisi') isi = '<div class="grid2">' + umum + f('instansi', 'Instansi', true) + f('profesi', 'Profesi', true) + kontak + '</div>';
+    return '<div class="ang176" id="ang176-' + i + '"><div class="bar" style="justify-content:space-between;margin:0 0 8px"><b>Anggota ' + (i + 1) + '</b><button class="btn kecil" data-tanpa-sibuk="1" onclick="hapusAng176(' + i + ')">Hapus</button></div>' +
+      '<div class="grid2"><label class="f">Status Anggota' + wj176() + '<select class="i" data-a="status" data-label="Anggota ' + (i + 1) + ': Status" data-wajib-ang="1" onchange="simpanAng176();gambarAng176();simpanDrafNanti176()">' + opsi(STATUS_ANG176, a.status || '', 'Pilih status…') + '</select></label></div>' + isi + '</div>';
+  }).join('') || '<div class="muted" style="margin-bottom:10px">Belum ada anggota. Bila penelitian tanpa anggota, langsung klik Berikutnya.</div>';
+  box.querySelectorAll('[data-a]').forEach(function (el) { el.addEventListener('change', function () { simpanAng176(); simpanDrafNanti176(); }); el.addEventListener('input', function () { simpanAng176(); simpanDrafNanti176(); }); });
+  var t = ada('tbhAng176'); if (t) t.style.display = st.ang.length >= 4 ? 'none' : '';
+}
+function ambilAng176(i) {
+  simpanAng176();
+  var st = H176(), a = st.ang[i], box = ada('anginfo176-' + i);
+  box.innerHTML = '<div class="muted" style="font-size:13px">Mengambil data…</div>';
+  run('cariDosen176', a.cari, 'anggota').then(function (r) {
+    if (!r.ketemu) { box.innerHTML = '<div class="note warn" style="margin-bottom:8px">' + h(r.pesan) + '</div>'; return; }
+    a.nama = r.nama; a.jk = r.jk; a.nip = r.nip; a.nuptk = r.nuptk; a.nidn = r.nidn; a.fak = r.fak; a.prodi = r.prodi; if (r.email) a.email = r.email;
+    gambarAng176();
+    ada('anginfo176-' + i).innerHTML = '<div class="note ok" style="margin-bottom:8px">✓ Data terisi dari Data Peneliti SIPENA.</div>';
+    simpanDrafNanti176();
+  }).catch(function (e) { box.innerHTML = '<div class="note err" style="margin-bottom:8px">' + h(e.message || e) + '</div>'; });
+}
+function cekAng176() {
+  simpanAng176();
+  var g = [], box = ada('ang176');
+  if (box) box.querySelectorAll('[data-wajib-ang]').forEach(function (el) { el.classList.remove('salah'); if (!String(el.value || '').trim()) { el.classList.add('salah'); g.push(el.getAttribute('data-label') + ' wajib diisi.'); } });
+  (H176().ang || []).forEach(function (a, i) { if (a.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(a.email)) g.push('Anggota ' + (i + 1) + ': format e-mail salah.'); });
+  return g;
+}
+function kelBag4_176() {
+  var d = H176().kel, k = d.ketua || {};
+  return '<div class="grid2">' + inp176('k_rek', 'Nomor Rekening Ketua Peneliti (Bank Aceh Syariah)', true, ' inputmode="numeric" onfocus="if(/•/.test(this.value))this.select()"') + inp176('k_an', 'Rekening Atas Nama', true) + inp176('k_npwp', 'Nomor NPWP Ketua Peneliti', true, ' onfocus="if(/•/.test(this.value))this.select()"') + '</div>' +
+    ((k.rekAda || k.npwpAda) ? '<div class="muted" style="font-size:12px;margin:-4px 0 10px">Nomor yang sudah tercatat ditampilkan tersamar (••••). Biarkan bila tidak berubah.</div>' : '') +
+    up176('Upload Scan Buku Rekening Bank Aceh Syariah (PDF)', 'Scan Buku Rekening Bank Aceh Syariah', 'pdf', true) + up176('Upload Scan NPWP (PDF)', 'Scan NPWP', 'pdf', true) +
+    up176('Upload Proposal yang Telah Disetujui (PDF)', 'Proposal yang Telah Disetujui', 'pdf', true) + up176('Upload Rancangan Anggaran Biaya / RAB (PDF atau Excel)', 'Rancangan Anggaran Biaya (RAB)', 'excel', true) +
+    ta176('catatan', 'Catatan Tambahan (jika ada)', false, 2) +
+    '<label style="display:flex;gap:8px;align-items:flex-start;font-weight:400;margin-top:6px"><input type="checkbox" data-t="setuju" data-label="Pernyataan Kesediaan" data-wajib-isi="1" style="margin-top:3px"><span><b>Pernyataan Kesediaan' + wj176() + '</b><br><span style="font-size:13px">' + h(d.pernyataan) + '</span></span></label>';
+}
+function ringkasKel176() {
+  var st = H176(), d = st.data, g = ringkasSemua176();
+  var b = function (l, v) { return v ? '<div><span>' + h(l) + '</span><span>' + h(v) + '</span></div>' : ''; };
+  var ang = (st.ang || []).map(function (a, i) { return b('Anggota ' + (i + 1), (a.nama || '-') + ' · ' + (a.status || '-') + (a.prodi ? ' · ' + a.prodi : '') + (a.univ ? ' · ' + a.univ : '') + (a.instansi ? ' · ' + a.instansi : '')); }).join('');
+  return (g.length ? '<div class="note err" style="margin-bottom:10px"><b>Masih ada yang perlu dilengkapi:</b><ul style="margin:6px 0 0 18px;padding:0">' + g.map(function (x) { return '<li>' + h(x) + '</li>'; }).join('') + '</ul></div>' : '<div class="note ok" style="margin-bottom:10px">✓ Semua isian wajib sudah lengkap.</div>') +
+    '<div class="ringkas176">' + b('Nomor Registrasi', d.reg) + b('Judul', d.judul) + b('Revisi judul', d.revisi) + b('Klaster', d.klaster) + b('Ketua', d.k_nama) + b('NIP', d.k_nip) + b('Program Studi', d.k_prodi) + b('Nomor HP', d.k_hp) + b('Rekening', d.k_rek) + b('NPWP', d.k_npwp) + ang +
+    Object.keys(st.lamp).map(function (t) { var f = st.lamp[t][0]; return f ? b(t.replace(/^Upload\s+/, ''), '📄 ' + f.nama) : ''; }).join('') + b('Pernyataan Kesediaan', d.setuju ? '✓ Disetujui' : '') + '</div>';
+}
+function kirimKel176UI() {
+  var st = H176(), d = kumpul176(); simpanAng176();
+  var lamp = {}; Object.keys(st.lamp).forEach(function (t) { lamp[t] = st.lamp[t].map(function (f) { return f.id; }); });
+  return run('kirimKel176', { reg: d.reg, judul: d.judul, revisi: d.revisi, klaster: d.klaster, catatan: d.catatan, setuju: d.setuju ? 'Ya' : '',
+    ketua: { nama: d.k_nama, jk: d.k_jk, hp: d.k_hp, nip: d.k_nip, nipn: d.k_nipn, jab: d.k_jab, gol: d.k_gol, fak: d.k_fak, prodi: d.k_prodi, rek: d.k_rek, an: d.k_an, npwp: d.k_npwp },
+    anggota: st.ang, lamp: lamp }).then(function (r) { S.kel176 = null; return r; });
+}
+
+/* =================== 2. LAPORAN ANTARA =================== */
+function halLA176(jenis, reg) {
+  run('bukaSerah176', 'antara', reg).then(function (d) {
+    var st = H176(); st.info = d; st.kunci = 'antara-' + d.reg;
+    if (!pulihDraf176(st.kunci, d.draf)) st.lamp = {};
+    var tanda = { 'Diterima': '<span class="st ok">✓ Diterima</span>', 'Perbaiki': '<span class="st err">Perlu diperbaiki</span>', 'Menunggu': '<span class="st warn">Menunggu diperiksa</span>' };
+    var bisa = d.butir.filter(function (b) { return b.st !== 'Diterima'; });
+    stepper176({
+      judul: 'Laporan Antara', sub: h(d.judul) + ' · No. Reg ' + h(d.reg),
+      atas: (d.batasMs ? '<div style="margin-top:10px"><b>Batas Laporan Antara: ' + h(tglPanjang176(d.batasMs)) + '</b>' + cd176(d.batasMs) + '</div>' : '') + (!d.bolehKirim ? '<div class="note err" style="margin-top:10px">' + h(d.alasan || 'Pengiriman Laporan Antara sedang ditutup.') + '</div>' : ''),
+      bag: [
+        { judul: 'Bahan Laporan Antara', html: '<p class="muted" style="margin:0 0 10px;font-size:13px">Boleh dikirim satu per satu. Bahan yang sudah diterima terkunci; kirim ulang hanya bahan yang perlu diperbaiki.</p>' +
+          d.butir.map(function (b) {
+            return '<div style="margin-bottom:6px"><div class="bar" style="justify-content:space-between;margin:0 0 4px"><b>' + h(b.n) + '</b>' + (tanda[b.st] || '<span class="st abu">Belum dikirim</span>') + '</div>' + (b.st === 'Perbaiki' && b.catatan ? '<div class="note err" style="margin:0 0 6px;font-size:12.5px"><b>Catatan:</b> ' + h(b.catatan) + '</div>' : '') +
+              (b.st === 'Diterima' ? '<div class="muted" style="font-size:12.5px;margin-bottom:8px">🔒 Sudah diterima.</div>' : up176(b.q, b.n, b.k === 'KEU' ? 'excel' : b.k === 'PPT' ? 'ppt' : 'pdf', false, b.ket.replace(/\s*(PDF|PDF atau Excel|PPT, PPTX, atau PDF)[^.]*,?\s*maks\. 10 MB\.?/i, '').replace(/\.$/, ''))) + '</div>';
+          }).join(''), cek: function () { return Object.keys(H176().lamp).some(function (k) { return (H176().lamp[k] || []).length; }) ? [] : ['Unggah minimal satu bahan.']; } },
+        { judul: 'Periksa & Kirim', html: '<div id="ring176"></div>', saatBuka: function () { ada('ring176').innerHTML = ringkasan176([]); } }
+      ],
+      tombolKirim: 'Kirim Laporan Antara',
+      kirim: function () { var lamp = {}; Object.keys(st.lamp).forEach(function (t) { lamp[t] = st.lamp[t].map(function (f) { return f.id; }); }); return run('kirimLA176', d.reg, lamp); }
+    });
+    if (!d.bolehKirim) document.querySelectorAll('#h176 .up176 input').forEach(function (x) { x.disabled = true; });
+  }).catch(gagal);
+}
+
+/* =================== 3. SERAHKAN OUTPUT =================== */
+function sjKunci176(d) {
+  if (!d.sjDiminta) return '';
+  return '<label class="f">Status jurnal yang diminta 🔒<input class="i kunci" readonly value="' + h(d.sjDiminta.split(/\s*;\s*/).join(' / ')) + '"><span class="muted" style="font-size:12px">Dari klaster · terkunci, hanya informasi</span></label>';
+}
+function cekSj176(t) {
+  var d = H176().info || {}; if (!d.sjDiminta) return [];
+  var isi = H176().data[t]; if (!isi) return [];
+  var a = d.sjDiminta.split(/\s*;\s*/), ok = a.some(function (y) { return y === isi || (y === 'Scopus' && /^Scopus/.test(isi)); });
+  var w = document.querySelectorAll('.sjw176'); w.forEach(function (x) { x.innerHTML = ok ? '' : '<div class="note warn" style="margin:-4px 0 10px;font-size:12.5px">⚠ Berbeda dari status jurnal yang diminta (' + h(a.join(' / ')) + '). Tetap bisa dikirim; Tim Verifikator yang memutuskan.</div>'; });
+  return [];
+}
+function halOut176(jenis, reg) {
+  run('bukaSerah176', 'output', reg).then(function (d) {
+    var st = H176(); st.info = d; st.kunci = 'output-' + d.reg; S.selisih176 = (d.serverMs || Date.now()) - Date.now();
+    pulihDraf176(st.kunci, d.draf);
+    var rj = d.rj;
+    if (!st.data['Kategori Klaster']) st.data['Kategori Klaster'] = rj ? 'Pendampingan Rumah Jurnal' : 'Penelitian / Pengabdian';
+    if (!st.data['Kelompok Klaster']) st.data['Kelompok Klaster'] = d.video ? 'Pengabdian / Pendampingan / Rumah Jurnal' : 'Penelitian';
+    var FLT = { abs: 'Abstrak', kw: 'Keyword' };
+    var bagAbs = { judul: 'Abstrak & Keyword', html: ta176('Abstrak', 'Abstrak', true, 8, ' oninput="hitAbs176(this)"') + '<div class="muted" id="hitabs176" style="font-size:12px;margin:-6px 0 10px">150–250 kata, satu paragraf, tanpa kata "keyword".</div>' +
+      inp176('Keyword', 'Keyword (3–5 kata kunci, pisahkan koma)', true, ' placeholder="modul pembelajaran, kearifan lokal, moderasi berpikir"'),
+      cek: function () { var g = [], a = H176().data.Abstrak || '', k = H176().data.Keyword || '', n = hitungKata176(a); if (a && (n < 150 || n > 250)) g.push('Abstrak ' + n + ' kata (harus 150–250 kata).'); if (/\b(key ?words?|kata kunci)\b/i.test(a)) g.push('Abstrak tidak boleh memuat keyword/kata kunci.'); var kk = k.split(',').map(function (x) { return x.trim(); }).filter(String); if (k && (kk.length < 3 || kk.length > 5 || /;/.test(k))) g.push('Keyword harus 3–5 kata kunci dipisahkan koma.'); return g; } };
+    var bagWajib = rj ? { judul: 'Output Rumah Jurnal', html:
+      up176('Unggah Logbook Litapdimas', 'Logbook Litapdimas', 'pdf', true) + up176('Unggah Laporan Lengkap', 'Laporan Lengkap', 'pdf', true, 'Sesuai file yang dicetak') + up176('Unggah Laporan Keuangan', 'Laporan Keuangan', 'excel', true) +
+      up176('Unggah Bukti Submit Akreditasi/Reakreditasi Jurnal', 'Bukti Submit Akreditasi/Reakreditasi Jurnal', 'pdf', true) + inp176('Link Berita atau Video Pendampingan', 'Link Berita atau Video Pendampingan', true, ' type="url" placeholder="https://"') }
+      : { judul: 'Output Wajib', html:
+      up176('Unggah Logbook Litapdimas', 'Logbook Litapdimas', 'pdf', true) + up176('Unggah Laporan Lengkap', 'Laporan Lengkap', 'pdf', true, 'Sesuai file yang dicetak') +
+      inp176('Judul Draf Artikel', 'Judul Draf Artikel', true) + up176('Unggah Draf Artikel', 'Draf Artikel', 'semua', true) +
+      radio176('Apakah artikel sudah terbit?', 'Apakah artikel sudah terbit?', ['Belum terbit', 'Sudah terbit'], true, 'artTerbit176()') +
+      '<div id="sjB176"><b style="display:block;margin:6px 0 8px">Bukti Submit ke Jurnal</b><div class="grid2">' + inp176('Nama Jurnal Tujuan', 'Nama Jurnal Tujuan', true) + inp176('Link Jurnal Tujuan', 'Link Jurnal Tujuan', true, ' type="url" placeholder="https://"') +
+      '<label class="f">Status Jurnal Tujuan' + wj176() + sel176('Status Jurnal Tujuan', d.pilSJ, '', true, 'Status Jurnal Tujuan', ' onchange="kumpul176();cekSj176(\'Status Jurnal Tujuan\')"') + '</label>' + sjKunci176(d) + '</div><div class="sjw176"></div>' +
+      up176('Unggah Bukti Submit ke Jurnal', 'Bukti Submit ke Jurnal', 'semua', true) + '</div>' +
+      '<div id="sjT176"><b style="display:block;margin:6px 0 8px">Artikel Sudah Terbit</b><div class="grid2">' + inp176('DOI Artikel', 'DOI Artikel', true, ' placeholder="10.xxxx/xxxx"') + '<div class="f" style="padding-top:20px"><button class="btn" data-tanpa-sibuk="1" onclick="doiOut176()">Baca DOI</button></div></div><div id="doiinfo176"></div><div class="grid2">' +
+      inp176('Nama Jurnal', 'Nama Jurnal', true) + '<label class="f">Status Jurnal' + wj176() + sel176('Status Jurnal', d.pilSJ, '', true, 'Status Jurnal', ' onchange="kumpul176();cekSj176(\'Status Jurnal\')"') + '</label>' + sjKunci176(d) +
+      inp176('Link Artikel', 'Link Artikel', true, ' type="url" placeholder="https://"') + inp176('Volume, Nomor, dan Tahun', 'Volume, Nomor, dan Tahun', true, ' placeholder="Vol. 12, No. 1, 2027"') + '</div><div class="sjw176"></div></div>' +
+      up176('Unggah Executive Summary', 'Executive Summary', 'semua', true) + up176('Unggah Dokumen Kemanfaatan', 'Dokumen Kemanfaatan', 'semua', true) + up176('Unggah Laporan Keuangan', 'Laporan Keuangan', 'excel', true),
+      saatBuka: artTerbit176 };
+    var bagApPb = rj ? { judul: 'Policy Brief', html: pbHtml176() , saatBuka: ppPilih176 } : { judul: 'Artikel Populer / Policy Brief', html: radio176('Artikel Populer atau Policy Brief', 'Pilih salah satu', ['Artikel Populer', 'Policy Brief'], true, 'ppPilih176()') + '<div id="ap176">' + apHtml176() + '</div><div id="pb176">' + pbHtml176() + '</div>', saatBuka: ppPilih176,
+      cek: function () { var dd = H176().data; return dd['Artikel Populer atau Policy Brief'] === 'Artikel Populer' && dd['Apakah Artikel Populer ini sudah diterbitkan?'] === 'Belum' && !dd[JUDUL_AP176] ? ['Jawab pertanyaan persetujuan terbit Artikel Populer di SIPENA.'] : []; } };
+    var bagVH = { judul: (d.video ? 'Video & HKI' : 'HKI'), html: (d.video && !rj ? inp176('URL Video Kegiatan', 'URL Video Kegiatan', true, ' type="url" placeholder="https://youtube.com/…"') : '') + (rj ? '<div class="muted">Klaster Rumah Jurnal tidak memerlukan isian HKI.</div>' : hkiOutHtml176()), saatBuka: hkiPilih176 };
+    var bagPer = { judul: 'Periksa & Kirim', html: (d.v119 ? (d.wajibSurat ? up176('Unggah Surat Pernyataan Penyelesaian Outcome', 'Surat Pernyataan Penyelesaian Outcome', 'pdf', true) : '') +
+      '<label style="display:flex;gap:8px;align-items:flex-start;font-weight:400;margin:6px 0 12px"><input type="checkbox" value="Saya setuju" data-t="Persetujuan Lembar Penyerahan Capaian Luaran (Output)" data-label="Persetujuan Lembar Penyerahan" data-wajib-isi="1" style="margin-top:3px"><span><b>Persetujuan Lembar Penyerahan Capaian Luaran (Output)' + wj176() + '</b><br><span style="font-size:13px">Saya setuju Lembar Penyerahan Capaian Luaran (Output) dibuat otomatis oleh SIPENA atas nama tim berdasarkan isian ini.</span></span></label>' : '') +
+      ta176('Catatan untuk Tim Verifikator', 'Catatan untuk Tim Verifikator (opsional)', false, 2) + '<div id="ring176"></div>', saatBuka: function () { var g = ringkasSemua176(); ada('ring176').innerHTML = (g.length ? '<div class="note err"><b>Masih ada yang perlu dilengkapi:</b><ul style="margin:6px 0 0 18px;padding:0">' + g.map(function (x) { return '<li>' + h(x) + '</li>'; }).join('') + '</ul></div>' : '<div class="note ok">✓ Semua isian wajib sudah lengkap.</div>') + ringkasan176(); } };
+    stepper176({
+      judul: 'Serahkan Output', sub: h(d.judul) + ' · No. Reg ' + h(d.reg) + ' · ' + h(d.klaster),
+      atas: (d.batasMs ? '<div style="margin-top:10px"><b>📅 Batas penyerahan Output: ' + h(d.batas || tglPanjang176(d.batasMs)) + '</b>' + cd176(d.batasMs, 'Sisa waktu penyerahan Output') + '</div>' : '') + '<div class="muted" style="font-size:12.5px;margin-top:8px">Semua Output wajib diserahkan sekaligus. File maks. 10 MB per file.</div>',
+      bag: (rj ? [bagWajib, bagApPb, bagPer] : [bagAbs, bagWajib, bagApPb, bagVH, bagPer]),
+      tombolKirim: 'Kirim Output',
+      kirim: function () { return kirimLuaranUI176('output'); }
+    });
+  }).catch(gagal);
+}
+var JUDUL_AP176 = 'Persetujuan Terbit Artikel Populer di SIPENA';
+function hitAbs176(el) { var n = hitungKata176(el.value), x = ada('hitabs176'); if (x) { x.textContent = n + ' kata · 150–250 kata, satu paragraf, tanpa kata "keyword".'; x.style.color = n && (n < 150 || n > 250) ? '#B3261E' : ''; } }
+function apHtml176() {
+  return '<div class="grid2">' + inp176('Judul Artikel Populer', 'Judul Artikel Populer', true) + '</div>' + ta176('Ringkasan/Intisari Artikel Populer', 'Ringkasan/Intisari Artikel Populer', true, 4) + up176('Unggah Artikel Populer', 'Artikel Populer', 'semua', true) +
+    radio176('Apakah Artikel Populer ini sudah diterbitkan?', 'Apakah Artikel Populer ini sudah diterbitkan?', ['Sudah', 'Belum'], true, 'ppPilih176()') +
+    '<div id="apS176">' + inp176('Link Terbitan Artikel Populer', 'Media dan link terbitan Artikel Populer', true, ' type="url" placeholder="https://"') + '</div>' +
+    '<div id="apB176">' + radio176(JUDUL_AP176, 'Apakah Anda setuju Artikel Populer ini diterbitkan di SIPENA?', [['Ya', 'Ya, terbitkan di Portal SIPENA setelah diverifikasi'], ['Tidak', 'Tidak, cukup disimpan (tidak tampil di portal)']], true) + '</div>';
+}
+function pbHtml176() {
+  return '<div class="grid2">' + inp176('Judul Policy Brief', 'Judul Policy Brief', true) + inp176('Instansi Sasaran Policy Brief', 'Instansi Sasaran Policy Brief', false) + '</div>' + ta176('Ringkasan/Intisari Policy Brief', 'Ringkasan/Intisari Policy Brief', true, 4) + up176('Unggah Policy Brief', 'Policy Brief', 'semua', true) +
+    radio176('Apakah Policy Brief ini sudah diterbitkan?', 'Apakah Policy Brief ini sudah diterbitkan?', ['Sudah', 'Belum'], true, 'ppPilih176()') +
+    '<div id="pbS176">' + inp176('Link Terbitan Policy Brief', 'Link Terbitan Policy Brief', true, ' type="url" placeholder="https://"') + '</div><div class="muted" style="font-size:12px;margin-bottom:8px">Policy Brief terbit di Portal SIPENA setelah diverifikasi Tim Puslitpen.</div>';
+}
+function ppPilih176() {
+  kumpul176(); var d = H176().data, rj = (H176().info || {}).rj, p = rj ? 'Policy Brief' : d['Artikel Populer atau Policy Brief'];
+  tampil176('ap176', p === 'Artikel Populer'); tampil176('pb176', p === 'Policy Brief');
+  tampil176('apS176', d['Apakah Artikel Populer ini sudah diterbitkan?'] === 'Sudah'); tampil176('apB176', d['Apakah Artikel Populer ini sudah diterbitkan?'] === 'Belum');
+  tampil176('pbS176', d['Apakah Policy Brief ini sudah diterbitkan?'] === 'Sudah');
+}
+function artTerbit176() { kumpul176(); var t = H176().data['Apakah artikel sudah terbit?']; tampil176('sjB176', t === 'Belum terbit'); tampil176('sjT176', t === 'Sudah terbit'); }
+function hkiOutHtml176() {
+  var d = H176().info;
+  return radio176('Apakah HKI sudah tersedia?', 'Apakah HKI sudah tersedia?', ['Sudah', 'Belum'], true, 'hkiPilih176()') +
+    '<div id="hkiS176"><p class="muted" style="font-size:12.5px;margin:0 0 8px">Unggah sertifikat terlebih dahulu; jenis, nomor, dan tanggal terbaca otomatis dari sertifikat DJKI. Bila tidak terbaca, isi manual.</p>' +
+    up176('Unggah Sertifikat HKI', 'Sertifikat HKI', 'pdf', true, '', bacaHki176) + '<div id="hkibaca176"></div><div class="grid2">' +
+    '<label class="f">Jenis HKI' + wj176() + sel176('Jenis HKI', d.jenisHki, '', true, 'Jenis HKI') + '</label>' + inp176('Nomor Permohonan HKI', 'Nomor Permohonan HKI', true) + inp176('Nomor Pencatatan HKI', 'Nomor Pencatatan HKI', true) +
+    inp176('Tanggal Pencatatan HKI', 'Tanggal Pencatatan HKI', true, ' type="date"') + '</div></div>' +
+    '<div id="hkiB176"><div class="grid2"><label class="f">Jenis HKI yang Diajukan' + wj176() + sel176('Jenis HKI yang Diajukan', d.jenisHki, '', true, 'Jenis HKI yang Diajukan') + '</label>' + inp176('Nomor Permohonan HKI ', 'Nomor Permohonan (bila sudah ada)', false) + '</div>' +
+    up176('Unggah Bukti Pembayaran HKI ke Sentra HKI UIN Ar-Raniry', 'Bukti Pembayaran HKI ke Sentra HKI UIN Ar-Raniry', 'semua', true) + '<div class="muted" style="font-size:12px">HKI dicatat "dalam pengurusan". Sertifikatnya diserahkan nanti lewat Serahkan Outcome.</div></div>';
+}
+function hkiPilih176() { kumpul176(); var v = H176().data['Apakah HKI sudah tersedia?']; tampil176('hkiS176', v === 'Sudah'); tampil176('hkiB176', v === 'Belum'); }
+function bacaHki176(buf) {
+  var box = ada('hkibaca176'); if (box) box.innerHTML = '<div class="note">Membaca sertifikat…</div>';
+  halamanPdf(buf).then(function (pages) {
+    var r = bacaHkiDariHalaman(pages), st = H176();
+    if (!r.ok) { if (ada('hkibaca176')) ada('hkibaca176').innerHTML = '<div class="note warn">⚠ Data sertifikat tidak terbaca, silakan isi manual. File tetap diunggah.</div>'; return; }
+    if (r.jenisHki) st.data['Jenis HKI'] = r.jenisHki; if (r.nomorMohon) st.data['Nomor Permohonan HKI'] = r.nomorMohon; if (r.nomor) st.data['Nomor Pencatatan HKI'] = r.nomor; if (r.tglMohon) st.data['Tanggal Pencatatan HKI'] = r.tglMohon;
+    isiUlang176();
+    if (ada('hkibaca176')) ada('hkibaca176').innerHTML = '<div class="note ok">✓ Data dibaca dari sertifikat DJKI. Periksa kembali.</div>';
+    simpanDrafNanti176();
+  }).catch(function () { if (ada('hkibaca176')) ada('hkibaca176').innerHTML = '<div class="note warn">⚠ Data sertifikat tidak terbaca, silakan isi manual. File tetap diunggah.</div>'; });
+}
+function doiOut176() { bacaDoiUI176('DOI Artikel', { jurnal: 'Nama Jurnal', status: 'Status Jurnal', link: 'Link Artikel', vnt: 'Volume, Nomor, dan Tahun' }); }
+function bacaDoiUI176(tDoi, peta) {
+  kumpul176(); var st = H176(), doi = st.data[tDoi], box = ada('doiinfo176');
+  if (!doi) { box.innerHTML = '<div class="note err">Isi DOI terlebih dahulu.</div>'; return; }
+  box.innerHTML = '<div class="muted" style="font-size:13px">Membaca DOI…</div>';
+  run('bacaDoi176', doi).then(function (r) {
+    if (!r.ketemu && !r.judul) { box.innerHTML = '<div class="note warn">⚠ DOI belum terbaca (mungkin belum aktif). Silakan isi manual.</div>'; return; }
+    var set = function (t, v) { if (t && v) st.data[t] = String(v); };
+    set(peta.judul, r.judul); set(peta.penulis, r.penulis); set(peta.jurnal, r.jurnal); set(peta.link, r.link || ('https://doi.org/' + r.doi)); set(peta.vol, r.volume); set(peta.edisi, r.edisi); set(peta.tahun, r.tahun);
+    if (peta.vnt) set(peta.vnt, [r.volume ? 'Vol. ' + r.volume : '', r.edisi ? 'No. ' + r.edisi : '', r.tahun || ''].filter(String).join(', '));
+    if (peta.status && r.status && (st.info.pilSJ || []).indexOf(r.status) >= 0) set(peta.status, r.status);
+    isiUlang176();
+    box.innerHTML = (r.ganda ? '<div class="note err">⚠ DOI ini sudah pernah tercatat di SIPENA. Pastikan bukan kiriman ganda.</div>' : '') + '<div class="note ok">✓ Data dibaca dari ' + (r.sumber || 'Crossref/OpenAlex') + '. Periksa kembali.' + (r.status ? ' Status jurnal menurut SIPENA: <b>' + h(r.status) + '</b>.' : '') + '</div>';
+    simpanDrafNanti176();
+  }).catch(function (e) { box.innerHTML = '<div class="note warn">⚠ ' + h(e.message || e) + ' Silakan isi manual.</div>'; });
+}
+function kirimLuaranUI176(jenis) {
+  var st = H176(), d = kumpul176(), out = {};
+  Object.keys(d).forEach(function (t) {
+    var el = document.querySelector('#h176 [data-t="' + t.replace(/"/g, '\\"') + '"]');
+    if (el && el.closest('[data-sembunyi="1"]')) return;   // isian bagian tersembunyi tidak dikirim
+    out[t.trim()] = d[t];
+  });
+  var lamp = {};
+  Object.keys(st.lamp).forEach(function (t) { var box = document.querySelector('#h176 .up176[data-up="' + t.replace(/"/g, '\\"') + '"]'); if (box && box.closest('[data-sembunyi="1"]')) return; lamp[t] = st.lamp[t].map(function (f) { return f.id; }); });
+  return run('kirimLuaran176', jenis, st.info.reg, out, lamp);
+}
+
+/* =================== 4. SERAHKAN OUTCOME =================== */
+function halOc176(jenis, reg) {
+  run('bukaSerah176', 'outcome', reg).then(function (d) {
+    var st = H176(); st.info = d; st.kunci = 'outcome-' + d.reg;
+    if (d.dibuka === false) { setMain('<div class="card"><h2 class="sec" style="margin-top:0">Serahkan Outcome</h2><div class="note">' + h(d.pesanTutup || 'Penyerahan Outcome belum dibuka.') + '</div><button class="btn" style="margin-top:12px" data-tanpa-sibuk="1" onclick="kembali176()">← Kembali</button></div>'); return; }
+    pulihDraf176(st.kunci, d.draf);
+    st.data['Kategori Klaster'] = d.rj ? 'Pendampingan Rumah Jurnal' : 'Penelitian / Pengabdian';
+    var sudah = d.sudah || [];
+    var pilih = '<p class="muted" style="margin:0 0 10px;font-size:13px">Boleh diserahkan bertahap. Centang yang diserahkan sekarang.</p>' +
+      (d.rj ? [['oc_rj', 'Laporan Progress Jurnal', false]] : [['oc_art', 'Artikel Jurnal', sudah.indexOf('Artikel Jurnal') >= 0], ['oc_hki', 'Sertifikat HKI', false], ['oc_buku', 'Buku (opsional)', false]]).map(function (x) {
+        return '<label style="display:flex;gap:8px;align-items:center;font-weight:400;margin-bottom:8px"><input type="checkbox" data-t="' + x[0] + '" onchange="ocPilih176()"' + (x[2] ? ' disabled' : '') + '> ' + h(x[1]) + (x[2] ? ' <span class="st ok">✓ sudah diterima</span>' : '') + '</label>';
+      }).join('');
+    var art = '<div id="ocA176"><h3 style="margin:10px 0 6px;font-size:15px">Artikel Jurnal</h3>' + radio176('oc_st', 'Status artikel', [['Accepted (LoA)', 'Accepted (LoA)'], ['Sudah terbit', 'Sudah terbit']], true, 'ocPilih176()') +
+      '<div id="ocL176"><div class="grid2">' + inp176('L_Judul Artikel', 'Judul Artikel', true) + inp176('L_Semua Penulis', 'Semua Penulis', true, ' placeholder="Penulis Satu; Penulis Dua"') + inp176('L_Nama Jurnal', 'Nama Jurnal', true) +
+      '<label class="f">Status Jurnal' + wj176() + sel176('L_Status Jurnal', d.pilSJ, '', true, 'Status Jurnal', ' onchange="kumpul176();cekSj176(\'L_Status Jurnal\')"') + '</label>' + sjKunci176(d) +
+      inp176('L_Link Jurnal', 'Link Jurnal', true, ' type="url" placeholder="https://"') + inp176('L_Nomor LoA', 'Nomor LoA', true) + inp176('L_Tanggal LoA', 'Tanggal LoA', true, ' type="date"') + inp176('L_Tanggal Submit ke Jurnal', 'Tanggal Submit ke Jurnal', true, ' type="date"') +
+      inp176('L_Tanggal Revisi Terakhir', 'Tanggal Revisi Terakhir', false, ' type="date"') + inp176('L_Tanggal Accepted', 'Tanggal Accepted', true, ' type="date"') + inp176('L_Edisi Penerbitan (sesuai LoA)', 'Edisi Penerbitan (sesuai LoA)', true, ' placeholder="Vol. 15, No. 1, Januari 2027"') + '</div><div class="sjw176"></div>' +
+      up176('Unggah LoA', 'LoA', 'pdf', true) + '</div>' +
+      '<div id="ocT176"><div class="grid2">' + inp176('T_DOI Artikel', 'DOI Artikel', true, ' placeholder="10.xxxx/xxxx"') + '<div class="f" style="padding-top:20px"><button class="btn" data-tanpa-sibuk="1" onclick="bacaDoiUI176(\'T_DOI Artikel\',{judul:\'T_Judul Artikel\',penulis:\'T_Semua Penulis\',jurnal:\'T_Nama Jurnal\',status:\'T_Status Jurnal\',link:\'T_Link Artikel\',vol:\'T_Volume\',edisi:\'T_Edisi (Nomor)\',tahun:\'T_Tahun Terbit\'})">Baca DOI</button></div></div><div id="doiinfo176"></div><div class="grid2">' +
+      inp176('T_Judul Artikel', 'Judul Artikel', true) + inp176('T_Semua Penulis', 'Semua Penulis', true) + inp176('T_Nama Jurnal', 'Nama Jurnal', true) +
+      '<label class="f">Status Jurnal' + wj176() + sel176('T_Status Jurnal', d.pilSJ, '', true, 'Status Jurnal', ' onchange="kumpul176();cekSj176(\'T_Status Jurnal\')"') + '</label>' + sjKunci176(d) +
+      inp176('T_Volume', 'Volume', true) + inp176('T_Edisi (Nomor)', 'Edisi (Nomor)', true) + inp176('T_Tahun Terbit', 'Tahun Terbit', true, ' inputmode="numeric" maxlength="4"') + inp176('T_Link Artikel', 'Link Artikel', true, ' type="url" placeholder="https://"') + '</div><div class="sjw176"></div></div></div>';
+    var hki = '<div id="ocH176"><h3 style="margin:10px 0 6px;font-size:15px">Sertifikat HKI</h3><p class="muted" style="font-size:12.5px;margin:0 0 8px">Unggah sertifikat terlebih dahulu; jenis, nomor, dan tanggal terbaca otomatis. Bila tidak terbaca, isi manual.</p>' +
+      up176('Unggah Sertifikat HKI', 'Sertifikat HKI', 'pdf', true, '', bacaHki176) + '<div id="hkibaca176"></div><div class="grid2"><label class="f">Jenis HKI' + wj176() + sel176('Jenis HKI', d.jenisHki, '', true, 'Jenis HKI') + '</label>' +
+      inp176('Nomor Permohonan HKI', 'Nomor Permohonan HKI', true) + inp176('Nomor Pencatatan HKI', 'Nomor Pencatatan HKI', true) + inp176('Tanggal Pencatatan HKI', 'Tanggal Pencatatan HKI', true, ' type="date"') + '</div></div>';
+    var buku = '<div id="ocB176"><h3 style="margin:10px 0 6px;font-size:15px">Buku</h3><div class="grid2">' + inp176('Judul Buku', 'Judul Buku', true) + inp176('ISBN', 'ISBN', true) + inp176('Penerbit', 'Penerbit', true) + '</div>' + up176('Unggah File Buku atau Cover', 'File Buku atau Cover', 'semua', true) + '</div>';
+    var rjB = d.rj ? '<div id="ocR176">' + up176('Unggah Laporan Progress Jurnal', 'Laporan Progress Jurnal', 'pdf', true) + '</div>' : '';
+    stepper176({
+      judul: 'Serahkan Outcome', sub: h(d.judul) + ' · No. Reg ' + h(d.reg) + ' · ' + h(d.klaster),
+      bag: [
+        { judul: 'Pilih Outcome', html: pilih, cek: function () { var dd = H176().data; return dd.oc_art || dd.oc_hki || dd.oc_buku || dd.oc_rj ? [] : ['Pilih minimal satu Outcome yang diserahkan.']; } },
+        { judul: 'Isi Outcome', html: art + hki + buku + rjB, saatBuka: ocPilih176 },
+        { judul: 'Periksa & Kirim', html: ta176('Catatan untuk Tim Verifikator', 'Catatan untuk Tim Verifikator (opsional)', false, 2) + '<div id="ring176"></div>', saatBuka: function () { ada('ring176').innerHTML = ringkasan176(); } }
+      ],
+      tombolKirim: 'Kirim Outcome',
+      kirim: function () {
+        kumpul176(); var dd = H176().data, out = {};
+        var Y = 'Ya', T = 'Tidak';
+        out['Kategori Klaster'] = dd['Kategori Klaster'];
+        out['Serahkan Artikel Jurnal sekarang?'] = dd.oc_art ? (dd.oc_st === 'Sudah terbit' ? 'Ya, sudah terbit' : 'Ya, Accepted (LoA)') : 'Tidak';
+        if (dd.oc_art) { var px = dd.oc_st === 'Sudah terbit' ? 'T_' : 'L_'; Object.keys(dd).forEach(function (k) { if (k.indexOf(px) === 0 && dd[k]) out[k.substring(2)] = dd[k]; }); }
+        out['Serahkan Sertifikat HKI sekarang?'] = dd.oc_hki ? Y : T;
+        if (dd.oc_hki) ['Jenis HKI', 'Nomor Permohonan HKI', 'Nomor Pencatatan HKI', 'Tanggal Pencatatan HKI'].forEach(function (k) { if (dd[k]) out[k] = dd[k]; });
+        out['Serahkan Buku sekarang? (opsional)'] = dd.oc_buku ? Y : T;
+        if (dd.oc_buku) ['Judul Buku', 'ISBN', 'Penerbit'].forEach(function (k) { if (dd[k]) out[k] = dd[k]; });
+        if (dd['Catatan untuk Tim Verifikator']) out['Catatan untuk Tim Verifikator'] = dd['Catatan untuk Tim Verifikator'];
+        var lamp = {}, ambil = function (t, ok) { if (ok && (st.lamp[t] || []).length) lamp[t] = st.lamp[t].map(function (f) { return f.id; }); };
+        ambil('Unggah LoA', dd.oc_art && dd.oc_st !== 'Sudah terbit'); ambil('Unggah Sertifikat HKI', dd.oc_hki); ambil('Unggah File Buku atau Cover', dd.oc_buku); ambil('Unggah Laporan Progress Jurnal', dd.oc_rj);
+        return run('kirimLuaran176', 'outcome', d.reg, out, lamp);
+      }
+    });
+  }).catch(gagal);
+}
+function ocPilih176() {
+  kumpul176(); var d = H176().data;
+  tampil176('ocA176', !!d.oc_art); tampil176('ocH176', !!d.oc_hki); tampil176('ocB176', !!d.oc_buku); tampil176('ocR176', !!d.oc_rj);
+  tampil176('ocL176', !!d.oc_art && d.oc_st === 'Accepted (LoA)'); tampil176('ocT176', !!d.oc_art && d.oc_st === 'Sudah terbit');
+}
+
+/* =================== 5. PERBAIKAN PER BUTIR =================== */
+function halPb176(jenis, reg, kode) {
+  if (!kode) { setMain('<div class="kosong">Kode perbaikan tidak ditemukan. Buka dari Beranda.</div>'); return; }
+  run('bukaPb176', kode).then(function (d) {
+    var st = H176(); st.info = d; st.kunci = '';
+    var tipe = function (x) {
+      var t = x.t, lbl = t;
+      if (x.tipe === 'para' || x.tipe === 'ring') return ta176(t, lbl, true, x.tipe === 'para' ? 8 : 4);
+      if (x.tipe === 'sj') return '<label class="f">' + h(lbl) + wj176() + sel176(t, d.pilSJ, '', true, lbl, ' onchange="kumpul176();cekSj176(\'' + h(t) + '\')"') + '</label>' + sjKunci176(d) + '<div class="sjw176"></div>';
+      if (x.tipe === 'hki') return '<label class="f">' + h(lbl) + wj176() + sel176(t, d.jenisHki, '', true, lbl) + '</label>';
+      if (x.tipe === 'yt') return radio176(t, lbl, ['Sudah', 'Belum'], true, 'pbAp176()');
+      if (x.tipe === 'tgl' || x.tipe === 'tglopsi') return inp176(t, lbl, x.tipe === 'tgl', ' type="date"');
+      if (x.tipe === 'url') return inp176(t, lbl, true, ' type="url" placeholder="https://"');
+      if (x.tipe === 'urlopsi' || x.tipe === 'opsi') return inp176(t, lbl, false, x.tipe === 'urlopsi' ? ' type="url" placeholder="https://"' : '');
+      return inp176(t, lbl, true);
+    };
+    var semua = '<div class="ringkas176" style="margin-bottom:12px">' + d.semua.map(function (x) { return '<div><span>' + h(x.butir) + '</span><span>' + (x.kode === d.kode ? '<b style="color:#B3261E">✎ diperbaiki di halaman ini</b>' : x.status === 'Menunggu perbaikan' ? '<span class="st err">perlu diperbaiki</span>' : '🔒 ' + h(x.status)) + '</span></div>'; }).join('') + '</div>';
+    var isi = d.isian.map(tipe).join('') + (d.butir === 'Artikel Populer' ? '<div id="pbApB176">' + radio176(JUDUL_AP176, 'Apakah Anda setuju Artikel Populer ini diterbitkan di SIPENA?', [['Ya', 'Ya, terbitkan di Portal SIPENA setelah diverifikasi'], ['Tidak', 'Tidak, cukup disimpan (tidak tampil di portal)']], true) + '</div>' : '') +
+      (d.up ? up176(d.up, 'File perbaikan: ' + d.butir, /keuangan/i.test(d.butir) ? 'excel' : /HKI|LoA|Logbook|Laporan Lengkap|Pernyataan|Progress/i.test(d.up) ? 'pdf' : 'semua', true, '', /Sertifikat HKI/.test(d.up) ? bacaHki176 : null) + (/Sertifikat HKI/.test(d.up) ? '<div id="hkibaca176"></div>' : '') : '');
+    stepper176({
+      judul: 'Perbaikan: ' + d.butir, sub: h(d.judul) + ' · No. Reg ' + h(d.reg),
+      atas: '<div class="note err" style="margin-top:10px"><b>Alasan penolakan:</b> ' + h(d.alasan) + '</div><div class="muted" style="font-size:12.5px;margin-top:6px">Hanya butir yang ditolak yang diperbaiki; butir lain terkunci. File lama butir ini diganti dan dihapus permanen setelah perbaikan diterima SIPENA.</div>',
+      bag: [{ judul: 'Perbaiki butir', html: semua + isi, saatBuka: pbAp176 }, { judul: 'Periksa & Kirim', html: '<div id="ring176"></div>', saatBuka: function () { ada('ring176').innerHTML = ringkasan176(); } }],
+      tombolKirim: 'Kirim Perbaikan',
+      kirim: function () {
+        var dd = kumpul176(), out = {}; Object.keys(dd).forEach(function (t) { var el = document.querySelector('#h176 [data-t="' + t.replace(/"/g, '\\"') + '"]'); if (el && el.closest('[data-sembunyi="1"]')) return; out[t] = dd[t]; });
+        var lamp = {}; if (d.up && (st.lamp[d.up] || []).length) lamp[d.up] = st.lamp[d.up].map(function (f) { return f.id; });
+        return run('kirimPb176', d.kode, out, lamp);
+      }
+    });
+  }).catch(gagal);
+}
+function pbAp176() { kumpul176(); var v = H176().data['Apakah Artikel Populer ini sudah diterbitkan?']; if (ada('pbApB176')) tampil176('pbApB176', v === 'Belum'); }
+
+/* =================== 6. SURAT IZIN & SURAT TUGAS =================== */
+function halSurat176(jenis, reg) {
+  if (!reg) { toast('Pilih penelitian terlebih dahulu.', true); buka('pajukan'); return; }
+  run('bukaSurat176', reg).then(function (d) {
+    var st = H176(); st.info = d; st.kunci = jenis + '-' + d.reg; pulihDraf176(st.kunci, null);
+    var tim = '<div class="f"><div style="margin-bottom:4px">' + (jenis === 'izin' ? 'Anggota yang ikut (pilih dari tim)' : 'Nama yang ditugaskan (pilih dari tim)') + (jenis === 'tugas' ? wj176() : '') + '</div>' +
+      d.tim.map(function (n, i) { return '<label style="display:flex;gap:8px;align-items:center;font-weight:400;margin-bottom:6px"><input type="checkbox" class="tim176" value="' + h(n) + '" onchange="timSurat176(\'' + jenis + '\')"' + ((st.data._tim || []).indexOf(n) >= 0 ? ' checked' : '') + '> ' + h(n) + (i === 0 ? ' <span class="muted">(ketua)</span>' : '') + '</label>'; }).join('') + '</div>';
+    var isi = jenis === 'izin' ? '<div class="grid2">' + inp176('Instansi Tujuan', 'Instansi Tujuan', true) + inp176('Lokasi Penelitian', 'Lokasi Penelitian', true) + '</div>' + ta176('Alamat Instansi Tujuan', 'Alamat Instansi Tujuan', true, 2) +
+      inp176('Waktu Penelitian (contoh: Juni s.d. Agustus 2027)', 'Waktu Penelitian (contoh: Juni s.d. Agustus 2027)', true) + tim + ta176('Keperluan / Data yang Dibutuhkan', 'Keperluan / Data yang Dibutuhkan', false, 3) + up176('Upload Proposal Penelitian (PDF)', 'Proposal Penelitian', 'pdf', false)
+      : tim + ta176('Tujuan / Keperluan Tugas', 'Tujuan / Keperluan Tugas', true, 3) + '<div class="grid2">' + inp176('Lokasi Tugas', 'Lokasi Tugas', true) + inp176('Tanggal Mulai', 'Tanggal Mulai', true, ' type="date"') + inp176('Tanggal Selesai', 'Tanggal Selesai', true, ' type="date"') + '</div>';
+    stepper176({
+      judul: jenis === 'izin' ? 'Permohonan Surat Izin Penelitian' : 'Permohonan Surat Tugas Penelitian', sub: h(d.judul) + ' · No. Reg ' + h(d.reg),
+      bag: [{ judul: 'Isian', html: isi, cek: function () { return jenis === 'tugas' && !(H176().data._tim || []).length ? ['Pilih minimal satu nama yang ditugaskan.'] : []; } }, { judul: 'Periksa & Kirim', html: '<div id="ring176"></div>', saatBuka: function () { kumpul176(); var dd = H176().data; dd[jenis === 'izin' ? 'Nama Anggota yang Ikut (satu nama per baris)' : 'Nama yang Ditugaskan (satu nama per baris, dengan gelar)'] = (dd._tim || []).join('\n'); ada('ring176').innerHTML = ringkasan176(Object.keys(dd).filter(function (k) { return k.charAt(0) !== '_'; })); } }],
+      tombolKirim: 'Kirim Permohonan',
+      kirim: function () {
+        var dd = kumpul176(), out = {}; Object.keys(dd).forEach(function (k) { if (k.charAt(0) !== '_') out[k] = dd[k]; });
+        out[jenis === 'izin' ? 'Nama Anggota yang Ikut (satu nama per baris)' : 'Nama yang Ditugaskan (satu nama per baris, dengan gelar)'] = (dd._tim || []).join('\n');
+        var lamp = {}; Object.keys(st.lamp).forEach(function (t) { lamp[t] = st.lamp[t].map(function (f) { return f.id; }); });
+        return run('kirimSurat176', jenis, d.reg, out, lamp);
+      }
+    });
+  }).catch(gagal);
+}
+function timSurat176() { H176().data._tim = [].map.call(document.querySelectorAll('.tim176:checked'), function (x) { return x.value; }); simpanDrafNanti176(); }
+/* Ajukan Surat: hanya Surat Izin & Surat Tugas, penelitian dipilih dari daftar sendiri */
+VIEWS.pajukan = function () {
+  loading();
+  dataPeneliti().then(function (d) {
+    var rw = (d.penelitian || []).filter(function (r) { return r.No_Registrasi; });
+    setMain('<div class="stack"><div class="card"><h2 class="sec" style="margin-top:0">Ajukan Surat</h2><p class="muted" style="margin:0 0 10px;font-size:13px">Pilih penelitian Anda, lalu pilih jenis surat. Permohonan langsung masuk ke Tim Puslitpen.</p>' +
+      '<label class="f" style="max-width:640px">Penelitian<select class="i" id="reg176">' + opsi([], '', 'Pilih penelitian…') + rw.map(function (r) { return '<option value="' + h(r.No_Registrasi) + '">' + h((r.Tahun || '') + ' · ' + String(r.Revisi_Judul || r.Judul || '').substring(0, 90) + ' · ' + r.No_Registrasi) + '</option>'; }).join('') + '</select></label>' +
+      '<div class="grid" style="margin-top:12px"><button class="card lift link-card" style="text-align:left;cursor:pointer" data-tanpa-sibuk="1" onclick="var r=$(\'reg176\').value;if(!r){toast(\'Pilih penelitian terlebih dahulu.\',true);return}hal176(\'izin\',r)"><strong>Surat Izin Penelitian</strong><span class="muted">Untuk izin ke instansi atau lokasi penelitian</span><span style="color:var(--aksen);font-weight:600;font-size:13px">Isi permohonan →</span></button>' +
+      '<button class="card lift link-card" style="text-align:left;cursor:pointer" data-tanpa-sibuk="1" onclick="var r=$(\'reg176\').value;if(!r){toast(\'Pilih penelitian terlebih dahulu.\',true);return}hal176(\'tugas\',r)"><strong>Surat Tugas Penelitian</strong><span class="muted">Untuk ketua dan anggota tim</span><span style="color:var(--aksen);font-weight:600;font-size:13px">Isi permohonan →</span></button></div></div></div>');
+  }).catch(gagal);
+};
+
+/* =================== 7. MENU & BERANDA =================== */
+(function () {
+  var i = MENU_PENELITI.map(function (m) { return m[0]; }).indexOf('ppenelitian');
+  if (MENU_PENELITI.map(function (m) { return m[0]; }).indexOf('pkonfirmasi') < 0) MENU_PENELITI.splice(i + 1, 0, ['pkonfirmasi', 'Konfirmasi Kelulusan']);
+  var j = MENU_ADMIN.map(function (m) { return m[0]; }).indexOf('pengajuan');
+  if (MENU_ADMIN.map(function (m) { return m[0]; }).indexOf('penerima') < 0) MENU_ADMIN.splice(j + 1, 0, ['penerima', 'Penerima & Konfirmasi']);
+  var asliMenu = gambarMenu;
+  gambarMenu = function () {
+    if (S.menu === MENU_PENELITI) {
+      var simpan = S.menu; S.menu = MENU_PENELITI.filter(function (m) { return m[0] !== 'pkonfirmasi' || (S.kel176 && S.kel176.tampilMenu); });
+      try { asliMenu(); } finally { S.menu = simpan; }
+      if (!S.kel176 && !S.kel176Muat && !S.lihat) { S.kel176Muat = 1; run('infoKel176').then(function (r) { S.kel176 = r; S.kel176Muat = 0; if (r.tampilMenu) gambarMenu(); }).catch(function () { S.kel176Muat = 0; }); }
+      return;
+    }
+    asliMenu();
+  };
+  VIEWS.pkonfirmasi = function () { hal176('kelulusan', ''); };
+  var asliBer = VIEWS.pberanda;
+  VIEWS.pberanda = function () {
+    asliBer();
+    if (S.lihat) return;
+    run('infoKel176').then(function (r) {
+      S.kel176 = r; gambarMenu();
+      if (!r.tampilMenu) return;
+      var n = 0;
+      (function pasang() {
+        var v = ada('view'), stk = v && v.querySelector('.stack');
+        if (!stk || S.view !== 'pberanda') { if (++n < 40 && S.view === 'pberanda') setTimeout(pasang, 250); return; }
+        if (ada('kel176')) return;
+        S.selisih176 = (r.periode.serverMs || Date.now()) - Date.now();
+        var isi = r.status === 'menunggu' ? '<div class="note" style="margin:6px 0 0">Sudah terkirim (No. Reg ' + h(r.reg) + ') · menunggu verifikasi Tim Puslitpen.</div>'
+          : r.status === 'ditolak' ? '<div class="note err" style="margin:6px 0 8px"><b>Ditolak:</b> ' + h(r.alasan) + (r.batasPerbaikan ? '<br>Batas perbaikan: <b>' + h(tglID(r.batasPerbaikan)) + '</b>' : '') + '</div><button class="btn primer" data-tanpa-sibuk="1" onclick="hal176(\'kelulusan\',\'\')">Perbaiki Konfirmasi Kelulusan →</button>'
+          : '<div class="muted" style="font-size:13px;margin:4px 0 8px">Bila penelitian Anda dinyatakan lulus di Litapdimas, isi Konfirmasi Kelulusan' + (r.periode.tutupMs ? ' sebelum <b>' + h(tglPanjang176(r.periode.tutupMs)) + '</b>' : '') + '.</div>' + (r.periode.tutupMs ? cd176(r.periode.tutupMs, 'Sisa waktu Konfirmasi Kelulusan') : '') + '<div style="margin-top:8px"><button class="btn primer" data-tanpa-sibuk="1" onclick="hal176(\'kelulusan\',\'\')">Isi Konfirmasi Kelulusan →</button></div>';
+        stk.insertAdjacentHTML('afterbegin', '<div class="card" id="kel176" style="border-left:5px solid var(--hijau,#14532D)"><b>🎓 Konfirmasi Kelulusan ' + h(r.periode.tahun) + '</b>' + isi + '</div>');
+      })();
+    }).catch(function () { });
+  };
+})();
+/* Laporan Antara di Beranda: tombol membuka halaman SIPENA (tautan dari server: #hal176:antara:reg) */
+
+/* =================== 8. ADMIN: PENERIMA & KONFIRMASI =================== */
+VIEWS.penerima = function () {
+  S.f.pen176 = S.f.pen176 || 'daftar';
+  loading();
+  run('daftarPenerima176', S.f.pen176Th || '').then(function (d) {
+    S.pen176 = d;
+    var tab = function (k, l) { return '<button class="tab' + (S.f.pen176 === k ? ' aktif' : '') + '" onclick="S.f.pen176=\'' + k + '\';VIEWS.penerima()">' + l + '</button>'; };
+    var hit = { 'Belum konfirmasi': 0, 'Menunggu verifikasi': 0, 'Diterima': 0, 'Ditolak': 0 }; d.rows.forEach(function (r) { hit[r.status] = (hit[r.status] || 0) + 1; });
+    var atas = '<div class="bar" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><div class="tabs" style="margin:0">' + tab('daftar', 'Daftar Penerima') + tab('status', 'Status Konfirmasi') + '</div>' +
+      '<label class="f" style="margin:0">Tahun <select class="i" style="width:auto" onchange="S.f.pen176Th=this.value;VIEWS.penerima()">' + opsi(d.tahunList, d.tahun) + '</select></label></div>';
+    var isi;
+    if (S.f.pen176 === 'daftar') {
+      isi = '<div class="card" style="margin-bottom:12px;background:#F6FAF6"><b>Impor daftar penerima Litapdimas ' + h(d.tahun) + '</b><div class="muted" style="font-size:13px;margin:4px 0 10px">File Excel atau PDF dari Litapdimas. Kolom yang dibaca: No, No. Registrasi, Pengusul, Judul, Klaster (kolom lain diabaikan). Unggah ulang: baris baru ditambahkan, yang belum konfirmasi diperbarui, yang sudah konfirmasi tidak diubah (perbedaan ditandai).</div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input type="file" id="imp176" accept=".xlsx,.xls,.pdf"><button class="btn primer" onclick="impor176(this)">Impor</button></div><div id="imphasil176" style="margin-top:10px"></div></div>' +
+        '<div class="muted" style="font-size:12.5px;margin-bottom:8px">Cocok (nama pengusul ↔ Data Peneliti): ✓ satu orang · ? lebih dari satu · ✗ tidak ditemukan. Kepastian didapat saat ketua mengisi No. Registrasi dengan akunnya.</div>' +
+        '<div class="tbl-wrap"><table class="t"><thead><tr><th>No</th><th>No. Registrasi</th><th>Pengusul</th><th>Judul</th><th>Klaster</th><th>Cocok</th><th></th></tr></thead><tbody>' +
+        (d.rows.map(function (r) { return '<tr><td>' + h(r.no) + '</td><td>' + h(r.reg) + '</td><td>' + h(r.pengusul) + (r.akun ? '<br><span class="muted" style="font-size:12px">akun: ' + h(r.akun) + '</span>' : '') + '</td><td style="min-width:260px">' + h(r.judul) + (r.catatan ? '<br><span class="st warn">' + h(r.catatan) + '</span>' : '') + '</td><td>' + h(r.klaster) + (r.klasterSipena ? '' : '<br><span class="st err">tidak cocok dengan Klaster & Dana</span>') + (r.dana ? '<br><span class="muted">' + h(rupiah176(r.dana)) + '</span>' : '') + '</td><td style="text-align:center;font-weight:700">' + h(r.cocok) + '</td><td>' + (r.status === 'Belum konfirmasi' ? '<button class="btn kecil bahaya" onclick="hapusPen176(\'' + h(r.id) + '\')">Hapus</button>' : '') + '</td></tr>'; }).join('') || '<tr><td colspan="7" class="muted">Belum ada daftar penerima tahun ini.</td></tr>') + '</tbody></table></div>';
+    } else {
+      isi = '<div class="bar" style="flex-wrap:wrap;gap:8px">' + Object.keys(hit).map(function (k) { return '<span class="st ' + ({ 'Belum konfirmasi': 'err', 'Menunggu verifikasi': 'warn', 'Diterima': 'ok', 'Ditolak': 'err' }[k]) + '">' + h(k) + ': ' + hit[k] + '</span>'; }).join('') +
+        '<button class="btn primer" onclick="ingat176(this)">✉ Kirim pengingat ke yang belum konfirmasi</button></div>' +
+        '<div class="muted" style="font-size:12.5px;margin:6px 0 10px">Periode: ' + (d.periode.dibuka ? '<b style="color:#1E7B45">DIBUKA</b>' : '<b style="color:#B3261E">DITUTUP</b>') + (d.periode.tutup ? ' · batas ' + h(d.periode.tutup) : '') + ' · ubah di Pengaturan → Periode Penyerahan.</div>' +
+        '<div class="tbl-wrap"><table class="t"><thead><tr><th>No. Registrasi</th><th>Pengusul</th><th>Status</th><th>Waktu</th></tr></thead><tbody>' +
+        d.rows.map(function (r) { return '<tr><td>' + h(r.reg) + '</td><td>' + h(r.pengusul) + (r.email ? '' : '<br><span class="muted" style="font-size:12px">belum ada akun</span>') + '</td><td>' + st(r.status === 'Menunggu verifikasi' ? 'Menunggu' : r.status === 'Diterima' ? 'Disetujui' : r.status) + '</td><td>' + h(r.waktu || '-') + '</td></tr>'; }).join('') + '</tbody></table></div>';
+    }
+    setMain('<div class="stack">' + atas + '<div class="card">' + isi + '</div></div>');
+  }).catch(gagal);
+};
+function impor176(btn) {
+  var inp = ada('imp176'), f = inp && inp.files[0];
+  if (!f) { toast('Pilih file Excel atau PDF.', true); return; }
+  if (f.size > 10 * 1024 * 1024) { toast('Ukuran file melebihi 10 MB.', true); return; }
+  var rd = new FileReader();
+  rd.onload = function () {
+    run('imporPenerima176', S.pen176.tahun, { nama: f.name, mime: f.type, b64: b64DariBuffer(rd.result) }).then(function (r) {
+      ada('imphasil176').innerHTML = '<div class="note ok">Selesai: ' + r.baru + ' baru · ' + r.diperbarui + ' diperbarui · ' + r.tetap + ' sudah konfirmasi (tidak diubah)' + (r.beda.length ? ' · ' + r.beda.length + ' berbeda (ditandai)' : '') + (r.tidakLengkap ? ' · ' + r.tidakLengkap + ' baris tidak lengkap tidak disimpan' : '') + '.</div>' + (r.galat.length ? '<div class="note warn" style="margin-top:6px">' + r.galat.map(h).join('<br>') + '</div>' : '');
+      setTimeout(VIEWS.penerima, 1800);
+    }).catch(gagal);
+  };
+  rd.readAsArrayBuffer(f);
+}
+function hapusPen176(id) { if (!confirm('Hapus baris penerima ini?')) return; run('hapusPenerima176', id).then(function () { toast('Dihapus.'); VIEWS.penerima(); }).catch(gagal); }
+function ingat176(btn) {
+  var n = (S.pen176.rows || []).filter(function (r) { return r.status === 'Belum konfirmasi'; }).length;
+  if (!n) { toast('Semua penerima sudah konfirmasi.'); return; }
+  if (!confirm('Kirim email pengingat ke ' + n + ' penerima yang belum konfirmasi?')) return;
+  run('ingatkanKonfirmasi176', S.pen176.tahun, []).then(function (r) { toast(r.terkirim + ' email pengingat terkirim' + (r.gagal.length ? ' · ' + r.gagal.length + ' tidak terkirim' : '') + '.'); }).catch(gagal);
+}
+
+/* =================== 9. PENGATURAN: Aplikasi · Periode Penyerahan · Status jurnal klaster =================== */
+(function () {
+  var asli = VIEWS.pengaturan;
+  VIEWS.pengaturan = function () {
+    if (S.f.set === 'periode') { tabPeriode176(); return; }
+    asli();
+    var n = 0;
+    (function rapikan() {
+      var tabs = document.querySelector('#view .tabs');
+      if (!tabs) { if (++n < 40) setTimeout(rapikan, 200); return; }
+      tabsPengaturan176(tabs);
+      if (S.f.set === 'app') {
+        var m = 0;
+        (function sembunyi() {
+          var c = ada('setv'); if (!c || !c.querySelector('#fla')) { if (++m < 50) setTimeout(sembunyi, 200); return; }
+          ['fla', 'flu', 'fv154'].forEach(function (id) { var x = ada(id); if (x) x.style.display = 'none'; });
+          ['buatFormKel', 'perbaruiFrj', 'perbaruiF119', 'pasangKaUI'].forEach(function (fn) { var b = c.querySelector('button[onclick^="' + fn + '"]'); if (b) { var k = b.closest('.card'); if (k) k.style.display = 'none'; } });
+          var b132 = c.querySelector('#f132-btn'); if (b132) b132.style.display = 'none';
+          if (!ada('app176')) c.insertAdjacentHTML('afterbegin', '<div class="note ok" id="app176" style="margin-bottom:14px">Sejak v1.76 semua penyerahan (Konfirmasi Kelulusan, Laporan Antara, Output, Outcome, Perbaikan, Surat Izin & Tugas) diisi langsung di halaman SIPENA. Google Form sudah ditutup; isian lama tetap tersimpan.</div>');
+        })();
+      }
+    })();
+  };
+})();
+function tabsPengaturan176(tabs) {
+  tabs.querySelectorAll('.tab').forEach(function (b) { if (/Aplikasi/.test(b.textContent)) b.textContent = 'Aplikasi'; });
+  if (!tabs.querySelector('[data-p176]')) tabs.insertAdjacentHTML('beforeend', '<button class="tab' + (S.f.set === 'periode' ? ' aktif' : '') + '" data-p176="1" onclick="S.f.set=\'periode\';VIEWS.pengaturan()">Periode Penyerahan</button>');
+}
+function tabPeriode176() {
+  S.f.set = 'periode';
+  setMain('<div class="tabs" id="tabs176"></div><div id="setv" class="card"><div class="muted">Memuat…</div></div>');
+  var t = ['tahun', 'Tahun Anggaran', 'klaster', 'Klaster & Dana', 'ref', 'Daftar Referensi', 'ttd', 'Master Penandatangan', 'akses', 'Akses & Folder', 'unduhan', 'Portal Publik', 'app', 'Aplikasi', 'prodi', 'Fakultas & Program Studi', 'wajib', 'Wajib Lengkap', 'cetak', 'Cetak Laporan'];
+  var html = ''; for (var i = 0; i < t.length; i += 2) html += '<button class="tab" onclick="S.f.set=\'' + t[i] + '\';VIEWS.pengaturan()">' + t[i + 1] + '</button>';
+  ada('tabs176').innerHTML = html + '<button class="tab aktif" data-p176="1">Periode Penyerahan</button>';
+  run('periodePenyerahan176').then(function (d) {
+    var k = d.kelulusan;
+    ada('setv').innerHTML = '<h2 class="sec" style="margin-top:0">Konfirmasi Kelulusan</h2>' +
+      '<div class="form-grid" id="per176"><label class="f">Tahun<input class="i" id="perTh" inputmode="numeric" maxlength="4" value="' + h(k.tahun) + '"></label>' +
+      '<label class="f">Mode<select class="i" id="perMode">' + opsi([['OTOMATIS'], ['BUKA'], ['TUTUP']].map(function (x) { return x[0]; }), k.mode) + '</select></label>' +
+      '<label class="f">Dibuka mulai<input class="i" type="date" id="perBuka" value="' + h(k.buka) + '"></label><label class="f">Batas (sampai pukul 23.59 WIB)<input class="i" type="date" id="perTutup" value="' + h(k.tutup) + '"></label></div>' +
+      '<div class="muted" style="font-size:12.5px;margin:4px 0 10px">OTOMATIS: dibuka dan ditutup sesuai tanggal. BUKA/TUTUP: langsung, tanpa melihat tanggal. Saat ini: ' + (k.dibuka ? '<b style="color:#1E7B45">DIBUKA</b>' : '<b style="color:#B3261E">DITUTUP</b>') + '. Menu dan kartu Konfirmasi Kelulusan di akun peneliti hanya tampil selama periode ini (dan untuk perbaikan sampai batasnya).</div>' +
+      '<button class="btn primer" onclick="simpanPer176(this)">Simpan</button>' +
+      '<hr style="margin:18px 0;border:0;border-top:1px solid var(--garis)"><h2 class="sec">Penyerahan lainnya</h2><div class="muted" style="font-size:13px">' +
+      (d.output ? 'Output ' + h(d.output.tahun || '') + ': ' + (d.output.dibuka ? '<b style="color:#1E7B45">dibuka</b>' : '<b>ditutup/belum dibuka</b>') + (d.output.batas ? ' · batas ' + h(d.output.batas) : '') + '<br>' : '') + h(d.catatan) + '</div>';
+  }).catch(gagal);
+}
+function simpanPer176(btn) {
+  run('simpanPeriode176', { tahun: v176('#perTh'), mode: v176('#perMode'), buka: v176('#perBuka'), tutup: v176('#perTutup') }).then(function () { toast('Periode Konfirmasi Kelulusan disimpan.'); setTimeout(tabPeriode176, 900); }).catch(gagal);
+}
+(function () {
+  var asli = formKlaster;
+  formKlaster = function (k) {
+    asli(k);
+    var f = ada('fkl'); if (!f) return;
+    var pil = ['Scopus Q1', 'Scopus Q2', 'Scopus Q3', 'Scopus Q4', 'Scopus', 'WoS', 'Sinta 1', 'Sinta 2', 'Sinta 3', 'Sinta 4', 'Sinta 5', 'Sinta 6', 'Non Sinta', 'Lainnya'];
+    var ada0 = String((k && k.Status_Jurnal_Diminta) || '').split(/\s*;\s*/).filter(String);
+    f.insertAdjacentHTML('beforeend', '<div class="f" style="grid-column:1/-1"><div style="margin-bottom:4px">Status jurnal yang diminta (Outcome artikel) <span class="muted" style="font-weight:400">· boleh lebih dari satu</span></div>' +
+      '<input type="hidden" data-k="Status_Jurnal_Diminta" id="sjd176" value="' + h(ada0.join('; ')) + '"><div style="display:flex;flex-wrap:wrap;gap:4px 14px">' +
+      pil.map(function (p) { return '<label style="display:inline-flex;gap:6px;align-items:center;font-weight:400"><input type="checkbox" class="sjd176" value="' + h(p) + '"' + (ada0.indexOf(p) >= 0 ? ' checked' : '') + ' onchange="ada(\'sjd176\').value=[].map.call(document.querySelectorAll(\'.sjd176:checked\'),function(x){return x.value}).join(\'; \')"> ' + h(p) + '</label>'; }).join('') +
+      '</div><div class="muted" style="font-size:12px;margin-top:4px">Ditampilkan terkunci di samping Status Jurnal pada Serahkan Output (Bukti Submit) dan Serahkan Outcome (Artikel). Bila berbeda, peneliti melihat peringatan tetapi tetap bisa mengirim.</div></div>');
+  };
+})();
+

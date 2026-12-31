@@ -1007,12 +1007,12 @@ function detPb175(m, r) {
   document.title = r.j + ' · ' + r.jp + ' · SIPENA';
   var p = r.op ? penDariId(r.op) : null;
   m.innerHTML = crumb([['Policy Brief & Artikel Populer', "pilih('pb')", hrefK('pb')], [r.jp]]) +
-    '<div class="card"><div class="tags"><span class="tag">' + h(r.t) + '</span><span class="tag ' + (r.jp === 'Policy Brief' ? 'b' : 'o') + '">' + h(r.jp) + '</span>' + (r.lk ? '<span class="tag g">Sudah diterbitkan</span>' : '') +
+    '<div class="card"><div class="tags"><span class="tag">' + h(r.t) + '</span><span class="tag ' + (r.jp === 'Policy Brief' ? 'b' : 'o') + '">' + h(r.jp) + '</span>' + (r.lk ? '<span class="tag g">Sudah diterbitkan</span>' : '') + (r.sp ? '<span class="tag g">Diterbitkan di SIPENA</span>' : '') +
     (p ? '<a class="tag out" href="' + h(hrefDet('pen', kodePen(p))) + '" onclick="keDetail(\'pen\',' + js(kodePen(p)) + ');return false">▸ Output Penelitian' + (r.ot ? ' ' + h(r.ot) : '') + '</a>' : labelOut('', r.ot)) + '</div>' +
     '<h1 class="dt-h1">' + h(r.j) + '</h1><div class="dt-meta"><div>Penulis</div><div>' + penulisPb175(r, true) + '</div>' +
     (r.ins ? '<div>Instansi sasaran</div><div>' + h(r.ins) + '</div>' : '') +
     '<div>Dari penelitian</div><div>' + (p ? '<a class="np" href="' + h(hrefDet('pen', kodePen(p))) + '" onclick="keDetail(\'pen\',' + js(kodePen(p)) + ');return false">' + h(r.pj || p.j) + '</a>' + (r.ot ? ' (' + h(r.ot) + ')' : '') : d(r.pj)) + '</div></div>' +
     (r.rg ? '<div class="ring"><b>RINGKASAN/INTISARI</b>' + h(r.rg) + '</div>' : '') +
-    '<div class="aksi">' + (r.lk ? '<a class="btnk p" target="_blank" rel="noopener" href="' + h(r.lk) + '">Lihat terbitan ↗</a>' : '') +
+    '<div class="aksi">' + (r.lk ? '<a class="btnk p" target="_blank" rel="noopener" href="' + h(r.lk) + '">Lihat terbitan ↗</a>' : '') + (r.sp && r.fl && r.fl.length ? '<a class="btnk p" target="_blank" rel="noopener" href="' + h(String(r.fl[0]).replace(/\/view$/, '/preview')) + '">📄 Baca ' + h(r.jp) + ' ↗</a>' : '') +
     '<button class="btnk" onclick="salinDet(this)">🔗 Salin tautan</button><a class="btnk" href="' + h(hrefK('pb')) + '" onclick="pilih(\'pb\');return false">← Kembali ke daftar</a></div></div>';
 }
