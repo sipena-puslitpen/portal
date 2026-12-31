@@ -1,4 +1,4 @@
-/* SIPENA v1.76.2 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.76.4 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -512,7 +512,7 @@ VIEWS.beranda = function () {
       '<div class="grid">' +
       statCard('Total penelitian', d.total, 'semua tahun', "buka('penelitian')") +
       statCard('Penelitian ' + d.tahun, d.totalTahun, 'Rp ' + rp(d.danaTahun), "S.f.pen={tahun:'" + d.tahun + "'};buka('penelitian')") +
-      statCard('Pengajuan menunggu', d.pending, 'dari Google Form', "buka('pengajuan')") +
+      statCard('Pengajuan menunggu', d.pending, 'perlu diverifikasi', "buka('pengajuan')") +
       statCard('Luaran terverifikasi', d.luaranVerif, d.luaranPublik + ' tampil di portal publik', "buka('luaran')") +
       '</div>' +   // v1.26: kartu Output/Outcome dihapus
       kotakAntre(d) +
@@ -1742,8 +1742,8 @@ function pilihButir(i, k, ok) {
   el.classList.toggle('ok', ok); el.classList.toggle('tolak', !ok);
   $('bvk' + i + '_' + k).innerHTML = '<span class="tanda-bv ' + (ok ? 'ok' : 'tolak') + '">' + (ok ? '✓ Diterima' : '✗ Ditolak') + '</span>' +
     '<button class="btn-ubah" onclick="ubahButir(' + i + ',' + k + ')" title="Batalkan pilihan sebelum disimpan">✎ ubah</button>';
-  $('bva' + i + '_' + k).innerHTML = ok ? '' : '<input class="i" style="margin-top:6px" placeholder="Alasan penolakan (wajib, dikirim ke peneliti)" oninput="S.pgKep[' + i + '][kunciBv(S.pgButir[' + i + '][' + k + '])].alasan=this.value">';
-  if (!ok) { var inp = $('bva' + i + '_' + k).querySelector('input'); if (inp) inp.focus(); }
+  $('bva' + i + '_' + k).innerHTML = ok ? '' : '<textarea class="i" rows="2" style="margin-top:6px;width:100%;box-sizing:border-box;display:block" placeholder="Alasan penolakan (wajib, dikirim ke peneliti)" oninput="S.pgKep[' + i + '][kunciBv(S.pgButir[' + i + '][' + k + '])].alasan=this.value"></textarea>';
+  if (!ok) { var inp = $('bva' + i + '_' + k).querySelector('textarea'); if (inp) inp.focus(); }
   ringkasButir(i);
 }
 function ubahButir(i, k) {
@@ -7191,7 +7191,7 @@ function bannerNuptk174(d) {
   return '<div class="note warn" style="background:#FFF6D6;border:1px solid #F1D98A;border-radius:12px;padding:12px 14px">NUPTK Bapak/Ibu belum tercatat di SIPENA. NUPTK diperlukan untuk kontrak penelitian ' + h(d.nuptk174.tahun) + '. Hubungi Tim Puslitpen untuk melengkapinya.</div>';
 }
 /* =====================================================================================
-   v1.76 · Semua penyerahan di halaman SIPENA (tanpa Google Form)
+   v1.76.4 · Semua penyerahan di halaman SIPENA (tanpa Google Form)
    Konfirmasi Kelulusan · Laporan Antara · Serahkan Output · Serahkan Outcome · Perbaikan · Surat Izin & Tugas
    Draf tersimpan otomatis · unggah bertahap tahan sinyal lemah · tombol terasa ditekan
    ===================================================================================== */
@@ -7279,7 +7279,7 @@ function up176(judul, label, jenis, wajib, ket, onBaca) {
   jenis = jenis || 'pdf';
   var key = 'u' + Math.abs(hash176(judul)), f = (H176().lamp[judul] || [])[0];
   if (onBaca) (S.baca176 = S.baca176 || {})[judul] = onBaca;
-  return '<div class="up176' + (f ? ' ok' : '') + '" id="' + key + '" data-up="' + h(judul) + '" data-wajib="' + (wajib ? 1 : 0) + '" data-jenis="' + jenis + '">' +
+  return '<div class="up176' + (f ? ' ok' : '') + '" id="' + key + '" data-up="' + h(judul) + '" data-wajib="' + (wajib ? 1 : 0) + '" data-jenis="' + jenis + '" data-ket="' + h(ket || '') + '">' +
     '<div class="baris"><b>' + h(label) + (wajib ? wj176() : ' <span class="muted" style="font-weight:400">(opsional)</span>') + '</b>' +
     '<label class="btn kecil" style="cursor:pointer;margin:0">' + (f ? 'Ganti file' : 'Pilih file') + '<input type="file" accept="' + JENIS_FILE176[jenis][1] + '" style="display:none" onchange="pilihUp176(this)"></label></div>' +
     '<div class="muted" style="font-size:12px;margin-top:2px">' + (ket ? h(ket) + ' · ' : '') + JENIS_FILE176[jenis][2] + ', maks. 10 MB.</div>' +
@@ -7327,7 +7327,7 @@ function kirimUp176(box, file) {
       delete st.naik[judul];
       st.lamp[judul] = [{ id: r.id, nama: r.nama, ukuran: r.ukuran }];
       if (lamaF && lamaF.id !== r.id) run('buangUnggah176', lamaF.id).catch(function () { });
-      box.outerHTML = up176(judul, box.querySelector('b').textContent.replace(/\s*\*$/, '').replace(/\s*\(opsional\)$/, ''), jenis, box.getAttribute('data-wajib') === '1', (box.querySelector('.muted').textContent.split(' · ')[0].indexOf('maks.') >= 0 ? '' : box.querySelector('.muted').textContent.split(' · ')[0]));
+      box.outerHTML = up176(judul, box.querySelector('b').textContent.replace(/\s*\*$/, '').replace(/\s*\(opsional\)$/, ''), jenis, box.getAttribute('data-wajib') === '1', box.getAttribute('data-ket') || '');
       simpanDrafNanti176();
     }).catch(function (e) { delete st.naik[judul]; gagalUp176(box, file, (e && e.message) || String(e)); });
   };
@@ -7345,7 +7345,7 @@ function hapusUp176(key) {
   delete H176().lamp[judul];
   if (f) run('buangUnggah176', f.id).catch(function () { });
   var lbl = box.querySelector('b').textContent.replace(/\s*\*$/, '').replace(/\s*\(opsional\)$/, '');
-  box.outerHTML = up176(judul, lbl, box.getAttribute('data-jenis'), box.getAttribute('data-wajib') === '1');
+  box.outerHTML = up176(judul, lbl, box.getAttribute('data-jenis'), box.getAttribute('data-wajib') === '1', box.getAttribute('data-ket') || '');
   simpanDrafNanti176();
 }
 
@@ -7482,13 +7482,17 @@ function hasil176(r) {
 function kembali176() { var v = (H176().dari) || 'pberanda'; S.h176 = null; buka(v); }
 function ringkasan176(urut) {
   var st = H176(), d = kumpul176(), baris = [];
-  (urut || Object.keys(d)).forEach(function (t) { if (d[t]) baris.push('<div><span>' + h(t) + '</span><span>' + h(String(d[t]).length > 220 ? String(d[t]).substring(0, 220) + '…' : d[t]) + '</span></div>'); });
+  var lbl = {}, sem = {}, root = ada('h176');
+  if (root) root.querySelectorAll('[data-t]').forEach(function (el) { var t = el.getAttribute('data-t'); if (el.getAttribute('data-label') && !lbl[t]) lbl[t] = el.getAttribute('data-label'); var hid = !!el.closest('[data-sembunyi="1"]'); sem[t] = (t in sem ? sem[t] : true) && hid; });
+  var nama = function (t) { return String(lbl[t] || t).replace(/^[LT]_/, '').replace(/\s*\((satu nama per baris|opsional)[^)]*\)\s*$/i, ''); };
+  (urut || Object.keys(d)).forEach(function (t) { if (d[t] && t.charAt(0) !== '_' && !sem[t]) baris.push('<div><span>' + h(nama(t)) + '</span><span>' + h(String(d[t]).length > 220 ? String(d[t]).substring(0, 220) + '…' : d[t]) + '</span></div>'); });
   Object.keys(st.lamp).forEach(function (t) { var f = st.lamp[t][0]; if (f) baris.push('<div><span>' + h(t.replace(/^(Unggah|Upload)\s+/, '')) + '</span><span>📄 ' + h(f.nama) + '</span></div>'); });
   return '<div class="ringkas176">' + (baris.join('') || '<div class="muted">Belum ada isian.</div>') + '</div>';
 }
 
 /* ---------- pembuka halaman ---------- */
 function hal176(jenis, reg, kode) {
+  try { if (typeof tutupModal === 'function') tutupModal(); } catch (x) { }
   var dari = S.view && S.view !== 'hal176' ? S.view : 'pberanda';
   S.h176 = { lamp: {}, data: {}, jenis: jenis, reg: reg, kode: kode, dari: dari };
   S.view = 'hal176'; if (typeof gambarMenu === 'function') gambarMenu();
@@ -7506,6 +7510,7 @@ document.addEventListener('click', function (e) {
   var a = e.target && e.target.closest ? e.target.closest('a[href^="#hal176:"]') : null;
   if (!a) return;
   e.preventDefault(); e.stopPropagation();
+  try { if (typeof tutupModal === 'function') tutupModal(); } catch (x) { }
   var p = a.getAttribute('href').split(':'); hal176(p[1], p[2], p[3]);
 }, true);
 bukaCepat_ = function (label, janji) {
@@ -7902,7 +7907,7 @@ function halOc176(jenis, reg) {
     var sudah = d.sudah || [];
     var pilih = '<p class="muted" style="margin:0 0 10px;font-size:13px">Boleh diserahkan bertahap. Centang yang diserahkan sekarang.</p>' +
       (d.rj ? [['oc_rj', 'Laporan Progress Jurnal', false]] : [['oc_art', 'Artikel Jurnal', sudah.indexOf('Artikel Jurnal') >= 0], ['oc_hki', 'Sertifikat HKI', false], ['oc_buku', 'Buku (opsional)', false]]).map(function (x) {
-        return '<label style="display:flex;gap:8px;align-items:center;font-weight:400;margin-bottom:8px"><input type="checkbox" data-t="' + x[0] + '" onchange="ocPilih176()"' + (x[2] ? ' disabled' : '') + '> ' + h(x[1]) + (x[2] ? ' <span class="st ok">✓ sudah diterima</span>' : '') + '</label>';
+        return '<label style="display:flex;gap:8px;align-items:center;font-weight:400;margin-bottom:8px"><input type="checkbox" data-t="' + x[0] + '" data-label="Serahkan ' + h(x[1].replace(/\s*\(opsional\)/, '')) + '" onchange="ocPilih176()"' + (x[2] ? ' disabled' : '') + '> ' + h(x[1]) + (x[2] ? ' <span class="st ok">✓ sudah diterima</span>' : '') + '</label>';
       }).join('');
     var art = '<div id="ocA176"><h3 style="margin:10px 0 6px;font-size:15px">Artikel Jurnal</h3>' + radio176('oc_st', 'Status artikel', [['Accepted (LoA)', 'Accepted (LoA)'], ['Sudah terbit', 'Sudah terbit']], true, 'ocPilih176()') +
       '<div id="ocL176"><div class="grid2">' + inp176('L_Judul Artikel', 'Judul Artikel', true) + inp176('L_Semua Penulis', 'Semua Penulis', true, ' placeholder="Penulis Satu; Penulis Dua"') + inp176('L_Nama Jurnal', 'Nama Jurnal', true) +
@@ -7956,6 +7961,7 @@ function halPb176(jenis, reg, kode) {
   if (!kode) { setMain('<div class="kosong">Kode perbaikan tidak ditemukan. Buka dari Beranda.</div>'); return; }
   run('bukaPb176', kode).then(function (d) {
     var st = H176(); st.info = d; st.kunci = '';
+    if (d.nilai && !st.isiLama) { st.isiLama = 1; Object.keys(d.nilai).forEach(function (t) { if (!(t in st.data)) st.data[t] = d.nilai[t]; }); }
     var tipe = function (x) {
       var t = x.t, lbl = t;
       if (x.tipe === 'para' || x.tipe === 'ring') return ta176(t, lbl, true, x.tipe === 'para' ? 8 : 4);
