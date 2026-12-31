@@ -195,7 +195,7 @@ async function main() {
     if (!sah(kode) || dibuatPb[bag].has(kode)) continue;
     const url = SITUS + bag + '/' + encodeURIComponent(kode) + '/', p = penById[r.op];
     const pl = (r.pl && r.pl.length ? r.pl : [r.n]).filter(Boolean);
-    const penulis = pl.map((n, j) => (j + 1) + '. ' + tautDosen(n, (r.pls || [])[j])).join('<br>');
+    const penulis = pl.map((n, j) => (j + 1) + '. ' + tautDosen(n, (r.pls || [])[j] || (p && r.pl && r.pl.length ? (j ? (p.as || [])[j - 1] : p.ks) : ''))).join('<br>');
     const isi = kartuHtml(r.j, meta([['Jenis', esc(r.jp)], ['Tahun', esc(r.t)], ['Penulis', penulis], ['Instansi sasaran', esc(r.ins)],
       ['Dari penelitian', p ? '<a href="' + esc(urlPen(p)) + '">' + esc(r.pj || p.j) + '</a>' : esc(r.pj)]]) +
       (r.rg ? '<div class="ring"><b>RINGKASAN/INTISARI</b>' + esc(r.rg) + '</div>' : '') + (r.lk ? '<p><a href="' + esc(r.lk) + '" rel="noopener">Lihat terbitan</a></p>' : ''));
