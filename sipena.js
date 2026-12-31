@@ -1,4 +1,4 @@
-/* SIPENA v1.77 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.79 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -3234,6 +3234,8 @@ function tabAkses() {
     '<b>07 LUARAN PENELITIAN</b> / Tahun / Nama Ketua_No. Registrasi — Output & Outcome (juga folder Penelitian Mandiri dan Lainnya)<br>' +
     '<b>08 BERKAS KEUANGAN PENELITI</b> / Tahun / Nama Ketua_No. Registrasi — scan rekening & NPWP dari Konfirmasi Kelulusan<br>' +
     '<b>09 CADANGAN DATABASE</b> — cadangan bulanan (tidak dibagikan)<br>' +
+    '<b>10 PROPOSAL DAN RAB PENELITIAN</b> / Tahun / Nama Ketua_No. Registrasi — proposal & RAB yang diunggah peneliti<br>' +
+    '<b>11 LAPORAN ANTARA</b> / Tahun / Nama Ketua_No. Registrasi — berkas Laporan Antara<br>' +
     'Berkas baru otomatis masuk ke folder di atas. Tombol di bawah memindahkan berkas lama (dipindah, bukan disalin; tautan lama tetap berfungsi). Aman diklik berulang.</div>' +
     '<button class="btn primer" onclick="rapikanSemua(this)">Rapikan semua file lama</button><div id="rps-hasil" style="margin-top:10px"></div></div>';
   infoAks();
@@ -3241,7 +3243,7 @@ function tabAkses() {
 function infoAks() {
   run('infoAksesVerifikator').then(function (i) {
     if (!ada('aks')) return;
-    $('aks').innerHTML = '<b>Akses folder untuk Tim Verifikator</b><div class="muted" style="font-size:13px;margin:6px 0 10px;line-height:1.6">Semua akun berperan <b>Admin</b> (Tim Verifikator) otomatis bisa membuka folder 03, 04, 07, 08, dan folder file isian Google Form SIPENA (termasuk scan rekening & NPWP). ' +
+    $('aks').innerHTML = '<b>Akses folder untuk Tim Verifikator</b><div class="muted" style="font-size:13px;margin:6px 0 10px;line-height:1.6">Semua akun berperan <b>Admin</b> (Tim Verifikator) otomatis bisa membuka folder 03, 04, 07, dan 08 (termasuk scan rekening & NPWP). ' +
       'Akses diberi saat peran Admin disimpan, dicabut saat peran dicabut atau akun dinonaktifkan, dan dicocokkan ulang setiap malam. Akses umum folder tetap <b>Dibatasi</b>, jadi link yang tersebar tidak bisa dibuka orang lain. Tidak ada email pemberitahuan dari Google Drive.</div>' +
       '<div style="font-size:13px;margin-bottom:10px"><b>' + i.admin.length + ' Admin</b>' + (i.admin.length ? ': ' + i.admin.map(h).join(' · ') : ' (selain akun puslit@)') +
       '<br>Terakhir dicocokkan: <b>' + h(i.terakhir || 'belum pernah') + '</b>' + (i.harian ? '' : ' · <span style="color:var(--err)">pemeriksaan harian belum aktif (buat/perbarui Form Output dulu)</span>') + '</div>' +
