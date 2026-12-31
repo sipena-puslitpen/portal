@@ -7,6 +7,11 @@
   var CFG = window.SIPENA_CFG || {};
   S.token = '';
   S.emailGoogle = '';
+  // v1.77: tetap masuk selama tab masih terbuka (muat ulang tidak perlu masuk lagi); tutup tab / Keluar = keluar
+  var SESI = 'sipenaSesi177';
+  try { var s0 = JSON.parse(sessionStorage.getItem(SESI) || 'null'); if (s0 && s0.t) { S.token = s0.t; S.emailGoogle = s0.e || ''; S.lanjut177 = 1; } } catch (e) { }
+  function simpanSesi() { try { if (S.token) sessionStorage.setItem(SESI, JSON.stringify({ t: S.token, e: S.emailGoogle })); else sessionStorage.removeItem(SESI); } catch (e) { } }
+  function hapusSesi() { try { sessionStorage.removeItem(SESI); sessionStorage.removeItem('sipenaSambut177'); } catch (e) { } simpanan = {}; }
   var gisSiap = false;
   // v1.69: masuk akun percetakan (Gmail) lewat masuk.html?percetakan
   var modePct = /[?&]percetakan\b/.test(location.search);
@@ -36,7 +41,7 @@
         if (fn === 'initApp' && j.data) { j.data.portalUrl = './'; if (!j.data.logo) j.data.logo = 'logo.png'; }
         return j.data;
       }
-      if (j.kode === 'KUNCI') { S.token = ''; S.init = null; S.lihat = null; halamanGoogle(j.error); }
+      if (j.kode === 'KUNCI') { S.token = ''; S.init = null; S.lihat = null; hapusSesi(); halamanGoogle(j.error); }
       var err = new Error(j.error || 'Terjadi kesalahan.');
       err.kode = j.kode || '';
       throw err;
@@ -44,10 +49,25 @@
   }
   window.api = api;
   // v1.13: data yang sudah dibuka disimpan sementara di browser; setiap perubahan data mengosongkannya
-  var BACA = /^(init|beranda|daftar|detail|riwayat|rekap|info|artikelSaya|statusAmbil|cekKolom|butirPengajuan|link|dataPengaturan|_publik)/;
+  // v1.77: fungsi baca ditambah (ringkas, profil, periode, cari, …) agar tidak lagi mengosongkan simpanan
+  var BACA = /^(init|beranda|daftar|detail|riwayat|rekap|info|artikelSaya|statusAmbil|cekKolom|butirPengajuan|link|dataPengaturan|_publik|ringkas|profilWajibSaya|profilSaya$|profilPublikSaya|periode|cari|kekurangan|penelitianLainSaya|formatLaporanSaya|luaranDiserahkan|lapAntaraPenelitian|kandidatArtikel|antreanCetak|setelanCetak|drafKwitansiTahun|reviewerTahunLain|pimpinanPortalAdmin|dataJadwal|perkiraan|hitung|jenisBerkas|bukaSerah176|bukaSurat176|bukaPb176|bukaKel176)/;
+  // v1.77: daftar & rekap yang baru dibuka disimpan 2 menit di browser (menu yang dibuka lagi tampil seketika);
+  // setiap perubahan data (simpan/kirim/verifikasi/…) langsung mengosongkan simpanan ini
+  var SIMPAN = /^(beranda|daftar|rekap|ringkas|detail|riwayat|dataJadwal)/, UMUR = 120000, simpanan = {};
+  var salin = function (d) { try { return d == null ? d : JSON.parse(JSON.stringify(d)); } catch (e) { return d; } };
+  var kosongkan = function () { simpanan = {}; if (window.S) { S.cacheK = {}; S.pd = null; } };
   window.run = function (fn) {
-    var p = api(fn, Array.prototype.slice.call(arguments, 1));
-    if (!BACA.test(fn)) p.then(function () { if (window.S) { S.cacheK = {}; S.pd = null; } }, function () { });
+    var args = Array.prototype.slice.call(arguments, 1);
+    if (SIMPAN.test(fn)) {
+      var k = fn + '|' + (S.lihat ? S.lihat.email : '') + '|' + JSON.stringify(args), c = simpanan[k];
+      if (c && Date.now() - c.w < UMUR) return c.p.then(salin);
+      var p0 = api(fn, args); simpanan[k] = { p: p0, w: Date.now() };
+      p0.catch(function () { if (simpanan[k] && simpanan[k].p === p0) delete simpanan[k]; });
+      return p0.then(salin);
+    }
+    if (!BACA.test(fn)) simpanan = {};
+    var p = api(fn, args);
+    if (!BACA.test(fn)) p.then(kosongkan, kosongkan);
     return p;
   };
 
@@ -131,7 +151,7 @@
   function terimaGoogle(resp) {
     if (ada('g-btn')) $('g-btn').innerHTML = '<span class="lg-sub">Memeriksa akun…</span>';
     api('_masukGoogle', [resp && resp.credential]).then(function (r) {
-      S.token = r.t; S.emailGoogle = r.email;
+      S.token = r.t; S.emailGoogle = r.email; simpanSesi();
       keAlamat('dasbor.html');
       mulaiAsli(false);
     }).catch(function (e) { halamanGoogle((e && e.message) || String(e)); });
@@ -142,6 +162,7 @@
   var mulaiAsli = window.mulai;
   window.mulai = function (lanjut) {
     if (!S.token) return halamanGoogle();
+    if (S.lanjut177) { S.lanjut177 = 0; lanjut = true; keAlamat('dasbor.html'); }   // v1.77: tab yang sama dimuat ulang → lanjutkan sesi
     return mulaiAsli(lanjut);
   };
 
@@ -149,7 +170,7 @@
   window.urlGantiAkun = function () { return 'javascript:gantiAkun()'; };
   window.gantiAkun = function () {
     var selesai = function () {
-      S.token = ''; S.emailGoogle = ''; S.init = null;
+      S.token = ''; S.emailGoogle = ''; S.init = null; hapusSesi();
       try { google.accounts.id.disableAutoSelect(); } catch (e) { }
       halamanGoogle();
     };
@@ -159,7 +180,7 @@
   // Keluar dari SIPENA saja (akun Google tetap login)
   window.keluarSipena = function () {
     var selesai = function () {
-      S.token = ''; S.emailGoogle = ''; S.init = null; S.view = '';
+      S.token = ''; S.emailGoogle = ''; S.init = null; S.view = ''; hapusSesi();
       try { google.accounts.id.disableAutoSelect(); } catch (e) { }
       halamanGoogle('', 'Anda sudah keluar dari SIPENA. Akun Google Anda tetap login.');
     };

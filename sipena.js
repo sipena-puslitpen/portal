@@ -1,4 +1,4 @@
-/* SIPENA v1.76.4 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.77 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -112,12 +112,16 @@ function tombolUnduh(jenis, filterExpr) {
 
 /* ---------------- MULAI ---------------- */
 function mulai(lanjut) {
-  run('initApp', { lanjut: !!lanjut }).then(function (d) {
+  run('initApp', { lanjut: !!lanjut }).then(terapkanInit177).catch(function (e) { $('app').innerHTML = '<div class="center-page"><div class="card"><h2>SIPENA</h2><div class="note err">' + h(e.message || e) + '</div></div></div>'; });
+}
+/* v1.77: hasil initApp dipakai langsung (juga dari masukAdmin, tanpa memanggil initApp dua kali) */
+function terapkanInit177(d) {
+  (function () {
     S.init = d;
     S.wl = undefined; S.wlTotal = 0;   // v1.63
     var p = d.user.peran;
     S.mode = '';
-    if (isPetugasUI(p)) { tataLetak(MENU_ADMIN, 'MENU ADMIN'); buka('beranda'); layarSambutan(); }   // v1.56: + Verifikator & Operator
+    if (isPetugasUI(p)) { tataLetak(MENU_ADMIN, 'MENU ADMIN'); buka('beranda'); layarSambutan(); muatDulu177(); }   // v1.56: + Verifikator & Operator · v1.77 muat di belakang
     else if (p === 'Peneliti') {   // v1.65: profil wajib lengkap dulu
       run('profilWajibSaya').then(function (w) { S.pw = w; return w; }, function () { return null; }).then(function (w) {
         if (w && w.aktif && (w.kurang || []).length) { halamanLengkapi(d); return; }
@@ -127,7 +131,15 @@ function mulai(lanjut) {
     else if (p === 'Lengkapi') halamanLengkapi(d, true);   // v1.65: data dasar dulu, lalu foto & Interest
     else if (p === 'Percetakan') { tataLetak(MENU_PERCETAKAN, 'MENU PERCETAKAN'); buka('cantrean'); }   // v1.69
     else halamanTamu(d);
-  }).catch(function (e) { $('app').innerHTML = '<div class="center-page"><div class="card"><h2>SIPENA</h2><div class="note err">' + h(e.message || e) + '</div></div></div>'; });
+  })();
+}
+/* v1.77: menu yang sering dibuka Tim Puslitpen dimuat di belakang setelah masuk */
+function muatDulu177() {
+  setTimeout(function () {
+    if (S.lihat) return;
+    run('daftarPengajuan', { semua: true, paket: true }).catch(function () { });
+    run('daftarRevisiJudulKosong').catch(function () { });
+  }, 2500);
 }
 window.addEventListener('load', function () { mulai(false); });
 
@@ -142,6 +154,7 @@ var LAMA_SAMBUT = 7;
 function layarSambutan() {
   if (S.sudahSambut) return;
   S.sudahSambut = 1;
+  try { if (sessionStorage.getItem('sipenaSambut177')) return; sessionStorage.setItem('sipenaSambut177', '1'); } catch (e) { }   // v1.77: sekali per tab, tidak muncul lagi saat dimuat ulang
   var d = document.createElement('div'), sisa = LAMA_SAMBUT, jam = null, selesai = false;
   d.className = 'sambut-layar';
   d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Selamat datang');
@@ -358,7 +371,7 @@ function lgHubung() {
   var d = S.init, u = d.user;
   if (u.peran === 'Masuk' && u.jenis === 'admin') {
     $('t-btn').disabled = true; $('t-btn').innerHTML = 'Memproses…';
-    run('masukAdmin').then(function () { mulai(true); }).catch(function (e) { lgGagal(e, 'Hubungkan dan masuk <span>→</span>'); });
+    run('masukAdmin').then(function (r) { if (r && r.init && r.init.user) terapkanInit177(r.init); else mulai(true); }).catch(function (e) { lgGagal(e, 'Hubungkan dan masuk <span>→</span>'); });
     return;
   }
   var baru = u.peran === 'Tamu';
@@ -503,6 +516,12 @@ function simpanLengkapi() {
 /* =================== ADMIN: BERANDA =================== */
 VIEWS.beranda = function () {
   loading();
+  (function () {   // v1.77: data pendukung Beranda diminta bersamaan, bukan berurutan
+    var th = String(new Date().getFullYear()), ab = function () { };
+    if (S.lihat) return;
+    run('rekapKlaster', S.f.thKlaster || th).catch(ab); run('rekapLuaranJenis', S.f.thJenis || th).catch(ab); run('rekapPenyerahan', S.f.thSerah || th).catch(ab);
+    run('ringkasLapAntara').catch(ab); run('daftarUsulanOutcome', 'Menunggu').catch(ab); run('ringkasPublikLama').catch(ab);
+  })();
   run('berandaAdmin', S.f.tahunBeranda || '').then(function (d) {
     S.f.tahunBeranda = d.tahun;
     var max = Math.max.apply(null, d.perTahun.map(function (x) { return x.n; }).concat([1]));
