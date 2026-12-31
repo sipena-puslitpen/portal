@@ -34,7 +34,7 @@ function halaman(o) {   // o: {judul, des, url, jenis, gambar, isi, ld, noindex}
     '<meta property="og:image" content="' + esc(o.gambar || LOGO) + '">\n<meta name="twitter:card" content="' + (o.gambar ? 'summary_large_image' : 'summary') + '">' +
     (o.ld ? '\n' + ldJson(o.ld) : '') + '<!--/KARTU-->';
   let html = TPL.replace(/<!--KARTU-->[\s\S]*?<!--\/KARTU-->/, () => kartu);
-  if (o.isi) html = html.replace(/<main id="main">[\s\S]*?<\/main>/, () => '<main id="main">' + o.isi + '</main>');
+  if (o.isi) html = html.replace(/<main id="main">[\s\S]*?<\/main>/, () => '<main id="main"><div class="kosong seo-muat">Memuat data…</div><div class="seo-statis">' + o.isi + '</div></main>');   // v1.84: isi statis untuk mesin pencari, disembunyikan saat portal dimuat
   return html;
 }
 let NB = 0;
