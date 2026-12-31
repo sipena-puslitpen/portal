@@ -112,7 +112,7 @@ async function main() {
       daftar('Penelitian & Pengabdian', pen, r => '<li><a href="' + esc(urlPen(r)) + '">' + esc(r.j) + '</a> (' + esc(r.t) + ')</li>') +
       daftar('Artikel Jurnal', ar, r => '<li><a href="' + esc(urlArt(r)) + '">' + esc(r.j) + '</a> (' + esc(r.t) + ')</li>') +
       daftar('HKI', hk, r => '<li><a href="' + esc(urlHki(r)) + '">' + esc(r.j) + '</a> (' + esc(r.t) + ')</li>'));
-    tulisFolder(path.join(AKAR, 'dosen', p.s), halaman({ judul: nama + ' · Profil Dosen · SIPENA', ogJudul: nama + ' · Profil Dosen Peneliti', des, url, jenis: 'profile',
+    tulisFolder(path.join(AKAR, 'dosen', p.s), halaman({ judul: nama + ' · Profil Dosen · SIPENA', ogJudul: nama + ' · Profil Dosen UIN Ar-Raniry', des, url, jenis: 'profile',
       gambar: p.ft ? p.ft.replace(/sz=w\d+/, 'sz=w600') : '', isi,
       ld: { '@context': 'https://schema.org', '@type': 'Person', name: nama, url, image: p.ft || undefined, affiliation: { '@type': 'CollegeOrUniversity', name: 'UIN Ar-Raniry Banda Aceh' }, worksFor: { '@type': 'CollegeOrUniversity', name: 'UIN Ar-Raniry Banda Aceh' } } }));
     dibuatDs.add(p.s); sitemap.push(url);
