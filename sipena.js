@@ -1,4 +1,4 @@
-/* SIPENA v1.79 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.80 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -4069,19 +4069,21 @@ function tautkanArtikel(id, el) {
   el.disabled = true;
   run('setArtikelPenelitian', id, el.value).then(function () { el.disabled = false; toast(el.value ? 'Artikel ditautkan ke penelitian.' : 'Tautan dilepas.'); }).catch(function (e) { el.disabled = false; gagal(e); });
 }
+/* v1.80: daftar di Artikel/Publikasi Saya dikelompokkan per tahun, terbuka saat diklik */
+function grupTahun180(items, satuan) {
+  var g = {}, urut = [];
+  items.forEach(function (x) { var t = String(x.t || '').slice(0, 4); if (!/^\d{4}$/.test(t)) t = 'Tanpa Tahun'; if (!g[t]) { g[t] = []; urut.push(t); } g[t].push(x.html); });
+  urut.sort(function (a, b) { return b.localeCompare(a); });
+  return urut.map(function (t) {
+    return '<details class="dok-thn"><summary><span><i class="ik">▶</i>' + (t === 'Tanpa Tahun' ? t : 'Tahun ' + h(t)) + '</span><span class="r">' + g[t].length + ' ' + satuan + '</span></summary><div class="isi">' + g[t].join('') + '</div></details>';
+  }).join('');
+}
 VIEWS.partikel = function () {
   loading();
   run('artikelSayaLengkap').then(function (hasil) {
     var rows = hasil.rows, pen = hasil.penelitian || [];
     S.usul = { pen: hasil.usulPen || [], list: hasil.usulan || [], tautan: hasil.tautan || {} };   // v1.56 · v1.56.1
     setMain('<div class="stack"><p class="muted" style="margin:0">Artikel ber-DOI yang terhubung dengan nama Anda, dari OpenAlex, SINTA, atau yang Anda tambahkan sendiri. Artikel ber-DOI yang nama Anda tercantum sebagai penulis <b>langsung tampil</b> di portal dan di Profil Dosen Peneliti Anda; buku ber-ISBN juga langsung tampil. Selain itu tampil setelah dicek Tim Puslitpen.</p>' +
-      '<div class="card"><h2 class="sec">Artikel/Publikasi saya (' + rows.length + ')</h2>' + saringArtikel(rows) + (rows.length ? rows.map(function (a) {
-        return '<div class="art-baris" data-st="' + (a.Status === 'Tampil' ? 'tampil' : a.Status === 'Ditolak' ? 'tolak' : 'tunggu') + '" style="padding:10px 0;border-top:1px solid var(--garis)"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px"><span class="st abu">' + h(a.Tahun) + '</span><span class="st info">' + h(a.Sumber) + '</span>' +
-          (a.Status === 'Tampil' ? '<span class="st ok">Tampil di portal</span>' : a.Status === 'Ditolak' ? '<span class="st err">Ditolak</span>' : '<span class="st warn">Menunggu verifikasi</span>') + (a.Jenis === 'Buku' ? '<span class="st abu">📖 Buku' + (a.ISBN_Buku ? ' · ISBN ' + h(a.ISBN_Buku) : '') + '</span>' : '') + (a.Status_Jurnal ? '<span class="st abu">' + h(String(a.Status_Jurnal).replace(/\s*;\s*/g, ' · ')) + '</span>' : '') + '</div><b>' + h(a.Judul) + '</b><br><span class="muted" style="font-size:13px">' + h(a.Penulis) + (a.Jurnal ? ' · ' + h(a.Jurnal) : '') +
-          (a.Link_Jurnal ? ' · <a target="_blank" rel="noopener" href="' + h(a.Link_Jurnal) + '">Link jurnal ↗</a>' : '') + (a.DOI ? ' · DOI ' + h(a.DOI) : '') + '</span>' +
-          (a.Alasan ? '<div class="note err" style="margin-top:6px">Alasan: ' + h(a.Alasan) + '</div>' : '') + (a.Status !== 'Ditolak' && a.Jenis !== 'Buku' ? kontrolOutcome(a, pen) : '') + '</div>';   // v1.56.1: satu pilihan
-      }).join('') : '<p class="muted">Belum ada artikel yang terhubung.</p>') + '</div>' +
-      kartuHkiSaya(hasil.karya || [], hasil.hkiLuaran || []) + kartuKaryaSaya((hasil.karya || []).filter(function (k) { return k.Kelompok !== 'hki'; })) +   // v1.55 · v1.56: HKI Saya
       '<div class="card" id="pub-kartu"><h2 class="sec" style="margin:0">+ Tambah Publikasi</h2><div class="muted" style="font-size:13px;margin-top:4px">Pilih jenisnya. Artikel Populer/Opini dan Makalah wajib memakai tautan yang bisa dibuka publik, dan langsung tampil di Profil Dosen Anda.</div>' +
       '<div class="pub-seg"><button type="button" onclick="pilihTambahPub(\'art\',this)">📰 Artikel Jurnal</button><button type="button" onclick="pilihTambahPub(\'bk\',this)">📚 Buku</button><button type="button" onclick="pilihTambahPub(\'kp\',this)">🗞 Artikel Populer / Opini</button><button type="button" onclick="pilihTambahPub(\'mk\',this)">🎤 Makalah Konferensi / Seminar</button><button type="button" onclick="pilihTambahPub(\'hk\',this)">🏅 HKI</button></div><span id="art-tambah" style="display:none"></span>' +
       '<div id="art-form" style="display:none;margin-top:12px"><div class="muted" style="font-size:13px;margin-bottom:8px">Untuk artikel ber-DOI yang belum muncul otomatis dari OpenAlex/SINTA.</div><div class="form-grid" id="fart">' +
@@ -4093,7 +4095,14 @@ VIEWS.partikel = function () {
       '<label class="f">Status jurnal' + wajib() + '<select class="i" data-k="Status_Jurnal" onchange="$(\'sj-lain\').style.display=this.value===\'Lainnya\'?\'block\':\'none\'">' + opsiStatusJurnal('', 'Pilih status jurnal') + '</select><span class="sj-wos"><input type="checkbox" id="art-wos"> Juga terindeks Web of Science</span></label>' +
       '<label class="f" id="sj-lain" style="display:none">Tulis status lainnya<input class="i" id="sj-lain-i" placeholder="misalnya DOAJ, Copernicus"></label>' +
       (penPilih(pen).length ? '<label class="f" style="grid-column:1/-1">Luaran dari penelitian (bila artikel ini Outcome penelitian Anda)<select class="i" data-k="Penelitian_ID"><option value="">— bukan luaran Litapdimas —</option>' + opsiPenOutcome(pen, '') + '</select></label>' : '') + '</div>' +
-      '<div id="art-err" class="note err" style="display:none;margin-top:12px"></div><div style="margin-top:14px"><button class="btn primer" id="art-btn" onclick="kirimArtikel()">Kirim untuk diverifikasi</button> <button class="btn" onclick="bukaFormArtikel(false)">Batal</button></div></div>' + kartuBukuSaya() + formKaryaSaya() + formHkiSaya() + '</div></div>');
+      '<div id="art-err" class="note err" style="display:none;margin-top:12px"></div><div style="margin-top:14px"><button class="btn primer" id="art-btn" onclick="kirimArtikel()">Kirim untuk diverifikasi</button> <button class="btn" onclick="bukaFormArtikel(false)">Batal</button></div></div>' + kartuBukuSaya() + formKaryaSaya() + formHkiSaya() + '</div>' +
+      '<div class="card"><h2 class="sec">Artikel/Publikasi saya (' + rows.length + ')</h2>' + saringArtikel(rows) + (rows.length ? grupTahun180(rows.map(function (a) {
+        return { t: a.Tahun, html: '<div class="art-baris" data-st="' + (a.Status === 'Tampil' ? 'tampil' : a.Status === 'Ditolak' ? 'tolak' : 'tunggu') + '" style="padding:10px 0;border-top:1px solid var(--garis)"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px"><span class="st abu">' + h(a.Tahun) + '</span><span class="st info">' + h(a.Sumber) + '</span>' +
+          (a.Status === 'Tampil' ? '<span class="st ok">Tampil di portal</span>' : a.Status === 'Ditolak' ? '<span class="st err">Ditolak</span>' : '<span class="st warn">Menunggu verifikasi</span>') + (a.Jenis === 'Buku' ? '<span class="st abu">📖 Buku' + (a.ISBN_Buku ? ' · ISBN ' + h(a.ISBN_Buku) : '') + '</span>' : '') + (a.Status_Jurnal ? '<span class="st abu">' + h(String(a.Status_Jurnal).replace(/\s*;\s*/g, ' · ')) + '</span>' : '') + '</div><b>' + h(a.Judul) + '</b><br><span class="muted" style="font-size:13px">' + h(a.Penulis) + (a.Jurnal ? ' · ' + h(a.Jurnal) : '') +
+          (a.Link_Jurnal ? ' · <a target="_blank" rel="noopener" href="' + h(a.Link_Jurnal) + '">Link jurnal ↗</a>' : '') + (a.DOI ? ' · DOI ' + h(a.DOI) : '') + '</span>' +
+          (a.Alasan ? '<div class="note err" style="margin-top:6px">Alasan: ' + h(a.Alasan) + '</div>' : '') + (a.Status !== 'Ditolak' && a.Jenis !== 'Buku' ? kontrolOutcome(a, pen) : '') + '</div>' };   // v1.56.1: satu pilihan
+      }), 'publikasi') : '<p class="muted">Belum ada artikel yang terhubung.</p>') + '</div>' +
+      kartuHkiSaya(hasil.karya || [], hasil.hkiLuaran || []) + kartuKaryaSaya((hasil.karya || []).filter(function (k) { return k.Kelompok !== 'hki'; })) + '</div>');   // v1.55 · v1.56: HKI Saya · v1.80: Tambah Publikasi di atas
   }).catch(gagal);
 };
 /* v1.44: Buku di Artikel/Publikasi Saya */
@@ -5304,7 +5313,7 @@ function kartuKaryaSaya(L) {
       (mk ? h([d.Forum, d.Penyelenggara, d.Tempat].filter(String).join(' · ')) + ' · ' + h(d.Status_Makalah) : h(d.Media)) + ' · ' + tglKaryaID(d.Tanggal) + ' · <a target="_blank" rel="noopener" href="' + h(d.Link) + '">Buka ↗</a></span>' +
       '<div style="margin-top:6px;display:flex;gap:6px"><button class="btn" onclick="ubahKarya(\'' + h(d.ID) + '\')">✏ Ubah</button><button class="btn" onclick="hapusKarya(\'' + h(d.ID) + '\',this)">Hapus</button></div></div>';
   };
-  return '<div class="card"><h2 class="sec">Artikel Populer, Opini &amp; Makalah (' + L.length + ')</h2>' + L.map(baris).join('') + '</div>';
+  return '<div class="card"><h2 class="sec">Artikel Populer, Opini &amp; Makalah (' + L.length + ')</h2>' + grupTahun180(L.map(function (d) { return { t: d.Tahun || d.Tanggal, html: baris(d) }; }), 'tulisan') + '</div>';   // v1.80
 }
 /* v1.56: pembaca sertifikat Hak Cipta DJKI. pages = [[{s, x, y}], ...] (y dari bawah, satuan pt) */
 var BULAN_HKI = ['januari', 'februari', 'maret', 'april', 'mei', 'juni', 'juli', 'agustus', 'september', 'oktober', 'november', 'desember'];
@@ -5676,12 +5685,12 @@ function kartuHkiSaya(karya, luaran) {
   if (!L.length && !O.length) return '';
   var stTampil = function (s) { return s === 'Tampil' ? '<span class="st ok">Tampil di portal</span>' : s === 'Menunggu' ? '<span class="st warn">Menunggu cek Tim Puslitpen</span>' : '<span class="st err">Disembunyikan Tim Puslitpen</span>'; };
   return '<div class="card"><h2 class="sec">HKI Saya (' + (L.length + O.length) + ')</h2>' +
-    O.map(function (x) { return '<div style="padding:10px 0;border-top:1px solid var(--garis)"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px"><span class="st abu">' + h(x.Tahun) + '</span><span class="st oc56">★ Luaran Penelitian</span><span class="st info">' + h(x.Jenis_HKI || 'HKI') + '</span></div><b>' + h(x.Judul) + '</b><br><span class="muted" style="font-size:13px">No. ' + h(x.Nomor_HKI || '-') + ' · ' + h(x.Kategori) + ' penelitian ' + h(x.Tahun_Penelitian) + ' (dikelola Tim Puslitpen)</span></div>'; }).join('') +
+    grupTahun180(O.map(function (x) { return { t: x.Tahun, html: '<div style="padding:10px 0;border-top:1px solid var(--garis)"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px"><span class="st abu">' + h(x.Tahun) + '</span><span class="st oc56">★ Luaran Penelitian</span><span class="st info">' + h(x.Jenis_HKI || 'HKI') + '</span></div><b>' + h(x.Judul) + '</b><br><span class="muted" style="font-size:13px">No. ' + h(x.Nomor_HKI || '-') + ' · ' + h(x.Kategori) + ' penelitian ' + h(x.Tahun_Penelitian) + ' (dikelola Tim Puslitpen)</span></div>' }; }).concat(
     L.map(function (k) {
-      return '<div style="padding:10px 0;border-top:1px solid var(--garis)"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px"><span class="st abu">' + h(k.Tahun) + '</span><span class="st info">' + h(k.Jenis_HKI || 'HKI') + (k.Jenis ? ' · ' + h(k.Jenis) : '') + '</span>' + stTampil(k.Status) + '</div><b>' + h(k.Judul) + '</b><br><span class="muted" style="font-size:13px">No. ' + h(k.Nomor_HKI) + ' · ' + h(k.Pencipta) + (k.Link ? ' · <a target="_blank" rel="noopener" href="' + h(k.Link) + '">Sertifikat ↗</a>' : '') + '</span>' +
+      return { t: k.Tahun, html: '<div style="padding:10px 0;border-top:1px solid var(--garis)"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px"><span class="st abu">' + h(k.Tahun) + '</span><span class="st info">' + h(k.Jenis_HKI || 'HKI') + (k.Jenis ? ' · ' + h(k.Jenis) : '') + '</span>' + stTampil(k.Status) + '</div><b>' + h(k.Judul) + '</b><br><span class="muted" style="font-size:13px">No. ' + h(k.Nomor_HKI) + ' · ' + h(k.Pencipta) + (k.Link ? ' · <a target="_blank" rel="noopener" href="' + h(k.Link) + '">Sertifikat ↗</a>' : '') + '</span>' +
         (k.Status === 'Disembunyikan' && k.Alasan ? '<div class="note err" style="margin-top:6px">Alasan: ' + h(k.Alasan) + '</div>' : '') +
-        '<div style="margin-top:6px;display:flex;gap:6px"><button class="btn" onclick="ubahHkiSaya(\'' + h(k.ID) + '\')">✏ Ubah</button><button class="btn" onclick="hapusKarya(\'' + h(k.ID) + '\',this)">Hapus</button></div></div>';
-    }).join('') + '</div>';
+        '<div style="margin-top:6px;display:flex;gap:6px"><button class="btn" onclick="ubahHkiSaya(\'' + h(k.ID) + '\')">✏ Ubah</button><button class="btn" onclick="hapusKarya(\'' + h(k.ID) + '\',this)">Hapus</button></div></div>' };
+    })), 'HKI') + '</div>';   // v1.80: per tahun
 }
 function usulanArtikelHtml(a) {
   var U = S.usul || { pen: [], list: [] };
