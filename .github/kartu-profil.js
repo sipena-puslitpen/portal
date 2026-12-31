@@ -5,6 +5,7 @@
  *  - halaman per penelitian  : penelitian/<no-registrasi>/  (+ eksekutif/ bila ada Executive Summary)
  *  - halaman per HKI         : hki/<nomor permohonan atau kode SIPENA>/
  *  - halaman per artikel     : artikel/<kode SIPENA>/
+ *  - halaman Policy Brief / Artikel Populer (v1.75): policy-brief/<kode>/ · artikel-populer/<kode>/
  *  - sitemap.xml dan robots.txt (agar dirayapi & ditemukan Google)
  * Setiap halaman berstatus 200, punya judul/deskripsi/alamat resmi sendiri, isi utama dalam HTML, dan data terstruktur (schema.org).
  * Hanya memakai data publik (tanpa kunci rahasia). Folder buatan skrip ditandai file ".kartu".
@@ -64,7 +65,7 @@ async function main() {
   // 1. 404.html dan halaman bagian (tidak butuh data)
   const BAGIAN = [['penelitian', 'Penelitian, Pengabdian, dan Pendampingan', 'Daftar penelitian, pengabdian kepada masyarakat, dan pendampingan Rumah Jurnal dosen UIN Ar-Raniry yang terverifikasi.'],
     ['hki', 'HKI', 'Hak Kekayaan Intelektual dosen UIN Ar-Raniry: hak cipta, paten, dan lainnya.'], ['artikel', 'Artikel Jurnal', 'Artikel jurnal dosen UIN Ar-Raniry beserta status jurnal (Scopus, WoS, Sinta).'],
-    ['policy-brief', 'Policy Brief & Artikel Populer', 'Policy brief dan artikel populer hasil penelitian dosen UIN Ar-Raniry.'], ['rekap', 'Rekap Data', 'Rekap data penelitian, pengabdian, HKI, dan publikasi UIN Ar-Raniry.'],
+    ['policy-brief', 'Policy Brief & Artikel Populer', 'Policy brief dan artikel populer hasil penelitian dosen UIN Ar-Raniry.'], ['artikel-populer', 'Artikel Populer', 'Artikel populer hasil penelitian dosen UIN Ar-Raniry.'], ['rekap', 'Rekap Data', 'Rekap data penelitian, pengabdian, HKI, dan publikasi UIN Ar-Raniry.'],
     ['pengumuman', 'Pengumuman', 'Pengumuman Puslitpen LP2M UIN Ar-Raniry.'], ['dosen', 'Profil Dosen', 'Profil dosen peneliti UIN Ar-Raniry.'],
     ['download', 'Download', 'Unduhan kontrak, SK Rektor, dan format laporan PPIPKM UIN Ar-Raniry.'], ['download/kontrak', 'Download Kontrak', ''], ['download/sk', 'Download SK Rektor', ''], ['download/format', 'Download Format Laporan', '']];
   const sitemap = [SITUS];
@@ -129,7 +130,7 @@ async function main() {
   let h = bersihkan(path.join(AKAR, 'dosen'), dibuatDs);
   for (const nm of fs.readdirSync(AKAR)) {   // kartu lama di akar (sebelum v1.70)
     const dir = path.join(AKAR, nm);
-    if (!['dosen', 'penelitian', 'hki', 'artikel'].includes(nm) && fs.statSync(dir).isDirectory() && fs.existsSync(path.join(dir, TANDA))) { fs.rmSync(dir, { recursive: true, force: true }); h++; }
+    if (!['dosen', 'penelitian', 'hki', 'artikel', 'policy-brief', 'artikel-populer'].includes(nm) && fs.statSync(dir).isDirectory() && fs.existsSync(path.join(dir, TANDA))) { fs.rmSync(dir, { recursive: true, force: true }); h++; }
   }
 
   // 4. penelitian (+ eksekutif)
@@ -187,11 +188,29 @@ async function main() {
   }
   h += bersihkan(path.join(AKAR, 'artikel'), dibuatArt);
 
+  // 6b. v1.75: Policy Brief & Artikel Populer (Penulis: ketua = penulis pertama, lalu anggota)
+  const PB = data.pb || [], dibuatPb = { 'policy-brief': new Set(), 'artikel-populer': new Set() };
+  for (const r of PB) {
+    const kode = String(r.id || ''), bag = r.jp === 'Artikel Populer' ? 'artikel-populer' : 'policy-brief';
+    if (!sah(kode) || dibuatPb[bag].has(kode)) continue;
+    const url = SITUS + bag + '/' + encodeURIComponent(kode) + '/', p = penById[r.op];
+    const pl = (r.pl && r.pl.length ? r.pl : [r.n]).filter(Boolean);
+    const penulis = pl.map((n, j) => (j + 1) + '. ' + tautDosen(n, (r.pls || [])[j])).join('<br>');
+    const isi = kartuHtml(r.j, meta([['Jenis', esc(r.jp)], ['Tahun', esc(r.t)], ['Penulis', penulis], ['Instansi sasaran', esc(r.ins)],
+      ['Dari penelitian', p ? '<a href="' + esc(urlPen(p)) + '">' + esc(r.pj || p.j) + '</a>' : esc(r.pj)]]) +
+      (r.rg ? '<div class="ring"><b>RINGKASAN/INTISARI</b>' + esc(r.rg) + '</div>' : '') + (r.lk ? '<p><a href="' + esc(r.lk) + '" rel="noopener">Lihat terbitan</a></p>' : ''));
+    tulisFolder(path.join(AKAR, bag, kode), halaman({ judul: potong(r.j, 110) + ' · ' + r.jp + ' · SIPENA', ogJudul: r.j, des: potong(r.jp + ' ' + r.t + ' · ' + pl.join(', ') + (r.rg ? ' — ' + r.rg : ''), 300), url, jenis: 'article', isi,
+      ld: { '@context': 'https://schema.org', '@type': 'Article', headline: potong(r.j, 110), name: r.j, url, datePublished: r.t || undefined, genre: r.jp, abstract: r.rg || undefined, sameAs: r.lk || undefined,
+        author: pl.map(n => ({ '@type': 'Person', name: n })), isBasedOn: p ? { '@type': 'ResearchProject', name: p.j, url: urlPen(p) } : undefined } }));
+    dibuatPb[bag].add(kode); sitemap.push(url);
+  }
+  h += bersihkan(path.join(AKAR, 'policy-brief'), dibuatPb['policy-brief']) + bersihkan(path.join(AKAR, 'artikel-populer'), dibuatPb['artikel-populer']);
+
   // 7. sitemap.xml & robots.txt
   const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     sitemap.map(u => '<url><loc>' + esc(u) + '</loc></url>').join('\n') + '\n</urlset>\n';
   tulis(path.join(AKAR, 'sitemap.xml'), xml);
   tulis(path.join(AKAR, 'robots.txt'), 'User-agent: *\nAllow: /\nDisallow: /dasbor.html\nDisallow: /masuk.html\n\nSitemap: ' + SITUS + 'sitemap.xml\n');
-  console.log('Halaman: ' + (dibuatDs.size - nAlih) + ' dosen' + (nAlih ? ' (+' + nAlih + ' alamat lama dialihkan)' : '') + ', ' + dibuatPen.size + ' penelitian, ' + dibuatHki.size + ' HKI, ' + dibuatArt.size + ' artikel · ' + sitemap.length + ' alamat di sitemap · ' + NB + ' file diperbarui · ' + h + ' folder lama dihapus.');
+  console.log('Halaman: ' + (dibuatDs.size - nAlih) + ' dosen' + (nAlih ? ' (+' + nAlih + ' alamat lama dialihkan)' : '') + ', ' + dibuatPen.size + ' penelitian, ' + dibuatHki.size + ' HKI, ' + dibuatArt.size + ' artikel, ' + (dibuatPb['policy-brief'].size + dibuatPb['artikel-populer'].size) + ' policy brief/artikel populer · ' + sitemap.length + ' alamat di sitemap · ' + NB + ' file diperbarui · ' + h + ' folder lama dihapus.');
 }
 main().catch(e => { console.error('GAGAL: ' + e.message); process.exit(1); });
