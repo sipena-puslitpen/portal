@@ -1,4 +1,4 @@
-/* SIPENA v1.74 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.75 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -175,13 +175,37 @@ function gabungKalimat(list) {
   if (!list.length) return '';
   return list.length === 1 ? list[0] : list.length === 2 ? list[0] + ' dan ' + list[1] : list.slice(0, -1).join(', ') + ', dan ' + list[list.length - 1];
 }
+/* v1.75: "berjalan" hanya untuk penelitian yang belum selesai; yang sudah selesai tetapi outcome-nya belum → kalimat sendiri */
+function selesai175(r) { if (r.Tahap === 'Selesai' || r.outLengkap) return true; var L = r.tahapInfo && r.tahapInfo.langkah; return !!(L && L.some(function (x) { return x.n === 'Selesai' && x.st === 'ok'; })); }
+function jalan175(r) { return berjalan_(r) && !selesai175(r); }
+function ocBelumPen175(r) { return berjalan_(r) && selesai175(r); }
+function jenisKeg175(r) {
+  var t = String(r.Jenis_Kegiatan || r.jn || '') + ' ' + String(r.Klaster || '');
+  return /rumah jurnal|publikasi/i.test(t) ? 'publikasi ilmiah' : /pengabdian|kkn/i.test(t) ? 'pengabdian' : 'penelitian';
+}
+function namaOcBelum175(r) {
+  var L = (r.oc || []).filter(function (b) { return b.st === 'no'; }).map(function (b) { return b.t; });
+  if (!L.length && r.tahapInfo && r.tahapInfo.oc) L = r.tahapInfo.oc.filter(function (o) { return o.st !== 'ok' && o.st !== 'wt'; }).map(function (o) { return o.n; });
+  return L;
+}
+function lompatPen175(id) { S.lompat175 = id; buka('ppenelitian'); }
+function kalimatOc175(rows) {
+  var grup = {}, urut = [];
+  rows.forEach(function (r) { var j = jenisKeg175(r); if (!grup[j]) { grup[j] = []; urut.push(j); } grup[j].push(r); });
+  return urut.map(function (j) {
+    var L = grup[j].slice().sort(function (a, b) { return (Number(a.Tahun) || 0) - (Number(b.Tahun) || 0); }), oc = [];
+    L.forEach(function (r) { namaOcBelum175(r).forEach(function (n) { if (oc.indexOf(n) < 0) oc.push(n); }); });
+    return L.length + ' ' + j + ' (' + L.map(function (r) { return '<a href="javascript:void 0" onclick="lompatPen175(\'' + h(r.ID) + '\')" title="Buka ' + h(r.Judul) + '">' + h(r.Tahun) + '</a>'; }).join(', ') + ') yang outcome-nya' +
+      (oc.length ? ' (' + oc.map(function (n) { return '<b>' + h(n) + '</b>'; }).join(', ') + ')' : '') + ' belum selesai';
+  });
+}
 function ringkasPeneliti(d) {
   var rw = d.riwayatSemua || [];
-  var jalan = rw.filter(berjalan_).length;
+  var jalan = rw.filter(jalan175).length, ocRows = rw.filter(function (r) { return ocBelumPen175(r) && namaOcBelum175(r).length; });   // v1.75
   var tunggu = rw.filter(function (r) { return r.so === 'tunggu' || r.sc === 'tunggu'; }).length;
   var pb = (d.perbaikan || []).length;
   var b = function (n, t) { return n ? '<b>' + n + ' ' + t + '</b>' : ''; };
-  var isi = gabungKalimat([b(jalan, 'penelitian berjalan'), b(tunggu, 'penyerahan menunggu verifikasi'), b(pb, 'berkas perlu diperbaiki')]);
+  var isi = gabungKalimat([b(jalan, 'penelitian berjalan')].concat(kalimatOc175(ocRows)).concat([b(tunggu, 'penyerahan menunggu verifikasi'), b(pb, 'berkas perlu diperbaiki')]));
   return isi ? 'Anda punya ' + isi + '.' : 'Semua penyerahan Anda sudah beres. Terima kasih.';
 }
 function ringkasAdmin(d) {
@@ -900,6 +924,57 @@ function formPenelitian(p) {
   if (S.tim) gambarTim();
   var ni = document.querySelector('#fpen [data-k="NIDN_Ketua"]');
   if (ni && p.ID) ni.addEventListener('change', nidnKetuaBerubah);
+  ketua175Siap(p);   // v1.75
+}
+/* ---------- v1.75: data ketua & anggota Dosen UIN lewat NUPTK / NIP ---------- */
+var ISI_KETUA175 = { Nama_Gelar: 'Nama_Ketua', NIP: 'NIP_Ketua', NIPN: 'NIPN_Ketua', Jabatan_Fungsional: 'Jabatan_Fungsional', Golongan: 'Golongan', Fakultas: 'Fakultas', Program_Studi: 'Program_Studi' };
+function ketua175Siap(p) {
+  var nip = document.querySelector('#fpen [data-k="NIP_Ketua"]'); if (!nip) return;
+  var lab = nip.closest('label'), w = document.createElement('label');
+  w.className = 'f'; w.id = 'nuptk175-w';
+  w.innerHTML = '<span>NUPTK ketua <span class="muted" style="font-size:11.5px;font-weight:400">· dari Data Peneliti</span></span><input class="i" id="nuptk175" inputmode="numeric" maxlength="20" placeholder="16 digit">' +
+    '<span id="k175-info" class="muted" style="font-size:12px;font-weight:400"></span>';
+  lab.parentNode.insertBefore(w, lab.nextSibling);
+  nip.addEventListener('change', function () { if (nip.value.replace(/\D/g, '')) cariKetua175({ nip: nip.value }, true); });
+  $('nuptk175').addEventListener('change', function () { if (this.value.replace(/\D/g, '')) cariKetua175({ nuptk: this.value }, true); });
+  if (String(p.NIP_Ketua || '').replace(/\D/g, '')) cariKetua175({ nip: p.NIP_Ketua }, false);
+  else infoKetua175('<span style="color:#9A6B00">NIP ketua belum diisi. Ketik NIP atau NUPTK: data ketua terisi dari Data Peneliti.</span>');
+}
+function infoKetua175(t) { if (ada('k175-info')) $('k175-info').innerHTML = t; }
+var LINK_DP175 = ' · <a href="javascript:void 0" onclick="tutupModal();buka(\'peneliti\')">Isi di Data Peneliti</a>';
+function cariKetua175(o, isi) {
+  infoKetua175('Mencari di Data Peneliti…');
+  run('cariDosen175', o).then(function (m) {
+    if (!ada('nuptk175')) return;
+    if (!m) { if (!isi) $('nuptk175').value = ''; infoKetua175('<span style="color:#9A6B00">⚠ ' + (o.nuptk ? 'NUPTK' : 'NIP') + ' ini tidak ada di Data Peneliti</span>' + LINK_DP175); return; }
+    $('nuptk175').value = m.NUPTK || '';
+    if (!isi) { infoKetua175(m.NUPTK ? '<span style="color:var(--ok,#1F7A3D)">✓ cocok dengan Data Peneliti (NIP)</span>' : '– belum ada di Data Peneliti' + LINK_DP175); return; }
+    Object.keys(ISI_KETUA175).forEach(function (k) { var el = document.querySelector('#fpen [data-k="' + ISI_KETUA175[k] + '"]'); if (el && m[k]) el.value = m[k]; });
+    var ni = document.querySelector('#fpen [data-k="NIDN_Ketua"]');
+    if (ni && m.NIDN && ni.value.trim() !== m.NIDN) { ni.value = m.NIDN; if (S.ketuaLama && S.ketuaLama.nidn) nidnKetuaBerubah.call(ni); }
+    infoKetua175('<span style="color:var(--ok,#1F7A3D)">✓ cocok dengan Data Peneliti (' + h(m.lewat) + '): <b>' + h(m.Nama_Gelar) + '</b>. Data ketua terisi; periksa sebelum menyimpan.</span>' + (m.NUPTK ? '' : '<br>– NUPTK belum ada di Data Peneliti' + LINK_DP175));
+  }).catch(function (e) { infoKetua175('<span style="color:var(--err)">' + h(e.message || e) + '</span>'); });
+}
+function infoAng175(r) {
+  if (r._ok175) return '<div class="muted" style="font-size:11.5px;color:#1F7A3D">✓ cocok dengan Data Peneliti (' + h(r._ok175) + ') · data terisi</div>';
+  if (r._nf175) return '<div class="muted" style="font-size:11.5px;color:#9A6B00">⚠ ' + h(r._nf175) + ' tidak ada di Data Peneliti — tambahkan dosen ini di Data Peneliti, atau isi manual</div>';
+  return '';
+}
+function cariAng175(i, jenis, v) {
+  if (!String(v || '').replace(/\D/g, '')) return;
+  ambilTim();
+  var o = {}; o[jenis] = v;
+  run('cariDosen175', o).then(function (m) {
+    var r = S.tim && S.tim.rows[i]; if (!r || r.ketua) return;
+    ambilTim();
+    if (!m) { r._nf175 = jenis === 'nip' ? 'NIP' : 'NUPTK'; r._ok175 = ''; gambarTim(); return; }
+    var dobel = S.tim.rows.some(function (x, j) { return j !== i && String(x.NIDN_Tautan || '').replace(/^X/, '') === m.NIDN; });
+    if (dobel) toast(m.Nama_Gelar + ' sudah ada di tim ini.', true);
+    Object.assign(r, { NIDN_Tautan: m.NIDN, NIDN: /^\d+$/.test(m.NIDN) ? m.NIDN : '', Nama: m.Nama_Gelar, NIP_NIM: m.NIP, NUPTK: m.NUPTK, Jenis_Kelamin: m.Jenis_Kelamin,
+      Fakultas: m.Fakultas, Program_Studi: m.Program_Studi, Email: m.Email || r.Email, No_HP: m.No_HP || r.No_HP, Universitas: 'UIN Ar-Raniry', Status: 'Dosen UIN Ar-Raniry' });
+    r._ok175 = m.lewat; r._nf175 = ''; delete r._tebak174;
+    gambarTim();
+  }).catch(gagal);
 }
 function simpanPen(id) {
   var o = collect($('fpen')); if (id) o.ID = id;
@@ -921,7 +996,7 @@ function siapkanTim(p, ang) {
   var rows = ang.slice().sort(function (a, b) { return (Number(a.Urutan) || 99) - (Number(b.Urutan) || 99); }).map(function (a) {
     var r = { ID: a.ID, NIDN_Tautan: String(a.NIDN_Tautan || '') };
     KOLOM_TIM.forEach(function (k) { r[k[0]] = a[k[0]] || ''; }); r.Jenis_Kelamin = a.Jenis_Kelamin || ''; r.Keterangan = a.Keterangan || ''; r.Universitas = a.Universitas || ''; r.No_HP = a.No_HP || '';
-    ['Status', 'NIDN', 'Jenis_Identitas', 'Asal_PT', 'Negara'].forEach(function (k) { r[k] = a[k] || ''; });   // v1.50
+    ['Status', 'NIDN', 'Jenis_Identitas', 'Asal_PT', 'Negara', 'NUPTK'].forEach(function (k) { r[k] = a[k] || ''; });   // v1.50 · v1.75: + NUPTK
     if (!r.Status) { r.Status = statusBaris(r); r._tebak174 = 1; }   // v1.74: tandai status tebakan
     return r;
   });
@@ -948,7 +1023,8 @@ function selBarisTim(r, i) {
   var st = r.Status || 'Dosen UIN Ar-Raniry', k = '';
   var stL = (S.init.statusPeneliti || ['Dosen UIN Ar-Raniry', 'Mahasiswa UIN Ar-Raniry', 'Dosen perguruan tinggi lain']).slice(); if (stL.indexOf('Praktisi') < 0) stL.push('Praktisi');   // v1.74
   var stSel = selTim(i, 'Status', stL, st, null, '') + (r._tebak174 ? '<div class="muted" style="font-size:11.5px;color:#9A6B00">⚠ status ditebak, periksa</div>' : '');
-  if (st === 'Dosen UIN Ar-Raniry') k = '<div class="tim-id">' + inTim(i, 'NIP_NIM', r.NIP_NIM, 'NIP *', 150) + inTim(i, 'NUPTK', r.NUPTK, 'NUPTK *', 140) + '</div>';   // v1.74: NIP + NUPTK
+  if (st === 'Dosen UIN Ar-Raniry') k = '<div class="tim-id">' + inTim(i, 'NIP_NIM', r.NIP_NIM, 'NIP *', 150).replace('<input ', '<input onchange="cariAng175(' + i + ',\'nip\',this.value)" ') +
+    inTim(i, 'NUPTK', r.NUPTK, 'NUPTK *', 140).replace('<input ', '<input onchange="cariAng175(' + i + ',\'nuptk\',this.value)" ') + '</div>' + infoAng175(r);   // v1.74: NIP + NUPTK · v1.75: terisi otomatis
   else if (st === 'Mahasiswa UIN Ar-Raniry') k = '<div class="tim-id">' + inTim(i, 'NIP_NIM', r.NIP_NIM, 'NIM *', 130) + '</div>';
   else if (st === 'Praktisi') k = '<div class="tim-id">' + inTim(i, 'NIP_NIM', r.NIP_NIM, 'Nomor identitas (tidak wajib)', 150) + '</div>';   // v1.74
   else {
@@ -1053,7 +1129,7 @@ function masukkanOrang(r) {
 function pakaiDosen(nidn) {
   run('detailPeneliti', nidn).then(function (d) {
     var m = d.m;
-    masukkanOrang({ NIDN_Tautan: String(m.NIDN), Status: 'Dosen UIN Ar-Raniry', NIDN: /^\d+$/.test(String(m.NIDN)) ? String(m.NIDN) : '', Nama: m.Nama_Gelar || m.Nama, NIP_NIM: m.NIP || '', Jenis_Kelamin: m.Jenis_Kelamin || '', Fakultas: m.Fakultas || '', Program_Studi: m.Program_Studi || '', Universitas: 'UIN Ar-Raniry', Email: m.Email || '', No_HP: m.No_HP || '', Keterangan: '' });
+    masukkanOrang({ NIDN_Tautan: String(m.NIDN), Status: 'Dosen UIN Ar-Raniry', NIDN: /^\d+$/.test(String(m.NIDN)) ? String(m.NIDN) : '', Nama: m.Nama_Gelar || m.Nama, NIP_NIM: m.NIP || '', Jenis_Kelamin: m.Jenis_Kelamin || '', Fakultas: m.Fakultas || '', Program_Studi: m.Program_Studi || '', Universitas: 'UIN Ar-Raniry', Email: m.Email || '', No_HP: m.No_HP || '', Keterangan: '', NUPTK: m.NUPTK || (/^\d{16}$/.test(String(m.NIDN)) ? String(m.NIDN) : '') });
   }).catch(gagal);
 }
 function pakaiOrangManual() {
@@ -3336,14 +3412,16 @@ function kartuLewat(d) {
 }
 function kartuBerjalan(d, p0) {
   S.pbList = d.perbaikan || [];
-  var rows = (d.riwayatSemua || []).filter(berjalan_);
-  if (!rows.length) return p0 ? '<div class="card"><h2 class="sec">Penelitian terbaru</h2><b>' + h(p0.Revisi_Judul || p0.Judul) + '</b><p class="muted">' + h(p0.Tahun) + ' · ' + h(p0.Klaster) + ' · Rp ' + h(p0.Jumlah_Biaya) + '</p>' + track(p0.Tahap) + '<div class="note ok" style="margin-top:10px">Output dan Outcome seluruh penelitian Anda sudah lengkap.</div></div>'
+  var semua = (d.riwayatSemua || []).filter(berjalan_), rows = semua.filter(jalan175), ocR = semua.filter(ocBelumPen175);   // v1.75
+  if (!semua.length) return p0 ? '<div class="card"><h2 class="sec">Penelitian terbaru</h2><b>' + h(p0.Revisi_Judul || p0.Judul) + '</b><p class="muted">' + h(p0.Tahun) + ' · ' + h(p0.Klaster) + ' · Rp ' + h(p0.Jumlah_Biaya) + '</p>' + track(p0.Tahap) + '<div class="note ok" style="margin-top:10px">Output dan Outcome seluruh penelitian Anda sudah lengkap.</div></div>'
     : '<div class="kosong">Belum ada penelitian yang tercatat atas NIDN Anda.</div>';
-  return '<div class="card"><h2 class="sec">Penelitian berjalan (' + rows.length + ')</h2>' + rows.map(function (r, i) {
+  var kotak = function (r, i) {
     return '<div class="berjalan kotak57"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px"><span class="st abu">' + h(r.Tahun) + '</span><span class="st ' + (r.Peran === 'Ketua' ? 'ok' : 'info') + '">' + h(r.Peran) + '</span>' + pilKeadaan(keadaan_(r, true), 'Output') + pilKeadaan(keadaan_(r, false), 'Outcome') + '</div>' +
       '<b>' + h(r.Judul) + '</b><p class="muted">' + h(r.Klaster) + (r.Dana ? ' · Rp ' + h(r.Dana) : '') + (r.Peran !== 'Ketua' ? ' · Ketua: ' + h(r.Ketua) : '') + (r.batasOutcome && !r.ocLengkap ? ' · Batas Outcome: <b>' + h(r.batasOutcome) + '</b>' : '') + '</p>' + (r.tahapInfo ? trackV2(r.tahapInfo) : track(r.Tahap)) +
       kotakSuratOc(r) + kotakSiapOutput(r) + '<div class="serah-baris">' + tombolBerjalan(r) + '</div></div>';
-  }).join('') + '</div>';
+  };
+  return (rows.length ? '<div class="card"><h2 class="sec">Penelitian berjalan (' + rows.length + ')</h2>' + rows.map(kotak).join('') + '</div>' : '') +
+    (ocR.length ? '<div class="card"><h2 class="sec">Outcome belum selesai (' + ocR.length + ')</h2>' + ocR.map(kotak).join('') + '</div>' : '');
 }
 function kartuKelulusan(d) {
   var rows = d.kelulusanPerbaikan || [];
@@ -3600,7 +3678,7 @@ VIEWS.ppenelitian = function () {
     var kartu = function (r) {
       var p = pd[r.ID] || {}, ketua = r.Peran === 'Ketua', kontrak = r.No_Kontrak || p.No_Kontrak;
       (S.rwById = S.rwById || {})[r.ID] = r;
-      return '<div class="card pp-kartu"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px"><span class="st abu">' + h(r.Tahun) + '</span><span class="st ' + (ketua ? 'ok' : 'info') + '">' + h(r.Peran) + '</span><span class="st ' + (ketua ? 'info' : 'abu') + '">' + h(r.Klaster) + '</span></div>' +
+      return '<div class="card pp-kartu" id="pp175_' + h(r.ID) + '"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px"><span class="st abu">' + h(r.Tahun) + '</span><span class="st ' + (ketua ? 'ok' : 'info') + '">' + h(r.Peran) + '</span><span class="st ' + (ketua ? 'info' : 'abu') + '">' + h(r.Klaster) + '</span></div>' +
         '<b>' + h(r.Judul) + '</b><p class="muted">' + (ketua ? '' : 'Ketua: ' + h(r.Ketua) + ' · ') + 'No. Registrasi ' + h(r.No_Registrasi) + (r.Dana ? ' · Rp ' + h(r.Dana) : '') + (kontrak ? ' · Kontrak No. ' + h(kontrak) : '') + '</p>' +
         (r.tahapInfo ? trackV2(r.tahapInfo) : track(r.Tahap)) +
         '<p class="pp-dana"><b>Sumber Dana:</b> ' + h(r.Sumber_Dana || 'DIPA UIN Ar-Raniry') + ' TA ' + h(r.Tahun) + '</p>' +
@@ -3613,6 +3691,7 @@ VIEWS.ppenelitian = function () {
     setMain(bannerBatas(d) + kartuLapAntara(d) + kartuPerbaikan(d) + kartuPeringatan(d) + kartuTanggalPenting(d) +
       '<div class="card"><div class="bar" style="justify-content:space-between"><span class="muted">' + lit.length + ' penelitian · ' + nK + ' sebagai ketua · ' + (lit.length - nK) + ' sebagai anggota</span><div style="display:flex;gap:8px">' + tombolUnduh('riwayat_saya', '{}') + '</div></div>' +
       (lit.length ? lit.map(kartu).join('') : '<div class="kosong">Belum ada penelitian yang tercatat atas NIDN Anda. Bila ada yang terlewat, hubungi Tim Puslitpen.</div>') + '</div>');
+    if (S.lompat175) { var el175 = document.getElementById('pp175_' + S.lompat175); S.lompat175 = ''; if (el175) setTimeout(function () { el175.scrollIntoView({ behavior: 'smooth', block: 'start' }); el175.style.outline = '3px solid #E08A2E'; setTimeout(function () { el175.style.outline = ''; }, 2500); }, 150); }   // v1.75
   }).catch(gagal);
 };
 /* v1.35: batang tahapan baru (penelitian 2026 ke atas) */
@@ -6040,8 +6119,9 @@ function gambarEditorPg() {
     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" onclick="simpanPgUI(\'Draf\',this)">Simpan sebagai Draf</button><button class="btn primer" onclick="simpanPgUI(\'Terbit\',this)">Simpan &amp; Terbitkan</button>' +
     (r.id ? '<button class="btn" onclick="bukaKirimPg()">✉ Kirim email…</button><button class="btn" onclick="salinTautanPg(' + js57(r.url) + ')">🔗 Salin tautan</button><button class="btn bahaya" onclick="hapusPgUI()">Hapus</button>' : '') + '</div>' +
     (r.id && r.status === 'Terbit' ? '<div class="muted" style="font-size:12.5px;margin-top:6px">Mengubah pengumuman yang sudah terbit langsung memperbarui portal. Pilih <b>Simpan sebagai Draf</b> untuk menariknya dari portal.</div>' : '') +
-    '<div id="pg-kirim"></div>' +
-    (r.kirim.length ? '<div class="pg-riw57"><b>Riwayat kirim email</b>' + r.kirim.map(function (k) { return '<div>' + h(String(k.waktu).substring(0, 16)) + ' · ' + h(labelKelPg(k.kelompok, k.tahun)) + ' · <b>' + k.jumlah + '</b> email' + (k.perbaikan ? ' · <span class="st warn">[Perbaikan]</span>' : '') + ' <span class="muted">oleh ' + h(k.oleh) + '</span></div>'; }).join('') + '</div>' : '') + '</div>';
+    '<div id="pg-prog175"></div><div id="pg-kirim"></div>' +
+    (r.kirim.length ? '<div class="pg-riw57"><b>Riwayat kirim email</b>' + r.kirim.map(function (k) { var q = k.q; return '<div>' + h(String(k.waktu).substring(0, 16)) + ' · ' + h(labelKelPg(k.kelompok, k.tahun)) + ' · <b>' + (q ? k.jumlah + '/' + q.total : k.jumlah) + '</b> email' + (q && q.antri ? ' · <span class="st info">berjalan</span>' : '') + (q && q.batal ? ' · <span class="st abu">' + q.batal + ' dihentikan</span>' : '') + (q && q.gagal ? ' · <span class="st err">' + q.gagal + ' gagal</span>' : '') + (k.kelompok === 'tim' ? ' · <span class="st abu">uji coba</span>' : '') + (k.perbaikan ? ' · <span class="st warn">[Perbaikan]</span>' : '') + ' <span class="muted">oleh ' + h(k.oleh) + '</span></div>'; }).join('') + '</div>' : '') + '</div>';
+  pantauKirim175(r.id);   // v1.75
 }
 function labelKelPg(k, t) { return k === 'dosen' ? 'Semua dosen UIN Ar-Raniry di SIPENA' : k === 'semua' ? 'Semua pengguna SIPENA aktif' : k === 'tim' ? 'Tim Puslitpen' : k === 'ketua' ? 'Ketua penelitian ' + t : 'Peneliti ' + t + ' (ketua & anggota dosen)'; }
 function perintahPg(c) {
@@ -6091,7 +6171,7 @@ function bukaKirimPg() {
   var th = S.pgd.kelompok, t0 = th.filter(function (t) { return Number(t) <= new Date().getFullYear(); })[0] || th[0];
   var rad = function (v, l, tahun) { return '<label class="cek57"><input type="radio" name="pg-kel" value="' + v + '"' + (v === 'dosen' ? ' checked' : '') + ' onchange="hitungKirimPg()"> ' + l + (tahun ? ' <select class="i kecil57" id="pg-t-' + v + '" onchange="hitungKirimPg()">' + opsi(th, t0) + '</select>' : '') + ' <b id="pg-n-' + v + '"></b></label>'; };
   $('pg-kirim').innerHTML = '<div class="kirim57"><b>✉ Kirim email pengumuman</b>' + rad('dosen', 'Semua dosen UIN Ar-Raniry di SIPENA <span class="muted">(punya akun maupun belum; tanpa mahasiswa &amp; peneliti luar)</span>') + rad('semua', 'Semua pengguna SIPENA yang aktif') + rad('peneliti', 'Peneliti tahun anggaran', 1) + rad('ketua', 'Ketua penelitian tahun', 1) + rad('tim', 'Tim Puslitpen saja (uji coba)') +
-    '<div class="muted" style="font-size:12.5px;margin:6px 0">Dikirim bertahap dengan BCC (alamat penerima tidak saling terlihat). Isi email: judul, flyer, isi, lampiran, dan tautan ke portal.</div>' +
+    '<div class="muted" style="font-size:12.5px;margin:6px 0">Dikirim <b>per orang</b>: Kepada = email penerima sendiri, sapaan nama (Bapak/Ibu), nama penerima di akhir subjek, tanpa BCC. Pengiriman berjalan bertahap di latar belakang; halaman boleh ditutup. Isi email: judul, flyer, isi, lampiran, dan tautan ke portal.</div>' +
     '<div id="pg-rinci" class="note warn" style="font-size:13px;display:none"></div>' +   // v1.74: rincian baru / sudah menerima
     '<div id="pg-kuota" class="muted" style="font-size:12.5px"></div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn primer" id="pg-kb" onclick="kirimPgUI(this)">Kirim</button><button class="btn" onclick="$(\'pg-kirim\').innerHTML=\'\'">Batal</button></div></div>';
   hitungKirimPg();
@@ -6126,7 +6206,33 @@ function kirimPgUI(btn) {
   if (!S.pgN) return toast('Semua alamat sudah menerima. Centang [Perbaikan] bila ingin mengirim ulang.', true);
   if (!confirm('Kirim "' + r.judul + '" (' + labelKelPg(x.k, x.t) + '):\n• ' + (rc.baru || 0) + ' email biasa' + (pb && rc.sudah ? '\n• ' + rc.sudah + ' email dengan label [Perbaikan]' : '') + '?')) return;
   btn.disabled = true; btn.textContent = 'Mengirim…';
-  run('kirimPengumuman', r.id, x.k, x.t, pb).then(function (h0) { toast('Terkirim ke ' + h0.terkirim + ' email' + (h0.perbaikan ? ' (' + h0.baru + ' biasa, ' + h0.perbaikan + ' [Perbaikan])' : '') + '.'); muatPg(r.id); }).catch(function (e) { btn.disabled = false; btn.textContent = 'Kirim'; gagal(e); muatPg(r.id); });
+  run('kirimPengumuman', r.id, x.k, x.t, pb).then(function (h0) {
+    toast(h0.antre ? 'Pengiriman dimulai: ' + h0.total + ' email (' + h0.terkirim + ' sudah terkirim). Sisanya dikirim bertahap di latar belakang.' : 'Terkirim ke ' + h0.terkirim + ' email.');
+    muatPg(r.id);
+  }).catch(function (e) { btn.disabled = false; btn.textContent = 'Kirim'; gagal(e); muatPg(r.id); });
+}
+/* v1.75: kemajuan pengiriman email per orang */
+var _pk175 = null;
+function pantauKirim175(id) {
+  clearTimeout(_pk175);
+  if (!id || !ada('pg-prog175')) return;
+  run('statusKirim175', id).then(function (s) {
+    if (!ada('pg-prog175') || S.pgSel !== id) return;
+    var el = $('pg-prog175');
+    if (!s.berjalan) { el.innerHTML = s.gagal ? '<div class="note warn" style="font-size:13px">' + s.gagal + ' email gagal dikirim (lihat Log). Kirim lagi: alamat yang sudah menerima tidak dikirimi dua kali.</div>' : ''; if (el.getAttribute('data-jalan')) { el.removeAttribute('data-jalan'); muatPg(id); } return; }
+    el.setAttribute('data-jalan', '1');
+    var pct = s.total ? Math.round(100 * s.terkirim / s.total) : 0, menit = Math.max(1, Math.ceil(s.antri / 120));
+    el.innerHTML = '<div class="card" style="background:#F6FAF6;margin:10px 0"><b>✉ Pengiriman berjalan</b> · <b>' + s.terkirim + ' dari ' + s.total + '</b> terkirim' + (s.tunda ? ' · <span class="st warn">kuota Google habis, dilanjutkan ' + h(s.tunda) + '</span>' : ' · ±' + menit + ' menit lagi') +
+      '<div style="height:10px;background:#EEF0EC;border-radius:99px;overflow:hidden;margin:8px 0"><i style="display:block;height:100%;width:' + pct + '%;background:var(--primer,#1F5C3A)"></i></div>' +
+      '<div class="muted" style="font-size:12.5px">Halaman boleh ditutup; pengiriman tetap berjalan.' + (s.antrianLain ? ' Ada ' + s.antrianLain + ' email pengumuman lain di antrean.' : '') + '</div>' +
+      '<button class="btn kecil" style="margin-top:8px;color:var(--err)" onclick="hentikanKirim175UI(\'' + h(id) + '\',this)">Hentikan pengiriman</button></div>';
+    _pk175 = setTimeout(function () { pantauKirim175(id); }, 8000);
+  }).catch(function () { _pk175 = setTimeout(function () { pantauKirim175(id); }, 20000); });
+}
+function hentikanKirim175UI(id, b) {
+  if (!confirm('Hentikan pengiriman? Email yang belum terkirim tidak jadi dikirim. Yang sudah terkirim tetap tercatat.')) return;
+  b.disabled = true;
+  run('hentikanKirim175', id).then(function (x) { toast(x.batal + ' email tidak jadi dikirim.'); muatPg(id); }).catch(function (e) { b.disabled = false; gagal(e); });
 }
 
 /* ---------- Beranda peneliti ---------- */
