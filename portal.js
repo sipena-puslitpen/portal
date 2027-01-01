@@ -1,4 +1,4 @@
-/* SIPENA portal v1.89.2 — kode (dipisah dari index.html) */
+/* SIPENA portal v1.90 — kode (dipisah dari index.html) */
 var D = null, K = 'home', SJF = '', Y = '', Q = '', SD = '', JP = '', OPEN = {}, HAL = 1, PER = 15;
 var LBL = { penelitian: 'Penelitian', hki: 'HKI', artikel: 'Artikel Jurnal', pb: 'Policy Brief & Artikel Populer' };
 /* v1.21: menu Download */
@@ -399,7 +399,7 @@ function renderHome() {
   var html = '<div class="grid g6">' + kc(sum('Penelitian'), 'Penelitian', rentang, "pilih('penelitian')") + kc(sum('Pengabdian'), 'Pengabdian', rentang, "pilih('penelitian')") +
     kc(sum('Pendampingan Rumah Jurnal'), 'Pendampingan Rumah Jurnal', rentang, "pilih('penelitian')") + kc(D.artikel.length, 'Artikel Jurnal', nf(scop) + ' terindeks Scopus', "pilih('artikel')") +
     kc(D.hki.length, 'HKI', 'bersertifikat', "pilih('hki')") + kc(st.dosen || 0, 'Dosen Peneliti', '') + '</div>';
-  html = kotakPgHome() + html;   // v1.57: pengumuman disematkan
+  html = kotakPgHome() + html + luar190();   // v1.57: pengumuman disematkan · v1.90: SINTA & Scopus
   if (!D.st) { el.innerHTML = html + '<div class="kosong">Ringkasan grafik sedang disiapkan. Muat ulang halaman sebentar lagi.</div>'; return; }
   // 1. per tahun
   var g1 = kartu('Jumlah per tahun', 'Penelitian, pengabdian, pendampingan Rumah Jurnal.',
@@ -462,6 +462,64 @@ function renderHome() {
   var ajak = '<div class="card ajak"><div><h2>Butuh data untuk akreditasi?</h2><p class="sub">Rekap penelitian, pengabdian, pendampingan Rumah Jurnal, HKI, dan artikel jurnal per fakultas dan program studi, siap dicetak ke PDF.</p></div><button class="btn" onclick="pilih(\'rekap\')">Buka Rekap Data →</button></div>';
   el.innerHTML = html + '<div class="dua">' + g1 + g2 + g3 + g4 + g5 + g6 + g7 + g8 + g9 + g10 + g11 + g12 + g13 + g14 + '</div>' + ajak;   // v1.42: tanpa "Kegiatan terbaru yang selesai"
 }
+/* ======================= v1.90: Statistik SINTA & Scopus (data/statistik-luar.json, diperbarui GitHub Actions tiap pagi) ======================= */
+var SL190 = null, SL190_MUAT = false;
+var SC_BIDANG = { SOCI: 'Social Sciences', ARTS: 'Arts and Humanities', ENVI: 'Environmental Science', EART: 'Earth and Planetary Sciences', ENGI: 'Engineering', PHYS: 'Physics and Astronomy', ECON: 'Economics, Econometrics and Finance', AGRI: 'Agricultural and Biological Sciences', BUSI: 'Business, Management and Accounting', ENER: 'Energy', COMP: 'Computer Science', MEDI: 'Medicine', MULT: 'Multidisciplinary', PSYC: 'Psychology', BIOC: 'Biochemistry, Genetics and Molecular Biology', CENG: 'Chemical Engineering', CHEM: 'Chemistry', MATE: 'Materials Science', PHAR: 'Pharmacology, Toxicology and Pharmaceutics', MATH: 'Mathematics', DECI: 'Decision Sciences', IMMU: 'Immunology and Microbiology', VETE: 'Veterinary', NURS: 'Nursing', HEAL: 'Health Professions', DENT: 'Dentistry', NEUR: 'Neuroscience' };
+var SDG_NAMA = ['Tanpa Kemiskinan', 'Tanpa Kelaparan', 'Kehidupan Sehat dan Sejahtera', 'Pendidikan Berkualitas', 'Kesetaraan Gender', 'Air Bersih dan Sanitasi', 'Energi Bersih dan Terjangkau', 'Pekerjaan Layak dan Pertumbuhan Ekonomi', 'Industri, Inovasi dan Infrastruktur', 'Berkurangnya Kesenjangan', 'Kota dan Permukiman Berkelanjutan', 'Konsumsi dan Produksi Bertanggung Jawab', 'Penanganan Perubahan Iklim', 'Ekosistem Lautan', 'Ekosistem Daratan', 'Perdamaian, Keadilan dan Kelembagaan Tangguh', 'Kemitraan untuk Mencapai Tujuan'];
+var SDG_WARNA = ['#E5243B', '#DDA63A', '#4C9F38', '#C5192D', '#FF3A21', '#26BDE2', '#FCC30B', '#A21942', '#FD6925', '#DD1367', '#FD9D24', '#BF8B2E', '#3F7E44', '#0A97D9', '#56C02B', '#00689D', '#19486A'];
+function muatLuar190() {
+  if (SL190_MUAT) return; SL190_MUAT = true;
+  fetch(BASE + 'data/statistik-luar.json?t=' + Math.floor(Date.now() / 3600000)).then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) { if (d) { SL190 = d; if (K === 'home' && D) renderHome(); } }).catch(function () { });
+}
+function tglLuar190(s) { var m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/); if (!m) return h(s || '-'); return Number(m[3]) + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'][Number(m[2]) - 1] + ' ' + m[1] + (m[4] ? ', ' + m[4] + '.' + m[5] + ' WIB' : ''); }
+function kpiLuar190(n, l, warna) { return '<div style="border-radius:12px;padding:12px 14px;background:' + (warna || '#F4F8F5') + ';border-left:4px solid ' + (warna ? '#B45309' : '#14532D') + '"><b style="display:block;font-size:22px;color:#14532D">' + (n === null || n === undefined ? '-' : nf(n)) + '</b><span style="font-size:12.5px;color:#52615A">' + l + '</span></div>'; }
+function daftarLuar190(id, rows, warna, sat, cari) {   // 10 teratas + "Lihat semua"
+  var mx = Math.max.apply(null, rows.map(function (r) { return r[1]; }).concat([1]));
+  var baris = function (r, i) { return '<div class="r190" data-n="' + ae(String(r[0]).toLowerCase()) + '" style="display:' + (i < 10 ? 'grid' : 'none') + ';grid-template-columns:minmax(0,1.3fr) 1fr auto;gap:8px;align-items:center;font-size:13px;padding:3px 0" title="' + ae(r[0] + ': ' + nf(r[1]) + ' ' + sat) + '"><span style="line-height:1.25">' + h(r[0]) + '</span><i style="display:block;height:11px;border-radius:6px;background:' + warna + ';width:' + Math.max(3, Math.round(r[1] / mx * 100)) + '%"></i><b style="font-size:12.5px">' + nf(r[1]) + '</b></div>'; };
+  return '<div id="' + id + '">' + rows.map(baris).join('') + '</div>' + (rows.length > 10 ? '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btnk" onclick="lihatLuar190(\'' + id + '\',this)">Lihat semua ' + nf(rows.length) + ' ' + cari + '</button><input id="' + id + '-q" class="i" style="display:none;max-width:240px;padding:6px 10px" placeholder="Cari nama…" oninput="cariLuar190(\'' + id + '\',this.value)"></div>' : '');
+}
+function lihatLuar190(id, b) {
+  var semua = b.getAttribute('data-buka') !== '1', L = document.querySelectorAll('#' + id + ' .r190');
+  for (var i = 0; i < L.length; i++) L[i].style.display = (semua || i < 10) ? 'grid' : 'none';
+  b.setAttribute('data-buka', semua ? '1' : '0'); b.textContent = semua ? 'Tampilkan 10 teratas' : b.textContent.replace('Tampilkan 10 teratas', '');
+  if (!semua) b.textContent = 'Lihat semua ' + nf(L.length) + ' ' + (id === 'lm190' ? 'mitra' : 'jurnal');
+  var q = document.getElementById(id + '-q'); if (q) { q.style.display = semua ? '' : 'none'; if (!semua) q.value = ''; }
+  var box = document.getElementById(id); box.style.maxHeight = semua ? '420px' : ''; box.style.overflowY = semua ? 'auto' : '';
+}
+function cariLuar190(id, v) { v = String(v || '').toLowerCase().trim(); var L = document.querySelectorAll('#' + id + ' .r190'); for (var i = 0; i < L.length; i++) L[i].style.display = !v || L[i].getAttribute('data-n').indexOf(v) >= 0 ? 'grid' : 'none'; }
+function luar190() {
+  if (!SL190) { muatLuar190(); return ''; }
+  var s = SL190.sinta || {}, c = SL190.scopus || {}, out = '';
+  var kotak = function (judul, isi) { return '<div style="border:1px solid #E6EBE7;border-radius:12px;padding:12px 14px;min-width:0"><h3 style="margin:0 0 8px;font-size:14px;color:#14532D">' + judul + '</h3>' + isi + '</div>'; };
+  var grid = function (kol, isi) { return '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(' + kol + ',1fr));gap:12px;margin-top:12px">' + isi + '</div>'; };
+  var kaki = function (diambil, ket) { return '<div style="margin-top:10px;font-size:12px;color:#52615A;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px"><span>Diperbarui otomatis: ' + tglLuar190(diambil) + '</span><span>' + ket + '</span></div>'; };
+  if (s.penulis || (s.tabel || {}).Documents) {
+    var tb = s.tabel || {}, baris = [['Documents', 'Dokumen'], ['Citation', 'Sitasi'], ['Cited Document', 'Dokumen tersitasi'], ['Citation Per Researchers', 'Sitasi per peneliti']];
+    var tabel = '<table style="width:100%;border-collapse:collapse;font-size:13px"><tr><th></th>' + ['Scopus', 'WoS', 'GScholar', 'Garuda'].map(function (x) { return '<th style="text-align:right;color:#B45309;padding:4px">' + x + '</th>'; }).join('') + '</tr>' +
+      baris.map(function (b) { var r = tb[b[0]] || {}; return '<tr style="border-top:1px solid #F0F2F0"><td style="padding:5px 4px">' + b[1] + '</td>' + ['scopus', 'wos', 'gscholar', 'garuda'].map(function (k) { var v = r[k]; return '<td style="text-align:right;padding:5px 4px">' + (v === null || v === undefined ? '-' : (v % 1 ? String(v).replace('.', ',') : nf(v))) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>';
+    var th = (s.scopusPerTahun || []).slice(-10).map(function (r) { return { t: r[0], Scopus: r[1] }; });
+    var q = s.kuartil || {};
+    out += kartu('UIN Ar-Raniry di SINTA', 'Sumber: SINTA Kemdiktisaintek · Afiliasi ID 3519', '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">' + kpiLuar190(s.penulis, 'Penulis (dosen) di SINTA') + kpiLuar190(s.prodi, 'Program studi') + kpiLuar190(s.jurnal, 'Jurnal dikelola') +
+      kpiLuar190(s.skor, 'SINTA Score Overall · 3 thn: ' + nf(s.skor3), '#FDF6EC') + '</div>' +
+      grid('260px', kotak('Artikel Scopus per tahun', th.length ? vbar(th, [['Scopus', '#1D4ED8']], null, String(new Date().getFullYear())) : '<div class="kosong">Belum ada data.</div>') +
+        kotak('Kuartil Scopus', donat([['Q1', q.Q1 || 0, '#1D4ED8'], ['Q2', q.Q2 || 0, '#3B82F6'], ['Q3', q.Q3 || 0, '#93C5FD'], ['Q4', q.Q4 || 0, '#BFDBFE'], ['Non Q', q.NonQ || 0, '#9CA3AF']], 'dokumen')) +
+        kotak('Dokumen dan sitasi', tabel)) +
+      kaki(s.diambil, 'Angka sesuai halaman SINTA, bukan hitungan SIPENA'), '<a class="btnk" target="_blank" rel="noopener" href="' + h(s.sumber || 'https://sinta.kemdiktisaintek.go.id/affiliations/profile/3519') + '">Lihat di SINTA ↗</a>', 'lebar');
+  }
+  if (c.dokumen) {
+    var bid = (c.bidang || []).slice().sort(function (a, b) { return b[1] - a[1]; }).slice(0, 10).map(function (r) { return { n: SC_BIDANG[r[0]] || r[0], v: r[1], c: '#1D4ED8' }; });
+    var sdg = c.sdg || [], smx = Math.max.apply(null, sdg.map(function (r) { return r[1]; }).concat([1]));
+    var sdgHtml = sdg.length ? '<div style="display:flex;gap:4px;align-items:flex-end;height:150px">' + sdg.map(function (r) { var i = Number(r[0]) - 1; return '<div title="' + ae('SDG ' + r[0] + ' ' + (SDG_NAMA[i] || '') + ': ' + nf(r[1]) + ' dokumen') + '" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:10px;min-width:0"><b style="font-size:10px">' + nf(r[1]) + '</b><i style="display:block;width:70%;border-radius:3px 3px 0 0;background:' + (SDG_WARNA[i] || '#888') + ';height:' + Math.max(3, Math.round(r[1] / smx * 110)) + 'px"></i><span>' + r[0] + '</span></div>'; }).join('') + '</div>' +
+      '<div style="font-size:12px;color:#52615A;margin-top:6px">' + sdg.slice().sort(function (a, b) { return b[1] - a[1]; }).slice(0, 2).map(function (r) { return 'SDG ' + r[0] + ' ' + (SDG_NAMA[r[0] - 1] || '') + ' (' + nf(r[1]) + ')'; }).join(' · ') + '</div>' : '<div class="kosong">Belum ada data.</div>';
+    out += kartu('UIN Ar-Raniry di Scopus', 'Sumber: Scopus (Elsevier) · Organization ID 60107288', '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">' + kpiLuar190(c.dokumen, 'Dokumen terindeks Scopus') + kpiLuar190(c.penulis, 'Penulis berafiliasi UIN Ar-Raniry') + kpiLuar190(c.jumlahMitra || (c.mitra || []).length, 'Institusi mitra kolaborasi') + kpiLuar190((c.sumberJurnal || []).length, 'Jurnal/sumber publikasi') + '</div>' +
+      grid('320px', kotak('Dokumen per bidang (10 teratas)', hbar(bid, null, 'dokumen')) + kotak('Jurnal sumber teratas', (c.sumberJurnal || []).length ? daftarLuar190('lj190', c.sumberJurnal, '#B45309', 'dokumen', 'jurnal') : '<div class="kosong">Belum ada data.</div>')) +
+      grid('320px', kotak('Mitra kolaborasi teratas (dokumen bersama)', (c.mitra || []).length ? daftarLuar190('lm190', c.mitra, '#0E7490', 'dokumen bersama', 'mitra') : '<div class="kosong">Belum ada data.</div>') + kotak('Kontribusi SDGs (dokumen per tujuan)', sdgHtml)) +
+      kaki(c.diambil, 'Satu dokumen bisa masuk lebih dari satu bidang atau SDG'), '<a class="btnk" target="_blank" rel="noopener" href="' + h(c.sumber || 'https://www.scopus.com/pages/organization/60107288') + '">Lihat di Scopus ↗</a>', 'lebar');
+  }
+  return out ? '<div style="display:grid;gap:14px;margin:14px 0">' + out + '</div>' : '';
+}
+
 /* v1.50: kartu Kolaborasi Penelitian */
 var KOLM = 't';
 function kartuKolaborasi(thDesc) {
