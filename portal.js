@@ -849,7 +849,7 @@ function keDosen(s) { if (!s) return; DET = null; K = 'dosen'; DS = s; DT = ''; 
 function penulisArt189(r, kecuali) {
   var au = String(r.pn || '').split(/\s*;\s*/).filter(String); if (!au.length) return '-';
   var ps = r.pds || [];
-  return au.map(function (nm, j) { var s = ps[j]; if (s && s === kecuali) return '<b class="pmk">' + h(nm) + '</b>'; return s ? '<a class="np" href="' + h(BASE + 'dosen/' + s) + '" onclick="event.stopPropagation();keDosen(\'' + h(s) + '\');return false" title="Lihat profil dosen">' + h(nm) + '</a>' : h(nm); }).join('; ');
+  return au.map(function (nm, j) { var s = ps[j]; if (s && s === kecuali) return '<strong class="pmk" style="display:inline;color:#14532D">' + h(nm) + '</strong>'; return s ? '<a class="np" href="' + h(BASE + 'dosen/' + s) + '" onclick="event.stopPropagation();keDosen(\'' + h(s) + '\');return false" title="Lihat profil dosen">' + h(nm) + '</a>' : h(nm); }).join('; ');
 }
 function namaLink(nm, s) { return s ? '<a class="np" href="' + h(BASE + 'dosen/' + s) + '" onclick="keDosen(\'' + h(s) + '\');return false" title="Lihat profil dosen">' + h(nm) + '</a>' : h(nm); }
 /* v1.51: foto kecil / avatar (laki-laki · perempuan berjilbab · inisial) */
