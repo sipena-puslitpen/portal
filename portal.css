@@ -244,3 +244,6 @@ a.np{color:inherit;text-decoration:underline dotted #14532D;text-underline-offse
 .dp-thn[open] summary span:before{transform:rotate(90deg)}
 .dp-thn summary small{font-weight:600;color:#52615A}
 .dp-thn > .dp-it{margin:0 10px 8px;background:#fff}
+
+/* v1.87: ZIP per klaster */
+.klz{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px 16px;border-top:1px solid #E1E6DF;background:#fff;font-size:13px}
