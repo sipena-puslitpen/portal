@@ -1,4 +1,4 @@
-/* SIPENA v1.87.1 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.88 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -4521,12 +4521,14 @@ function muatArtikel() {
       '<div class="bar"><input class="i grow" id="arq" placeholder="Cari judul, penulis, DOI, jurnal" value="' + h(f.q) + '" onkeydown="if(event.key===\'Enter\')cariArtikel()">' +
       '<select class="i" id="art" onchange="cariArtikel()">' + opsi(d.tahunList, f.tahun, 'Semua tahun') + '</select>' +
       '<select class="i" id="ars" onchange="cariArtikel()">' + opsi(['OpenAlex', 'SINTA', 'Peneliti', 'Scopus', 'Publish or Perish', 'Garuda', 'Unggah'], f.sumber, 'Semua sumber') + '</select>' +
-      '<select class="i" id="arc" onchange="cariArtikel()">' + opsi(['YA', 'TIDAK'], f.cocok, 'Cocok dosen: semua') + '</select><button class="btn" onclick="cariArtikel()">Cari</button></div>' +
+      '<select class="i" id="arc" onchange="cariArtikel()">' + opsi(['YA', 'TIDAK', 'ID SINTA'], f.cocok, 'Cocok dosen: semua') + '</select><button class="btn" onclick="cariArtikel()">Cari</button></div>' +
       (f.status === 'Antre' && c.antreCocok ? '<div class="note ok" style="margin-bottom:12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><span>' + c.antreCocok + ' artikel menunggu dengan penulis cocok Data Peneliti / dosen SINTA.</span>' +
         '<button class="btn primer kecil" onclick="setujuiCocok()">Setujui semua yang cocok' + (f.tahun ? ' (tahun ' + h(f.tahun) + ')' : '') + '</button></div>' : '') +
+      (f.status === 'Antre' && c.antrePasti ? '<div class="note ok" style="margin-bottom:12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><span><b>' + c.antrePasti + ' artikel</b> pemiliknya pasti: ditarik dari halaman SINTA dosen dan ID SINTA-nya cocok dengan Data Peneliti.</span>' +
+        '<button class="btn primer kecil" onclick="setujuiCocok(1)">Setujui yang pasti (ID SINTA)' + (f.tahun ? ' (tahun ' + h(f.tahun) + ')' : '') + '</button></div>' : '') +
       '<p class="muted" style="margin:0 0 8px">' + d.total + ' artikel · halaman ' + (d.hal + 1) + ' dari ' + Math.max(1, Math.ceil(d.total / d.per)) + '</p>' +
       (d.rows.length ? d.rows.map(function (a) {
-        return '<div class="card" style="margin-bottom:10px"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px"><span class="st abu">' + h(a.Tahun) + '</span><span class="st info">' + h(a.Sumber) + '</span>' +
+        return '<div class="card" style="margin-bottom:10px"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px"><span class="st abu">' + h(a.Tahun) + '</span><span class="st info">' + h(a.Sumber) + '</span>' + (a.Cocok_Via === 'ID SINTA' ? '<span class="st ok">✓ Pemilik pasti (ID SINTA)</span>' : '') +
           (a.Diperiksa_Oleh === 'otomatis' ? '<span class="st pub">Tampil otomatis</span>' : '') + (a.Cocok_Dosen === 'YA' ? '<span class="st ok">Penulis cocok: ' + h(a.Dosen_Cocok || 'pengaju') + '</span>' : '<span class="st err">Penulis belum dikenali</span>') + st(a.Status === 'Antre' ? 'Menunggu' : a.Status === 'Tampil' ? 'Disetujui' : a.Status) + '</div>' +
           '<b>' + h(a.Judul) + '</b><br><span class="muted" style="font-size:13px">' + h(a.Penulis) + (a.Jurnal ? ' · ' + h(a.Jurnal) : '') + '</span><br>' +
           (a.DOI ? '<a target="_blank" rel="noopener" href="https://doi.org/' + h(a.DOI) + '">DOI ' + h(a.DOI) + ' ↗</a>' : '<span class="muted">tanpa DOI</span>') +
@@ -4541,7 +4543,7 @@ function muatArtikel() {
 }
 function cariArtikel() { Object.assign(S.f.ar, { q: $('arq').value, tahun: $('art').value, sumber: $('ars').value, cocok: $('arc').value, hal: 0 }); muatArtikel(); }
 function putuskanArt(id, status) { (status === 'Tampil' ? simpanInfoArtikel(id, true) : Promise.resolve()).then(function () { return run('setArtikel', [id], status, ''); }).then(function () { toast(status === 'Tampil' ? 'Disetujui, tampil di Portal Publik.' : 'Ditolak.'); muatArtikel(); }).catch(gagal); }
-function setujuiCocok() { run('setujuiArtikelCocok', S.f.ar.tahun || '').then(function (n) { toast(n + ' artikel disetujui.'); muatArtikel(); }).catch(gagal); }
+function setujuiCocok(pasti) { run('setujuiArtikelCocok', S.f.ar.tahun || '', pasti ? 1 : 0).then(function (n) { toast(n + ' artikel disetujui.'); muatArtikel(); }).catch(gagal); }
 function ambilArtikel(fn, btn) {
   btn.disabled = true; var lbl = btn.textContent; btn.textContent = 'Mengambil… (bisa beberapa menit)';
   run(fn).then(function (r) { toast((r.selesai ? 'Selesai: ' : 'Sebagian: ') + r.ringkas + (r.selesai ? '' : '. Sisanya dilanjutkan otomatis.')); btn.disabled = false; btn.textContent = lbl; muatArtikel(); })
@@ -4673,7 +4675,7 @@ function kodeBookmarkSinta(api, kunci, afil) {
         } while (hal <= total);
         var start = Number(localStorage.getItem('sipena_sinta_idx') || 0), antre = [], baru = 0, ganda = 0;
         if (start >= dosen.length) start = 0;
-        var flush = async function () { if (!antre.length) return; var r = await kirim('_kirimSinta', [K, antre.splice(0), []]); baru += r.baru; ganda += r.ganda; };
+        var tag = {}, ditandai = 0; var flush = async function () { if (!antre.length) return; var kirimIni = antre.splice(0); kirimIni.forEach(function (x) { if (!x.tag) known[x.doi] = 1; }); var r = await kirim('_kirimSinta', [K, kirimIni, []]); baru += r.baru; ganda += r.ganda - (r.tag || 0); ditandai += r.ditandai || 0; };
         await kirim('_kirimSinta', [K, [], dosen]);
         for (var i = start; i < dosen.length; i++) {
           for (var v of ['garuda', 'scopus']) {
@@ -4681,19 +4683,22 @@ function kodeBookmarkSinta(api, kunci, afil) {
             p.querySelectorAll('.ar-list-item').forEach(function (it) {
               var metas = it.querySelectorAll('.ar-meta'), m2 = metas[1], doi = '';
               var c = it.querySelector('.ar-cited'); var mm = c && c.textContent.match(/10\.\d{4,9}\/\S+/); if (mm) doi = mm[0].toLowerCase().replace(/[.,;)]+$/, '');
-              if (!doi || known[doi]) return;
-              known[doi] = 1;
+              if (!doi) return;
+              var sid = String(dosen[i].SINTA_ID);
+              if (known[doi]) { if (known[doi] === 1) { if (!tag[doi + '|' + sid]) { tag[doi + '|' + sid] = 1; antre.push({ doi: doi, sid: sid, tag: 1 }); } } else if (known[doi].sids.indexOf(sid) < 0) known[doi].sids.push(sid); return; }
               var links = m2 ? m2.querySelectorAll('a') : [];
-              antre.push({ doi: doi, judul: teks(it.querySelector('.ar-title a')), jurnal: teks(it.querySelector('.ar-pub')), tahun: teks(it.querySelector('.ar-year')).replace(/\D/g, '').slice(0, 4), penulis: links.length > 1 ? teks(links[1]).split(/\s*;\s*/) : [] });
+              var item = { doi: doi, sids: [sid], judul: teks(it.querySelector('.ar-title a')), jurnal: teks(it.querySelector('.ar-pub')), tahun: teks(it.querySelector('.ar-year')).replace(/\D/g, '').slice(0, 4), penulis: links.length > 1 ? teks(links[1]).split(/\s*;\s*/) : [] };
+              known[doi] = item;
+              antre.push(item);
             });
           }
           localStorage.setItem('sipena_sinta_idx', String(i + 1));
           if (antre.length >= 100) await flush();
-          tulis('Dosen ' + (i + 1) + ' dari ' + dosen.length + ' · baru ' + (baru + antre.length) + ' artikel ber-DOI');
+          tulis('Dosen ' + (i + 1) + ' dari ' + dosen.length + ' · baru ' + (baru + antre.filter(function (x) { return !x.tag; }).length) + ' artikel ber-DOI · ditandai ' + ditandai);
         }
         await flush();
         localStorage.removeItem('sipena_sinta_idx');
-        tulis('Selesai ✓<br>' + baru + ' artikel ber-DOI baru masuk antrean SIPENA, ' + ganda + ' dilewati karena sudah ada.<br>Periksa di menu Artikel Jurnal.');
+        tulis('Selesai ✓<br>' + baru + ' artikel ber-DOI baru masuk antrean SIPENA, ' + ganda + ' dilewati karena sudah ada.<br>' + ditandai + ' artikel di antrean ditandai pemiliknya lewat ID SINTA.<br>Periksa di menu Artikel Jurnal.');
       } catch (e) { tulis('Terhenti: ' + (e.message || e) + '<br>Klik bookmark lagi untuk melanjutkan.'); }
     })();
   };
