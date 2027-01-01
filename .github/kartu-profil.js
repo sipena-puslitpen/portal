@@ -1,5 +1,5 @@
 /**
- * SIPENA v1.52 · v1.70 · v1.71 — pembuat halaman portal otomatis (dijalankan oleh GitHub Actions)
+ * SIPENA v1.52 · v1.70 · v1.71 · v1.85 — pembuat halaman portal otomatis (dijalankan oleh GitHub Actions)
  *  - 404.html dan halaman bagian (penelitian, hki, artikel, …) dari index.html
  *  - halaman per dosen       : dosen/<nama-dosen>/
  *  - halaman per penelitian  : penelitian/<no-registrasi>/  (+ eksekutif/ bila ada Executive Summary)
@@ -115,6 +115,26 @@ async function main() {
     tulisFolder(path.join(AKAR, 'dosen', p.s), halaman({ judul: nama + ' · Profil Dosen · SIPENA', ogJudul: nama + ' · Profil Dosen UIN Ar-Raniry', des, url, jenis: 'profile',
       gambar: p.ft ? p.ft.replace(/sz=w\d+/, 'sz=w600') : '', isi,
       ld: { '@context': 'https://schema.org', '@type': 'Person', name: nama, url, image: p.ft || undefined, affiliation: { '@type': 'CollegeOrUniversity', name: 'UIN Ar-Raniry Banda Aceh' }, worksFor: { '@type': 'CollegeOrUniversity', name: 'UIN Ar-Raniry Banda Aceh' } } }));
+    // v1.85: halaman per tab & sub-tab (tautan sendiri + pratinjau WhatsApp sendiri)
+    {
+      const gbr = p.ft ? p.ft.replace(/sz=w\d+/, 'sz=w600') : '';
+      const pnId = new Set((p.pn || []).map(x => Array.isArray(x) ? x[0] : x));
+      const pbM = (data.pb || []).filter(r => pnId.has(r.op) || (r.pls || []).indexOf(p.s) >= 0);
+      const kj = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '').substring(0, 60);
+      const adaKp = new Set((p.kp || []).map(x => kj(x[1])));
+      const nPgb = pen.filter(r => r.jn === 'Pengabdian').length, nPen = pen.length - nPgb;
+      const nPb = pbM.filter(r => r.jp === 'Policy Brief').length, nKp = (p.kp || []).length + pbM.filter(r => r.jp !== 'Policy Brief' && !adaKp.has(kj(r.j))).length;
+      const nBk = (p.bk || []).length, nMk = (p.mk || []).length, nPub = ar.length + nKp + nBk + nMk + nPb;
+      const SUBH = [['artikel-jurnal', 'Artikel Jurnal', ar.length, 'artikel jurnal'], ['artikel-populer', 'Artikel Populer', nKp, 'artikel populer'], ['buku', 'Buku', nBk, 'buku'], ['policy-brief', 'Policy Brief', nPb, 'policy brief'], ['makalah', 'Makalah', nMk, 'makalah']];
+      const TABH = [['penelitian', 'Penelitian', nPen, 'penelitian', true], ['pengabdian', 'Pengabdian', nPgb, 'pengabdian', true], ['publikasi', 'Publikasi', nPub, 'publikasi', true], ['hki', 'HKI', hk.length, 'HKI', hk.length > 0], ['website', 'Personal Website', 0, '', !!p.web], ['experience', 'Experience', 0, '', !!p.pr]];
+      const satu = (rel, lbl, n, sat) => {
+        const u = url + rel + '/';
+        tulisFolder(path.join(AKAR, 'dosen', p.s, ...rel.split('/')), halaman({ judul: lbl + ' · ' + nama + ' · Profil Dosen · SIPENA', ogJudul: lbl + ' · ' + nama + ' · Profil Dosen UIN Ar-Raniry',
+          des: (sat ? n + ' ' + sat + ' · ' : '') + des, url: u, jenis: 'profile', gambar: gbr, isi }));
+      };
+      for (const [rel, lbl, n, sat, ada] of TABH) if (ada) satu(rel, lbl, n, sat);
+      for (const [rel, lbl, n, sat] of SUBH) satu('publikasi/' + rel, lbl, n, sat);
+    }
     dibuatDs.add(p.s); sitemap.push(url);
   }
   // v1.72: alamat profil lama (nama bergelar) → dialihkan ke alamat baru
