@@ -295,7 +295,6 @@ function renderDl() {
     if (!kl[x.k]) { kl[x.k] = []; urut.push(x.k); } kl[x.k].push(x);
   });
   urut.sort();
-  var zk = {}; (((D.dl.kz || {})[KY]) || []).forEach(function (z) { zk[z.k] = z; });   // v1.87: ZIP per klaster (sudah disiapkan)
   var tot = urut.reduce(function (a, k) { return a + kl[k].length; }, 0);
   el.innerHTML = '<div class="card"><div><h2>Unduh Kontrak (SPP) Bertanda Tangan</h2><div class="mut" style="margin-top:4px">Kontrak yang sudah ditandatangani peneliti dan PPK, dikelompokkan per klaster.</div></div>' +
     '<label class="cari"><input id="kq" placeholder="Cari No. Registrasi atau nama ketua…" value="' + h(KQ) + '" oninput="KQ=this.value;renderDl();var i=document.getElementById(\'kq\');i.focus();i.setSelectionRange(i.value.length,i.value.length)"></label>' +
@@ -304,19 +303,11 @@ function renderDl() {
     '<button class="uds" id="uds" onclick="unduhSemuaKontrak(this)"><i>⬇</i><span>Unduh semua ' + KY + '<small>' + per[KY].length + ' Kontrak (ZIP, folder per klaster)</small></span></button></div><div id="zipdaftar"></div></div>' +
     (urut.length ? urut.map(function (k, gi) {
       var b = BUKA[gi] !== undefined ? BUKA[gi] : (q ? true : gi === 0);
-      return '<div class="kl' + (b ? ' buka' : '') + '"><button onclick="BUKA[' + gi + ']=' + (!b) + ';renderDl()" aria-expanded="' + b + '"><span><span class="ch">▸</span>' + h(k) + '</span><span class="n">' + kl[k].length + '</span></button>' + zipKl187(zk[k]) +
+      return '<div class="kl' + (b ? ' buka' : '') + '"><button onclick="BUKA[' + gi + ']=' + (!b) + ';renderDl()" aria-expanded="' + b + '"><span><span class="ch">▸</span>' + h(k) + '</span><span class="n">' + kl[k].length + '</span></button>' +
         '<table><thead><tr><th>No.</th><th>No. Registrasi</th><th>Nama Ketua</th><th></th></tr></thead><tbody>' + kl[k].map(function (x, i) {
           return '<tr><td class="no">' + (i + 1) + '.</td><td class="reg">' + h(x.reg) + '</td><td>' + h(x.n) + '</td><td style="text-align:right"><a class="ud" href="' + h(x.u) + '" rel="noopener" onclick="ztoast(\'⬇ Mengunduh Kontrak ' + h(x.reg) + '…\')">⬇ Unduh PDF</a></td></tr>';
         }).join('') + '</tbody></table></div>';
     }).join('') : '<div class="kosong">Tidak ada Kontrak yang cocok.</div>');
-}
-/* v1.87: tombol ZIP per klaster (file disiapkan lebih dulu, langsung terunduh tanpa membuka Google Drive) */
-function zipKl187(z) {
-  if (!z || !z.f || !z.f.length) return '';
-  var banyak = z.f.length > 1;
-  return '<div class="klz"><span class="mut">' + (banyak ? 'Ukurannya besar, dibagi ' + z.f.length + ' bagian:' : 'Semua Kontrak klaster ini:') + '</span>' + z.f.map(function (f, i) {
-    return '<a class="uds" href="' + h(f.url) + '" rel="noopener" onclick="ztoast(\'⬇ Mengunduh ' + h(f.nama).replace(/'/g, '') + '…\')"><i>⬇</i><span>' + (banyak ? 'Unduh ZIP bagian ' + (i + 1) : 'Unduh ZIP') + '<small>' + f.jumlah + ' Kontrak' + (f.mb ? ' · ' + String(f.mb).replace('.', ',') + ' MB' : '') + '</small></span></a>';
-  }).join('') + '</div>';
 }
 function semuaKl(b) { var n = document.querySelectorAll('.kl').length; for (var i = 0; i < n; i++) BUKA[i] = !!b; renderDl(); }
 function unduhSemuaKontrak(btn) {

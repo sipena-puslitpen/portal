@@ -1,4 +1,4 @@
-/* SIPENA v1.87 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.87.1 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -4847,9 +4847,7 @@ function tabUnduhan() {
     var sk = S.f.unTab === 'SK', L = rows.filter(function (r) { return r.Jenis === S.f.unTab; });
     var nSk = rows.filter(function (r) { return r.Jenis === 'SK'; }).length, nFm = rows.length - nSk;
     setTimeout(muatPimpinan, 0);   // v1.51.1
-    setTimeout(muatZk187, 0);   // v1.87
-    $('setv').innerHTML = '<div class="card" id="pimbox" style="margin-bottom:14px;background:#F6FAF6"><b>Pimpinan di beranda portal</b><div class="muted">Memuat…</div></div>' +
-      '<div class="card" id="zkbox" style="margin-bottom:14px"><b>ZIP kontrak siap unduh (per klaster)</b><div class="muted">Memuat…</div></div>' + '<div class="stack"><div class="kc-info" style="background:#F6FAF6;border-color:#D6E6DC;color:var(--teks)"><div style="font-size:20px">⬇</div><div>Isi daftar yang tampil di menu <b>Download</b> portal publik. ' +
+    $('setv').innerHTML = '<div class="card" id="pimbox" style="margin-bottom:14px;background:#F6FAF6"><b>Pimpinan di beranda portal</b><div class="muted">Memuat…</div></div>' + '<div class="stack"><div class="kc-info" style="background:#F6FAF6;border-color:#D6E6DC;color:var(--teks)"><div style="font-size:20px">⬇</div><div>Isi daftar yang tampil di menu <b>Download</b> portal publik. ' +
       '<b>Unduh Kontrak</b> terisi otomatis dari Kontrak bertanda tangan, jadi tidak diatur di sini. Untuk SK Rektor dan Format Laporan, tempel <b>tautan file Google Drive</b> (SK Rektor juga bisa diunggah langsung sebagai PDF). Format Laporan juga boleh berupa <b>tautan folder</b>: isinya dikemas menjadi satu file .zip. ' +
       'Saat diklik di portal, file <b>langsung terunduh</b> (Google Docs/Sheets otomatis menjadi Word/Excel). SIPENA mengatur akses file menjadi "Siapa saja yang memiliki link".</div></div>' +
       '<div class="tabs" style="margin:0"><button class="tab' + (sk ? ' aktif' : '') + '" onclick="S.f.unTab=\'SK\';tabUnduhan()">SK Rektor (' + nSk + ')</button><button class="tab' + (!sk ? ' aktif' : '') + '" onclick="S.f.unTab=\'FORMAT\';tabUnduhan()">Format Laporan (' + nFm + ')</button></div>' +
@@ -4867,30 +4865,6 @@ function tabUnduhan() {
         }).join('') + '</tbody></table></div>' : '<div class="kosong">Belum ada ' + (sk ? 'SK Rektor' : 'Format Laporan') + '. Klik + Tambah.</div>') +
       '<p class="muted" style="margin:0;font-size:12.5px">' + (sk ? 'Di portal, SK diurutkan otomatis dari tahun terbaru.' : 'Urutan di portal mengikuti urutan tabel ini. Pindahkan baris: klik ↑/↓ berkali-kali, seret ⠿, atau klik nomor lalu ketik nomor tujuan; urutan disimpan sekali setelah Anda berhenti.') + ' Hapus hanya mengeluarkan dari daftar portal; file di Google Drive tidak dihapus.</p></div>';
   }).catch(gagal);
-}
-/* v1.87: ZIP kontrak per klaster, disiapkan di latar belakang */
-function muatZk187() {
-  if (!ada('zkbox')) return;
-  run('statusZipKontrak187').then(function (r) {
-    if (!ada('zkbox')) return;
-    var L = r.tahun || [];
-    $('zkbox').innerHTML = '<b>ZIP kontrak siap unduh (per klaster)</b><div class="muted" style="margin:4px 0 10px">Tombol Unduh ZIP per klaster di menu Download portal. ZIP disiapkan lebih dulu di latar belakang (tiap bagian maks. 40 MB) dan dibuat ulang otomatis setiap malam bila ada kontrak bertanda tangan baru atau diganti. Google Drive tidak terlihat oleh pengunjung.' + (r.berjalan ? ' <b style="color:#1B6B3A">Sedang berjalan di latar belakang…</b>' : '') + '</div>' +
-      (L.length ? '<div class="tbl-wrap"><table class="t" style="min-width:620px"><thead><tr><th>Tahun</th><th>Kontrak</th><th>Klaster siap</th><th>File ZIP</th><th>Terakhir dibuat</th><th></th></tr></thead><tbody>' +
-        L.map(function (x) {
-          var ok = x.siap === x.klaster;
-          return '<tr><td><b>' + h(x.tahun) + '</b></td><td>' + x.kontrak + '</td><td>' + (ok ? '✅ ' : '⏳ ') + x.siap + ' dari ' + x.klaster + '</td><td>' + x.bagian + '</td><td class="muted">' + h(x.waktu || '–') + '</td>' +
-            '<td style="white-space:nowrap"><button class="btn kecil" onclick="siapkanZk187(this,\'' + h(x.tahun) + '\',' + (ok ? 1 : 0) + ')">↻ ' + (ok ? 'Siapkan ulang' : 'Siapkan sekarang') + '</button></td></tr>';
-        }).join('') + '</tbody></table></div>' : '<div class="kosong">Belum ada Kontrak bertanda tangan.</div>');
-  }).catch(function (e) { if (ada('zkbox')) $('zkbox').innerHTML = '<b>ZIP kontrak siap unduh (per klaster)</b><div class="muted">Gagal memuat: ' + h(e.message || e) + '</div>'; });
-}
-function siapkanZk187(btn, t, paksa) {
-  if (paksa && !confirm('Buat ulang semua ZIP kontrak ' + t + '?\n\nZIP lama dipindah ke subfolder "ZIP lama (boleh dihapus)", tidak dihapus.')) return;
-  var l = btn.textContent; btn.disabled = true; btn.textContent = 'Menyiapkan… (bisa ± 4 menit)';
-  run('siapkanZipKontrak187', t, !!paksa).then(function (r) {
-    btn.disabled = false; btn.textContent = l;
-    toast(r.sibuk ? 'Penyiapan ZIP sedang berjalan di latar belakang. Coba lihat lagi beberapa menit lagi.' : (r.siap + ' dari ' + r.total + ' klaster siap.' + (r.sisa ? ' ' + r.sisa + ' klaster lagi dilanjutkan otomatis di latar belakang.' : '')), !!(r.sisa || r.sibuk));
-    muatZk187();
-  }).catch(function (e) { btn.disabled = false; btn.textContent = l; gagal(e); });
 }
 function formUnduhan(idx) {
   var sk = S.f.unTab === 'SK', r = idx >= 0 ? S.unduhan[idx] : { Jenis: S.f.unTab, Tahun: String(new Date().getFullYear()), Judul: '', Keterangan: '', Link: '', Tampil: 'YA' };
