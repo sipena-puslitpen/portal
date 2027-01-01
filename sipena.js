@@ -1,4 +1,4 @@
-/* SIPENA v1.81.1 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.85 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -4079,13 +4079,14 @@ function grupTahun180(items, satuan) {
   }).join('');
 }
 /* v1.81: Publikasi & HKI Saya — tab berwarna (Artikel Jurnal · Buku · Artikel Populer & Opini · Makalah · Policy Brief · HKI) */
-var TAB181 = [['art', 'Artikel Jurnal', '#E6F1FB', '#B5D4F4', '#0C447C'], ['bk', 'Buku', '#E1F5EE', '#9FE1CB', '#085041'], ['kp', 'Artikel Populer & Opini', '#FAEEDA', '#FAC775', '#633806'],
-  ['mk', 'Makalah', '#EEEDFE', '#CECBF6', '#3C3489'], ['pb', 'Policy Brief', '#EAF3DE', '#C0DD97', '#27500A'], ['hk', 'HKI', '#FAECE7', '#F5C4B3', '#712B13']];
+// v1.85: warna lebih tegas · [kunci, label, latar, warna aktif, judul, garis, teks]
+var TAB181 = [['art', 'Artikel Jurnal', '#B5D4F4', '#185FA5', '#0C447C', '#378ADD', '#042C53'], ['bk', 'Buku', '#9FE1CB', '#0F6E56', '#085041', '#1D9E75', '#04342C'], ['kp', 'Artikel Populer & Opini', '#FAC775', '#854F0B', '#633806', '#BA7517', '#412402'],
+  ['mk', 'Makalah', '#CECBF6', '#534AB7', '#3C3489', '#7F77DD', '#26215C'], ['pb', 'Policy Brief', '#C0DD97', '#3B6D11', '#27500A', '#639922', '#173404'], ['hk', 'HKI', '#F5C4B3', '#993C1D', '#712B13', '#D85A30', '#4A1B0C']];
 function pilihTabPub181(t) {
   S.pubTab = t;
   TAB181.forEach(function (x) {
     var b = ada('pt-' + x[0]), p = ada('pp-' + x[0]), on = x[0] === t;
-    if (b) { b.style.background = on ? x[3] : x[2]; b.style.fontWeight = on ? '700' : '500'; b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+    if (b) { b.style.background = on ? x[3] : x[2]; b.style.color = on ? '#fff' : x[6]; b.style.borderColor = on ? x[3] : x[5]; b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
     if (p) p.style.display = on ? '' : 'none';
   });
   pilihTambahPub('');
@@ -4128,7 +4129,7 @@ VIEWS.partikel = function () {
     var hkHtml = kartuHkiSaya(karya, hkL).replace(/^<div class="card"><h2 class="sec">HKI Saya \(\d+\)<\/h2>/, '').replace(/<\/div>$/, '');
     setMain('<div class="stack"><p class="muted" style="margin:0">Artikel ber-DOI yang nama Anda tercantum sebagai penulis <b>langsung tampil</b> di portal dan di Profil Dosen Peneliti Anda; buku ber-ISBN juga langsung tampil. Selain itu tampil setelah dicek Tim Puslitpen. Klik tahun untuk membuka daftarnya.</p>' +
       '<div class="pub-tab181" style="display:flex;gap:8px;flex-wrap:wrap">' + TAB181.map(function (x) {
-        return '<button type="button" id="pt-' + x[0] + '" aria-pressed="false" onclick="pilihTabPub181(\'' + x[0] + '\')" style="border:1px solid ' + x[3] + ';color:' + x[4] + ';background:' + x[2] + ';border-radius:999px;padding:7px 14px;font-size:13.5px;font-weight:500;cursor:pointer">' + x[1] + ' (' + n[x[0]] + ')</button>';
+        return '<button type="button" id="pt-' + x[0] + '" aria-pressed="false" onclick="pilihTabPub181(\'' + x[0] + '\')" style="border:1px solid ' + x[5] + ';color:' + x[6] + ';background:' + x[2] + ';border-radius:999px;padding:7px 14px;font-size:13.5px;font-weight:700;cursor:pointer">' + x[1] + ' (' + n[x[0]] + ')</button>';
       }).join('') + '</div>' +
       '<div class="card" id="pub-kartu" style="display:none"><span id="art-tambah" style="display:none"></span>' +
       '<div id="art-form" style="display:none"><h2 class="sec" style="margin:0 0 6px">+ Tambah artikel jurnal</h2><div class="muted" style="font-size:13px;margin-bottom:8px">Untuk artikel ber-DOI yang belum muncul otomatis dari OpenAlex/SINTA.</div><div class="form-grid" id="fart">' +
