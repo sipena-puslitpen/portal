@@ -1,0 +1,439 @@
+{
+ "sinta": {
+  "penulis": 768,
+  "prodi": 61,
+  "jurnal": 58,
+  "skor": 250498,
+  "skor3": 105579,
+  "skorProd": 378,
+  "skorProd3": 159,
+  "tabel": {
+   "Documents": {
+    "scopus": 1281,
+    "gscholar": 43429,
+    "wos": 122,
+    "garuda": 11948
+   },
+   "Citation": {
+    "scopus": 9777,
+    "gscholar": 318423,
+    "wos": 4395,
+    "garuda": 67
+   },
+   "Cited Document": {
+    "scopus": 1015,
+    "gscholar": 23261,
+    "wos": 111,
+    "garuda": 39
+   },
+   "Citation Per Researchers": {
+    "scopus": 14.59,
+    "gscholar": 475.26,
+    "wos": 6.56,
+    "garuda": 0.1
+   }
+  },
+  "kuartil": {
+   "Q1": 446,
+   "Q2": 154,
+   "Q3": 183,
+   "Q4": 188,
+   "NonQ": 310
+  },
+  "luaran": {
+   "artikel": 1029,
+   "konferensi": 206,
+   "lainnya": 46
+  },
+  "scopusPerTahun": [
+   [
+    "2011",
+    5
+   ],
+   [
+    "2012",
+    8
+   ],
+   [
+    "2013",
+    14
+   ],
+   [
+    "2014",
+    11
+   ],
+   [
+    "2015",
+    11
+   ],
+   [
+    "2016",
+    15
+   ],
+   [
+    "2017",
+    45
+   ],
+   [
+    "2018",
+    55
+   ],
+   [
+    "2019",
+    102
+   ],
+   [
+    "2020",
+    133
+   ],
+   [
+    "2021",
+    134
+   ],
+   [
+    "2022",
+    152
+   ],
+   [
+    "2023",
+    166
+   ],
+   [
+    "2024",
+    161
+   ],
+   [
+    "2025",
+    162
+   ],
+   [
+    "2026",
+    99
+   ]
+  ],
+  "diperbaruiSinta": "2026-12-30 12:42:22",
+  "sumber": "https://sinta.kemdiktisaintek.go.id/affiliations/profile/3519",
+  "diambil": "2027-01-01 21:35"
+ },
+ "scopus": {
+  "sumber": "https://www.scopus.com/pages/organization/60107288",
+  "nama": "Universitas Islam Negeri Ar-Raniry",
+  "dokumen": 1120,
+  "penulis": 744,
+  "bidang": [
+   [
+    "SOCI",
+    751
+   ],
+   [
+    "ARTS",
+    416
+   ],
+   [
+    "ENVI",
+    135
+   ],
+   [
+    "EART",
+    76
+   ],
+   [
+    "ENGI",
+    52
+   ],
+   [
+    "PHYS",
+    51
+   ],
+   [
+    "ECON",
+    50
+   ],
+   [
+    "AGRI",
+    46
+   ],
+   [
+    "BUSI",
+    39
+   ],
+   [
+    "ENER",
+    39
+   ],
+   [
+    "COMP",
+    33
+   ],
+   [
+    "MEDI",
+    31
+   ],
+   [
+    "MULT",
+    24
+   ],
+   [
+    "PSYC",
+    23
+   ],
+   [
+    "BIOC",
+    19
+   ],
+   [
+    "CENG",
+    19
+   ],
+   [
+    "CHEM",
+    19
+   ],
+   [
+    "MATE",
+    18
+   ],
+   [
+    "PHAR",
+    17
+   ],
+   [
+    "MATH",
+    15
+   ],
+   [
+    "DECI",
+    11
+   ],
+   [
+    "IMMU",
+    4
+   ],
+   [
+    "VETE",
+    4
+   ],
+   [
+    "NURS",
+    3
+   ]
+  ],
+  "diambil": "2027-01-01 21:35",
+  "mitra": [
+   [
+    "Universitas Syiah Kuala",
+    268
+   ],
+   [
+    "Universitas Malikussaleh",
+    35
+   ],
+   [
+    "National Research and Innovation Agency",
+    33
+   ],
+   [
+    "Universitas Negeri Medan",
+    27
+   ],
+   [
+    "Universitas Pendidikan Indonesia",
+    26
+   ],
+   [
+    "Institut Agama Islam Negeri Bone",
+    24
+   ],
+   [
+    "Universitas Gadjah Mada",
+    22
+   ],
+   [
+    "Universitas Islam Negeri Sunan Kalijaga, Yogyakarta",
+    19
+   ],
+   [
+    "Universitas Muhammadiyah Aceh",
+    19
+   ],
+   [
+    "Universiti Malaya",
+    17
+   ],
+   [
+    "Institut Teknologi Bandung",
+    17
+   ],
+   [
+    "Universitas Teuku Umar",
+    16
+   ],
+   [
+    "Universiti Kebangsaan Malaysia",
+    15
+   ],
+   [
+    "UIN Alauddin Makassar",
+    15
+   ],
+   [
+    "Universitas Airlangga",
+    14
+   ]
+  ],
+  "jumlahMitra": 150,
+  "sdg": [
+   [
+    1,
+    36
+   ],
+   [
+    2,
+    19
+   ],
+   [
+    3,
+    46
+   ],
+   [
+    4,
+    106
+   ],
+   [
+    5,
+    57
+   ],
+   [
+    6,
+    31
+   ],
+   [
+    7,
+    27
+   ],
+   [
+    8,
+    53
+   ],
+   [
+    9,
+    34
+   ],
+   [
+    10,
+    58
+   ],
+   [
+    11,
+    46
+   ],
+   [
+    12,
+    41
+   ],
+   [
+    13,
+    16
+   ],
+   [
+    14,
+    27
+   ],
+   [
+    15,
+    28
+   ],
+   [
+    16,
+    100
+   ],
+   [
+    17,
+    33
+   ]
+  ],
+  "sumberJurnal": [
+   [
+    "Samarah",
+    157
+   ],
+   [
+    "Jurnal Ilmiah Peuradeun",
+    86
+   ],
+   [
+    "El Usrah",
+    80
+   ],
+   [
+    "Jurnal Ilmiah Islam Futura",
+    53
+   ],
+   [
+    "Iop Conference Series Earth and Environmental Science",
+    50
+   ],
+   [
+    "Journal of Physics Conference Series",
+    35
+   ],
+   [
+    "Petita Jurnal Kajian Ilmu Hukum Dan Syariah",
+    34
+   ],
+   [
+    "Studies in English Language and Education",
+    24
+   ],
+   [
+    "Ahkam Jurnal Ilmu Syariah",
+    18
+   ],
+   [
+    "Aip Conference Proceedings",
+    13
+   ],
+   [
+    "Al Ihkam Jurnal Hukum Dan Pranata Sosial",
+    10
+   ],
+   [
+    "Ulumuna",
+    10
+   ],
+   [
+    "Miqot Jurnal Ilmu Ilmu Keislaman",
+    9
+   ],
+   [
+    "Juris Jurnal Ilmiah Syariah",
+    8
+   ],
+   [
+    "Qualitative Report",
+    8
+   ],
+   [
+    "E3s Web of Conferences",
+    7
+   ],
+   [
+    "Multidisciplinary Reviews",
+    7
+   ],
+   [
+    "Nazhruna Jurnal Pendidikan Islam",
+    7
+   ],
+   [
+    "Advanced Science Letters",
+    6
+   ],
+   [
+    "Indonesian Journal of Applied Linguistics",
+    6
+   ]
+  ]
+ },
+ "catatan": []
+}
