@@ -1221,3 +1221,39 @@ function detPb175(m, r) {
     '<div class="aksi">' + (r.lk ? '<a class="btnk p" target="_blank" rel="noopener" href="' + h(r.lk) + '">Lihat terbitan ↗</a>' : '') + (r.sp && r.fl && r.fl.length ? '<a class="btnk p" target="_blank" rel="noopener" href="' + h(String(r.fl[0]).replace(/\/view$/, '/preview')) + '">📄 Baca ' + h(r.jp) + ' ↗</a>' : '') +
     '<button class="btnk" onclick="salinDet(this)">🔗 Salin tautan</button><a class="btnk" href="' + h(hrefK('pb')) + '" onclick="pilih(\'pb\');return false">← Kembali ke daftar</a></div></div>';
 }
+
+/* ======================= v1.92: ANIMASI SAAT DIGULIR (muncul pelan saat masuk layar, memudar saat keluar) ======================= */
+(function () {
+  if (!('IntersectionObserver' in window)) return;
+  var diam = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (diam) return;
+  var st = document.createElement('style'); st.id = 'rv-css';
+  st.textContent = '.rv{opacity:0;translate:0 34px;transition:opacity .7s ease,translate .7s cubic-bezier(.2,.8,.2,1);will-change:opacity,translate}' +
+    '.rv.rv-atas{translate:0 -34px}.rv.muncul{opacity:1;translate:0 0}';
+  document.head.appendChild(st);
+  var SEL = '#main > *, #main .grid > *, #main .card, .kt190, .kp190 > div, #hdua > *, #hrek > *, .hero h1, .hero .hsub, footer .fwrap > *, footer .fket';
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      var el = e.target;
+      if (e.isIntersecting) { el.classList.remove('rv-atas'); el.classList.add('muncul'); }
+      else { el.classList.remove('muncul'); el.classList.toggle('rv-atas', e.boundingClientRect.top < 0); }
+    });
+  }, { threshold: 0, rootMargin: '0px 0px -8% 0px' });
+  var daftar = function () {
+    var L = document.querySelectorAll(SEL), jeda = 0;
+    for (var i = 0; i < L.length; i++) {
+      var el = L[i]; if (el.classList.contains('rv')) continue;
+      if (el.closest('#mnav')) continue;
+      el.classList.add('rv');
+      var r = el.getBoundingClientRect();
+      if (r.top < window.innerHeight && r.bottom > 0) { el.style.transitionDelay = Math.min(jeda, 6) * 70 + 'ms'; jeda++; (function (x) { setTimeout(function () { x.style.transitionDelay = ''; }, 1200); })(el); }
+      io.observe(el);
+    }
+  };
+  var tunda = null, jadwal = function () { clearTimeout(tunda); tunda = setTimeout(daftar, 40); };
+  var mulai = function () {
+    daftar();
+    ['main', 'hdua', 'hrek'].forEach(function (id) { var t = document.getElementById(id); if (t) new MutationObserver(jadwal).observe(t, { childList: true, subtree: true }); });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mulai); else mulai();
+})();
