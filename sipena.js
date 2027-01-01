@@ -1,4 +1,4 @@
-/* SIPENA v1.85 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.86 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -415,7 +415,7 @@ function pwWajib() { return S.pw && S.pw.setelan === false ? [] : ((S.pw && S.pw
 var FIELD_PROFIL = [
   ['Identitas', [['Nama', 'Nama (tanpa gelar)'], ['Nama_Gelar', 'Nama dengan gelar'], ['Jenis_Kelamin', 'Jenis kelamin', 'jk'], ['NIP', 'NIP'], ['NIPN', 'NIPN / ID Peneliti'],
     ['No_HP', 'No. HP / WhatsApp'], ['Jabatan_Fungsional', 'Jabatan fungsional'], ['Golongan', 'Golongan'], ['Fakultas', 'Fakultas', 'fak'], ['Program_Studi', 'Program studi', 'prodi']]],
-  ['Profil akademik', [['ID_SINTA', 'ID SINTA'], ['ID_Scopus', 'ID Scopus'], ['ID_WoS', 'ID Web of Science (ResearcherID)'], ['Google_Scholar', 'Tautan Google Scholar']]],
+  ['Profil akademik', [['ID_SINTA', 'ID SINTA'], ['ID_Scopus', 'ID Scopus'], ['ID_WoS', 'ID Web of Science (ResearcherID)'], ['Google_Scholar', 'Tautan Google Scholar'], ['ORCID', 'ORCID (opsional)']]],
   ['Rekening dan pajak · hanya terlihat oleh Anda dan Tim Puslitpen', [['Nama_Bank', 'Nama bank'], ['No_Rekening', 'No. rekening'], ['Rek_Atas_Nama', 'Rekening atas nama'], ['NPWP', 'NPWP']]]
 ];
 function formProfilHtml(m) {
@@ -1334,7 +1334,7 @@ function muatPnl() {
 }
 var FIELD_PNL = [['NIP', 'NIP'], ['NIDN', 'NIDN'], ['NUPTK', 'NUPTK (16 digit)'], ['NIPN', 'NIPN'], ['Nama', 'Nama (tanpa gelar)'], ['Nama_Gelar', 'Nama dengan gelar'], ['Jenis_Kelamin', 'Jenis kelamin'], ['Email', 'Email kampus'],
   ['No_HP', 'No. HP'], ['Jabatan_Fungsional', 'Jabatan fungsional'], ['Golongan', 'Golongan'], ['Fakultas', 'Fakultas', 'fak'], ['Program_Studi', 'Program studi', 'prodi'], ['ID_SINTA', 'ID SINTA'],
-  ['ID_Scopus', 'ID Scopus'], ['ID_WoS', 'ID Web of Science'], ['Google_Scholar', 'Google Scholar'], ['Nama_Bank', 'Nama bank'], ['No_Rekening', 'No. rekening'], ['Rek_Atas_Nama', 'Atas nama'], ['NPWP', 'NPWP']];
+  ['ID_Scopus', 'ID Scopus'], ['ID_WoS', 'ID Web of Science'], ['Google_Scholar', 'Google Scholar'], ['ORCID', 'ORCID'], ['Nama_Bank', 'Nama bank'], ['No_Rekening', 'No. rekening'], ['Rek_Atas_Nama', 'Atas nama'], ['NPWP', 'NPWP']];
 /* v1.50: status peneliti & identitas */
 function statusPnlDefault(m) {
   var f = String(m.Fakultas || '').trim();

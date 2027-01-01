@@ -905,7 +905,7 @@ function renderDosen() {
   var kpA = (p.kp || []).map(function (k) { return { k: k }; }).concat(pbMilik.filter(function (r) { return r.jp !== 'Policy Brief' && !adaKp[kunciJ(r.j)]; }).map(function (r) { return { r: r }; }));
   var ex = {}; (p.ex || []).forEach(function (e) { (ex[e.k] = ex[e.k] || []).push(e); });
   var ids = [['sc', 'Scopus', 'https://www.scopus.com/authid/detail.uri?authorId=', p.sc], ['wos', 'Web of Science', 'https://www.webofscience.com/wos/author/record/', p.wos],
-    ['st', 'SINTA', 'https://sinta.kemdiktisaintek.go.id/authors/profile/', p.st], ['gs', 'Google Scholar', 'https://scholar.google.com/citations?user=', p.gs]].filter(function (x) { return x[3]; })
+    ['st', 'SINTA', 'https://sinta.kemdiktisaintek.go.id/authors/profile/', p.st], ['gs', 'Google Scholar', 'https://scholar.google.com/citations?user=', p.gs], ['orc', 'ORCID', 'https://orcid.org/', p.orc]].filter(function (x) { return x[3]; })
     .map(function (x) { return [x[0], x[1], /^https?:\/\//i.test(x[3]) ? x[3] : x[2] + encodeURIComponent(x[3])]; });
   var tabs = [['brief', 'Brief Profile', !!p.br || !!(p.pd && p.pd.length) || (p.pr && !p.ld)], ['pen', 'Penelitian (' + pen.length + ')', true], ['pgb', 'Pengabdian (' + pgb.length + ')', true], ['pub', 'Publikasi (' + (art.length + bk.length + kpA.length + (p.mk || []).length + pbA.length) + ')', true],
     ['hki', 'HKI (' + hk.length + ')', hk.length > 0], ['web', 'Personal Website', !!p.web], ['exp', 'Experience', (p.ex || []).length > 0 || (p.pr && !p.ld)]].filter(function (t) { return t[2]; });
