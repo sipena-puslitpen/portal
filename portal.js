@@ -258,8 +258,53 @@ function gambarNav() {   // v1.45: Home · Data ▼ · Rekap Data · Profil Dose
     '<button class="' + (K === 'peneliti' || K === 'dosen' ? 'aktif' : '') + '" onclick="pilih(\'peneliti\')">Profil Dosen</button>' +
     '<button class="' + (K === 'pengumuman' ? 'aktif' : '') + '" onclick="pilih(\'pengumuman\')">Pengumuman' + (D && D.pg && D.pg.some(function (x) { return x.pin; }) ? '<span class="pg-titik" aria-hidden="true"></span>' : '') + '</button>' +
     dd('dl', 'Download', dl, SUB.map(function (x) { return '<a href="' + h(hrefK(x[0])) + '" class="' + (K === x[0] ? 'aktif' : '') + '" onclick="pilih(\'' + x[0] + '\');return false"><i>' + x[1] + '</i><span>' + x[2] + '<small>' + x[3] + '</small></span></a>'; }).join('')) +
-    '<a class="masuk" href="masuk.html">Masuk</a>';
+    '<a class="masuk" href="masuk.html">Masuk</a>' +
+    '<button class="hpm-btn" aria-label="Buka menu" aria-expanded="' + HPON + '" onclick="bukaHp();event.stopPropagation()">☰</button>';
+  gambarMenuHp();   // v1.91
 }
+/* ======================= v1.91: MENU RINGKAS DI HP (☰ + panel dari kanan) ======================= */
+var HPON = false, HPSUB = { data: null, dl: null };
+function gambarMenuHp() {
+  var dl = K === 'download' || SUB.some(function (x) { return x[0] === K; }), dt = !!LBL[K];
+  var IKON = { penelitian: ['🔬', 'Penelitian, pengabdian & pendampingan Rumah Jurnal'], hki: ['🏅', 'Hak cipta, paten, dan sertifikatnya'], artikel: ['📰', 'Artikel jurnal dosen yang terverifikasi'], pb: ['📑', 'Tulisan untuk pengambil kebijakan & masyarakat'] };
+  var el = document.getElementById('mnav');
+  if (!el) {
+    el = document.createElement('div'); el.id = 'mnav'; document.body.appendChild(el);
+    var st = document.createElement('style'); st.id = 'mnav-css';
+    st.textContent = '.hpm-btn,#mnav{display:none}' +
+      '@media (max-width:760px){header{flex-wrap:nowrap!important;gap:8px!important;padding-top:8px!important;padding-bottom:8px!important}header .brand{flex:1 1 auto;min-width:0}header .brand div{min-width:0}' +
+      'header .brand strong,header .brand span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header .brand img{flex:0 0 auto}' +
+      'header #nav{flex:0 0 auto;flex-wrap:nowrap!important;width:auto!important;margin:0!important;gap:6px!important;padding:0!important;border:0!important}' +
+      'header #nav>*:not(.masuk):not(.hpm-btn){display:none!important}header #nav .masuk{padding:8px 12px!important;font-size:13px!important;margin:0!important}' +
+      '.hpm-btn{display:grid;place-items:center;width:40px;height:38px;border:0;border-radius:10px;background:#EEF5F0;color:#14532D;font-size:20px;line-height:1;cursor:pointer;padding:0}' +
+      '#mnav{display:block}#mnav .tr{position:fixed;inset:0;background:rgba(10,30,18,.45);z-index:9998;opacity:0;pointer-events:none;transition:opacity .25s}' +
+      '#mnav .pn{position:fixed;top:0;right:0;bottom:0;width:min(84vw,340px);background:#fff;z-index:9999;display:flex;flex-direction:column;box-shadow:-10px 0 24px rgba(0,0,0,.18);transform:translateX(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1)}' +
+      '#mnav.on .tr{opacity:1;pointer-events:auto}#mnav.on .pn{transform:none}' +
+      '#mnav .ph{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid #E3E8E4}#mnav .ph b{color:#14532D;font-size:16px}' +
+      '#mnav .x{width:38px;height:38px;border:0;border-radius:10px;background:#F2F5F3;font-size:18px;cursor:pointer}' +
+      '#mnav .mn{padding:6px 8px;overflow-y:auto;flex:1}#mnav .mi{display:flex;align-items:center;gap:10px;width:100%;padding:12px 10px;border:0;background:none;border-radius:10px;font:inherit;font-size:15px;font-weight:600;color:#1F2A24;text-align:left;cursor:pointer;text-decoration:none}' +
+      '#mnav .mi.aktif{background:#EEF5F0;color:#14532D}#mnav .mi .pa{margin-left:auto;color:#6B7A72;font-size:12px;transition:transform .2s}#mnav .mi.buka .pa{transform:rotate(180deg)}' +
+      '#mnav .sub{margin:0 0 4px 16px;border-left:2px solid #E3E8E4;padding-left:6px}#mnav .sub a{display:flex;gap:8px;padding:9px 8px;border-radius:8px;font-size:14px;color:#1F2A24;text-decoration:none}#mnav .sub a.aktif{background:#EEF5F0;color:#14532D;font-weight:600}' +
+      '#mnav .sub a small{display:block;font-size:11.5px;color:#6B7A72;font-weight:400}#mnav .pf{padding:12px 14px;border-top:1px solid #E3E8E4}#mnav .pf a{display:block;text-align:center;background:#14532D;color:#fff;border-radius:10px;padding:12px;font-weight:700;text-decoration:none}}';
+    document.head.appendChild(st);
+  }
+  var itm = function (ikon, lbl, aktif, k) { return '<button class="mi' + (aktif ? ' aktif' : '') + '" onclick="tutupHp();pilih(\'' + k + '\')">' + ikon + ' ' + lbl + '</button>'; };
+  var grup = function (id, ikon, lbl, aktif, isi) { var b = HPSUB[id] === null ? aktif : HPSUB[id]; return '<button class="mi' + (aktif ? ' aktif' : '') + (b ? ' buka' : '') + '" aria-expanded="' + b + '" onclick="HPSUB[\'' + id + '\']=!(' + b + ');gambarMenuHp()">' + ikon + ' ' + lbl + '<span class="pa">▼</span></button>' + (b ? '<div class="sub">' + isi + '</div>' : ''); };
+  var tautan = function (k, i, l, s) { return '<a href="' + h(hrefK(k)) + '" class="' + (K === k ? 'aktif' : '') + '" onclick="tutupHp();pilih(\'' + k + '\');return false"><span>' + i + '</span><span>' + l + '<small>' + s + '</small></span></a>'; };
+  el.className = HPON ? 'on' : '';
+  el.innerHTML = '<div class="tr" onclick="tutupHp()"></div><div class="pn" role="dialog" aria-label="Menu" aria-hidden="' + !HPON + '"><div class="ph"><b>Menu</b><button class="x" aria-label="Tutup menu" onclick="tutupHp()">✕</button></div><div class="mn">' +
+    itm('🏠', 'Home', K === 'home', 'home') +
+    grup('data', '📂', 'Data', dt, Object.keys(LBL).map(function (k) { return tautan(k, IKON[k][0], LBL[k], IKON[k][1]); }).join('')) +
+    itm('📊', 'Rekap Data', K === 'rekap', 'rekap') +
+    itm('👤', 'Profil Dosen', K === 'peneliti' || K === 'dosen', 'peneliti') +
+    itm('📢', 'Pengumuman', K === 'pengumuman', 'pengumuman') +
+    grup('dl', '⬇️', 'Download', dl, SUB.map(function (x) { return tautan(x[0], x[1], x[2], x[3]); }).join('')) +
+    '</div><div class="pf"><a href="masuk.html">Masuk</a></div></div>';
+}
+function bukaHp() { HPON = true; HPSUB = { data: null, dl: null }; gambarMenuHp(); document.documentElement.style.overflow = 'hidden'; }
+function tutupHp() { if (!HPON) return; HPON = false; gambarMenuHp(); document.documentElement.style.overflow = ''; }
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') tutupHp(); });
+window.addEventListener('resize', function () { if (HPON && window.innerWidth > 760) tutupHp(); });
 document.addEventListener('click', function () { if (DDON) { DDON = ''; gambarNav(); } });
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && DDON) { DDON = ''; gambarNav(); } });
 function ztoast(t) { var e = document.getElementById('ztoast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(function () { e.classList.remove('on'); }, 3500); }
