@@ -1,4 +1,4 @@
-/* SIPENA portal v1.89 — kode (dipisah dari index.html) */
+/* SIPENA portal v1.89.2 — kode (dipisah dari index.html) */
 var D = null, K = 'home', SJF = '', Y = '', Q = '', SD = '', JP = '', OPEN = {}, HAL = 1, PER = 15;
 var LBL = { penelitian: 'Penelitian', hki: 'HKI', artikel: 'Artikel Jurnal', pb: 'Policy Brief & Artikel Populer' };
 /* v1.21: menu Download */
@@ -347,7 +347,7 @@ function urutFak(a, b) { var x = URUT_FAK.indexOf(a), y = URUT_FAK.indexOf(b); x
 var HY = {}, RF = { f: '', p: '', jn: '', sg: '', d: '', s: '', hit: 'tim', tab: 'r' };
 var JNS = ['Penelitian', 'Pengabdian', 'Pendampingan Rumah Jurnal'], SGS = ['Litapdimas', 'Mandiri', 'Lainnya'];
 var WJ = { 'Penelitian': '#14532D', 'Pengabdian': '#1F9D5B', 'Pendampingan Rumah Jurnal': '#B45309' };
-var URUT_SJ = ['Scopus Q1', 'Scopus Q2', 'Scopus Q3', 'Scopus Q4', 'Scopus', 'Web of Science', 'Sinta 1', 'Sinta 2', 'Sinta 3', 'Sinta 4', 'Sinta 5', 'Sinta 6', 'Non Sinta', 'Internasional lain', 'Belum terindeks / lainnya'];   // v1.70: + Non Sinta
+var URUT_SJ = ['Scopus Q1', 'Scopus Q2', 'Scopus Q3', 'Scopus Q4', 'Scopus Non Q', 'Web of Science', 'Sinta 1', 'Sinta 2', 'Sinta 3', 'Sinta 4', 'Sinta 5', 'Sinta 6', 'Non Sinta', 'Internasional lain', 'Belum terindeks / lainnya'];   // v1.70: + Non Sinta
 function wSJ(k) { return /^Scopus/.test(k) ? '#1D4ED8' : k === 'Web of Science' ? '#7C3AED' : /^Sinta/.test(k) ? '#B45309' : '#9CA3AF'; }
 function kSJ(k) { return /^Scopus/.test(k) ? 'sc' : k === 'Web of Science' ? 'wos' : /^Sinta/.test(k) ? 'st' : ''; }
 function nf(n) { return Number(n || 0).toLocaleString('id-ID'); }

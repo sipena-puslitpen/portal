@@ -1,4 +1,4 @@
-/* SIPENA v1.88.1 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.89.2 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -4709,7 +4709,7 @@ function kodeBookmarkSinta(api, kunci, afil) {
 /* =================== v1.9: STATUS OUTPUT/OUTCOME, INFO JURNAL =================== */
 var L_OUT = ['Laporan Lengkap', 'Draf Artikel', 'Bukti Submit ke Jurnal', 'Executive Summary', 'Dokumen Kemanfaatan', 'Laporan Keuangan', 'Artikel Populer/Policy Brief'], L_OUT_OPSI = ['URL Video', 'Bukti Submit Akreditasi'];
 var L_OC = ['HKI', 'Artikel Jurnal'], L_OC_OPSI = ['Buku', 'Laporan Progress Jurnal'];
-var STATUS_JURNAL = ['Scopus Q1', 'Scopus Q2', 'Scopus Q3', 'Scopus Q4', 'Scopus', 'WoS', 'Sinta 1', 'Sinta 2', 'Sinta 3', 'Sinta 4', 'Sinta 5', 'Sinta 6', 'Non Sinta'];   // v1.70: + Scopus (Q belum diketahui), Non Sinta
+var STATUS_JURNAL = ['Scopus Q1', 'Scopus Q2', 'Scopus Q3', 'Scopus Q4', 'Scopus Non Q', 'WoS', 'Sinta 1', 'Sinta 2', 'Sinta 3', 'Sinta 4', 'Sinta 5', 'Sinta 6', 'Non Sinta'];   // v1.70: + Scopus (Q belum diketahui), Non Sinta
 function chipLuaran(n, s, pid, grp) {
   var m = { ok: ['ok', '✓', 'Tervalidasi admin', ''], wt: ['wt', '⏳', 'Diserahkan, menunggu validasi', ''], pr: ['wt', '⏳', 'HKI dalam pengurusan di Sentra HKI', ' (dalam pengurusan)'],
     loa: ['no', '✗', 'Artikel diterima (LoA), belum terbit', ' (LoA, belum terbit)'], no: ['no', '–', 'Belum diserahkan', ''] }[s || 'no'] || ['no', '–', '', ''];
@@ -7913,7 +7913,7 @@ function sjKunci176(d) {
 function cekSj176(t) {
   var d = H176().info || {}; if (!d.sjDiminta) return [];
   var isi = H176().data[t]; if (!isi) return [];
-  var a = d.sjDiminta.split(/\s*;\s*/), ok = a.some(function (y) { return y === isi || (y === 'Scopus' && /^Scopus/.test(isi)); });
+  var a = d.sjDiminta.split(/\s*;\s*/), ok = a.some(function (y) { return y === isi || ((y === 'Scopus' || y === 'Scopus Non Q') && /^Scopus/.test(isi)); });
   var w = document.querySelectorAll('.sjw176'); w.forEach(function (x) { x.innerHTML = ok ? '' : '<div class="note warn" style="margin:-4px 0 10px;font-size:12.5px">⚠ Berbeda dari status jurnal yang diminta (' + h(a.join(' / ')) + '). Tetap bisa dikirim; Tim Verifikator yang memutuskan.</div>'; });
   return [];
 }
@@ -8300,7 +8300,7 @@ function simpanPer176(btn) {
   formKlaster = function (k) {
     asli(k);
     var f = ada('fkl'); if (!f) return;
-    var pil = ['Scopus Q1', 'Scopus Q2', 'Scopus Q3', 'Scopus Q4', 'Scopus', 'WoS', 'Sinta 1', 'Sinta 2', 'Sinta 3', 'Sinta 4', 'Sinta 5', 'Sinta 6', 'Non Sinta', 'Lainnya'];
+    var pil = ['Scopus Q1', 'Scopus Q2', 'Scopus Q3', 'Scopus Q4', 'Scopus Non Q', 'WoS', 'Sinta 1', 'Sinta 2', 'Sinta 3', 'Sinta 4', 'Sinta 5', 'Sinta 6', 'Non Sinta', 'Lainnya'];
     var ada0 = String((k && k.Status_Jurnal_Diminta) || '').split(/\s*;\s*/).filter(String);
     f.insertAdjacentHTML('beforeend', '<div class="f" style="grid-column:1/-1"><div style="margin-bottom:4px">Status jurnal yang diminta (Outcome artikel) <span class="muted" style="font-weight:400">· boleh lebih dari satu</span></div>' +
       '<input type="hidden" data-k="Status_Jurnal_Diminta" id="sjd176" value="' + h(ada0.join('; ')) + '"><div style="display:flex;flex-wrap:wrap;gap:4px 14px">' +
