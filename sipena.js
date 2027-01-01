@@ -1,4 +1,4 @@
-/* SIPENA v1.86 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.86.1 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -4313,7 +4313,8 @@ function gambarProfilPublik() {
     '<div><label class="btn primer" style="cursor:pointer">Unggah foto<input type="file" accept="image/jpeg,image/png" style="display:none" onchange="unggahFotoPP(this)"></label> ' + (p.foto && !pwWajib().length ? '<button class="btn" onclick="hapusFotoPP()">Hapus foto</button>' : '') +
     '<div class="muted" style="font-size:12.5px;margin-top:6px">JPG/PNG, wajah terlihat jelas. Foto otomatis dikecilkan sebelum diunggah.</div></div></div>' +
     '<div class="f" style="margin-top:14px"><b>Interest</b> <span class="muted">(bidang keilmuan atau minat penelitian, maksimal ' + (p.maksIt || 5) + ')</span>' + tagHtml('pp-it', S.ppIt, p.maksIt || 5, 'Ketik satu bidang, lalu tekan Tab atau Enter') +
-    '<div class="muted" style="font-size:12.5px;margin-top:4px">Contoh: ketik <i>Pendidikan Islam</i> → Tab → <i>Metodologi Penelitian</i> → Tab. Tidak perlu koma. Hapus dengan ×. Tampil di Profil Dosen portal publik; bila kosong tampil "-".</div></div>' +
+    '<div class="muted" style="font-size:12.5px;margin-top:4px">Contoh: ketik <i>Pendidikan Islam</i> → Tab → <i>Metodologi Penelitian</i> → Tab. Tidak perlu koma. Hapus dengan ×. Tampil di Profil Dosen portal publik; bila kosong tampil "-".</div>' +
+      (/^SINTA/.test(p.itSumber || '') ? '<div class="muted" style="font-size:12.5px;margin-top:4px">↻ Diambil otomatis dari profil SINTA Anda (' + h(String(p.itSumber).replace(/^SINTA\s*/, '')) + '). Bila Anda mengubahnya di sini, Interest Anda tidak ditimpa lagi oleh tarikan SINTA.</div>' : '') + '</div>' +   // v1.86
     '<label class="f" style="margin-top:10px">Personal Website <span class="muted">(opsional)</span><input class="i" id="pp-web" value="' + h(p.web) + '" placeholder="https://…"></label>' +
     '<label class="f" style="margin-top:10px">Brief Profile <span class="muted">(riwayat singkat, maksimal ' + p.maksKata + ' kata)</span><textarea class="i" id="pp-brief" rows="8" oninput="hitungBrief()">' + h(p.brief) + '</textarea></label><div class="pp-hit" id="pp-hit"></div>' +
     pdBlok170('ppPd', 'gambarProfilPublik') +   // v1.70: Riwayat Pendidikan sesudah Brief Profile
@@ -4487,7 +4488,7 @@ VIEWS.artikel = function () {
   setMain('<div class="stack"><div class="card"><div class="grpk-dua"><div class="grpk"><h4>Ambil data artikel</h4><div class="grp-btn" style="justify-content:flex-start">' +
     '<button class="btn primer" id="ar-oa" onclick="ambilArtikel(\'ambilOpenAlex\', this)">Ambil dari OpenAlex</button>' +
     '<button class="btn primer" id="ar-sinta" onclick="ambilArtikel(\'ambilSinta\', this)">Ambil dari SINTA</button>' +
-    '<button class="btn" onclick="cekSinta()">Cek koneksi SINTA</button><button class="btn" onclick="bookmarkSinta()">Tombol bookmark SINTA</button>' +
+    '<button class="btn" onclick="cekSinta()">Cek koneksi SINTA</button><button class="btn" onclick="bookmarkSinta()">Tombol bookmark SINTA</button><button class="btn" onclick="bookmarkInterestSinta()">Tombol bookmark Interest SINTA</button>' +
     '<button class="btn" onclick="unggahArtikel()">Unggah file (Scopus / PoP / Garuda)</button></div></div>' +
     '<div class="grpk"><h4>Periksa & lengkapi</h4><div class="grp-btn" style="justify-content:flex-start">' +
     '<button class="btn primer" id="ar-info-btn" onclick="lengkapiInfoArtikel(this, false)">Lengkapi link artikel & status jurnal</button>' +
@@ -4599,6 +4600,49 @@ function bookmarkSinta(ganti) {
       '<p><a class="btn primer" href="' + h(kode) + '" onclick="event.preventDefault();toast(\'Seret tombol ini ke bilah bookmark, jangan diklik.\')">Ambil SINTA → SIPENA</a></p>' +
       '<p class="muted" style="font-size:13px">Tombol ini memuat kunci rahasia. Jangan dibagikan. <a href="#" onclick="event.preventDefault();bookmarkSinta(true)">Buat kunci baru</a> (tombol lama tidak berlaku lagi).</p>');
   }).catch(gagal);
+}
+/* v1.86: tombol bookmark Interest SINTA — membaca bidang minat di profil SINTA dosen dari browser admin */
+function bookmarkInterestSinta() {
+  run('infoBookmarkSinta', false).then(function (b) {
+    var api = (window.SIPENA_CFG && window.SIPENA_CFG.API_URL) || b.apiUrl;
+    var kode = kodeBookmarkInterest186(api, b.kunci);
+    bukaModal('Tombol bookmark Interest SINTA', '<p style="margin:0;line-height:1.6">Menarik bidang minat (Interest) dosen dari profil SINTA ke SIPENA. Yang ditarik: dosen yang punya ID SINTA dan Interest-nya masih kosong atau sebelumnya juga dari SINTA. <b>Interest yang diisi sendiri oleh dosen tidak diubah.</b></p><ol style="margin:0;padding-left:20px;line-height:1.8">' +
+      '<li>Tampilkan bilah bookmark (Ctrl + Shift + B).</li><li><b>Seret</b> tombol hijau di bawah ke bilah bookmark.</li><li>Buka <b>sinta.kemdiktisaintek.go.id</b>, lalu klik bookmark <b>Interest SINTA → SIPENA</b>. Biarkan tab terbuka sampai selesai.</li></ol>' +
+      '<p><a class="btn primer" href="' + h(kode) + '" onclick="event.preventDefault();toast(\'Seret tombol ini ke bilah bookmark, jangan diklik.\')">Interest SINTA → SIPENA</a></p>' +
+      '<p class="muted" style="font-size:13px">Memakai kunci yang sama dengan tombol bookmark SINTA (artikel); jangan dibagikan. Ulangi kira-kira sebulan sekali agar dosen yang baru mengisi ID SINTA ikut tertarik.</p>');
+  }).catch(gagal);
+}
+function kodeBookmarkInterest186(api, kunci) {
+  var f = function (API, K) {
+    if (!/sinta\.kemdiktisaintek\.go\.id$/.test(location.hostname)) { alert('Buka situs sinta.kemdiktisaintek.go.id dulu, lalu klik bookmark ini lagi.'); return; }
+    var box = document.createElement('div');
+    box.style.cssText = 'position:fixed;z-index:99999;right:16px;bottom:16px;max-width:360px;background:#14532D;color:#fff;padding:14px 16px;border-radius:12px;font:14px/1.5 sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.3)';
+    document.body.appendChild(box);
+    var tulis = function (t) { box.innerHTML = '<b>SIPENA · Interest SINTA</b><br>' + t; };
+    var kirim = function (fn, args) { return fetch(API, { method: 'POST', body: JSON.stringify({ fn: fn, args: args }) }).then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) throw new Error(j.error); return j.data; }); };
+    var dom = function (u) { return fetch(u, { credentials: 'include' }).then(function (r) { return r.text(); }).then(function (t) { return new DOMParser().parseFromString(t, 'text/html'); }); };
+    (async function () {
+      try {
+        tulis('Mengambil daftar dosen dari SIPENA…');
+        var ids = await kirim('_interestSintaDaftar', [K]);
+        var start = Number(localStorage.getItem('sipena_interest_idx') || 0); if (start >= ids.length) start = 0;
+        var antre = [], diisi = 0, lewat = 0, kosong = 0;
+        var flush = async function () { if (!antre.length) return; var r = await kirim('_kirimInterestSinta', [K, antre.splice(0)]); diisi += r.diisi; lewat += r.dilewati; };
+        for (var i = start; i < ids.length; i++) {
+          var d = await dom('/authors/profile/' + ids[i]), it = [];
+          d.querySelectorAll('ul.subject-list li').forEach(function (li) { var t = li.textContent.replace(/\s+/g, ' ').trim(); if (t && it.indexOf(t) < 0) it.push(t); });
+          if (it.length) antre.push({ s: ids[i], it: it.slice(0, 5) }); else kosong++;
+          localStorage.setItem('sipena_interest_idx', String(i + 1));
+          if (antre.length >= 40) await flush();
+          tulis('Dosen ' + (i + 1) + ' dari ' + ids.length + ' · diperbarui ' + diisi + ' · antre ' + antre.length);
+        }
+        await flush();
+        localStorage.removeItem('sipena_interest_idx');
+        tulis('Selesai ✓<br>' + diisi + ' dosen diperbarui Interest-nya.<br>' + kosong + ' profil SINTA belum punya bidang minat.' + (lewat ? '<br>' + lewat + ' dilewati (diisi sendiri oleh dosen).' : ''));
+      } catch (e) { tulis('Terhenti: ' + (e.message || e) + '<br>Klik bookmark lagi untuk melanjutkan.'); }
+    })();
+  };
+  return 'javascript:(' + f.toString().replace(/\n\s*/g, ' ') + ')(' + JSON.stringify(api) + ',' + JSON.stringify(kunci) + ');void 0';
 }
 /* Kode yang dijalankan di halaman SINTA (dari browser admin) */
 function kodeBookmarkSinta(api, kunci, afil) {
