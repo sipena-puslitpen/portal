@@ -473,11 +473,11 @@ function muatLuar190() {
     .then(function (d) { if (d) { SL190 = d; if (K === 'home' && D) renderHome(); } }).catch(function () { });
 }
 function tglLuar190(s) { var m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/); if (!m) return h(s || '-'); return Number(m[3]) + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'][Number(m[2]) - 1] + ' ' + m[1] + (m[4] ? ', ' + m[4] + '.' + m[5] + ' WIB' : ''); }
-function kpiLuar190(n, l, warna) { return '<div style="border-radius:12px;padding:12px 14px;background:' + (warna || '#F4F8F5') + ';border-left:4px solid ' + (warna ? '#B45309' : '#14532D') + '"><b style="display:block;font-size:22px;color:#14532D">' + (n === null || n === undefined ? '-' : nf(n)) + '</b><span style="font-size:12.5px;color:#52615A">' + l + '</span></div>'; }
-function daftarLuar190(id, rows, warna, sat, cari) {   // 10 teratas + "Lihat semua"
+function kpiLuar190(n, l, warna, url) { return '<div class="kpi190"' + (url ? ' onclick="bukaLuar190(' + js(url) + ')" data-t="' + ae(l + ': ' + (n === null || n === undefined ? '-' : nf(n)) + ' · klik untuk membuka sumbernya') + '"' : '') + ' style="border-radius:12px;padding:12px 14px;background:' + (warna || '#F4F8F5') + ';border-left:4px solid ' + (warna ? '#B45309' : '#14532D') + '"><b style="display:block;font-size:22px;color:#14532D">' + (n === null || n === undefined ? '-' : nf(n)) + '</b><span style="font-size:12.5px;color:#52615A">' + l + '</span></div>'; }
+function daftarLuar190(id, rows, warna, sat, cari, klik, ket) {   // 10 teratas + "Lihat semua"
   var mx = Math.max.apply(null, rows.map(function (r) { return r[1]; }).concat([1]));
-  var baris = function (r, i) { return '<div class="r190" data-n="' + ae(String(r[0]).toLowerCase()) + '" style="display:' + (i < 10 ? 'grid' : 'none') + ';grid-template-columns:minmax(0,1.3fr) 1fr auto;gap:8px;align-items:center;font-size:13px;padding:3px 0" title="' + ae(r[0] + ': ' + nf(r[1]) + ' ' + sat) + '"><span style="line-height:1.25">' + h(r[0]) + '</span><i style="display:block;height:11px;border-radius:6px;background:' + warna + ';width:' + Math.max(3, Math.round(r[1] / mx * 100)) + '%"></i><b style="font-size:12.5px">' + nf(r[1]) + '</b></div>'; };
-  return '<div id="' + id + '">' + rows.map(baris).join('') + '</div>' + (rows.length > 10 ? '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btnk" onclick="lihatLuar190(\'' + id + '\',this)">Lihat semua ' + nf(rows.length) + ' ' + cari + '</button><input id="' + id + '-q" class="i" style="display:none;max-width:240px;padding:6px 10px" placeholder="Cari nama…" oninput="cariLuar190(\'' + id + '\',this.value)"></div>' : '');
+  var baris = function (r, i) { return '<div class="r190" data-n="' + ae(String(r[0]).toLowerCase()) + '" onclick="' + klik(r) + '" style="display:' + (i < 10 ? 'grid' : 'none') + '" data-t="' + ae(r[0] + ': ' + nf(r[1]) + ' ' + sat + ' · ' + ket) + '"><span style="line-height:1.25">' + h(r[0]) + '</span><i style="background:' + warna + ';width:' + Math.max(3, Math.round(r[1] / mx * 100)) + '%"></i><b style="font-size:12.5px">' + nf(r[1]) + '</b></div>'; };
+  return '<div id="' + id + '">' + rows.map(baris).join('') + '</div>' + (rows.length > 10 ? '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btnk s190" onclick="lihatLuar190(\'' + id + '\',this)">Lihat semua ' + nf(rows.length) + ' ' + cari + '</button><input id="' + id + '-q" class="i q190" style="display:none" placeholder="Cari nama…" oninput="cariLuar190(\'' + id + '\',this.value)"></div>' : '');
 }
 function lihatLuar190(id, b) {
   var semua = b.getAttribute('data-buka') !== '1', L = document.querySelectorAll('#' + id + ' .r190');
@@ -488,36 +488,86 @@ function lihatLuar190(id, b) {
   var box = document.getElementById(id); box.style.maxHeight = semua ? '420px' : ''; box.style.overflowY = semua ? 'auto' : '';
 }
 function cariLuar190(id, v) { v = String(v || '').toLowerCase().trim(); var L = document.querySelectorAll('#' + id + ' .r190'); for (var i = 0; i < L.length; i++) L[i].style.display = !v || L[i].getAttribute('data-n').indexOf(v) >= 0 ? 'grid' : 'none'; }
+function donat190(parts, label) {   // v1.90.2: donat SVG, tiap irisan bisa disorot & diklik
+  var tot = parts.reduce(function (a, p) { return a + p[1]; }, 0) || 1, sd = 0, R = 60, r0 = 38;
+  var pt = function (a, rr) { a = (a - 90) * Math.PI / 180; return (70 + rr * Math.cos(a)).toFixed(2) + ' ' + (70 + rr * Math.sin(a)).toFixed(2); };
+  var irisan = parts.filter(function (p) { return p[1]; }).map(function (p) {
+    var a0 = sd, a1 = sd + p[1] / tot * 360; sd = a1; if (a1 - a0 >= 359.99) a1 = a0 + 359.99;
+    var bsr = a1 - a0 > 180 ? 1 : 0, tengah = (a0 + a1) / 2, dx = Math.cos((tengah - 90) * Math.PI / 180) * 6, dy = Math.sin((tengah - 90) * Math.PI / 180) * 6;
+    return '<path style="--dx:' + dx.toFixed(1) + 'px;--dy:' + dy.toFixed(1) + 'px" fill="' + p[2] + '" d="M ' + pt(a0, R) + ' A ' + R + ' ' + R + ' 0 ' + bsr + ' 1 ' + pt(a1, R) + ' L ' + pt(a1, r0) + ' A ' + r0 + ' ' + r0 + ' 0 ' + bsr + ' 0 ' + pt(a0, r0) + ' Z"' +
+      (p[3] ? ' onclick="' + p[3] + '"' : '') + ' data-t="' + ae(p[0] + ': ' + nf(p[1]) + ' ' + label + ' (' + Math.round(p[1] / tot * 100) + '%)' + (p[3] ? ' · ' + (p[4] || 'klik untuk daftarnya') : '')) + '"></path>';
+  }).join('');
+  return '<div class="dn190"><svg viewBox="0 0 140 140" role="img" aria-label="' + ae(label) + '">' + irisan + '<text x="70" y="72" text-anchor="middle" font-size="20" font-weight="700" fill="#14532D">' + nf(tot) + '</text><text x="70" y="88" text-anchor="middle" font-size="10" fill="#52615A">' + h(label) + '</text></svg><div class="lg190">' +
+    parts.map(function (p) { return '<span' + (p[3] ? ' onclick="' + p[3] + '"' : '') + ' data-t="' + ae(p[0] + ': ' + nf(p[1]) + (p[3] ? ' · ' + (p[4] || 'klik untuk daftarnya') : '')) + '"><i style="background:' + p[2] + '"></i>' + h(p[0]) + ': <b>' + nf(p[1]) + '</b> (' + Math.round(p[1] / tot * 100) + '%)</span>'; }).join('') + '</div></div>';
+}
+function bukaLuar190(u) { window.open(u, '_blank', 'noopener'); }
+var CSS190 = '<style>' +
+  '@keyframes t190y{from{transform:scaleY(0)}to{transform:scaleY(1)}}@keyframes t190x{from{transform:scaleX(0)}to{transform:scaleX(1)}}@keyframes t190o{from{opacity:0;transform:scale(.6) rotate(-40deg)}to{opacity:1;transform:none}}' +
+  '.sl190 .vb{gap:2px;padding:0}.sl190 .vx{gap:2px;padding:7px 0 0}.sl190 .vx span{min-width:0;font-size:10.5px;overflow:hidden}' +
+  '.sl190.tampil .vb .k i,.sl190.tampil .sd190 i{animation:t190y .8s cubic-bezier(.2,.8,.2,1) backwards;transform-origin:center bottom}' +
+  '.sl190.tampil .hb .r i,.sl190.tampil .r190 i{animation:t190x .8s cubic-bezier(.2,.8,.2,1) backwards;transform-origin:left center}' +
+  '.sl190.tampil .dn190 svg{animation:t190o .9s cubic-bezier(.2,.8,.2,1) backwards}' +
+  '.kp190{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}' +
+  '.kpi190{transition:transform .2s,box-shadow .2s}.kpi190[onclick]{cursor:pointer}.kpi190:hover{transform:translateY(-4px);box-shadow:0 10px 18px rgba(20,83,45,.15)}' +
+  '.g190{display:grid;gap:12px;margin-top:12px}.g190.a{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}.g190.b{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}' +
+  '.kt190{border:1px solid #E6EBE7;border-radius:12px;padding:12px 14px;min-width:0;transition:box-shadow .2s}.kt190:hover{box-shadow:0 6px 18px rgba(20,83,45,.10)}.kt190 h3{margin:0 0 8px;font-size:14px;color:#14532D}' +
+  '.r190{grid-template-columns:minmax(0,1.3fr) 1fr auto;gap:8px;align-items:center;font-size:13px;padding:3px 6px;margin:0 -6px;border-radius:8px;cursor:pointer;transition:background .2s}' +
+  '.r190 i{display:block;height:11px;border-radius:6px;transition:transform .2s,filter .2s,box-shadow .2s;transform-origin:left center}.r190 b{font-size:12.5px;transition:transform .2s}.r190 span{line-height:1.25}' +
+  '.r190:hover{background:#F2F7F3}.r190:hover i{transform:scaleY(1.5);filter:brightness(1.15);box-shadow:0 3px 8px rgba(0,0,0,.18)}.r190:hover b{transform:scale(1.15)}' +
+  '.q190{max-width:240px;padding:6px 10px}' +
+  '.sd190w{display:flex;gap:4px;align-items:flex-end;height:150px}.sd190{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:10px;min-width:0;cursor:pointer}' +
+  '.sd190 i{display:block;width:70%;border-radius:3px 3px 0 0;transition:transform .2s,filter .2s,box-shadow .2s;transform-origin:center bottom}.sd190 b{font-size:10px;transition:transform .2s}' +
+  '.sd190:hover i{transform:translateY(-5px) scaleX(1.15);filter:brightness(1.15);box-shadow:0 8px 14px rgba(0,0,0,.2)}.sd190:hover b{transform:translateY(-5px)}' +
+  '.dn190{display:flex;flex-direction:column;align-items:center;gap:10px}.dn190 svg{width:170px;max-width:100%;overflow:visible}' +
+  '.dn190 path{cursor:pointer;transition:transform .2s,filter .2s;stroke:#fff;stroke-width:1.5}.dn190 path:hover{transform:translate(var(--dx),var(--dy));filter:brightness(1.12) drop-shadow(0 3px 4px rgba(0,0,0,.25))}' +
+  '.lg190{display:flex;flex-direction:column;gap:3px;font-size:13px;align-self:stretch}.lg190 span{display:flex;align-items:center;gap:6px;padding:2px 6px;border-radius:6px;cursor:pointer;transition:background .2s}.lg190 span:hover{background:#F2F7F3}.lg190 i{width:10px;height:10px;border-radius:3px;display:inline-block}' +
+  '.tb190{overflow-x:auto}.tb190 tr{transition:background .2s}.tb190 tr:hover{background:#F2F7F3}' +
+  '.dn .o{transition:transform .25s}.dn .o:hover{transform:scale(1.05) rotate(3deg)}' +
+  '@media (max-width:640px){.sl190 .card{padding:14px}.kp190{grid-template-columns:1fr 1fr}.kp190>div{padding:10px 11px!important}.kp190 b{font-size:18px!important}' +
+  '.c190{font-size:0}.c190::before{content:"\\2019";font-size:10px}.sl190 .vb{height:150px}.sl190 .vb .k b{font-size:10px}' +
+  '.sd190w{flex-wrap:wrap;height:auto;row-gap:10px}.sd190{flex:0 0 calc(11.1% - 4px);height:110px}' +
+  '.r190{grid-template-columns:minmax(0,1.7fr) .8fr auto;font-size:12.5px}.q190{max-width:none;flex:1 1 100%}.btnk.s190{flex:1 1 100%;text-align:center}' +
+  '.tb190 table{min-width:330px}.sl190 .kh{flex-wrap:wrap;gap:8px}}' +
+  '</style>';
+function amatiLuar190() {   // animasi saat bagian ini mulai terlihat
+  var L = document.querySelectorAll('.sl190:not(.tampil)');
+  if (!('IntersectionObserver' in window)) { for (var i = 0; i < L.length; i++) L[i].classList.add('tampil'); return; }
+  var o = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('tampil'); o.unobserve(e.target); } }); }, { threshold: 0.12 });
+  for (var j = 0; j < L.length; j++) o.observe(L[j]);
+}
 function luar190() {
   if (!SL190) { muatLuar190(); return ''; }
   var s = SL190.sinta || {}, c = SL190.scopus || {}, out = '';
-  var kotak = function (judul, isi) { return '<div style="border:1px solid #E6EBE7;border-radius:12px;padding:12px 14px;min-width:0"><h3 style="margin:0 0 8px;font-size:14px;color:#14532D">' + judul + '</h3>' + isi + '</div>'; };
-  var grid = function (kol, isi) { return '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(' + kol + ',1fr));gap:12px;margin-top:12px">' + isi + '</div>'; };
+  var kotak = function (judul, isi) { return '<div class="kt190"><h3>' + judul + '</h3>' + isi + '</div>'; };
+  var grid = function (kol, isi) { return '<div class="g190 ' + (kol === '260px' ? 'a' : 'b') + '">' + isi + '</div>'; };
+  var US = s.sumber || 'https://sinta.kemdiktisaintek.go.id/affiliations/profile/3519', UC = c.sumber || 'https://www.scopus.com/pages/organization/60107288';
+  var buka = function (u) { return 'bukaLuar190(' + js(u) + ')'; };
   var kaki = function (diambil, ket) { return '<div style="margin-top:10px;font-size:12px;color:#52615A;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px"><span>Diperbarui otomatis: ' + tglLuar190(diambil) + '</span><span>' + ket + '</span></div>'; };
   if (s.penulis || (s.tabel || {}).Documents) {
     var tb = s.tabel || {}, baris = [['Documents', 'Dokumen'], ['Citation', 'Sitasi'], ['Cited Document', 'Dokumen tersitasi'], ['Citation Per Researchers', 'Sitasi per peneliti']];
-    var tabel = '<table style="width:100%;border-collapse:collapse;font-size:13px"><tr><th></th>' + ['Scopus', 'WoS', 'GScholar', 'Garuda'].map(function (x) { return '<th style="text-align:right;color:#B45309;padding:4px">' + x + '</th>'; }).join('') + '</tr>' +
-      baris.map(function (b) { var r = tb[b[0]] || {}; return '<tr style="border-top:1px solid #F0F2F0"><td style="padding:5px 4px">' + b[1] + '</td>' + ['scopus', 'wos', 'gscholar', 'garuda'].map(function (k) { var v = r[k]; return '<td style="text-align:right;padding:5px 4px">' + (v === null || v === undefined ? '-' : (v % 1 ? String(v).replace('.', ',') : nf(v))) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>';
+    var tabel = '<div class="tb190" onclick="' + buka(US) + '" style="cursor:pointer" data-t="Dokumen dan sitasi · klik untuk membuka halaman SINTA"><table style="width:100%;border-collapse:collapse;font-size:13px"><tr><th></th>' + ['Scopus', 'WoS', 'GScholar', 'Garuda'].map(function (x) { return '<th style="text-align:right;color:#B45309;padding:4px">' + x + '</th>'; }).join('') + '</tr>' +
+      baris.map(function (b) { var r = tb[b[0]] || {}; return '<tr style="border-top:1px solid #F0F2F0"><td style="padding:5px 4px">' + b[1] + '</td>' + ['scopus', 'wos', 'gscholar', 'garuda'].map(function (k) { var v = r[k]; return '<td style="text-align:right;padding:5px 4px">' + (v === null || v === undefined ? '-' : (v % 1 ? String(v).replace('.', ',') : nf(v))) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table></div>';
     var th = (s.scopusPerTahun || []).slice(-10).map(function (r) { return { t: r[0], Scopus: r[1] }; });
     var q = s.kuartil || {};
-    out += kartu('UIN Ar-Raniry di SINTA', 'Sumber: SINTA Kemdiktisaintek · Afiliasi ID 3519', '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">' + kpiLuar190(s.penulis, 'Penulis (dosen) di SINTA') + kpiLuar190(s.prodi, 'Program studi') + kpiLuar190(s.jurnal, 'Jurnal dikelola') +
-      kpiLuar190(s.skor, 'SINTA Score Overall · 3 thn: ' + nf(s.skor3), '#FDF6EC') + '</div>' +
-      grid('260px', kotak('Artikel Scopus per tahun', th.length ? vbar(th, [['Scopus', '#1D4ED8']], null, String(new Date().getFullYear())) : '<div class="kosong">Belum ada data.</div>') +
-        kotak('Kuartil Scopus', donat([['Q1', q.Q1 || 0, '#1D4ED8'], ['Q2', q.Q2 || 0, '#3B82F6'], ['Q3', q.Q3 || 0, '#93C5FD'], ['Q4', q.Q4 || 0, '#BFDBFE'], ['Non Q', q.NonQ || 0, '#9CA3AF']], 'dokumen')) +
+    out += kartu('UIN Ar-Raniry di SINTA', 'Sumber: SINTA Kemdiktisaintek · Afiliasi ID 3519', '<div class="kp190">' + kpiLuar190(s.penulis, 'Penulis (dosen) di SINTA', '', US + '?view=authors') + kpiLuar190(s.prodi, 'Program studi', '', US + '?view=departments') + kpiLuar190(s.jurnal, 'Jurnal dikelola', '', US + '?view=journals') +
+      kpiLuar190(s.skor, 'SINTA Score Overall · 3 thn: ' + nf(s.skor3), '#FDF6EC', US) + '</div>' +
+      grid('260px', kotak('Artikel Scopus per tahun', th.length ? vbar(th, [['Scopus', '#1D4ED8']], function (r) { return "keDaftar('artikel'," + js(r.t) + ",'')"; }, String(new Date().getFullYear())).replace(/<span( class="ini"[^>]*)?>20(\d\d)<\/span>/g, '<span$1><em class="c190">20</em>$2</span>').replace(/ · klik untuk daftarnya/g, ' · klik untuk artikel SIPENA tahun ini') : '<div class="kosong">Belum ada data.</div>') +
+        kotak('Kuartil Scopus', donat190([['Q1', q.Q1 || 0, '#1D4ED8', "keArtikel('Scopus Q1','')", 'klik untuk artikel SIPENA Scopus Q1'], ['Q2', q.Q2 || 0, '#3B82F6', "keArtikel('Scopus Q2','')", 'klik untuk artikel SIPENA Scopus Q2'], ['Q3', q.Q3 || 0, '#93C5FD', "keArtikel('Scopus Q3','')", 'klik untuk artikel SIPENA Scopus Q3'], ['Q4', q.Q4 || 0, '#BFDBFE', "keArtikel('Scopus Q4','')", 'klik untuk artikel SIPENA Scopus Q4'], ['Non Q', q.NonQ || 0, '#9CA3AF', "keArtikel('Scopus Non Q','')", 'klik untuk artikel SIPENA Scopus Non Q']], 'dokumen')) +
         kotak('Dokumen dan sitasi', tabel)) +
       kaki(s.diambil, 'Angka sesuai halaman SINTA, bukan hitungan SIPENA'), '<a class="btnk" target="_blank" rel="noopener" href="' + h(s.sumber || 'https://sinta.kemdiktisaintek.go.id/affiliations/profile/3519') + '">Lihat di SINTA ↗</a>', 'lebar');
   }
   if (c.dokumen) {
     var bid = (c.bidang || []).slice().sort(function (a, b) { return b[1] - a[1]; }).slice(0, 10).map(function (r) { return { n: SC_BIDANG[r[0]] || r[0], v: r[1], c: '#1D4ED8' }; });
     var sdg = c.sdg || [], smx = Math.max.apply(null, sdg.map(function (r) { return r[1]; }).concat([1]));
-    var sdgHtml = sdg.length ? '<div style="display:flex;gap:4px;align-items:flex-end;height:150px">' + sdg.map(function (r) { var i = Number(r[0]) - 1; return '<div title="' + ae('SDG ' + r[0] + ' ' + (SDG_NAMA[i] || '') + ': ' + nf(r[1]) + ' dokumen') + '" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:10px;min-width:0"><b style="font-size:10px">' + nf(r[1]) + '</b><i style="display:block;width:70%;border-radius:3px 3px 0 0;background:' + (SDG_WARNA[i] || '#888') + ';height:' + Math.max(3, Math.round(r[1] / smx * 110)) + 'px"></i><span>' + r[0] + '</span></div>'; }).join('') + '</div>' +
+    var sdgHtml = sdg.length ? '<div class="sd190w">' + sdg.map(function (r) { var i = Number(r[0]) - 1; return '<div class="sd190" onclick="' + buka(UC + '#tab=sdgs') + '" data-t="' + ae('SDG ' + r[0] + ' ' + (SDG_NAMA[i] || '') + ': ' + nf(r[1]) + ' dokumen · klik untuk membuka di Scopus') + '"><b>' + nf(r[1]) + '</b><i style="background:' + (SDG_WARNA[i] || '#888') + ';height:' + Math.max(3, Math.round(r[1] / smx * 110)) + 'px"></i><span>' + r[0] + '</span></div>'; }).join('') + '</div>' +
       '<div style="font-size:12px;color:#52615A;margin-top:6px">' + sdg.slice().sort(function (a, b) { return b[1] - a[1]; }).slice(0, 2).map(function (r) { return 'SDG ' + r[0] + ' ' + (SDG_NAMA[r[0] - 1] || '') + ' (' + nf(r[1]) + ')'; }).join(' · ') + '</div>' : '<div class="kosong">Belum ada data.</div>';
-    out += kartu('UIN Ar-Raniry di Scopus', 'Sumber: Scopus (Elsevier) · Organization ID 60107288', '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">' + kpiLuar190(c.dokumen, 'Dokumen terindeks Scopus') + kpiLuar190(c.penulis, 'Penulis berafiliasi UIN Ar-Raniry') + kpiLuar190(c.jumlahMitra || (c.mitra || []).length, 'Institusi mitra kolaborasi') + kpiLuar190((c.sumberJurnal || []).length, 'Jurnal/sumber publikasi') + '</div>' +
-      grid('320px', kotak('Dokumen per bidang (10 teratas)', hbar(bid, null, 'dokumen')) + kotak('Jurnal sumber teratas', (c.sumberJurnal || []).length ? daftarLuar190('lj190', c.sumberJurnal, '#B45309', 'dokumen', 'jurnal') : '<div class="kosong">Belum ada data.</div>')) +
-      grid('320px', kotak('Mitra kolaborasi teratas (dokumen bersama)', (c.mitra || []).length ? daftarLuar190('lm190', c.mitra, '#0E7490', 'dokumen bersama', 'mitra') : '<div class="kosong">Belum ada data.</div>') + kotak('Kontribusi SDGs (dokumen per tujuan)', sdgHtml)) +
+    out += kartu('UIN Ar-Raniry di Scopus', 'Sumber: Scopus (Elsevier) · Organization ID 60107288', '<div class="kp190">' + kpiLuar190(c.dokumen, 'Dokumen terindeks Scopus', '', UC) + kpiLuar190(c.penulis, 'Penulis berafiliasi UIN Ar-Raniry', '', UC) + kpiLuar190(c.jumlahMitra || (c.mitra || []).length, 'Institusi mitra kolaborasi', '', UC + '#tab=collaborators') + kpiLuar190((c.sumberJurnal || []).length, 'Jurnal/sumber publikasi', '', UC) + '</div>' +
+      grid('320px', kotak('Dokumen per bidang (10 teratas)', hbar(bid, function () { return buka(UC); }, 'dokumen').replace(/ · klik untuk daftarnya/g, ' · klik untuk membuka di Scopus')) + kotak('Jurnal sumber teratas', (c.sumberJurnal || []).length ? daftarLuar190('lj190', c.sumberJurnal, '#B45309', 'dokumen', 'jurnal', function (r) { return "keDaftar('artikel',''," + js(r[0]) + ")"; }, 'klik untuk mencari artikelnya di SIPENA') : '<div class="kosong">Belum ada data.</div>')) +
+      grid('320px', kotak('Mitra kolaborasi teratas (dokumen bersama)', (c.mitra || []).length ? daftarLuar190('lm190', c.mitra, '#0E7490', 'dokumen bersama', 'mitra', function () { return buka(UC + '#tab=collaborators'); }, 'klik untuk membuka di Scopus') : '<div class="kosong">Belum ada data.</div>') + kotak('Kontribusi SDGs (dokumen per tujuan)', sdgHtml)) +
       kaki(c.diambil, 'Satu dokumen bisa masuk lebih dari satu bidang atau SDG'), '<a class="btnk" target="_blank" rel="noopener" href="' + h(c.sumber || 'https://www.scopus.com/pages/organization/60107288') + '">Lihat di Scopus ↗</a>', 'lebar');
   }
-  return out ? '<style>.sl190 .vx{gap:2px;padding:7px 0 0}.sl190 .vx span{min-width:0;font-size:10.5px;overflow:hidden}.sl190 .vb{gap:2px;padding:0}</style><div class="sl190" style="display:grid;gap:14px;margin:14px 0">' + out + '</div>' : '';
+  if (out) setTimeout(amatiLuar190, 30);
+  return out ? CSS190 + '<div class="sl190" style="display:grid;gap:14px;margin:14px 0">' + out + '</div>' : '';
 }
 
 /* v1.50: kartu Kolaborasi Penelitian */
