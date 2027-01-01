@@ -1,4 +1,4 @@
-/* SIPENA v1.88 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.88.1 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -4675,7 +4675,7 @@ function kodeBookmarkSinta(api, kunci, afil) {
         } while (hal <= total);
         var start = Number(localStorage.getItem('sipena_sinta_idx') || 0), antre = [], baru = 0, ganda = 0;
         if (start >= dosen.length) start = 0;
-        var tag = {}, ditandai = 0; var flush = async function () { if (!antre.length) return; var kirimIni = antre.splice(0); kirimIni.forEach(function (x) { if (!x.tag) known[x.doi] = 1; }); var r = await kirim('_kirimSinta', [K, kirimIni, []]); baru += r.baru; ganda += r.ganda - (r.tag || 0); ditandai += r.ditandai || 0; };
+        var tag = {}, ditandai = 0, statusDiisi = 0; var flush = async function () { if (!antre.length) return; var kirimIni = antre.splice(0); kirimIni.forEach(function (x) { if (!x.tag) known[x.doi] = 1; }); var r = await kirim('_kirimSinta', [K, kirimIni, []]); baru += r.baru; ganda += r.ganda - (r.tag || 0); ditandai += r.ditandai || 0; statusDiisi += r.statusDiisi || 0; };
         await kirim('_kirimSinta', [K, [], dosen]);
         for (var i = start; i < dosen.length; i++) {
           for (var v of ['garuda', 'scopus']) {
@@ -4685,9 +4685,10 @@ function kodeBookmarkSinta(api, kunci, afil) {
               var c = it.querySelector('.ar-cited'); var mm = c && c.textContent.match(/10\.\d{4,9}\/\S+/); if (mm) doi = mm[0].toLowerCase().replace(/[.,;)]+$/, '');
               if (!doi) return;
               var sid = String(dosen[i].SINTA_ID);
-              if (known[doi]) { if (known[doi] === 1) { if (!tag[doi + '|' + sid]) { tag[doi + '|' + sid] = 1; antre.push({ doi: doi, sid: sid, tag: 1 }); } } else if (known[doi].sids.indexOf(sid) < 0) known[doi].sids.push(sid); return; }
+              var qa = it.querySelector('.ar-quartile'), mq = qa && qa.textContent.match(/Sinta\s*(\d)/i), sj = mq ? 'Sinta ' + mq[1] : '';
+              if (known[doi]) { if (known[doi] === 1) { if (!tag[doi + '|' + sid]) { tag[doi + '|' + sid] = 1; antre.push({ doi: doi, sid: sid, tag: 1, statusJurnal: sj }); } } else { if (known[doi].sids.indexOf(sid) < 0) known[doi].sids.push(sid); if (sj && !known[doi].statusJurnal) known[doi].statusJurnal = sj; } return; }
               var links = m2 ? m2.querySelectorAll('a') : [];
-              var item = { doi: doi, sids: [sid], judul: teks(it.querySelector('.ar-title a')), jurnal: teks(it.querySelector('.ar-pub')), tahun: teks(it.querySelector('.ar-year')).replace(/\D/g, '').slice(0, 4), penulis: links.length > 1 ? teks(links[1]).split(/\s*;\s*/) : [] };
+              var item = { doi: doi, sids: [sid], statusJurnal: sj, judul: teks(it.querySelector('.ar-title a')), jurnal: teks(it.querySelector('.ar-pub')), tahun: teks(it.querySelector('.ar-year')).replace(/\D/g, '').slice(0, 4), penulis: links.length > 1 ? teks(links[1]).split(/\s*;\s*/) : [] };
               known[doi] = item;
               antre.push(item);
             });
@@ -4698,7 +4699,7 @@ function kodeBookmarkSinta(api, kunci, afil) {
         }
         await flush();
         localStorage.removeItem('sipena_sinta_idx');
-        tulis('Selesai ✓<br>' + baru + ' artikel ber-DOI baru masuk antrean SIPENA, ' + ganda + ' dilewati karena sudah ada.<br>' + ditandai + ' artikel di antrean ditandai pemiliknya lewat ID SINTA.<br>Periksa di menu Artikel Jurnal.');
+        tulis('Selesai ✓<br>' + baru + ' artikel ber-DOI baru masuk antrean SIPENA, ' + ganda + ' dilewati karena sudah ada.<br>' + ditandai + ' artikel di antrean ditandai pemiliknya lewat ID SINTA.<br>' + statusDiisi + ' artikel dilengkapi status jurnal SINTA.<br>Periksa di menu Artikel Jurnal.');
       } catch (e) { tulis('Terhenti: ' + (e.message || e) + '<br>Klik bookmark lagi untuk melanjutkan.'); }
     })();
   };
