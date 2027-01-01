@@ -517,7 +517,7 @@ function luar190() {
       grid('320px', kotak('Mitra kolaborasi teratas (dokumen bersama)', (c.mitra || []).length ? daftarLuar190('lm190', c.mitra, '#0E7490', 'dokumen bersama', 'mitra') : '<div class="kosong">Belum ada data.</div>') + kotak('Kontribusi SDGs (dokumen per tujuan)', sdgHtml)) +
       kaki(c.diambil, 'Satu dokumen bisa masuk lebih dari satu bidang atau SDG'), '<a class="btnk" target="_blank" rel="noopener" href="' + h(c.sumber || 'https://www.scopus.com/pages/organization/60107288') + '">Lihat di Scopus ↗</a>', 'lebar');
   }
-  return out ? '<div style="display:grid;gap:14px;margin:14px 0">' + out + '</div>' : '';
+  return out ? '<style>.sl190 .vx{gap:2px;padding:7px 0 0}.sl190 .vx span{min-width:0;font-size:10.5px;overflow:hidden}.sl190 .vb{gap:2px;padding:0}</style><div class="sl190" style="display:grid;gap:14px;margin:14px 0">' + out + '</div>' : '';
 }
 
 /* v1.50: kartu Kolaborasi Penelitian */
