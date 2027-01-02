@@ -8723,14 +8723,18 @@ function panelPenulis197(a) {
     '<div style="background:#f1f5f2;padding:7px 10px;font-size:13px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-radius:10px 10px 0 0"><span>Penulis &amp; tautan dosen SIPENA' + (belum ? ' · <span style="color:#a12727">' + belum + ' belum ditautkan</span>' : ' · <span style="color:#1f6b3f">semua sudah diperiksa</span>') + '</span>' +
     (adaSaran ? tb('Cocokkan otomatis', 'otomatis197(\'' + id + '\')') : '') + '</div>' + baris + lain + '</div>';
 }
+var SIBUK197 = false;
 function simpan197(id, fn) {
   var a = art197(id); if (!a) return;
+  if (SIBUK197) { toast('Masih menyimpan, tunggu sebentar…'); return; }
   var s = status197(a); fn(s);
+  var el0 = document.querySelector('.pp197[data-id="' + a.ID + '"]'); if (el0) { el0.style.opacity = '.55'; el0.style.pointerEvents = 'none'; }
+  SIBUK197 = true;
   run('setPenulisArtikel197', a.ID, s.rows.map(function (r) { return [r.nm, r.v]; }), s.tetap).then(function (p) {
-    Object.assign(a, p);
+    SIBUK197 = false; Object.assign(a, p);
     var el = document.querySelector('.pp197[data-id="' + a.ID + '"]'); if (el) el.outerHTML = panelPenulis197(a);
     toast(a.Status === 'Tampil' ? 'Tersimpan. Portal ikut diperbarui.' : 'Tersimpan.');
-  }).catch(gagal);
+  }).catch(function (e) { SIBUK197 = false; var el = document.querySelector('.pp197[data-id="' + a.ID + '"]'); if (el) el.outerHTML = panelPenulis197(a); gagal(e); });
 }
 function ubah197(id, i, v) { simpan197(id, function (s) { if (s.rows[i]) s.rows[i].v = v; }); }
 function lepasTetap197(id, v) { simpan197(id, function (s) { s.tetap = s.tetap.filter(function (x) { return x !== v; }); }); }
