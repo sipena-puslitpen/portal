@@ -1,4 +1,4 @@
-/* SIPENA v1.95.1 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.95.2 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -8632,24 +8632,36 @@ function cekStat195() {   // pengingat Beranda admin bila > 30 hari
     g.parentNode.insertBefore(d, g);
   }).catch(function () { });
 }
-(function () {   // jendela penerima dari tombol bookmark: dasbor.html#stat195
-  if (location.hash !== '#stat195') return;
-  var dapat = false, n = 0;
-  window.addEventListener('message', function (ev) {
-    if (!/^https:\/\/(sinta\.kemdiktisaintek\.go\.id|www\.scopus\.com)$/.test(ev.origin) || !ev.data || ev.data.jenis !== 'stat195' || dapat) return;
-    var sumber = ev.data.sumber, data = ev.data.data || {}; if ((sumber === 'sinta') !== /sinta/.test(ev.origin)) return;
-    dapat = true;
+(function () {   // penerima dari tombol bookmark (jendela bernama sipena195; data disimpan dulu bila belum masuk)
+  function tampil195(sumber, data) {
     muatStat195().then(function (o) {
       var L = o[sumber] || {}, nf195 = function (x) { return x === null || x === undefined ? '-' : Number(x).toLocaleString('id-ID'); };
       var baris = sumber === 'sinta'
         ? [['Dokumen Scopus', ((L.tabel || {}).Documents || {}).scopus, ((data.tabel || {}).Documents || {}).scopus], ['Dokumen Google Scholar', ((L.tabel || {}).Documents || {}).gscholar, ((data.tabel || {}).Documents || {}).gscholar], ['SINTA Score Overall', L.skor, data.skor], ['Penulis', L.penulis, data.penulis], ['Kuartil Q1/Q2/Q3/Q4', [1, 2, 3, 4].map(function (i) { return (L.kuartil || {})['Q' + i]; }).join('/'), [1, 2, 3, 4].map(function (i) { return (data.kuartil || {})['Q' + i]; }).join('/')]]
         : [['Dokumen di Scopus', L.dokumen, data.dokumen], ['Penulis Scopus', L.penulis, data.penulis], ['Jumlah mitra', L.jumlahMitra, data.jumlahMitra], ['Jurnal sumber', (L.sumberJurnal || []).length, (data.sumberJurnal || []).length]];
       bukaModal('Statistik ' + (sumber === 'sinta' ? 'SINTA' : 'Scopus') + ' terbaca', '<table class="t"><thead><tr><th>Angka</th><th>Lama</th><th>Baru</th></tr></thead><tbody>' + baris.map(function (b) { return '<tr><td>' + h(b[0]) + '</td><td>' + (typeof b[1] === 'string' ? h(b[1]) : nf195(b[1])) + '</td><td><b>' + (typeof b[2] === 'string' ? h(b[2]) : nf195(b[2])) + '</b></td></tr>'; }).join('') + '</tbody></table>' +
-        '<div style="margin-top:12px"><button class="btn primer" id="sv195">Simpan ke portal</button> <button class="btn" onclick="tutupModal()">Batal</button></div>');
-      $('sv195').onclick = function () { var b = this; b.disabled = true; b.textContent = 'Menyimpan…'; run('simpanStatistikLuar195', sumber, data).then(function () { tutupModal(); toast('Statistik ' + (sumber === 'sinta' ? 'SINTA' : 'Scopus') + ' tersimpan. Portal terbarui dalam ± 1 menit.'); history.replaceState(null, '', 'dasbor.html'); }).catch(function (e) { b.disabled = false; b.textContent = 'Simpan ke portal'; gagal(e); }); };
+        '<div style="margin-top:12px"><button class="btn primer" id="sv195">Simpan ke portal</button> <button class="btn" id="bt195">Batal</button></div>');
+      $('bt195').onclick = function () { try { localStorage.removeItem('stat195_' + sumber); } catch (e) { } tutupModal(); };
+      $('sv195').onclick = function () { var b = this; b.disabled = true; b.textContent = 'Menyimpan…'; run('simpanStatistikLuar195', sumber, data).then(function () { try { localStorage.removeItem('stat195_' + sumber); } catch (e) { } tutupModal(); toast('Statistik ' + (sumber === 'sinta' ? 'SINTA' : 'Scopus') + ' tersimpan. Portal terbarui dalam ± 1 menit.'); if (ada('kstat195')) kartuStat195($('kstat195')); }).catch(function (e) { b.disabled = false; b.textContent = 'Simpan ke portal'; gagal(e); }); };
     });
+  }
+  function masuk195() { return window.S && S.init && S.init.user && /admin/i.test(String(S.init.user.peran || '')); }
+  function cekTunda195() {   // data yang diterima sebelum masuk: tampilkan setelah admin masuk
+    if (!masuk195()) return false;
+    ['sinta', 'scopus'].some(function (k) { try { var x = JSON.parse(localStorage.getItem('stat195_' + k) || 'null'); if (x && Date.now() - x.t < 3600000) { tampil195(k, x.data); return true; } if (x) localStorage.removeItem('stat195_' + k); } catch (e) { } return false; });
+    return true;
+  }
+  var n0 = 0; (function tunggu() { if (cekTunda195() || ++n0 > 60) return; setTimeout(tunggu, 1000); })();
+  if (window.name !== 'sipena195' && location.hash !== '#stat195') return;
+  var dapat = false, n = 0;
+  window.addEventListener('message', function (ev) {
+    if (!/^https:\/\/(sinta\.kemdiktisaintek\.go\.id|www\.scopus\.com)$/.test(ev.origin) || !ev.data || ev.data.jenis !== 'stat195' || dapat) return;
+    var sumber = ev.data.sumber; if (['sinta', 'scopus'].indexOf(sumber) < 0 || (sumber === 'sinta') !== /sinta/.test(ev.origin)) return;
+    dapat = true; window.name = '';
+    try { localStorage.setItem('stat195_' + sumber, JSON.stringify({ data: ev.data.data || {}, t: Date.now() })); } catch (e) { }
+    if (masuk195()) cekTunda195(); else if (typeof toast === 'function') toast('Statistik ' + (sumber === 'sinta' ? 'SINTA' : 'Scopus') + ' diterima. Silakan masuk sebagai Admin; angkanya akan ditampilkan untuk disimpan.');
   });
-  (function siap() { if (dapat || ++n > 90) return; if (window.opener && window.S && S.init && S.init.user) { try { window.opener.postMessage({ jenis: 'siap195' }, '*'); } catch (e) { } } setTimeout(siap, 1000); })();
+  (function siap() { if (dapat || ++n > 90) return; if (window.opener) { try { window.opener.postMessage({ jenis: 'siap195' }, '*'); } catch (e) { } } setTimeout(siap, 1000); })();
 })();
 /* =================== akhir v1.95 =================== */
 /* Nama tampilan: Publikasi Ilmiah dan Pendampingan Rumah Jurnal */
