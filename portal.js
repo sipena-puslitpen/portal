@@ -66,7 +66,7 @@ function heroPendek(on) {   // v1.45: halaman Profil Dosen memakai banner pendek
   if (HERO0 === null) HERO0 = e.innerHTML;
   if (on === e.classList.contains('pendek') && !DET && !e.getAttribute('data-det')) return;
   e.classList.toggle('pendek', on);
-  if (on && DET) { e.classList.add('pendek'); e.innerHTML = '<div class="wrap"><h1>' + ({ pen: 'Penelitian · Pengabdian · Pendampingan', es: 'Executive Summary', hki: 'HKI', art: 'Artikel Jurnal', pb: 'Policy Brief & Artikel Populer' })[DET.k] + '</h1><p>Data terverifikasi SIPENA · Puslitpen LP2M UIN Ar-Raniry.</p></div>'; e.setAttribute('data-det', '1'); return; }
+  if (on && DET) { e.classList.add('pendek'); e.innerHTML = '<div class="wrap"><h1>' + ({ pen: 'Penelitian · Pengabdian · Publikasi Ilmiah dan Pendampingan Rumah Jurnal', es: 'Executive Summary', hki: 'HKI', art: 'Artikel Jurnal', pb: 'Policy Brief & Artikel Populer' })[DET.k] + '</h1><p>Data terverifikasi SIPENA · Puslitpen LP2M UIN Ar-Raniry.</p></div>'; e.setAttribute('data-det', '1'); return; }
   if (e.getAttribute('data-det')) { e.removeAttribute('data-det'); e.classList.toggle('pendek', on); e.innerHTML = on ? '<div class="wrap"><h1>Profil Dosen</h1><p>Dosen UIN Ar-Raniry yang penelitian, pengabdian, atau publikasinya tercatat di SIPENA. Klik nama untuk melihat profilnya.</p></div>' : HERO0; return; }
   e.innerHTML = on ? '<div class="wrap"><h1>Profil Dosen</h1><p>Dosen UIN Ar-Raniry yang penelitian, pengabdian, atau publikasinya tercatat di SIPENA. Klik nama untuk melihat profilnya.</p></div>' : HERO0;
 }
@@ -141,7 +141,7 @@ function tombolAbs(id, ab, kw, r) {
   var o = OPEN[id];
   var kws = String(kw || '').split(/[,;]\s*/).filter(String).map(function (k) { return '<span class="kw">' + h(k) + '</span>'; }).join('');
   return '<div class="aksi"><button class="btnk" onclick="OPEN[\'' + id + '\']=!OPEN[\'' + id + '\'];draw()">' + (o ? 'Tutup abstrak ▴' : 'Abstrak ▾') + '</button>' + tombolEv(r) + '</div>' +
-    (o ? '<div class="abs">' + d(ab) + (kws ? '<div class="tags" style="margin-top:10px"><b class="mut">Keywords:</b> ' + kws + '</div>' : '') + '</div>' : '');
+    (o ? '<div class="abs">' + d(ab) + (kws ? '<div class="tags" style="margin-top:10px"><b class="mut">Kata kunci:</b> ' + kws + '</div>' : '') + '</div>' : '');
 }
 function draw() { drawInti(); ganti(); }
 function drawInti() {
@@ -900,20 +900,20 @@ function detPen(m, r) {
     ar.map(function (x) { return '<a class="dt-k" href="' + h(hrefDet('art', x.id)) + '" onclick="keDetail(\'art\',' + js(x.id) + ');return false"><div class="ik">📰</div><b>Artikel Jurnal</b><span>' + h(x.j) + (x.nj ? ' · ' + h(x.nj) : '') + '</span><div style="margin-top:6px">' + sjSemua196(x).map(sjTag196).join(' ') + '</div></a>'; }).join('') +
     pb.map(function (x) { return '<a class="dt-k" href="' + h(hrefDet('pb', x.id)) + '" onclick="keDetail(\'pb\',' + js(x.id) + ');return false"><div class="ik">📝</div><b>' + h(x.jp) + '</b><span>' + h(x.j) + '</span></a>'; }).join('') +
     (r.vd && !yt ? '<a class="dt-k" href="' + h(r.vd) + '" target="_blank" rel="noopener"><div class="ik">▶</div><b>Video</b><span>Tonton video kegiatan ↗</span></a>' : '');
-  m.innerHTML = crumb([['Penelitian', "pilih('penelitian')", hrefK('penelitian')], [r.reg || r.j]]) +
-    '<div class="card"><div class="tags"><span class="tag">' + h(r.t) + '</span>' + (r.jn ? '<span class="tag b">' + h(r.jn) + '</span>' : '') + (r.th ? '<span class="tag ' + (r.th === 'Selesai' ? 'g selesai' : 'y') + '">' + h(r.th) + '</span>' : '') + '</div>' +
+  m.innerHTML = crumb([[r.jn || 'Penelitian', 'keJenis193(' + js(r.jn || 'Penelitian') + ')', hrefK('penelitian')], [r.reg || r.j]]) +   // v1.96.1: breadcrumb mengikuti jenis
+    '<div class="card"><div class="tags"><span class="tag">' + h(r.t) + '</span>' + (r.jn ? '<span class="tag b">' + h(r.jn) + '</span>' : '') + '<span class="tag g">Terverifikasi</span>' + (r.th ? '<span class="tag ' + (r.th === 'Selesai' ? 'g selesai' : 'y') + '">' + h(r.th) + '</span>' : '') + '</div>' +
     '<h1 class="dt-h1">' + h(r.j) + '</h1><div class="dt-meta">' + (r.reg ? '<div>Nomor Registrasi</div><div>' + h(r.reg) + '</div>' : '') +
     '<div>Klaster</div><div>' + d(r.k) + '</div><div>Tahun</div><div>' + d(r.t) + '</div><div>Sumber Dana</div><div>' + d(r.sd) + '</div>' +
     '<div>Ketua</div><div>' + (r.n ? namaLink(r.n, r.ks) : '-') + '</div><div>Anggota</div><div>' + ang + '</div><div>Program Studi</div><div>' + d(r.ps) + ' · <b>Fakultas:</b> ' + d(r.f) + '</div></div>' +
     '<div class="aksi"><button class="btnk" onclick="salinDet(this)">🔗 Salin tautan</button></div></div>' +
-    '<div class="card"><h3 style="margin:0">Abstrak</h3>' + (r.a ? '<div class="abs" style="margin:0">' + d(r.a) + '</div>' : '<div class="mut">Abstrak belum tersedia.</div>') + (kw ? '<div class="tags"><b class="mut">Keywords:</b> ' + kw + '</div>' : '') + '</div>' +
+    '<div class="card"><h3 style="margin:0">Abstrak</h3>' + (r.a ? '<div class="abs" style="margin:0">' + d(r.a) + '</div>' : '<div class="mut">Abstrak belum tersedia.</div>') + (kw ? '<div class="tags"><b class="mut">Kata kunci:</b> ' + kw + '</div>' : '') + '</div>' +
     (yt ? '<div class="card"><h3 style="margin:0">Video</h3><div class="dt-vidw"><div class="dt-vid"><iframe src="' + h(yt) + '" title="Video kegiatan" allowfullscreen loading="lazy"></iframe></div></div></div>' : '') +
     (lu ? '<div class="card"><h3 style="margin:0">Luaran</h3><div class="dt-lu">' + lu + '</div></div>' : '');
 }
 function detEs(m, r) {
   document.title = 'Executive Summary · ' + r.j + ' · SIPENA';
   var kode = kodePen(r);
-  m.innerHTML = crumb([['Penelitian', "pilih('penelitian')", hrefK('penelitian')], [r.reg || 'Kegiatan', "keDetail('pen'," + js(kode) + ")", hrefDet('pen', kode)], ['Executive Summary']]) +
+  m.innerHTML = crumb([[r.jn || 'Penelitian', 'keJenis193(' + js(r.jn || 'Penelitian') + ')', hrefK('penelitian')], [r.reg || 'Kegiatan', "keDetail('pen'," + js(kode) + ")", hrefDet('pen', kode)], ['Executive Summary']]) +
     '<div class="card"><h1 class="dt-h1">' + h(r.j) + '</h1><div class="mut">Ketua: ' + d(r.n) + ' · ' + d(r.t) + '</div>' +
     '<div class="aksi"><a class="btnk" href="' + h(hrefDet('pen', kode)) + '" onclick="keDetail(\'pen\',' + js(kode) + ');return false">← Halaman kegiatan</a><button class="btnk p" id="dt-unduh" disabled>⬇ Unduh PDF</button></div>' +
     (r.es ? '<div class="dt-vw" id="dt-vw"><div class="mut">Memuat Executive Summary…</div></div>' : '<div class="kosong">Executive Summary belum tersedia.</div>') + '</div>';
