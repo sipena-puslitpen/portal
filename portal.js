@@ -1074,13 +1074,13 @@ function renderDosen() {
   if (!DT || !tabs.some(function (t) { return t[0] === DT; })) DT = tabs[0][0];
   var LBT185 = { pen: 'Penelitian', pgb: 'Pengabdian', pub: 'Publikasi', hki: 'HKI', web: 'Personal Website', exp: 'Experience' }, LBS185 = { art: 'Artikel Jurnal', kp: 'Artikel Populer', bk: 'Buku', pb: 'Policy Brief', mk: 'Makalah' };
   if (LBT185[DT]) document.title = (DT === 'pub' && DPTP && LBS185[DPT] ? LBS185[DPT] : LBT185[DT]) + ' · ' + p.ng + ' · Profil Dosen · SIPENA';   // v1.85
-  var kartu = function (cls, n, lbl, tab) { return '<button class="' + cls + '" title="Lihat daftar ' + lbl.toLowerCase() + '" onclick="keTabDs(\'' + tab + '\')"><b>' + n + '</b><span>' + lbl + '</span></button>'; };
+  var kartu = function (cls, n, lbl, tab, gaya) { return '<button class="' + cls + '"' + (gaya ? ' style="' + gaya + '"' : '') + ' title="Lihat daftar ' + lbl.toLowerCase() + '" onclick="keTabDs(\'' + tab + '\')"><b>' + n + '</b><span>' + lbl + '</span></button>'; };
   var head = '<div class="card"><a class="dp-back" href="' + h(hrefK('peneliti')) + '" onclick="pilih(\'peneliti\');return false">← Semua dosen</a><div class="dp-ph"><div class="dp-av' + (p.ft ? '' : ' dp-avs') + '">' + fotoDs(p) + '</div>' +
     '<div><h2>' + h(p.ng) + '</h2>' + (p.na ? '<p class="dp-na">' + LABEL_NA + '</p>' : '') + (p.jab ? '<p class="sub">' + h(p.jab) + '</p>' : '') + (p.ps ? '<p class="sub"><b class="dp-lk">Program Studi:</b> ' + h(p.ps) + '</p>' : '') + (p.f ? '<p class="sub"><b class="dp-lk">Fakultas:</b> ' + h(String(p.f).replace(/^Fakultas\s+/i, '')) + '</p>' : '') +
     '<div class="dp-int"><span class="lb">Interest:</span>' + ((p.it || []).length ? p.it.map(function (t) { return chipInt(t); }).join('') : ' -') + '</div>' +   // v1.49
     (p.e ? '<a class="mail" href="mailto:' + h(p.e) + '">✉ ' + h(p.e) + '</a>' : '') +
     (ids.length ? '<div class="dp-idb">' + ids.map(function (x) { return '<a class="' + x[0] + '" href="' + h(x[2]) + '" target="_blank" rel="noopener">' + x[1] + ' ↗</a>'; }).join('') + '</div>' : '') + '</div></div>' +
-    '<div class="dp-kt">' + kartu('k1', pen.length, 'Penelitian', 'pen') + kartu('k2', pgb.length, 'Pengabdian', 'pgb') + kartu('k3', art.length, 'Artikel Jurnal', 'pub') + kartu('k4', bk.length, 'Buku', 'pub') + '</div></div>';
+    '<div class="dp-kt">' + kartu('k1', pen.length, 'Penelitian', 'pen') + kartu('k2', pgb.length, 'Pengabdian', 'pgb') + kartu('k3', art.length + kpA.length + bk.length + pbA.length + (p.mk || []).length, 'Publikasi Ilmiah', 'pub') + kartu('k4', hk.length, 'HKI', hk.length ? 'hki' : 'pub', '--w:#A16207;--m:#FEF3C7') + '</div></div>';   // v1.97.4: Publikasi Ilmiah (semua isi tab) + HKI
   var kosong = '<p class="dp-cat">Belum ada data.</p>', isi = '';
   var tahun = function (t) { return '<span class="th">' + h(t || '-') + '</span>'; };
   if ((DT === 'brief' || DT === 'exp') && p.pr && !p.ld) isi = '<p class="dp-cat">Memuat profil…</p>';
