@@ -8484,3 +8484,30 @@ function simpanPer176(btn) {
   };
 })();
 
+/* Nama tampilan: Publikasi Ilmiah dan Pendampingan Rumah Jurnal */
+;(function () {
+  var A = 'Pendampingan Rumah Jurnal',
+      B = 'Publikasi Ilmiah dan Pendampingan Rumah Jurnal';
+  function ubah(t) {
+    var p = t.parentNode;
+    if (!p || /^(OPTION|TEXTAREA|SCRIPT|STYLE)$/.test(p.nodeName)) return;
+    var v = t.nodeValue;
+    if (v.indexOf(A) > -1 && v.indexOf(B) < 0) t.nodeValue = v.split(A).join(B);
+  }
+  function sapu(n) {
+    if (n.nodeType === 3) return ubah(n);
+    if (n.nodeType !== 1) return;
+    var w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT), t;
+    while ((t = w.nextNode())) ubah(t);
+  }
+  function mulai() {
+    sapu(document.body);
+    new MutationObserver(function (ms) {
+      ms.forEach(function (m) {
+        if (m.type === 'characterData') ubah(m.target);
+        else m.addedNodes.forEach(sapu);
+      });
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+  if (document.body) mulai(); else document.addEventListener('DOMContentLoaded', mulai);
+})();
