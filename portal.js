@@ -1029,9 +1029,9 @@ function renderPeneliti() {
   var gr = {}; L.forEach(function (p) { var c = (p.n[0] || '#').toUpperCase(); if (!/[A-Z]/.test(c)) c = '#'; (gr[c] = gr[c] || []).push(p); });
   var hf = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(function (c) { return '<a class="' + (gr[c] ? '' : 'mati') + '" onclick="var e=document.getElementById(\'dg' + c + '\');if(e)e.scrollIntoView({behavior:\'smooth\'})">' + c + '</a>'; }).join('');
   document.getElementById('main').innerHTML = '<div class="card">' +
-    '<div class="dp-cari"><input id="dpq" placeholder="Cari nama dosen atau Interest…" value="' + h(PQ) + '" oninput="PQ=this.value;renderDsInti()">' +
-    '<select onchange="PF=this.value;PP=\'\';renderPeneliti()"><option value="">Semua fakultas</option>' + Object.keys(fk).sort(urutFak).map(function (f) { return '<option' + (PF === f ? ' selected' : '') + '>' + h(f) + '</option>'; }).join('') + '</select>' +
-    '<select onchange="PP=this.value;renderPeneliti()"><option value="">Semua program studi</option>' + Object.keys(pr).sort().map(function (f) { return '<option' + (PP === f ? ' selected' : '') + '>' + h(f) + '</option>'; }).join('') + '</select></div>' +
+    '<div class="dp-cari"><input id="dpq" placeholder="Cari nama dosen atau Interest…" value="' + h(PQ) + '" oninput="PQ=this.value;renderDsInti();ganti()">' +
+    '<select onchange="PF=this.value;PP=\'\';renderPeneliti();ganti()"><option value="">Semua fakultas</option>' + Object.keys(fk).sort(urutFak).map(function (f) { return '<option' + (PF === f ? ' selected' : '') + '>' + h(f) + '</option>'; }).join('') + '</select>' +
+    '<select onchange="PP=this.value;renderPeneliti();ganti()"><option value="">Semua program studi</option>' + Object.keys(pr).sort().map(function (f) { return '<option' + (PP === f ? ' selected' : '') + '>' + h(f) + '</option>'; }).join('') + '</select></div>' +
     (PI ? '<div class="dp-fi">Disaring Interest: <span class="dp-chip on">' + h(PI) + '</span><button onclick="PI=\'\';renderPeneliti();ganti()">✕ hapus saringan</button></div>' : '') +
     '<div class="dp-huruf">' + hf + '</div></div>' +
     '<div class="card"><div class="mut" style="font-size:13px">' + L.length.toLocaleString('id-ID') + ' dosen</div>' + (L.length ? '<div class="dp-rh"><span>Nama</span><span>Program Studi</span><span>Fakultas</span></div>' +
