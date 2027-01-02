@@ -166,7 +166,7 @@ function drawInti() {
       (r.pf && (r.fl || []).length ? '<div class="aksi"><a class="btnk p" href="' + h(hrefDet('pb', r.kd || r.id)) + '" onclick="keDetail(\'pb\',' + js(r.kd || r.id) + ');return false">📄 Lihat PDF Policy Brief</a></div>' : '') + '</div>';   // v1.93   // v1.75: ringkas; judul → halaman sendiri
     var doi = String(r.doi || '').replace(/^https?:\/\/(dx\.)?doi\.org\//, '');
     var link = doi ? 'https://doi.org/' + doi : (r.lj || '');
-    return '<div class="card" id="it_' + h(r.id || '') + '" style="margin-bottom:14px"><div class="tags"><span class="tag">' + h(r.t) + '</span>' + (doi ? '<span class="tag v">DOI</span>' : '') + (skL(r).length ? skL(r).map(sjTag).join('') : (r.sj ? '<span class="tag b">' + h(sjTeks(r.sj)) + '</span>' : '')) + labelOc(r.oc, r.ot, r.oj) + '</div><h2>' + jLink('art', r.id, r.j) + '</h2>' +
+    return '<div class="card" id="it_' + h(r.id || '') + '" style="margin-bottom:14px"><div class="tags"><span class="tag">' + h(r.t) + '</span>' + (doi ? '<span class="tag v">DOI</span>' : '') + (sjSemua196(r).length ? sjSemua196(r).map(sjTag196).join('') : '') + labelOc(r.oc, r.ot, r.oj) + '</div><h2>' + jLink('art', r.id, r.j) + '</h2>' +
       '<div class="meta2"><span><b>Penulis:</b> ' + penulisArt189(r) + '</span><span><b>Jurnal:</b> ' + d(r.nj) + '</span><span><b>Status jurnal:</b> ' + d(sjTeks(r.sj)) + '</span>' + (doi ? '<span><b>DOI:</b> ' + h(doi) + '</span>' : '') + '</div>' +
       '<div class="aksi">' + (link ? '<a class="btnk p" target="_blank" rel="noopener" href="' + h(link) + '">Buka artikel ↗</a>' : '') +
       (r.ljr && r.ljr !== link ? '<a class="btnk" target="_blank" rel="noopener" href="' + h(r.ljr) + '">Link jurnal ↗</a>' : '') + (r.fl && r.fl.length ? '<a class="btnk" target="_blank" rel="noopener" href="' + h(r.fl[0]) + '">Full PDF</a>' : '') +
@@ -755,7 +755,7 @@ function tabelArt(L) {
   return '<div class="tw"><table class="rk dft"><colgroup><col style="width:40px"><col style="width:54px"><col style="width:27%"><col style="width:15%"><col style="width:11%"><col style="width:17%"><col style="width:20%"></colgroup><thead><tr><th class="n">No</th><th>Tahun</th><th>Judul</th><th>Jurnal</th><th>Status Jurnal</th><th>Penulis</th><th>Program Studi</th></tr></thead><tbody>' + urutTh(L).map(function (r, i) {
     var u = linkArt(r);
     return '<tr class="kl2" onclick="keItem(\'artikel\',' + js(r.id) + ')"><td class="n">' + (i + 1) + '</td><td data-l="Tahun">' + h(r.t) + '</td><td class="jd">' + h(r.j) + '<div class="ke">Lihat →</div></td><td data-l="Jurnal">' + d(r.nj) + '</td>' +
-      '<td data-l="Status Jurnal"><span class="sjp ' + kSJ(r.sk) + '">' + h(r.sk || '-') + '</span>' + (r.w && r.sk !== 'Web of Science' ? ' <span class="sjp ' + kSJ('Web of Science') + '">WoS</span>' : '') + (r.ss && r.ss !== r.sk ? ' <span class="sjp ' + kSJ(r.ss) + '">' + h(r.ss) + '</span>' : '') + '</td><td class="nm" data-l="Penulis">' + penulisArt189(r) + '</td><td class="pst" data-l="Program Studi">' + prodiHtml(r) + '</td></tr>';
+      '<td data-l="Status Jurnal">' + (sjSemua196(r).map(function (x) { return '<span class="sjp ' + kSJ196(x) + '">' + h(x) + '</span>'; }).join(' ') || '<span class="sjp">' + h(r.sk || '-') + '</span>') + '</td><td class="nm" data-l="Penulis">' + penulisArt189(r) + '</td><td class="pst" data-l="Program Studi">' + prodiHtml(r) + '</td></tr>';
   }).join('') + '</tbody></table></div>';
 }
 /* --- menuju satu butir di daftar --- */
@@ -897,7 +897,7 @@ function detPen(m, r) {
   var yt = ytEmbed(r.vd);
   var lu = (r.es ? '<a class="dt-k" href="' + h(hrefDet('es', kode)) + '" onclick="keDetail(\'es\',' + js(kode) + ');return false"><div class="ik">📄</div><b>Executive Summary</b><span>Ringkasan eksekutif hasil kegiatan</span></a>' : '') +
     hk.map(function (x) { return '<a class="dt-k" href="' + h(hrefDet('hki', kodeHki(x))) + '" onclick="keDetail(\'hki\',' + js(kodeHki(x)) + ');return false"><div class="ik">🏅</div><b>HKI · ' + h(x.jh) + '</b><span>' + h(x.j) + '</span></a>'; }).join('') +
-    ar.map(function (x) { return '<a class="dt-k" href="' + h(hrefDet('art', x.id)) + '" onclick="keDetail(\'art\',' + js(x.id) + ');return false"><div class="ik">📰</div><b>Artikel Jurnal</b><span>' + h(x.j) + (x.nj ? ' · ' + h(x.nj) : '') + '</span><div style="margin-top:6px">' + skL(x).map(sjTag).join(' ') + '</div></a>'; }).join('') +
+    ar.map(function (x) { return '<a class="dt-k" href="' + h(hrefDet('art', x.id)) + '" onclick="keDetail(\'art\',' + js(x.id) + ');return false"><div class="ik">📰</div><b>Artikel Jurnal</b><span>' + h(x.j) + (x.nj ? ' · ' + h(x.nj) : '') + '</span><div style="margin-top:6px">' + sjSemua196(x).map(sjTag196).join(' ') + '</div></a>'; }).join('') +
     pb.map(function (x) { return '<a class="dt-k" href="' + h(hrefDet('pb', x.id)) + '" onclick="keDetail(\'pb\',' + js(x.id) + ');return false"><div class="ik">📝</div><b>' + h(x.jp) + '</b><span>' + h(x.j) + '</span></a>'; }).join('') +
     (r.vd && !yt ? '<a class="dt-k" href="' + h(r.vd) + '" target="_blank" rel="noopener"><div class="ik">▶</div><b>Video</b><span>Tonton video kegiatan ↗</span></a>' : '');
   m.innerHTML = crumb([['Penelitian', "pilih('penelitian')", hrefK('penelitian')], [r.reg || r.j]]) +
@@ -938,7 +938,7 @@ function detArt(m, r) {
   m.innerHTML = crumb([['Artikel Jurnal', "pilih('artikel')", hrefK('artikel')], [r.id]]) +
     '<div class="card"><h1 class="dt-h1">' + h(r.j) + '</h1><div class="dt-meta">' +
     '<div>Judul</div><div><b>' + h(r.j) + '</b></div><div>Penulis</div><div>' + penulisArt189(r) + '</div><div>Jurnal</div><div>' + d(r.nj) + '</div>' +
-    '<div>Status Jurnal</div><div>' + (skL(r).length ? skL(r).map(sjTag).join(' ') : '-') + '</div>' +
+    '<div>Status Jurnal</div><div>' + (sjSemua196(r).length ? sjSemua196(r).map(sjTag196).join(' ') : '-') + '</div>' +
     '<div>Volume/Edisi</div><div id="dt-vol">' + (doi ? '<span class="mut">memuat…</span>' : '-') + '</div><div>Tahun</div><div>' + d(r.t) + '</div>' +
     '<div>DOI</div><div>' + (du ? '<a href="' + h(du) + '" target="_blank" rel="noopener">' + h(du) + '</a>' : '-') + '</div></div>' +
     (labelOcDet(r) ? '<div class="tags">' + labelOcDet(r) + '</div>' : '') +
@@ -1091,7 +1091,7 @@ function renderDosen() {
       return '<a class="dp-it" href="' + h(hrefK('penelitian')) + '?i=' + encodeURIComponent(r.id) + '" onclick="keItem(\'penelitian\',\'' + h(r.id) + '\');return false">' + tahun(r.t) + '<div><b>' + h(r.j) + '</b><small><span class="dp-tg' + (x[1] === 'Ketua' ? ' k' : '') + '">' + x[1] + '</span>' + h(r.jn || 'Penelitian') + (r.sg ? ' · ' + h(r.sg) : '') + (r.k ? ' · ' + h(r.k) : '') + (r.sd ? ' · <b class="dp-sd">Sumber Dana: ' + h(r.sd) + '</b>' : '') + '</small></div><span class="ke">Lihat →</span></a>'; }).join('') : kosong;   // v1.54
   } else if (DT === 'pub') {
     var artR = function (r) { var u = r.lj || r.doi || r.ljr || '';   // v1.89: kartu jadi div agar nama penulis di dalamnya bisa diklik
-      return (u ? '<div class="dp-it" data-u="' + h(u) + '" onclick="window.open(this.getAttribute(\'data-u\'),\'_blank\',\'noopener\')">' : '<div class="dp-it diam">') + tahun(r.t) + '<div><b>' + h(r.j) + '</b><small>' + (r.oc || r.ot ? '<span class="dp-tg oc">★ Luaran Penelitian</span>' : '') + (r.sk && !/^Belum/.test(r.sk) ? '<span class="dp-tg sj">' + h(r.sk) + '</span>' : '') + (r.w && r.sk !== 'Web of Science' ? '<span class="dp-tg sj">WoS</span>' : '') + h(r.nj || '') + (r.pn ? (r.nj ? ' · ' : '') + penulisArt189(r, DS) : '') + '</small></div>' + (u ? '<span class="ke">Buka jurnal ↗</span></div>' : '</div>'); };
+      return (u ? '<div class="dp-it" data-u="' + h(u) + '" onclick="window.open(this.getAttribute(\'data-u\'),\'_blank\',\'noopener\')">' : '<div class="dp-it diam">') + tahun(r.t) + '<div><b>' + h(r.j) + '</b><small>' + (r.oc || r.ot ? '<span class="dp-tg oc">★ Luaran Penelitian</span>' : '') + sjSemua196(r).map(function (x) { return '<span class="dp-tg sj">' + h(x) + '</span>'; }).join('') + h(r.nj || '') + (r.pn ? (r.nj ? ' · ' : '') + penulisArt189(r, DS) : '') + '</small></div>' + (u ? '<span class="ke">Buka jurnal ↗</span></div>' : '</div>'); };
     var bukuR = function (b) { return (b[4] ? '<a class="dp-it" href="' + h(b[4]) + '" target="_blank" rel="noopener">' : '<div class="dp-it diam">') + tahun(b[0]) + '<div><b>' + h(b[1]) + '</b><small>' + (b[5] ? '<span class="dp-tg oc">★ Luaran Penelitian</span>' : '') + h(b[2] || '') + (b[3] ? ' · ISBN ' + h(b[3]) : '') + '</small></div>' + (b[4] ? '<span class="ke">Lihat ↗</span></a>' : '</div>'); };
     // v1.55: Artikel Jurnal · Buku · Artikel Populer & Opini · Makalah Konferensi/Seminar
     var tglK = function (d) { var m = String(d || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? Number(m[3]) + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'][Number(m[2]) - 1] + ' ' + m[1] : String(d || ''); };
@@ -1141,6 +1141,15 @@ function muatProfilDosen(p) {
     .then(function () { p.ld = 1; if (K === 'dosen' && DS === p.s) { var y = window.scrollY; renderDosen(); window.scrollTo(0, y); } });
 }
 /* v1.54: status jurnal ganda (Scopus/Sinta + WoS) & unduh Profil Dosen PDF */
+function sjSemua196(r) {   // v1.96: semua indeks artikel (Scopus → WoS → Sinta → lainnya)
+  var parts = String((r && r.sj) || '').split(/\s*;\s*/).filter(Boolean);
+  if (!parts.length) { var a = []; if (r && r.sk && !/^Belum/.test(r.sk)) a.push(r.sk); if (r && r.w && r.sk !== 'Web of Science') a.push('WoS'); return a; }
+  var sc = [], wo = [], si = [], ln = [];
+  parts.forEach(function (x) { x = String(x).trim(); if (/^scopus/i.test(x)) sc.push(x.replace(/non\s*q/i, 'Non-Q')); else if (/\bwos\b|web of science|^(scie|ssci|ahci|esci)$/i.test(x)) wo.push(/^web of science$/i.test(x) ? 'WoS' : x); else if (/^(sinta\s*-?\s*|s\s*)[1-6]$/i.test(x)) si.push('Sinta ' + x.replace(/\D/g, '')); else if (!/^lainnya$/i.test(x)) ln.push(x); });
+  return sc.concat(wo, si, ln);
+}
+function kSJ196(x) { return /^Scopus/i.test(x) ? 'sc' : /^(WoS|Web of)/i.test(x) ? 'wos' : /^Sinta/i.test(x) ? 'st' : ''; }
+function sjTag196(x) { var k = kSJ196(x); return '<span class="tag ' + (k === 'sc' ? 'b' : k === 'wos' ? 'v' : k === 'st' ? 'y' : 'ns') + '">' + h(x) + '</span>'; }
 function skL(r) { var a = r && r.sk ? [r.sk] : []; if (r && r.w && r.sk !== 'Web of Science') a.push('Web of Science'); if (r && r.ss && a.indexOf(r.ss) < 0) a.push(r.ss); return a; }   // v1.94: + Sinta pendamping
 function sjTeks(s) { return String(s || '').replace(/\s*;\s*/g, ' · '); }
 function unduhProfilPdf(btn, slug) {
