@@ -170,7 +170,7 @@ async function main() {
       ar.map(x => '<li><a href="' + esc(urlArt(x)) + '">Artikel Jurnal: ' + esc(x.j) + (x.nj ? ' · ' + esc(x.nj) : '') + '</a></li>').join('');
     const isi = kartuHtml(r.j, meta([['Nomor Registrasi', esc(r.reg)], ['Jenis', esc(jn)], ['Klaster', esc(r.k)], ['Tahun', esc(r.t)], ['Sumber Dana', esc(r.sd)], ['Ketua', r.n ? tautDosen(r.n, r.ks) : ''],
       ['Anggota', (r.ag || []).map((a, j) => tautDosen(a, (r.as || [])[j])).join(', ')], ['Program Studi', esc(r.ps)], ['Fakultas', esc(r.f)]])) +
-      '<div class="card"><h2>Abstrak</h2><div class="abs">' + (r.a ? esc(r.a) : 'Abstrak belum tersedia.') + '</div>' + (r.kw ? '<p><b>Keywords:</b> ' + esc(r.kw) + '</p>' : '') + '</div>' +
+      '<div class="card"><h2>Abstrak</h2><div class="abs">' + (r.a ? esc(r.a) : 'Abstrak belum tersedia.') + '</div>' + (r.kw ? '<p><b>Kata kunci:</b> ' + esc(r.kw) + '</p>' : '') + '</div>' +
       (lu ? '<div class="card"><h2>Luaran</h2><ul>' + lu + '</ul></div>' : '');
     const orang = [r.n].concat(r.ag || []).filter(Boolean).map(n => ({ '@type': 'Person', name: n }));
     tulisFolder(dir, halaman({ judul: potong(r.j, 110) + ' · SIPENA', ogJudul: r.j, des, url, jenis: 'article', isi,
