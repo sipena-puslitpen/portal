@@ -1,4 +1,4 @@
-/* SIPENA v1.95 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.95.1 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -8620,7 +8620,7 @@ function kartuStat195(box) {
     asli195.apply(this, arguments);
     if (S.f.set !== 'unduhan') return;
     var n = 0;
-    (function tunggu() { var v = ada('setv') ? $('setv') : null; if (!v || v.querySelector('.loading')) { if (++n < 50) setTimeout(tunggu, 200); return; } if (ada('kstat195')) return; var c = document.createElement('div'); c.className = 'card'; c.id = 'kstat195'; c.style.marginBottom = '14px'; v.parentNode.insertBefore(c, v); kartuStat195(c); })();
+    (function tunggu() { if (S.f.set !== 'unduhan' || ++n > 40) return; var v = ada('setv') ? $('setv') : null; if (v && !v.querySelector('.loading') && !ada('kstat195')) { var c = document.createElement('div'); c.className = 'card'; c.id = 'kstat195'; c.style.marginBottom = '14px'; v.parentNode.insertBefore(c, v); kartuStat195(c); } setTimeout(tunggu, 400); })();
   };
 })();
 function cekStat195() {   // pengingat Beranda admin bila > 30 hari
