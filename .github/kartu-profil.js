@@ -69,7 +69,7 @@ async function main() {
     ['pengumuman', 'Pengumuman', 'Pengumuman Puslitpen LP2M UIN Ar-Raniry.'], ['dosen', 'Profil Dosen', 'Profil dosen peneliti UIN Ar-Raniry.'],
     ['download', 'Download', 'Unduhan kontrak, SK Rektor, dan format laporan PPIPKM UIN Ar-Raniry.'], ['download/kontrak', 'Download Kontrak', ''], ['download/sk', 'Download SK Rektor', ''], ['download/format', 'Download Format Laporan', '']];
   const sitemap = [SITUS];
-  tulis(path.join(AKAR, '404.html'), halaman({ judul: 'Portal Sistem Informasi Penelitian · SIPENA', des: 'Pusat informasi penelitian, pengabdian kepada masyarakat, dan publikasi ilmiah dosen UIN Ar-Raniry.', noindex: true }));
+  tulis(path.join(AKAR, '404.html'), halaman({ judul: 'Portal Sistem Informasi Penelitian · SIPENA', des: 'Pusat informasi Penelitian, Publikasi Ilmiah dan Pengabdian kepada Masyarakat dosen UIN Ar-Raniry.', noindex: true }));
   for (const [b, jd, ds0] of BAGIAN) {
     const url = SITUS + b + '/';
     tulis(path.join(AKAR, b, 'index.html'), halaman({ judul: jd + ' · SIPENA UIN Ar-Raniry', des: ds0 || jd + ' · SIPENA UIN Ar-Raniry', url }));
