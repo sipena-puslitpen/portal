@@ -7939,7 +7939,7 @@ function halKel176(jenis, reg, kode, ulang) {
 }
 function kelBag1_176() {
   var d = H176().kel;
-  return '<div class="grid2"><label class="f">Nomor Registrasi' + wj176() + '<div style="display:flex;gap:6px"><input class="i" data-t="reg" data-label="Nomor Registrasi" data-wajib-isi="1" inputmode="numeric" placeholder="Nomor Registrasi Litapdimas"><button class="btn" data-tanpa-sibuk="1" onclick="cekReg176()">Cek</button></div></label></div>' +
+  return '<div class="grid2"><label class="f">Nomor Registrasi' + wj176() + '<div style="display:flex;gap:6px"><input class="i" data-t="reg" data-label="Nomor Registrasi" data-wajib-isi="1" inputmode="numeric" placeholder="Nomor Registrasi Litapdimas"><button class="btn" data-tanpa-sibuk="1" onclick="cekReg176()">Cek</button></div><span class="muted" style="font-size:12px;display:block;margin-top:4px">Cukup isi Nomor Registrasi Litapdimas (angka saja), lalu klik &quot;Cek&quot;. Judul proposal dan klaster akan terisi otomatis.</span></label></div>' +
     '<div id="reginfo176"></div>' +
     '<div id="regman176"' + (d.adaDaftar ? ' style="display:none" data-sembunyi="1"' : '') + '>' + (d.adaDaftar ? '' : '<div class="note" style="margin-bottom:10px">Daftar penerima belum diimpor Tim Puslitpen. Silakan isi judul dan klaster sendiri.</div>') +
     ta176('judul', 'Judul Proposal', true, 2) + '<label class="f">Klaster' + wj176() + sel176('klaster', d.klaster.map(function (k) { return k.nama; }), '', true, 'Klaster') + '</label></div>' +
@@ -7961,7 +7961,7 @@ function cekReg176(diam) {
 }
 function kelBag2_176() {
   var k = H176().kel.ketua || {};
-  return '<div class="grid2"><label class="f">NIP atau NUPTK Ketua' + wj176() + '<div style="display:flex;gap:6px"><input class="i" data-t="k_cari" inputmode="numeric"><button class="btn" data-tanpa-sibuk="1" onclick="ambilKetua176()">Ambil data</button></div><span class="muted" style="font-size:12px">Data diambil dari Data Peneliti SIPENA (akun Anda).</span></label></div><div id="ketinfo176"></div>' +
+  return '<div class="grid2"><label class="f">NIP atau NUPTK Ketua' + wj176() + '<div style="display:flex;gap:6px"><input class="i" data-t="k_cari" inputmode="numeric"><button class="btn" data-tanpa-sibuk="1" onclick="ambilKetua176()">Ambil data</button></div><span class="muted" style="font-size:12px;display:block;margin-top:4px">Cukup isi NIP atau NUPTK, lalu klik &quot;Ambil data&quot;. Nama dan data lainnya akan terisi otomatis dari Data Peneliti SIPENA.</span></label></div><div id="ketinfo176"></div>' +
     '<div class="grid2">' + inp176('k_nama', 'Nama Lengkap Ketua Peneliti (dengan gelar)', true) + '<label class="f">Jenis Kelamin' + wj176() + sel176('k_jk', ['Laki-Laki', 'Perempuan'], '', true, 'Jenis Kelamin') + '</label>' +
     inp176('k_hp', 'Nomor HP Ketua Peneliti', true, ' inputmode="tel"') + inp176('k_nip', 'NIP', false, ' inputmode="numeric"') +
     '<label class="f">NUPTK 🔒<input class="i kunci" readonly value="' + h(k.nuptk || '-') + '"></label><label class="f">NIDN 🔒<input class="i kunci" readonly value="' + h(k.nidn || '-') + '"></label>' +
@@ -8000,7 +8000,7 @@ function gambarAng176() {
     var umum = f('nama', 'Nama Lengkap', true) + s('jk', 'Jenis Kelamin', ['Laki-Laki', 'Perempuan'], true);
     var kontak = f('hp', 'Nomor HP', false, ' inputmode="tel"') + f('email', 'E-mail', false, ' type="email"');
     var isi = '';
-    if (a.status === 'Dosen UIN Ar-Raniry') isi = '<div class="grid2"><label class="f">NIP atau NUPTK' + wj176() + '<div style="display:flex;gap:6px"><input class="i" data-a="cari" data-label="Anggota ' + (i + 1) + ': NIP/NUPTK" data-wajib-ang="1" inputmode="numeric" value="' + h(a.cari || a.nip || a.nuptk || '') + '"><button class="btn" data-tanpa-sibuk="1" onclick="ambilAng176(' + i + ')">Ambil data</button></div></label></div><div id="anginfo176-' + i + '"></div><div class="grid2">' + umum + fakProdi + kontak + '</div>';
+    if (a.status === 'Dosen UIN Ar-Raniry') isi = '<div class="grid2"><label class="f">NIP atau NUPTK' + wj176() + '<div style="display:flex;gap:6px"><input class="i" data-a="cari" data-label="Anggota ' + (i + 1) + ': NIP/NUPTK" data-wajib-ang="1" inputmode="numeric" value="' + h(a.cari || a.nip || a.nuptk || '') + '"><button class="btn" data-tanpa-sibuk="1" onclick="ambilAng176(' + i + ')">Ambil data</button></div><span class="muted" style="font-size:12px;display:block;margin-top:4px">Cukup isi NIP atau NUPTK, lalu klik &quot;Ambil data&quot;. Nama dan data lainnya akan terisi otomatis dari Data Peneliti SIPENA.</span></label></div><div id="anginfo176-' + i + '"></div><div class="grid2">' + umum + fakProdi + kontak + '</div>';
     else if (a.status === 'Mahasiswa UIN Ar-Raniry') isi = '<div class="grid2">' + umum + f('nim', 'NIM', true, ' inputmode="numeric"') + fakProdi + kontak + '</div>';
     else if (a.status === 'Dosen perguruan tinggi lain') isi = '<div class="grid2">' + umum + s('asal', 'Asal Perguruan Tinggi', ['Dalam negeri (Indonesia)', 'Luar negeri'], true, ' onchange="simpanAng176();gambarAng176()"') +
       (a.asal === 'Luar negeri' ? s('jenisId', 'Jenis Identitas', ['Nomor Paspor', 'National Identity Card'], true) + f('noId', 'Nomor Identitas', true) + f('negara', 'Negara', true) : s('jenisId', 'Jenis Identitas', ['NIP', 'NIDN', 'NIK'], true) + f('noId', 'Nomor Identitas', true)) +
