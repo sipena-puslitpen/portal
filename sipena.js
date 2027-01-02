@@ -1,4 +1,4 @@
-/* SIPENA v1.94 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.94.1 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -8510,7 +8510,7 @@ function css194() {
     '.ix194-l{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px 25px}.ix194-g:not(.on) .ix194-l{display:none}' +
     '.ix194-l label{border:1px solid #cfd8d2;border-radius:999px;padding:4px 12px;font-size:13px;cursor:pointer;background:#fff;margin:0;font-weight:500}.ix194-l input{display:none}' +
     '.ix194-l label:has(input:checked){background:#144d2c;color:#fff;border-color:#144d2c;font-weight:700}' +
-    '.ix194-lain{display:block;font-size:13px}.ix194-lain .i{margin-top:4px}' +
+    '.ix194-lain{display:flex;flex-direction:column;gap:4px;font-size:13px;margin:0}.ix194-lain .i{width:100%;max-width:560px;box-sizing:border-box}' +
     '.ix194-b{display:inline-block;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:700;margin:2px 4px 2px 0}' +
     '.ix194-b.sc{background:#fde7d6;color:#9a3f05}.ix194-b.wos{background:#e6ddff;color:#5020b0}.ix194-b.si{background:#d9f1e6;color:#075a44}.ix194-b.ln{background:#eceff1;color:#455a64}';
   document.head.appendChild(st);
