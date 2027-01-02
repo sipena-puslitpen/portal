@@ -1,4 +1,4 @@
-/* SIPENA v1.94.1 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.95 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -550,7 +550,7 @@ VIEWS.beranda = function () {
         return '<div class="card lift" style="padding:14px"><b>' + r[1] + '</b><div style="display:flex;gap:8px;margin-top:10px">' + tombolUnduh(r[0], '{tahun:S.f.rekapTahun||\'\'}') + '</div></div>';
       }).join('') + '</div></div></div>');
     muatRekapSerah(); muatRekapJenis(); muatRekapKlaster(); muatLaBeranda(); muatUsulanBeranda();   // v1.53 · v1.56
-    css193(); isiKartuPub193();   // v1.93
+    css193(); isiKartuPub193(); if (typeof cekStat195 === 'function') cekStat195();   // v1.93 · v1.95
   }).catch(gagal);
 };
 /* v1.41: Beranda — sebaran per prodi & Outcome berdasarkan status jurnal */
@@ -8551,6 +8551,107 @@ function ix194Label(v) {
   return b.map(function (x) { return '<span class="ix194-b ' + x[1] + '">' + h(x[0]) + '</span>'; }).join('');
 }
 /* =================== akhir v1.94 =================== */
+/* =================== v1.95: Statistik SINTA & Scopus portal lewat tombol bookmark admin (server & GitHub diblokir 403) =================== */
+var STAT195_SINTA = 'https://sinta.kemdiktisaintek.go.id/affiliations/profile/3519', STAT195_SCOPUS = 'https://www.scopus.com/pages/organization/60107288';
+function bmSinta195() {
+  var t = document.documentElement.outerHTML;
+  var angka = function (s) { s = String(s || '').trim().replace(/\./g, '').replace(',', '.'); var n = Number(s); return isNaN(n) ? null : n; };
+  var pasang = function (a, b) { var r = {}, re = new RegExp('class="' + a + '">([^<]*)</div>\\s*<div class="' + b + '">([^<]*)</div>', 'g'), m; while ((m = re.exec(t))) r[m[2].trim()] = angka(m[1]); return r; };
+  var o = { sumber: 'https://sinta.kemdiktisaintek.go.id/affiliations/profile/3519' }, st = pasang('stat-num', 'stat-text'), pr = pasang('pr-num', 'pr-txt');
+  o.penulis = st['Authors']; o.prodi = st['Departments']; o.jurnal = st['Journals'];
+  o.skor = pr['SINTA Score Overall']; o.skor3 = pr['SINTA Score 3Yr']; o.skorProd = pr['SINTA Score Productivity']; o.skorProd3 = pr['SINTA Score Productivity 3Yr'];
+  var tb = (t.match(/<table[^>]*stat-table[\s\S]*?<\/table>/) || [''])[0]; o.tabel = {};
+  (tb.match(/<tr>[\s\S]*?<\/tr>/g) || []).forEach(function (tr) { var l = (tr.match(/<td class="text-left"[^>]*>([^<]*)/) || [])[1]; if (!l) return; var sel = function (k) { var m = tr.match(new RegExp('<td class="' + k + '[^"]*">([^<]*)</td>')); return m ? angka(m[1]) : null; }; o.tabel[l.trim()] = { scopus: sel('text-warning'), gscholar: sel('text-success'), wos: sel('text-primary'), garuda: sel('text-danger') }; });
+  var q = {}, m, rq = /value:\s*([\d.]+),\s*name:\s*'(Q[1-4]|No-Q)'/g; while ((m = rq.exec(t))) q[m[2] === 'No-Q' ? 'NonQ' : m[2]] = Number(m[1]); o.kuartil = q;
+  var rad = t.match(/name:\s*'Article'[\s\S]*?value:\s*\[\s*([\d\s,]+)\]/); if (rad) { var v = rad[1].split(',').map(function (x) { return Number(x.trim()); }); o.luaran = { artikel: v[0], konferensi: v[1], lainnya: v[2] }; }
+  var k = t.indexOf("getElementById('scopus-chart-articles')");
+  if (k > 0) { var s = t.slice(k, k + 4000), th = (s.match(/data:\s*\[([^\]]*'\d{4}'[^\]]*)\]/) || [])[1], s2 = th ? s.slice(s.indexOf(th) + th.length) : '', nl = (s2.match(/data:\s*\[([\d\s,]+)\]/) || [])[1];
+    if (th && nl) { var Y = th.match(/\d{4}/g), N = nl.split(',').map(function (x) { return Number(x.trim()); }); o.scopusPerTahun = Y.map(function (y, i) { return [y, N[i] || 0]; }); } }
+  o.diperbaruiSinta = ((t.match(/Last update\s*:\s*([\d-]+ [\d:]+)/) || [])[1]) || '';
+  if (!/sinta\.kemdiktisaintek\.go\.id\/affiliations\/profile\/3519/.test(location.href) || (!o.penulis && !o.tabel.Documents)) { alert('Buka dulu halaman SINTA UIN Ar-Raniry (affiliations/profile/3519), lalu klik tombol ini lagi.'); return; }
+  var w = window.open('https://sipena.ar-raniry.ac.id/dasbor.html#stat195', 'sipena195'), kirim = function (ev) { if (ev.origin !== 'https://sipena.ar-raniry.ac.id' || !ev.data) return; if (ev.data.jenis === 'siap195') w.postMessage({ jenis: 'stat195', sumber: 'sinta', data: o }, 'https://sipena.ar-raniry.ac.id'); };
+  window.addEventListener('message', kirim);
+}
+function bmScopus195() {
+  if (!/scopus\.com/.test(location.host)) { alert('Buka dulu halaman Scopus UIN Ar-Raniry (organization 60107288), lalu klik tombol ini lagi.'); return; }
+  var ID = '60107288', B = '/gateway/organisation-profile-api/organizations/' + ID, ambil = function (u) { return fetch(u, { credentials: 'include', headers: { Accept: 'application/json' } }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }, aman = function (u) { return ambil(u).catch(function () { return null; }); };
+  ambil(B).then(function (org) {
+    return Promise.all([aman(B + '/documents/subject-area'), aman(B + '/documents/source'), aman(B + '/collaborators'), aman('/gateway/sdg-service/sdg/organizations/' + ID + '/goals')]).then(function (x) {
+      var sub = x[0], src = x[1], kol = x[2], sdg = x[3], o = { sumber: 'https://www.scopus.com/pages/organization/' + ID, nama: org.preferredName, dokumen: (org.metrics || {}).documentsCount, penulis: (org.metrics || {}).authorsCount };
+      if (sub && sub.documentsBySubjectAreaCount) o.bidang = sub.documentsBySubjectAreaCount.map(function (z) { return [z.code, z.documentsCount]; });
+      if (kol && kol.collaborators) { o.mitra = kol.collaborators.map(function (z) { return [z.name, z.mutualDocumentsCount]; }).sort(function (p, q) { return q[1] - p[1]; }); o.jumlahMitra = kol.collaborators.length; }
+      if (src && src.documentsBySource) o.sumberJurnal = src.documentsBySource.map(function (z) { return [z.title, z.documentsCount]; }).sort(function (p, q) { return q[1] - p[1]; });
+      if (sdg && sdg.sdgList) o.sdg = sdg.sdgList.map(function (z) { return [z.goalIndex, z.documentCount]; });
+      var w = window.open('https://sipena.ar-raniry.ac.id/dasbor.html#stat195', 'sipena195');
+      window.addEventListener('message', function (ev) { if (ev.origin !== 'https://sipena.ar-raniry.ac.id' || !ev.data) return; if (ev.data.jenis === 'siap195') w.postMessage({ jenis: 'stat195', sumber: 'scopus', data: o }, 'https://sipena.ar-raniry.ac.id'); });
+    });
+  }).catch(function (e) { alert('Data Scopus tidak terbaca (' + e.message + '). Pastikan halaman Scopus UIN Ar-Raniry sudah terbuka penuh, lalu coba lagi.'); });
+}
+function hrefBm195(fn) { return 'javascript:' + encodeURIComponent('(' + fn.toString() + ')()'); }
+function muatStat195() {   // gabungan: file GitHub (lama) + simpanan tombol admin (baru), pilih yang paling baru per sumber
+  var f = fetch('data/statistik-luar.json?t=' + Date.now()).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
+  var s = run('statistikLuar195').catch(function () { return null; });
+  return Promise.all([f, s]).then(function (x) { var o = x[0] || {}, b = x[1] || {}; ['sinta', 'scopus'].forEach(function (k) { if (b[k] && (!o[k] || String(b[k].diambil || '') > String(o[k].diambil || ''))) o[k] = b[k]; }); return o; });
+}
+function umur195(s) { var m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})/); if (!m) return 9999; return Math.floor((Date.now() - new Date(m[1] + '-' + m[2] + '-' + m[3] + 'T00:00:00+07:00').getTime()) / 864e5); }
+function tgl195(s) { var m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/); if (!m) return '-'; return Number(m[3]) + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'][Number(m[2]) - 1] + ' ' + m[1] + (m[4] ? ', ' + m[4] + '.' + m[5] : ''); }
+function kartuStat195(box) {
+  box.innerHTML = '<div class="loading">Memuat statistik…</div>';
+  muatStat195().then(function (o) {
+    var si = o.sinta || {}, sc = o.scopus || {}, nf195 = function (n) { return n === null || n === undefined ? '-' : Number(n).toLocaleString('id-ID'); };
+    var bd = function (x) { var u = umur195(x.diambil); return '<span class="badge" style="background:' + (u > 30 ? '#FDE7D6;color:#9A3F05' : '#D9F1E6;color:#075A44') + ';padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700">diperbarui ' + tgl195(x.diambil) + (u > 30 ? ' · ' + u + ' hari lalu' : '') + '</span>'; };
+    var kt = function (v, l) { return '<div style="border:1px solid var(--garis,#e3e8e4);border-radius:12px;padding:10px 12px"><b style="display:block;font-size:22px;color:#144d2c">' + nf195(v) + '</b><span class="muted" style="font-size:12px">' + l + '</span></div>'; };
+    box.innerHTML = '<h2 class="sec" style="margin-top:0">Statistik SINTA &amp; Scopus (Portal)</h2>' +
+      '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">SINTA: ' + bd(si) + ' &nbsp; Scopus: ' + bd(sc) + '</div>' +
+      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">' + kt(((si.tabel || {}).Documents || {}).scopus, 'Dokumen Scopus (SINTA)') + kt(si.skor, 'SINTA Score Overall') + kt(si.penulis, 'Penulis SINTA') + kt(sc.dokumen, 'Dokumen di Scopus') + '</div>' +
+      '<h3 style="font-size:14px;margin:16px 0 6px">Pasang tombol (sekali saja)</h3><p class="muted" style="margin:0 0 8px;font-size:13px">Seret kedua tombol ini ke bilah bookmark browser (jangan diklik di sini):</p>' +
+      '<a class="btn primer" style="cursor:grab" href="' + hrefBm195(bmSinta195) + '" onclick="toast(\'Seret tombol ini ke bilah bookmark, lalu klik dari halaman SINTA.\');return false">⬆ Kirim statistik SINTA</a> ' +
+      '<a class="btn" style="cursor:grab;background:#9A3F05;color:#fff;border-color:#9A3F05" href="' + hrefBm195(bmScopus195) + '" onclick="toast(\'Seret tombol ini ke bilah bookmark, lalu klik dari halaman Scopus.\');return false">⬆ Kirim statistik Scopus</a>' +
+      '<h3 style="font-size:14px;margin:16px 0 6px">Cara memperbarui (± 1 menit, misalnya sebulan sekali)</h3><ol style="margin:0;padding-left:20px;line-height:1.9;font-size:14px">' +
+      '<li><a class="btn kecil" target="_blank" rel="noopener" href="' + STAT195_SINTA + '">🔗 Buka halaman SINTA kampus</a> → di halaman itu klik bookmark <b>⬆ Kirim statistik SINTA</b>.</li>' +
+      '<li><a class="btn kecil" target="_blank" rel="noopener" href="' + STAT195_SCOPUS + '">🔗 Buka halaman Scopus kampus</a> → klik bookmark <b>⬆ Kirim statistik Scopus</b>.</li>' +
+      '<li>Di jendela SIPENA yang terbuka, periksa perbandingan angka lama → baru, lalu klik <b>Simpan ke portal</b>.</li></ol>' +
+      '<p class="muted" style="font-size:12px;margin:10px 0 0">Hanya akun Admin SIPENA yang bisa menyimpan. Bila halaman tidak terbaca, angka lama tetap dipakai.</p>';
+  }).catch(function (e) { box.innerHTML = '<div class="note err">' + h(e.message || e) + '</div>'; });
+}
+(function () {   // kartu di Pengaturan → Portal Publik
+  var asli195 = VIEWS.pengaturan;
+  VIEWS.pengaturan = function () {
+    asli195.apply(this, arguments);
+    if (S.f.set !== 'unduhan') return;
+    var n = 0;
+    (function tunggu() { var v = ada('setv') ? $('setv') : null; if (!v || v.querySelector('.loading')) { if (++n < 50) setTimeout(tunggu, 200); return; } if (ada('kstat195')) return; var c = document.createElement('div'); c.className = 'card'; c.id = 'kstat195'; c.style.marginBottom = '14px'; v.parentNode.insertBefore(c, v); kartuStat195(c); })();
+  };
+})();
+function cekStat195() {   // pengingat Beranda admin bila > 30 hari
+  muatStat195().then(function (o) {
+    var u = Math.max(umur195((o.sinta || {}).diambil), umur195((o.scopus || {}).diambil)); if (u <= 30 || ada('ingat195')) return;
+    var g = ada('grid193') ? $('grid193') : null; if (!g) return;
+    var d = document.createElement('div'); d.id = 'ingat195'; d.className = 'note warn'; d.style.cssText = 'display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center';
+    d.innerHTML = '<span>Statistik SINTA/Scopus di Portal Publik terakhir diperbarui ' + (u >= 9999 ? 'belum pernah' : u + ' hari lalu') + '.</span><button class="btn kecil primer" onclick="S.f.set=\'unduhan\';buka(\'pengaturan\')">Perbarui sekarang</button>';
+    g.parentNode.insertBefore(d, g);
+  }).catch(function () { });
+}
+(function () {   // jendela penerima dari tombol bookmark: dasbor.html#stat195
+  if (location.hash !== '#stat195') return;
+  var dapat = false, n = 0;
+  window.addEventListener('message', function (ev) {
+    if (!/^https:\/\/(sinta\.kemdiktisaintek\.go\.id|www\.scopus\.com)$/.test(ev.origin) || !ev.data || ev.data.jenis !== 'stat195' || dapat) return;
+    var sumber = ev.data.sumber, data = ev.data.data || {}; if ((sumber === 'sinta') !== /sinta/.test(ev.origin)) return;
+    dapat = true;
+    muatStat195().then(function (o) {
+      var L = o[sumber] || {}, nf195 = function (x) { return x === null || x === undefined ? '-' : Number(x).toLocaleString('id-ID'); };
+      var baris = sumber === 'sinta'
+        ? [['Dokumen Scopus', ((L.tabel || {}).Documents || {}).scopus, ((data.tabel || {}).Documents || {}).scopus], ['Dokumen Google Scholar', ((L.tabel || {}).Documents || {}).gscholar, ((data.tabel || {}).Documents || {}).gscholar], ['SINTA Score Overall', L.skor, data.skor], ['Penulis', L.penulis, data.penulis], ['Kuartil Q1/Q2/Q3/Q4', [1, 2, 3, 4].map(function (i) { return (L.kuartil || {})['Q' + i]; }).join('/'), [1, 2, 3, 4].map(function (i) { return (data.kuartil || {})['Q' + i]; }).join('/')]]
+        : [['Dokumen di Scopus', L.dokumen, data.dokumen], ['Penulis Scopus', L.penulis, data.penulis], ['Jumlah mitra', L.jumlahMitra, data.jumlahMitra], ['Jurnal sumber', (L.sumberJurnal || []).length, (data.sumberJurnal || []).length]];
+      bukaModal('Statistik ' + (sumber === 'sinta' ? 'SINTA' : 'Scopus') + ' terbaca', '<table class="t"><thead><tr><th>Angka</th><th>Lama</th><th>Baru</th></tr></thead><tbody>' + baris.map(function (b) { return '<tr><td>' + h(b[0]) + '</td><td>' + (typeof b[1] === 'string' ? h(b[1]) : nf195(b[1])) + '</td><td><b>' + (typeof b[2] === 'string' ? h(b[2]) : nf195(b[2])) + '</b></td></tr>'; }).join('') + '</tbody></table>' +
+        '<div style="margin-top:12px"><button class="btn primer" id="sv195">Simpan ke portal</button> <button class="btn" onclick="tutupModal()">Batal</button></div>');
+      $('sv195').onclick = function () { var b = this; b.disabled = true; b.textContent = 'Menyimpan…'; run('simpanStatistikLuar195', sumber, data).then(function () { tutupModal(); toast('Statistik ' + (sumber === 'sinta' ? 'SINTA' : 'Scopus') + ' tersimpan. Portal terbarui dalam ± 1 menit.'); history.replaceState(null, '', 'dasbor.html'); }).catch(function (e) { b.disabled = false; b.textContent = 'Simpan ke portal'; gagal(e); }); };
+    });
+  });
+  (function siap() { if (dapat || ++n > 90) return; if (window.opener && window.S && S.init && S.init.user) { try { window.opener.postMessage({ jenis: 'siap195' }, '*'); } catch (e) { } } setTimeout(siap, 1000); })();
+})();
+/* =================== akhir v1.95 =================== */
 /* Nama tampilan: Publikasi Ilmiah dan Pendampingan Rumah Jurnal */
 ;(function () {
   var A = 'Pendampingan Rumah Jurnal',
