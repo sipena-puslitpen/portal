@@ -98,7 +98,13 @@ async function main() {
   const urlHki = r => SITUS + 'hki/' + encodeURIComponent(kodeHki(r)) + '/';
   const urlArt = r => SITUS + 'artikel/' + encodeURIComponent(r.id) + '/';
   const labelOc = r => { const p = penById[r.oc]; return p ? '<p><a class="tag oc" href="' + esc(urlPen(p)) + '">★ Outcome ' + esc(r.oj || 'Penelitian') + (r.ot ? ' ' + esc(r.ot) : '') + '</a></p>' : ''; };
-  const skL = r => (r.sk ? [r.sk] : []).concat(r.w ? ['Web of Science'] : []);
+  const skL = r => {   // v1.96: semua indeks (Scopus → WoS → Sinta → lainnya)
+    const parts = String(r.sj || '').split(/\s*;\s*/).filter(Boolean);
+    if (!parts.length) return (r.sk && !/^Belum/.test(r.sk) ? [r.sk] : []).concat(r.w ? ['Web of Science'] : []);
+    const sc = [], wo = [], si = [], ln = [];
+    parts.forEach(x => { x = String(x).trim(); if (/^scopus/i.test(x)) sc.push(x.replace(/non\s*q/i, 'Non-Q')); else if (/\bwos\b|web of science|^(scie|ssci|ahci|esci)$/i.test(x)) wo.push(/^web of science$/i.test(x) ? 'WoS' : x); else if (/^(sinta\s*-?\s*|s\s*)[1-6]$/i.test(x)) si.push('Sinta ' + x.replace(/\D/g, '')); else if (!/^lainnya$/i.test(x)) ln.push(x); });
+    return sc.concat(wo, si, ln);
+  };
 
   // 3. dosen
   const dibuatDs = new Set();
