@@ -4518,7 +4518,7 @@ function muatArtikel() {
     var c = d.hitung;
     $('ar-isi').innerHTML = '<div class="tabs">' + [['Antre', 'Menunggu diperiksa', c.Antre], ['Tampil', 'Tampil di portal', c.Tampil], ['Ditolak', 'Ditolak', c.Ditolak], ['', 'Semua', '']].map(function (x) {
       return '<button class="tab' + (f.status === x[0] ? ' aktif' : '') + '" onclick="S.f.ar.status=\'' + x[0] + '\';S.f.ar.hal=0;muatArtikel()">' + x[1] + (x[2] ? ' <span class="badge">' + x[2] + '</span>' : '') + '</button>';
-    }).join('') + '</div>' +
+    }).join('') + (f.jenis === 'buku' ? '' : '<button class="tab' + (!f.status && f.cocok === 'TIDAK' ? ' aktif' : '') + '" onclick="S.f.ar.status=\'\';S.f.ar.cocok=\'TIDAK\';S.f.ar.hal=0;muatArtikel()">Penulis belum dikenali</button>') + '</div>' +   // v1.97
       '<div class="bar"><input class="i grow" id="arq" placeholder="Cari judul, penulis, DOI, jurnal" value="' + h(f.q) + '" onkeydown="if(event.key===\'Enter\')cariArtikel()">' +
       '<select class="i" id="art" onchange="cariArtikel()">' + opsi(d.tahunList, f.tahun, 'Semua tahun') + '</select>' +
       '<select class="i" id="ars" onchange="cariArtikel()">' + opsi(['OpenAlex', 'SINTA', 'Peneliti', 'Scopus', 'Publish or Perish', 'Garuda', 'Unggah'], f.sumber, 'Semua sumber') + '</select>' +
@@ -4538,6 +4538,7 @@ function muatArtikel() {
           '<b>' + h(a.Judul) + '</b><br><span class="muted" style="font-size:13px">' + h(a.Penulis) + (a.Jurnal ? ' · ' + h(a.Jurnal) : '') + '</span><br>' +
           (a.DOI ? '<a target="_blank" rel="noopener" href="https://doi.org/' + h(a.DOI) + '">DOI ' + h(a.DOI) + ' ↗</a>' : '<span class="muted">tanpa DOI</span>') +
           kotakInfoArtikel(a) +
+          (typeof panelPenulis197 === 'function' ? panelPenulis197(a) : '') +   // v1.97
           '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn kecil simpan-info" id="arsv-' + a.ID + '" onclick="simpanInfoArtikel(\'' + a.ID + '\')">💾 Simpan status & link</button>' +
           (a.Status !== 'Tampil' ? '<button class="btn primer kecil" onclick="putuskanArt(\'' + a.ID + '\',\'Tampil\')">Simpan & Setujui</button>' : '') +
           (a.Status !== 'Ditolak' ? '<button class="btn bahaya kecil" onclick="putuskanArt(\'' + a.ID + '\',\'Ditolak\')">Tolak</button>' : '') + '</div></div>';
@@ -8669,6 +8670,82 @@ function cekStat195() {   // pengingat Beranda admin bila > 30 hari
   (function siap() { if (dapat || ++n > 90) return; if (window.opener) { try { window.opener.postMessage({ jenis: 'siap195' }, '*'); } catch (e) { } } setTimeout(siap, 1000); })();
 })();
 /* =================== akhir v1.95 =================== */
+/* =================== v1.97: Verifikasi penulis artikel (Admin) =================== */
+var DOS197 = null, DOS197muat = false;
+function tok197(n) {
+  var s = String(n || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  s = s.split(',')[0].replace(/\b(prof|dr|drs|dra|hj|h|tgk|ir|ust|ustaz|teungku)\b\.?/g, ' ').replace(/[^a-z\s]/g, ' ');
+  var t = []; s.split(/\s+/).forEach(function (w) { if (w.length > 1 && t.indexOf(w) < 0) t.push(w); }); return t;
+}
+function kunci197(n) { return tok197(n).sort().join(' '); }
+function muatDos197() {
+  if (DOS197muat) return; DOS197muat = true;
+  run('dosenPilihan197').then(function (d) {
+    DOS197 = d; DOS197.idx = {}; DOS197.map = {};
+    d.forEach(function (x) { var k = kunci197(x[1]); (DOS197.idx[k] = DOS197.idx[k] || []).push(x); DOS197.map[x[0]] = x; });
+    document.querySelectorAll('.pp197[data-id]').forEach(function (el) { var a = art197(el.getAttribute('data-id')); if (a) el.outerHTML = panelPenulis197(a); });
+  }).catch(function (e) { DOS197muat = false; gagal(e); });
+}
+function art197(id) { return ((S.ar && S.ar.rows) || []).find(function (r) { return String(r.ID) === String(id); }); }
+function status197(a) {
+  var peta = {}; try { peta = a.Tautan_Penulis ? JSON.parse(a.Tautan_Penulis) : {}; } catch (e) { peta = {}; }
+  var nidn = String(a.NIDN_Cocok || '').split(',').map(function (s) { return s.trim(); }).filter(String), pakai = [];
+  var rows = String(a.Penulis || '').split(/\s*;\s*/).filter(String).map(function (nm) {
+    var r = { nm: nm, v: '', asal: '', saran: '' };
+    if (peta.hasOwnProperty(nm)) { r.v = String(peta[nm]); r.asal = 'admin'; if (r.v !== '-') pakai.push(r.v); return r; }
+    var c = (DOS197 && DOS197.idx[kunci197(nm)]) || [];
+    var hit = c.filter(function (x) { return nidn.indexOf(x[0]) >= 0; });
+    if (hit.length === 1) { r.v = hit[0][0]; r.asal = 'otomatis'; pakai.push(r.v); }
+    else if (c.length === 1) r.saran = c[0][0];
+    else if (c.length > 1) r.ganda = c.length;
+    return r;
+  });
+  return { rows: rows, tetap: nidn.filter(function (v) { return pakai.indexOf(v) < 0; }) };
+}
+function nmDos197(v) { var x = DOS197 && DOS197.map[v]; return x ? x[1] + (x[2] ? ' · ' + x[2] : '') : 'NIDN ' + v; }
+function panelPenulis197(a) {
+  var id = h(a.ID);
+  if (!DOS197) { muatDos197(); return '<div class="pp197 muted" data-id="' + id + '" style="margin-top:10px;font-size:13px">Memuat daftar dosen…</div>'; }
+  var s = status197(a), belum = s.rows.filter(function (r) { return !r.v; }).length, adaSaran = s.rows.some(function (r) { return !r.v && r.saran; });
+  var chip = function (bg, fg, t) { return '<span style="background:' + bg + ';color:' + fg + ';border-radius:8px;padding:3px 9px;font-size:13px">' + t + '</span>'; };
+  var tb = function (t, fn, cls) { return '<button class="btn kecil' + (cls ? ' ' + cls : '') + '" onclick="' + fn + '">' + t + '</button>'; };
+  var baris = s.rows.map(function (r, i) {
+    var q = '\'' + id + '\',' + i, isi;
+    if (r.v && r.v !== '-') isi = chip('#e2f3e8', '#1f6b3f', '✓ ' + h(nmDos197(r.v))) + (r.asal === 'admin' ? ' <span class="muted" style="font-size:12px">diverifikasi admin</span>' : '') + tb('Lepas', 'ubah197(' + q + ',\'\')', 'bahaya');
+    else if (r.v === '-') isi = chip('#f1f2f1', '#66706a', 'Bukan dosen SIPENA') + tb('Batalkan', 'ubah197(' + q + ',\'\')');
+    else if (r.saran) isi = chip('#fff3d6', '#8a5a00', 'Saran: ' + h(nmDos197(r.saran))) + tb('Tautkan', 'ubah197(' + q + ',\'' + h(r.saran) + '\')', 'primer') + tb('Bukan', 'ubah197(' + q + ',\'-\')');
+    else isi = chip('#f1f2f1', '#66706a', r.ganda ? 'Ada ' + r.ganda + ' dosen bernama mirip, pilih' : 'Belum ditautkan') +
+      '<span style="position:relative;display:inline-block"><input class="i" style="min-width:220px;padding:5px 8px;font-size:13px" placeholder="Cari nama dosen SIPENA…" oninput="cari197(this,' + q + ')" onblur="setTimeout(function(){var d=document.getElementById(\'dd197\');if(d)d.remove();},200)"></span>' + tb('Bukan dosen', 'ubah197(' + q + ',\'-\')');
+    return '<div style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-top:1px solid #eef2ef;flex-wrap:wrap"><span style="min-width:190px;font-size:14px">' + (i + 1) + '. ' + h(r.nm) + '</span>' + isi + '</div>';
+  }).join('');
+  var lain = s.tetap.map(function (v) { return '<div style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-top:1px solid #eef2ef;flex-wrap:wrap"><span style="min-width:190px;font-size:13px" class="muted">Juga tertaut (nama berbeda)</span>' + chip('#e2f3e8', '#1f6b3f', '✓ ' + h(nmDos197(v))) + tb('Lepas', 'lepasTetap197(\'' + id + '\',\'' + h(v) + '\')', 'bahaya') + '</div>'; }).join('');
+  return '<div class="pp197" data-id="' + id + '" style="margin-top:10px;border:1px solid #e4e9e5;border-radius:10px">' +
+    '<div style="background:#f1f5f2;padding:7px 10px;font-size:13px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-radius:10px 10px 0 0"><span>Penulis &amp; tautan dosen SIPENA' + (belum ? ' · <span style="color:#a12727">' + belum + ' belum ditautkan</span>' : ' · <span style="color:#1f6b3f">semua sudah diperiksa</span>') + '</span>' +
+    (adaSaran ? tb('Cocokkan otomatis', 'otomatis197(\'' + id + '\')') : '') + '</div>' + baris + lain + '</div>';
+}
+function simpan197(id, fn) {
+  var a = art197(id); if (!a) return;
+  var s = status197(a); fn(s);
+  run('setPenulisArtikel197', a.ID, s.rows.map(function (r) { return [r.nm, r.v]; }), s.tetap).then(function (p) {
+    Object.assign(a, p);
+    var el = document.querySelector('.pp197[data-id="' + a.ID + '"]'); if (el) el.outerHTML = panelPenulis197(a);
+    toast(a.Status === 'Tampil' ? 'Tersimpan. Portal ikut diperbarui.' : 'Tersimpan.');
+  }).catch(gagal);
+}
+function ubah197(id, i, v) { simpan197(id, function (s) { if (s.rows[i]) s.rows[i].v = v; }); }
+function lepasTetap197(id, v) { simpan197(id, function (s) { s.tetap = s.tetap.filter(function (x) { return x !== v; }); }); }
+function otomatis197(id) { simpan197(id, function (s) { s.rows.forEach(function (r) { if (!r.v && r.saran) r.v = r.saran; }); }); }
+function cari197(inp, id, i) {
+  var old = document.getElementById('dd197'); if (old) old.remove();
+  var t = tok197(inp.value); if (!t.length || inp.value.trim().length < 2) return;
+  var hasil = (DOS197 || []).filter(function (x) { var n = String(x[1]).toLowerCase(); return t.every(function (w) { return n.indexOf(w) >= 0; }); }).slice(0, 8);
+  var d = document.createElement('div'); d.id = 'dd197';
+  d.style.cssText = 'position:absolute;left:0;top:100%;z-index:50;background:#fff;border:1px solid #cfd8d1;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.12);min-width:280px;max-height:260px;overflow:auto';
+  d.innerHTML = hasil.length ? hasil.map(function (x) { return '<div style="padding:7px 10px;cursor:pointer;font-size:13px;border-bottom:1px solid #f0f2f0" onmousedown="ubah197(\'' + h(id) + '\',' + i + ',\'' + h(x[0]) + '\')"><b>' + h(x[1]) + '</b><br><span class="muted" style="font-size:12px">' + h(x[2] || '-') + '</span></div>'; }).join('') : '<div style="padding:8px 10px;font-size:13px" class="muted">Tidak ada dosen SIPENA dengan nama itu.</div>';
+  inp.parentNode.appendChild(d);
+}
+/* =================== akhir v1.97 =================== */
+
 /* Nama tampilan: Publikasi Ilmiah dan Pendampingan Rumah Jurnal */
 ;(function () {
   var A = 'Pendampingan Rumah Jurnal',
