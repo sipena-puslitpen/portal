@@ -1,4 +1,4 @@
-/* SIPENA v1.95.3 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.96 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -4082,7 +4082,7 @@ function grupTahun180(items, satuan) {
 }
 /* v1.81: Publikasi & HKI Saya — tab berwarna (Artikel Jurnal · Buku · Artikel Populer & Opini · Makalah · Policy Brief · HKI) */
 // v1.85: warna lebih tegas · [kunci, label, latar, warna aktif, judul, garis, teks]
-var TAB181 = [['art', 'Artikel Jurnal', '#B5D4F4', '#185FA5', '#0C447C', '#378ADD', '#042C53'], ['bk', 'Buku', '#9FE1CB', '#0F6E56', '#085041', '#1D9E75', '#04342C'], ['kp', 'Artikel Populer & Opini', '#FAC775', '#854F0B', '#633806', '#BA7517', '#412402'],
+var TAB181 = [['art', 'Artikel Jurnal', '#B5D4F4', '#185FA5', '#0C447C', '#378ADD', '#042C53'], ['bk', 'Buku', '#9FE1CB', '#0F6E56', '#085041', '#1D9E75', '#04342C'], ['kp', 'Artikel Populer', '#FAC775', '#854F0B', '#633806', '#BA7517', '#412402'], ['op', 'Opini', '#F4C0D1', '#9D124C', '#72243E', '#D4537E', '#4B1528'],   // v1.96: Opini dipisah
   ['mk', 'Makalah', '#CECBF6', '#534AB7', '#3C3489', '#7F77DD', '#26215C'], ['pb', 'Policy Brief', '#C0DD97', '#3B6D11', '#27500A', '#639922', '#173404'], ['hk', 'HKI', '#F5C4B3', '#993C1D', '#712B13', '#D85A30', '#4A1B0C']];
 function pilihTabPub181(t) {
   S.pubTab = t;
@@ -4124,9 +4124,9 @@ VIEWS.partikel = function () {
     var kunci = function (s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '').substring(0, 60); }, adaBk = {};
     bk.forEach(function (b) { adaBk[kunci(b.Judul)] = 1; });
     var bkL = (lp.buku || []).filter(function (l) { return !adaBk[kunci(l.Judul)]; });
-    var kp = karya.filter(function (k) { return k.Kelompok === 'populer'; }), mk = karya.filter(function (k) { return k.Kelompok === 'makalah'; });
+    var kp = karya.filter(function (k) { return k.Kelompok === 'populer' && !/opini/i.test(k.Jenis || ''); }), op = karya.filter(function (k) { return k.Kelompok === 'populer' && /opini/i.test(k.Jenis || ''); }), mk = karya.filter(function (k) { return k.Kelompok === 'makalah'; });
     var hkD = karya.filter(function (k) { return k.Kelompok === 'hki'; }), hkL = hasil.hkiLuaran || [], pb = lp.pb || [];
-    var n = { art: art.length, bk: bk.length + bkL.length, kp: kp.length, mk: mk.length, pb: pb.length, hk: hkD.length + hkL.length };
+    var n = { art: art.length, bk: bk.length + bkL.length, kp: kp.length, op: op.length, mk: mk.length, pb: pb.length, hk: hkD.length + hkL.length };
     var t = S.pubTab && n.hasOwnProperty(S.pubTab) ? S.pubTab : 'art';
     var hkHtml = kartuHkiSaya(karya, hkL).replace(/^<div class="card"><h2 class="sec">HKI Saya \(\d+\)<\/h2>/, '').replace(/<\/div>$/, '');
     setMain('<div class="stack"><p class="muted" style="margin:0">Artikel ber-DOI yang nama Anda tercantum sebagai penulis <b>langsung tampil</b> di portal dan di Profil Dosen Peneliti Anda; buku ber-ISBN juga langsung tampil. Selain itu tampil setelah dicek Tim Puslitpen. Klik tahun untuk membuka daftarnya.</p>' +
@@ -4145,7 +4145,8 @@ VIEWS.partikel = function () {
       '<div id="art-err" class="note err" style="display:none;margin-top:12px"></div><div style="margin-top:14px"><button class="btn primer" id="art-btn" onclick="kirimArtikel()">Kirim untuk diverifikasi</button> <button class="btn" onclick="bukaFormArtikel(false)">Batal</button></div></div>' + kartuBukuSaya() + formKaryaSaya() + formHkiSaya() + '</div>' +
       panelPub181('art', n.art, '+ Tambah artikel jurnal', art.length ? saringArtikel(art) + grupTahun180(art.map(function (a) { return { t: a.Tahun, html: barisArtikel181(a, pen) }; }), 'artikel') : '', 'Belum ada artikel jurnal yang terhubung.') +
       panelPub181('bk', n.bk, '+ Tambah buku / bab buku', (bk.length || bkL.length) ? grupTahun180(bk.map(function (a) { return { t: a.Tahun, html: barisArtikel181(a, pen) }; }).concat(bkL.map(function (l) { return { t: l.Tahun, html: barisLuaran181(l, 'Buku') }; })), 'buku') : '', 'Belum ada buku.') +
-      panelPub181('kp', n.kp, '+ Tambah artikel populer / opini', kp.length ? grupTahun180(kp.map(function (d) { return { t: d.Tahun || d.Tanggal, html: barisKarya181(d) }; }), 'tulisan') : '', 'Belum ada artikel populer atau opini.') +
+      panelPub181('kp', n.kp, '+ Tambah artikel populer', kp.length ? grupTahun180(kp.map(function (d) { return { t: d.Tahun || d.Tanggal, html: barisKarya181(d) }; }), 'tulisan') : '', 'Belum ada artikel populer.') +
+      panelPub181('op', n.op, '+ Tambah opini', op.length ? grupTahun180(op.map(function (d) { return { t: d.Tahun || d.Tanggal, html: barisKarya181(d) }; }), 'tulisan') : '', 'Belum ada opini.') +   // v1.96
       panelPub181('mk', n.mk, '+ Tambah makalah', mk.length ? grupTahun180(mk.map(function (d) { return { t: d.Tahun || d.Tanggal, html: barisKarya181(d) }; }), 'makalah') : '', 'Belum ada makalah konferensi/seminar.') +
       panelPub181('pb', n.pb, '', pb.length ? grupTahun180(pb.map(function (l) { return { t: l.Tahun, html: barisLuaran181(l, 'Policy Brief') }; }), 'item') : '', 'Belum ada Policy Brief. Policy Brief diserahkan lewat Serahkan Output.') +
       panelPub181('hk', n.hk, '+ Tambah HKI', hkHtml, 'Belum ada HKI.') + '</div>');
@@ -5346,10 +5347,12 @@ function terapkanFormUI(btn) {
 /* =================== v1.55: ARTIKEL POPULER / OPINI & MAKALAH =================== */
 var JENIS_POP = ['Opini', 'Artikel Populer', 'Kolom / Esai', 'Lainnya'];
 function pilihTambahPub(k, btn) {
+  var jenis196 = k === 'op' ? 'Opini' : k === 'kp' ? 'Artikel Populer' : ''; if (k === 'op') k = 'kp';   // v1.96: tab Opini memakai formulir yang sama
   if (ada('pub-kartu')) $('pub-kartu').style.display = k ? '' : 'none';   // v1.81: formulir muncul di bawah tab
   [['art', 'art-form'], ['bk', 'bk-form'], ['kp', 'kp-form'], ['mk', 'mk-form'], ['hk', 'hk-form']].forEach(function (x) { var el = ada(x[1]); if (el) el.style.display = x[0] === k ? 'block' : 'none'; });
   document.querySelectorAll('.pub-seg button').forEach(function (b, i) { b.classList.toggle('on', ['art', 'bk', 'kp', 'mk', 'hk'][i] === k); });
   if (k === 'kp' || k === 'mk') isiFormKarya(k, null);
+  if (jenis196) { var sj196 = document.querySelector('#fkp [data-k="Jenis"]'); if (sj196) sj196.value = jenis196; }
   if (k === 'hk') { isiFormHki('hs', null); $('hs-id').value = ''; $('hs-btn').textContent = 'Simpan'; }   // v1.56
   var f = k && k !== 'hk' && ada(k === 'art' ? 'art-doi' : k === 'bk' ? 'fbk' : k + '-form'); if (f) { var i = f.tagName === 'INPUT' ? f : f.querySelector('input'); if (i) i.focus(); }
 }
