@@ -1,4 +1,4 @@
-/* SIPENA v1.95.2 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
+/* SIPENA v1.95.3 · dibangun otomatis dari App.html — jangan diubah di GitHub, ubah sumbernya */
 /* =========================================================
    SIPENA - tampilan (berjalan di browser)
    ========================================================= */
@@ -8574,6 +8574,8 @@ function bmSinta195() {
 }
 function bmScopus195() {
   if (!/scopus\.com/.test(location.host)) { alert('Buka dulu halaman Scopus UIN Ar-Raniry (organization 60107288), lalu klik tombol ini lagi.'); return; }
+  var w = window.open('https://sipena.ar-raniry.ac.id/dasbor.html#stat195', 'sipena195'), siap = false, hasil = null, kirim = function () { if (siap && hasil) w.postMessage({ jenis: 'stat195', sumber: 'scopus', data: hasil }, 'https://sipena.ar-raniry.ac.id'); };
+  window.addEventListener('message', function (ev) { if (ev.origin !== 'https://sipena.ar-raniry.ac.id' || !ev.data || ev.data.jenis !== 'siap195') return; siap = true; kirim(); });
   var ID = '60107288', B = '/gateway/organisation-profile-api/organizations/' + ID, ambil = function (u) { return fetch(u, { credentials: 'include', headers: { Accept: 'application/json' } }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }, aman = function (u) { return ambil(u).catch(function () { return null; }); };
   ambil(B).then(function (org) {
     return Promise.all([aman(B + '/documents/subject-area'), aman(B + '/documents/source'), aman(B + '/collaborators'), aman('/gateway/sdg-service/sdg/organizations/' + ID + '/goals')]).then(function (x) {
@@ -8582,10 +8584,9 @@ function bmScopus195() {
       if (kol && kol.collaborators) { o.mitra = kol.collaborators.map(function (z) { return [z.name, z.mutualDocumentsCount]; }).sort(function (p, q) { return q[1] - p[1]; }); o.jumlahMitra = kol.collaborators.length; }
       if (src && src.documentsBySource) o.sumberJurnal = src.documentsBySource.map(function (z) { return [z.title, z.documentsCount]; }).sort(function (p, q) { return q[1] - p[1]; });
       if (sdg && sdg.sdgList) o.sdg = sdg.sdgList.map(function (z) { return [z.goalIndex, z.documentCount]; });
-      var w = window.open('https://sipena.ar-raniry.ac.id/dasbor.html#stat195', 'sipena195');
-      window.addEventListener('message', function (ev) { if (ev.origin !== 'https://sipena.ar-raniry.ac.id' || !ev.data) return; if (ev.data.jenis === 'siap195') w.postMessage({ jenis: 'stat195', sumber: 'scopus', data: o }, 'https://sipena.ar-raniry.ac.id'); });
+      hasil = o; kirim();
     });
-  }).catch(function (e) { alert('Data Scopus tidak terbaca (' + e.message + '). Pastikan halaman Scopus UIN Ar-Raniry sudah terbuka penuh, lalu coba lagi.'); });
+  }).catch(function (e) { try { w.close(); } catch (x) { } alert('Data Scopus tidak terbaca (' + e.message + '). Pastikan halaman Scopus UIN Ar-Raniry sudah terbuka penuh, lalu coba lagi.'); });
 }
 function hrefBm195(fn) { return 'javascript:' + encodeURIComponent('(' + fn.toString() + ')()'); }
 function muatStat195() {   // gabungan: file GitHub (lama) + simpanan tombol admin (baru), pilih yang paling baru per sumber
@@ -8648,6 +8649,7 @@ function cekStat195() {   // pengingat Beranda admin bila > 30 hari
   function masuk195() { return window.S && S.init && S.init.user && /admin/i.test(String(S.init.user.peran || '')); }
   function cekTunda195() {   // data yang diterima sebelum masuk: tampilkan setelah admin masuk
     if (!masuk195()) return false;
+    if (!cekTunda195.t) { cekTunda195.t = Date.now(); return false; } if (Date.now() - cekTunda195.t < 3000) return false;
     ['sinta', 'scopus'].some(function (k) { try { var x = JSON.parse(localStorage.getItem('stat195_' + k) || 'null'); if (x && Date.now() - x.t < 3600000) { tampil195(k, x.data); return true; } if (x) localStorage.removeItem('stat195_' + k); } catch (e) { } return false; });
     return true;
   }
